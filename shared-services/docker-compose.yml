@@ -14,8 +14,13 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-poc}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-poc_dev_password}
       POSTGRES_DB: ${POSTGRES_DB:-poc_a}
+    # Host publishing is loopback-only: other containers reach
+    # Postgres over shared-net, and Docker-published ports bypass
+    # ufw, so a 0.0.0.0 binding would expose the DB to the internet.
+    # On the ServaRICA V2 server an extra binding on the k3s cni0
+    # address (10.42.0.1) is added server-side for the POC-A bridge.
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -30,8 +35,9 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
+    # Loopback-only host publishing, same reasoning as Postgres.
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
       - redisdata:/data
     networks:

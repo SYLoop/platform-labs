@@ -14,19 +14,26 @@ spec:
       labels:
         app: poc-a
     spec:
+      imagePullSecrets:
+        - name: ghcr-pull
       containers:
         - name: api
-          # Placeholder tag. The GitOps pipeline updates this to the
-          # immutable image built by GitHub Actions (GHCR).
+          # Placeholder tag. CI bumps the kustomization newTag to the
+          # immutable commit-SHA tag built by GitHub Actions (GHCR).
           image: ghcr.io/yansigit/poc-a:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
           env:
-            # Shared services run in the cluster too (GitOps repo);
-            # reach them by their in-cluster Service names.
+            # `postgres` is a bridge Service (postgres-bridge.yaml)
+            # pointing at the Docker Compose Postgres on the host
+            # until shared services move into the cluster. The full
+            # URL (with password) lives in the poc-a-secrets Secret.
             - name: DATABASE_URL
-              value: postgresql://poc@postgres:5432/poc_a
+              valueFrom:
+                secretKeyRef:
+                  name: poc-a-secrets
+                  key: database-url
             - name: REDIS_URL
               value: redis://redis:6379/0
             # Passwords and API keys come from a Secret created on the

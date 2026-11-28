@@ -1,0 +1,59 @@
+# POC-A image build + GitOps tag bump.
+#
+# Flow: push to main (poc-a/**) -> build image -> push to GHCR with
+# the commit SHA as tag -> bump poc-a/deploy/k8s/kustomization.yaml
+# newTag to that SHA and commit it back ([skip ci], so no loop) ->
+# Argo CD pulls the repo and syncs. No server credentials live in
+# GitHub: GHCR push uses the built-in GITHUB_TOKEN, Argo CD pulls.
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "poc-a/**"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: build-poc-a
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: poc-a
+          file: poc-a/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/yansigit/poc-a:latest
+            ghcr.io/yansigit/poc-a:${{ github.sha }}
+
+      - name: Bump image tag in kustomization
+        run: |
+          sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" poc-a/deploy/k8s/kustomization.yaml
+          if git diff --quiet -- poc-a/deploy/k8s/kustomization.yaml; then
+            echo "Image tag already at ${GITHUB_SHA}; nothing to bump."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add poc-a/deploy/k8s/kustomization.yaml
+          git commit -m "ci: bump poc-a image to ${GITHUB_SHA} [skip ci]"
+          git push

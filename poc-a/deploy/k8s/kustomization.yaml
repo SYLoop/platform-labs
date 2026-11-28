@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - deployment.yaml
   - service.yaml
+  - postgres-bridge.yaml
 
 # The GitOps repo points Argo CD at this path. Image tag updates are
 # applied here (by the CI pipeline or by hand) so the Deployment's
