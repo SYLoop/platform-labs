@@ -1,0 +1,53 @@
+---
+# Bootstrap playbook — SKELETON / OUTLINE ONLY.
+#
+# This file documents the intended bootstrap stages in order. The task
+# lists are commented outlines, not finished tasks: each stage becomes
+# a role under roles/ as it is implemented. Do not read the comments as
+# already-applied configuration.
+#
+# Run (once inventory.yml exists):
+#   ansible-playbook bootstrap.yml
+- name: Bootstrap a fresh VPS into the fleet
+  hosts: all
+  become: true
+  tasks:
+    - name: Skeleton notice
+      ansible.builtin.debug:
+        msg: >-
+          bootstrap.yml is an outline. Implement each stage below as a
+          role before running this against a real server.
+
+    # Stage 1 — base hardening (role: base)
+    #   - Create the operator user, install the SSH key, disable
+    #     password auth and root SSH login
+    #   - apt update + unattended security upgrades
+    #   - Install fail2ban; set the firewall (ufw) to deny incoming
+    #     except SSH (tailnet interface only) and 80/443 where Traefik
+    #     is the public entry
+    #   - Set timezone and hostname from inventory variables
+    #
+    # Stage 2 — (removed 2026-11-28) tailscale join: dropped, the two
+    #   boxes have separate roles and no cross-server private traffic.
+    #   Management access is key-only SSH from Stage 1 hardening.
+    #     tag:agent or tag:sideproject per group
+    #   - Verify the peer servers are reachable over the mesh
+    #
+    # Stage 3 — docker (role: docker)
+    #   - Install Docker Engine + compose plugin (needed for the
+    #     local/dev shared-services path and one-off tooling)
+    #   - Add the operator user to the docker group
+    #
+    # Stage 4 — k3s (role: k3s)
+    #   - Install k3s (single-node per server; the two servers are
+    #     independent clusters, interconnected over Tailscale, not one
+    #     stretched cluster)
+    #   - Install Helm (used by the Argo CD stage)
+    #   - Fetch the kubeconfig to the operator account
+    #
+    # Stage 5 — argocd (role: argocd)
+    #   - Create the argocd namespace, install Argo CD via Helm
+    #   - Register the GitOps repo and create the root Application
+    #     (app-of-apps) pointing at it
+    #   - From here on, workloads (shared services, POCs) are managed
+    #     by Argo CD, not by Ansible

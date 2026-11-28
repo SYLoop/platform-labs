@@ -1,0 +1,16 @@
+# Example inventory — copy to inventory.yml (gitignored) and replace
+# the placeholder addresses. Hosts are reached over Tailscale, so
+# ansible_host uses MagicDNS names, not public IPs.
+all:
+  vars:
+    ansible_user: debian
+    ansible_python_interpreter: /usr/bin/python3
+  children:
+    agents:
+      hosts:
+        agent-01:
+          ansible_host: agent-01.<tailnet>.ts.net   # placeholder
+    sideprojects:
+      hosts:
+        sideproject-01:
+          ansible_host: sideproject-01.<tailnet>.ts.net   # placeholder

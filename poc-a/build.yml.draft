@@ -1,0 +1,43 @@
+# DRAFT — not active. To enable, move this file to
+# .github/workflows/build.yml in the poc-a GitHub repo.
+#
+# Flow: push to main -> build image -> push to GHCR with the commit
+# SHA as tag -> (separately) the GitOps repo's kustomization image tag
+# is bumped to that SHA -> Argo CD pulls and syncs. No server
+# credentials are stored in GitHub: GHCR push uses the built-in
+# GITHUB_TOKEN, and Argo CD pulls from the GitOps repo.
+name: build
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/yansigit/poc-a:latest
+            ghcr.io/yansigit/poc-a:${{ github.sha }}
+
+      # TODO when the GitOps repo exists: check it out, run
+      # `kustomize edit set image ghcr.io/yansigit/poc-a:${{ github.sha }}`
+      # in the poc-a overlay, commit and push. Argo CD does the rest.
