@@ -21,6 +21,7 @@ services:
     # address (10.42.0.1) is added server-side for the POC-A bridge.
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "10.42.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -38,6 +39,7 @@ services:
     # Loopback-only host publishing, same reasoning as Postgres.
     ports:
       - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+      - "10.42.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
       - redisdata:/data
     networks:
