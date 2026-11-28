@@ -19,9 +19,14 @@ DATABASE_URL = os.environ.get(
 )
 
 
+CONNECT_TIMEOUT = 3
+
+
 @contextmanager
 def connect() -> Iterator[psycopg.Connection]:
-    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+    with psycopg.connect(
+        DATABASE_URL, row_factory=dict_row, connect_timeout=CONNECT_TIMEOUT
+    ) as conn:
         yield conn
 
 

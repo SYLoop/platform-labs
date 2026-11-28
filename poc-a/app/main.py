@@ -21,7 +21,13 @@ class QueryRequest(BaseModel):
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "db": db.healthcheck()}
+    # Probes (readiness + liveness in deployment.yaml) target /health, so
+    # always return HTTP 200: a DB outage must report degraded promptly
+    # instead of hanging or restart-looping the pod.
+    db_ok = db.healthcheck()
+    if db_ok:
+        return {"status": "ok", "db": True}
+    return {"status": "degraded", "db": False}
 
 
 @app.post("/query")
