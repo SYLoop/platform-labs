@@ -1,0 +1,64 @@
+---
+# Common layer — both boxes (verified live 2026-11-28).
+#
+# Note: both boxes also carry /etc/ssh/sshd_config.d/50-cloud-init.conf
+# (cloud-init leftover, "PasswordAuthentication yes"). sshd uses the
+# first obtained value for each keyword, and 00-hardening.conf sorts
+# first, so the hardening below wins. The cloud-init file is left
+# untouched on purpose.
+
+- name: SSH hardening drop-in (key-only root login)
+  ansible.builtin.template:
+    src: sshd-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/00-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart ssh
+
+- name: Unattended-upgrades package is installed
+  ansible.builtin.apt:
+    name: unattended-upgrades
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Automatic upgrades are enabled (20auto-upgrades)
+  ansible.builtin.copy:
+    src: 20auto-upgrades
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Unattended-upgrades service is enabled and running
+  ansible.builtin.systemd:
+    name: unattended-upgrades
+    enabled: true
+    state: started
+
+- name: UFW is enabled with deny-in / allow-out / deny-routed defaults
+  community.general.ufw:
+    state: enabled
+    policy: deny
+    direction: incoming
+    logging: low
+
+- name: UFW default outgoing policy is allow
+  community.general.ufw:
+    state: enabled
+    policy: allow
+    direction: outgoing
+
+- name: UFW default routed policy is deny
+  community.general.ufw:
+    state: enabled
+    policy: deny
+    direction: routed
+
+- name: UFW allows SSH/HTTP/HTTPS in
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop: "{{ ufw_allowed_tcp_ports }}"

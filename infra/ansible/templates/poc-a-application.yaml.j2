@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: poc-a
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:yansigit/platform-labs.git
+    targetRevision: main
+    path: poc-a/deploy/k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: poc-a
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,53 +1,41 @@
 ---
-# Bootstrap playbook — SKELETON / OUTLINE ONLY.
+# Bootstrap playbook — codifies the live fleet state (verified
+# 2026-11-28 on both boxes). Safe to re-run: every task is idempotent
+# and `ansible-playbook bootstrap.yml --check --diff` reports no
+# changes against the running servers.
 #
-# This file documents the intended bootstrap stages in order. The task
-# lists are commented outlines, not finished tasks: each stage becomes
-# a role under roles/ as it is implemented. Do not read the comments as
-# already-applied configuration.
+# Fleet:
+#   agents       → V3 agent box        (base layer only)
+#   sideprojects → V2 side-project box (base layer + shared services,
+#                                        k3s, Argo CD, poc-a Application)
 #
-# Run (once inventory.yml exists):
-#   ansible-playbook bootstrap.yml
-- name: Bootstrap a fresh VPS into the fleet
-  hosts: all
-  become: true
-  tasks:
-    - name: Skeleton notice
-      ansible.builtin.debug:
-        msg: >-
-          bootstrap.yml is an outline. Implement each stage below as a
-          role before running this against a real server.
+# Management is key-only SSH to root over the public IPs (see
+# inventory.example.yml). There is no separate operator user and no
+# privilege escalation: root needs no become.
+#
+# Run:
+#   ansible-playbook bootstrap.yml            # converge
+#   ansible-playbook bootstrap.yml --check    # drift report only
 
-    # Stage 1 — base hardening (role: base)
-    #   - Create the operator user, install the SSH key, disable
-    #     password auth and root SSH login
-    #   - apt update + unattended security upgrades
-    #   - Install fail2ban; set the firewall (ufw) to deny incoming
-    #     except SSH (tailnet interface only) and 80/443 where Traefik
-    #     is the public entry
-    #   - Set timezone and hostname from inventory variables
-    #
-    # Stage 2 — (removed 2026-11-28) tailscale join: dropped, the two
-    #   boxes have separate roles and no cross-server private traffic.
-    #   Management access is key-only SSH from Stage 1 hardening.
-    #     tag:agent or tag:sideproject per group
-    #   - Verify the peer servers are reachable over the mesh
-    #
-    # Stage 3 — docker (role: docker)
-    #   - Install Docker Engine + compose plugin (needed for the
-    #     local/dev shared-services path and one-off tooling)
-    #   - Add the operator user to the docker group
-    #
-    # Stage 4 — k3s (role: k3s)
-    #   - Install k3s (single-node per server; the two servers are
-    #     independent clusters, interconnected over Tailscale, not one
-    #     stretched cluster)
-    #   - Install Helm (used by the Argo CD stage)
-    #   - Fetch the kubeconfig to the operator account
-    #
-    # Stage 5 — argocd (role: argocd)
-    #   - Create the argocd namespace, install Argo CD via Helm
-    #   - Register the GitOps repo and create the root Application
-    #     (app-of-apps) pointing at it
-    #   - From here on, workloads (shared services, POCs) are managed
-    #     by Argo CD, not by Ansible
+- name: Base layer — hardening, firewall, auto-upgrades, Docker (all hosts)
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Common base configuration
+      ansible.builtin.include_tasks: tasks/common.yml
+
+    - name: Docker Engine + Compose plugin
+      ansible.builtin.include_tasks: tasks/docker.yml
+
+  handlers:
+    - name: Restart ssh
+      ansible.builtin.systemd:
+        name: ssh
+        state: restarted
+
+- name: Side-project layer — shared services, k3s, Argo CD (V2 only)
+  hosts: sideprojects
+  gather_facts: false
+  tasks:
+    - name: Side-project services and cluster bootstrap
+      ansible.builtin.include_tasks: tasks/sideprojects.yml

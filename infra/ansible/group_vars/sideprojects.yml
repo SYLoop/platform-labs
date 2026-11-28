@@ -1,0 +1,3 @@
+---
+# V2 (side-project box) sshd drop-in has only the two common lines.
+sshd_kbd_interactive_no: false

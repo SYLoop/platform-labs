@@ -1,0 +1,121 @@
+---
+# V2-only layer — side-project box (verified live 2026-11-28).
+
+# --- Shared services (Docker Compose) -------------------------------------
+
+- name: Shared Docker network exists (shared-net)
+  ansible.builtin.command: docker network inspect shared-net
+  register: shared_net_inspect
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Create the shared Docker network
+  ansible.builtin.command: docker network create shared-net
+  when: shared_net_inspect.rc != 0
+  changed_when: true
+
+- name: Shared-services directory exists
+  ansible.builtin.file:
+    path: "{{ shared_services_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0770"
+
+- name: Shared-services compose file matches the repo copy
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../shared-services/docker-compose.yml"
+    dest: "{{ shared_services_dir }}/docker-compose.yml"
+    owner: root
+    group: root
+    mode: "0640"
+  register: shared_services_compose
+
+- name: Server-side .env is present (values stay on the server, never in git)
+  ansible.builtin.stat:
+    path: "{{ shared_services_dir }}/.env"
+  register: shared_services_env
+  failed_when: not shared_services_env.stat.exists
+
+- name: Converge the shared-services compose project
+  ansible.builtin.command:
+    cmd: docker compose up -d
+    chdir: "{{ shared_services_dir }}"
+  when: shared_services_compose.changed
+  changed_when: true
+
+# --- k3s (single node, pinned) ---------------------------------------------
+
+- name: Check the installed k3s version
+  ansible.builtin.command: k3s --version
+  register: k3s_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Install k3s {{ k3s_version }} (official installer, no extra flags)
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION={{ k3s_version }} sh -s - server
+  args:
+    executable: /bin/bash
+  when: k3s_installed.rc != 0 or k3s_version not in k3s_installed.stdout
+  changed_when: true
+
+- name: K3s service is enabled and running
+  ansible.builtin.systemd:
+    name: k3s
+    enabled: true
+    state: started
+
+# --- Argo CD (upstream manifest install — NOT Helm; there is no helm
+#     binary on the box and the live objects carry kubectl
+#     last-applied-configuration annotations, image v3.6.3) ------------------
+
+- name: Check whether the argocd namespace exists
+  ansible.builtin.command: kubectl get namespace argocd
+  register: argocd_ns
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Create the argocd namespace
+  ansible.builtin.command: kubectl create namespace argocd
+  when: argocd_ns.rc != 0
+  changed_when: true
+
+- name: Install Argo CD {{ argocd_version }} from the upstream manifest
+  ansible.builtin.command: kubectl apply -n argocd -f {{ argocd_manifest_url }}
+  when: argocd_ns.rc != 0
+  changed_when: true
+
+# --- poc-a Application -------------------------------------------------------
+
+- name: Read the live poc-a Application
+  ansible.builtin.command: kubectl get application poc-a -n argocd -o json
+  register: poc_a_live
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Decide whether the poc-a Application needs (re)applying
+  ansible.builtin.set_fact:
+    poc_a_needs_apply: >-
+      {{ poc_a_live.rc != 0 or
+         (poc_a_live.stdout | from_json).spec.source.repoURL != 'git@github.com:yansigit/platform-labs.git' or
+         (poc_a_live.stdout | from_json).spec.source.path != 'poc-a/deploy/k8s' or
+         (poc_a_live.stdout | from_json).spec.source.targetRevision != 'main' or
+         (poc_a_live.stdout | from_json).spec.destination.namespace != 'poc-a' or
+         (poc_a_live.stdout | from_json).spec.destination.server != 'https://kubernetes.default.svc' or
+         (poc_a_live.stdout | from_json).spec.project != 'default' or
+         not (poc_a_live.stdout | from_json).spec.syncPolicy.automated.prune or
+         not (poc_a_live.stdout | from_json).spec.syncPolicy.automated.selfHeal or
+         'CreateNamespace=true' not in (poc_a_live.stdout | from_json).spec.syncPolicy.syncOptions }}
+
+- name: Apply the poc-a Application
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ lookup('ansible.builtin.template', 'poc-a-application.yaml.j2') }}"
+  when: poc_a_needs_apply | bool
+  changed_when: true

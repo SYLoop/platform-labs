@@ -1,0 +1,5 @@
+---
+# V3 (agent box) sshd drop-in additionally disables keyboard-interactive
+# auth — this was needed to work around a PAM keyboard-interactive hang
+# during bootstrap, and the live drop-in carries the extra line.
+sshd_kbd_interactive_no: true

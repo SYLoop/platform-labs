@@ -1,0 +1,21 @@
+---
+# Fleet-wide settings, codifying the live state verified 2026-11-28.
+docker_apt_repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian bookworm stable"
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-ce-rootless-extras
+  - docker-buildx-plugin
+  - docker-compose-plugin
+
+ufw_allowed_tcp_ports:
+  - 22
+  - 80
+  - 443
+
+# V2-only pins (ignored on the agent box).
+k3s_version: "v1.37.2+k3s1"
+argocd_version: "v3.6.3"
+argocd_manifest_url: "https://raw.githubusercontent.com/argoproj/argo-cd/{{ argocd_version }}/manifests/install.yaml"
+shared_services_dir: /opt/side-projects/shared-services
