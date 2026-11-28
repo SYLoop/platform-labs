@@ -14,8 +14,8 @@ spec:
       labels:
         app: poc-a
     spec:
-      imagePullSecrets:
-        - name: ghcr-pull
+      # No imagePullSecrets: the GHCR package ghcr.io/yansigit/poc-a is
+      # public, so the cluster pulls it anonymously.
       containers:
         - name: api
           # Placeholder tag. CI bumps the kustomization newTag to the
