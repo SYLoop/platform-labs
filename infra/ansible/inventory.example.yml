@@ -1,16 +1,17 @@
 # Example inventory — copy to inventory.yml (gitignored) and replace
-# the placeholder addresses. Hosts are reached over Tailscale, so
-# ansible_host uses MagicDNS names, not public IPs.
+# the placeholder addresses with the real public IPs. Hosts are managed
+# as root over key-only SSH on their public IPs.
 all:
   vars:
-    ansible_user: debian
+    ansible_user: root
+    ansible_ssh_private_key_file: ~/.ssh/id_ed25519
     ansible_python_interpreter: /usr/bin/python3
   children:
     agents:
       hosts:
         agent-01:
-          ansible_host: agent-01.<tailnet>.ts.net   # placeholder
+          ansible_host: 203.0.113.10   # placeholder (V3 agent box)
     sideprojects:
       hosts:
         sideproject-01:
-          ansible_host: sideproject-01.<tailnet>.ts.net   # placeholder
+          ansible_host: 203.0.113.20   # placeholder (V2 side-project box)

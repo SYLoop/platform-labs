@@ -1,0 +1,5 @@
+# Real inventory carries the fleet's public IPs — keep it local.
+inventory.yml
+# Local host-key store populated on first contact (see ansible.cfg).
+known_hosts
+*.retry
