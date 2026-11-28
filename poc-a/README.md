@@ -110,3 +110,5 @@ live in a cluster Secret created out of band, never in Git.
 Argo CD on the server and creating the Argo CD Application that points
 at the GitOps repo. That is the only step that needs direct server
 access; everything after it is push-to-deploy.
+
+<!-- ci trigger check -->
