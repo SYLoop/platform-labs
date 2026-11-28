@@ -112,3 +112,5 @@ at the GitOps repo. That is the only step that needs direct server
 access; everything after it is push-to-deploy.
 
 <!-- ci trigger check -->
+
+<!-- CI re-trigger after repo went public, 2026-11-28 -->
