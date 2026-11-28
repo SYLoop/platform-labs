@@ -11,4 +11,4 @@ resources:
 # placeholder tag is replaced at sync time.
 images:
   - name: ghcr.io/yansigit/poc-a
-    newTag: fe3825f2341c398a8d47c7489089e5fedcca7b43
+    newTag: 15f6c0209990d0109a0b6a1ebe5ddae595afd3d9
