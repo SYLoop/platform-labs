@@ -38,7 +38,7 @@ services:
       - shared-net
 
   minio:
-    image: minio/minio
+    image: chainguard/minio:latest
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
