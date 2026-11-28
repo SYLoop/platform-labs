@@ -1,0 +1,120 @@
+# Platform Labs
+
+A platform engineering lab: small, complete proof-of-concept services
+that are designed, built, and delivered the way production platform
+work is done — everything as code, deployed by GitOps onto a k3s
+cluster, with shared infrastructure services consumed by every project
+instead of reinvented per project.
+
+The lab exists to build and demonstrate platform skills end to end:
+container platforms, GitOps delivery, retrieval-augmented agent
+services, and formal evaluation of AI components. Every POC is real,
+runnable code with a measured baseline, not a slide deck.
+
+## Delivery architecture
+
+```
+push to main
+    |
+    v
+GitHub Actions  ---- build image ---->  GHCR (public package)
+    |                                        |
+    |  bump image tag in kustomization       | anonymous pull
+    v                                        v
+git (source of truth)  ------------>  Argo CD  --->  k3s cluster
+                                          sync + self-heal
+```
+
+- A push to `main` triggers a GitHub Actions build. The image is
+  pushed to GHCR with the commit SHA as its tag, and CI commits the
+  new tag back into the kustomize overlay (`[skip ci]`, so no loop).
+- Argo CD watches this repository and continuously reconciles the
+  cluster to it. Git is the only deployment interface: no server
+  credentials live in CI, and Argo CD pulls rather than being pushed
+  to.
+- Shared services run once per host as Docker containers on a shared
+  network — PostgreSQL 16 with pgvector, Redis, MinIO, and Traefik —
+  and projects join that network and consume them by name. Cluster
+  workloads reach the shared PostgreSQL through an in-cluster bridge
+  Service until the shared services themselves move into the cluster.
+
+## Proof-of-concept services
+
+### POC-A — Agent platform (`poc-a/`)
+
+A LangGraph agent service with a retrieve → generate → evaluate
+state graph (with a conditional retry loop), served by FastAPI.
+
+- **Hybrid retrieval** — dense vector search (pgvector cosine
+  similarity) plus PostgreSQL full-text search, merged and re-ranked
+  with reciprocal rank fusion (RRF). Embeddings and generation sit
+  behind interfaces, so the POC runs with deterministic local stubs
+  and a real model drops in without code changes.
+- **Two-layer evaluation harness** — layer 1 is deterministic
+  retrieval metrics (hit rate, MRR) over a judged case set; layer 2
+  decomposes each answer into atomic claims and scores them for
+  groundedness, relevance, and completeness with a Jev-style claim
+  verifier (one verdict per claim, pass rates aggregated in code).
+- **Measured baseline** (seed corpus, 6 judged cases):
+  hit rate@5 **1.00**, MRR **0.917**, Jev groundedness pass rate
+  **1.00**. The full eval, including the stricter claim-level
+  relevance and completeness scores, is reproducible from
+  `poc-a/eval/`.
+
+### POC-B — Progressive delivery (planned)
+
+Canary releases with Argo Rollouts, feature flags with OpenFeature,
+and automated rollback on bad metrics, layered on the same GitOps
+base as POC-A.
+
+## Infrastructure layers
+
+Infrastructure is managed as code in three layers, split by what
+each tool can actually manage:
+
+| Layer | Tool | Manages |
+|---|---|---|
+| Provider-backed resources | OpenTofu (`infra/terraform/`) | GitHub repositories and configuration, Cloudflare DNS |
+| Server configuration | Ansible (`infra/ansible/`) | OS hardening, Docker, k3s and Argo CD bootstrap on each server |
+| In-cluster workloads | Argo CD | Everything running inside k3s, from this repository |
+
+The VPS provider has no Terraform provider, so OpenTofu stops at the
+provider APIs that exist and Ansible owns the servers from first SSH
+login onward. After bootstrap, Ansible changes are rare; day-to-day
+deployment is Argo CD's job.
+
+## Repository layout
+
+```
+.
+├── .github/workflows/   CI: image build -> GHCR -> kustomize tag bump
+├── poc-a/               Agent platform POC (FastAPI + LangGraph)
+│   ├── app/             Retrieval, graph, API, seeding
+│   ├── eval/            Two-layer eval harness (metrics + Jev claims)
+│   └── deploy/k8s/      Kustomize manifests Argo CD syncs
+├── shared-services/     Postgres+pgvector, Redis, MinIO, Traefik
+│                        (one shared Docker stack for all projects)
+└── infra/               OpenTofu (provider APIs) + Ansible (servers)
+```
+
+## Running POC-A locally
+
+```sh
+# once: shared infrastructure
+cd shared-services
+docker network create shared-net
+cp .env.example .env               # then change the passwords
+docker compose up -d
+
+# seed the corpus, then serve
+cd ../poc-a
+docker compose run --rm api python -m app.seed
+docker compose up -d --build
+curl localhost:8000/health
+curl -X POST localhost:8000/query \
+  -H 'Content-Type: application/json' \
+  -d '{"question": "What is the GitOps deployment flow?"}'
+```
+
+On the cluster, the same service is deployed by Argo CD from
+`poc-a/deploy/k8s/` — see the delivery architecture above.
