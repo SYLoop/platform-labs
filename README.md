@@ -123,6 +123,24 @@ Argo CD fleet.
   runbook. RPO was 26–30 s, and stateless traffic lost ≤ 1 sample.
   Runbook and raw evidence are in `multi-region-gitops-platform/docs/`.
 
+### Service Mesh Governance Platform (`service-mesh-governance-platform/`)
+
+Zero-trust networking and policy-as-code for the cluster, all through
+Argo CD.
+
+- **Istio**: mesh-wide STRICT mTLS. AuthorizationPolicies deny by
+  default and then allow by SPIFFE identity, method and path. A
+  plaintext client is refused, and an unauthorized meshed caller gets
+  `403 RBAC: access denied`.
+- **OPA Gatekeeper**: five ConstraintTemplates (owner labels, no
+  floating tags, limits required, no privileged containers, allowed
+  registries). They are enforced in the workload namespaces and run
+  audit-only cluster-wide.
+- **Trivy gate in CI**: fixable HIGH/CRITICAL image vulnerabilities and
+  HIGH/CRITICAL misconfigurations fail the build before anything is
+  pushed. A deliberately vulnerable base was shown failing. Raw output
+  is in `service-mesh-governance-platform/docs/`.
+
 ## Infrastructure layers
 
 Infrastructure is managed as code in three layers, split by what
@@ -159,6 +177,11 @@ deployment is Argo CD's job.
 │   ├── deploy/                       Tenant records, charts, stateful primary region
 │   ├── global-entry/                 HAProxy global entry (local)
 │   └── docs/                         DR runbook, drill results, raw proofs
+├── service-mesh-governance-platform/ Istio mTLS/AuthZ, Gatekeeper policies, Trivy gate
+│   ├── app/                          Go sample service (storefront / inventory)
+│   ├── deploy/                       mesh/, gatekeeper/, workload/ (Argo CD syncs)
+│   ├── policy-tests/                 gator verify suite
+│   └── docs/                         Raw verification output
 ├── real-time-decisioning-platform/   Kafka (KRaft) decision pipeline with SLOs
 │   ├── app/                          Go feed producer + decision gate (rules engine)
 │   ├── deploy/k8s/                   Kafka, topics, gate, producer, dashboard

@@ -1,0 +1,43 @@
+## captured 2026-11-29 03:08 CST (America/Resolute)
+
+### AuthorizationPolicies in mesh-demo (default deny + explicit allows)
+$ kubectl -n mesh-demo get authorizationpolicies -o custom-columns=NAME:.metadata.name,ACTION:.spec.action,SELECTOR:.spec.selector.matchLabels
+NAME                        ACTION   SELECTOR
+allow-nothing               <none>   <none>
+inventory-from-storefront   ALLOW    map[app.kubernetes.io/name:inventory]
+storefront-from-namespace   ALLOW    map[app.kubernetes.io/name:storefront]
+(exit 0)
+
+### 1. Unauthorized caller: sa/intruder -> inventory /items (valid mesh identity, no grant)
+$ kubectl -n mesh-demo exec deploy/intruder -c app -- /mesh-demo get http://inventory.mesh-demo.svc.cluster.local/items
+HTTP 403
+RBAC: access denied
+command terminated with exit code 1
+(exit 1)
+
+### 2. Authorized caller: sa/storefront -> inventory /items
+$ kubectl -n mesh-demo exec deploy/storefront -c app -- /mesh-demo get http://inventory.mesh-demo.svc.cluster.local/items
+HTTP 200
+{"service":"inventory","caller":"spiffe://cluster.local/ns/mesh-demo/sa/storefront","items":["sku-1001 keyboard","sku-1002 monitor","sku-1003 dock"]}
+(exit 0)
+
+### 3. Authorized caller, path not granted: sa/storefront -> inventory / (only GET /items is allowed)
+$ kubectl -n mesh-demo exec deploy/storefront -c app -- /mesh-demo get http://inventory.mesh-demo.svc.cluster.local/
+HTTP 403
+RBAC: access denied
+command terminated with exit code 1
+(exit 1)
+
+### 4. Through the allowed chain: intruder -> storefront /checkout -> inventory (storefront's identity is used upstream)
+$ kubectl -n mesh-demo exec deploy/intruder -c app -- /mesh-demo get http://storefront.mesh-demo.svc.cluster.local/checkout
+HTTP 200
+{"service":"storefront","caller":"spiffe://cluster.local/ns/mesh-demo/sa/intruder","upstream":{"url":"http://inventory.mesh-demo.svc.cluster.local/items","status":200,"body":"{\"service\":\"inventory\",\"caller\":\"spiffe://cluster.local/ns/mesh-demo/sa/storefront\",\"items\":[\"sku-1001 keyboard\",\"sku-1002 monitor\",\"sku-1003 dock\"]}"}}
+(exit 0)
+
+### 5. inventory sidecar access log (Envoy; timestamps UTC, 09:08Z = 03:08 CST): rbac_access_denied for the ungranted calls, 200 for storefront
+$ kubectl -n mesh-demo logs deploy/inventory -c istio-proxy | grep -E '"GET /' | tail -6
+[2026-11-29T09:07:31.513Z] "GET /items HTTP/1.1" 200 - via_upstream - "-" 0 150 1 0 "-" "Go-http-client/1.1" "68065e8d-8a07-4dd7-94c6-2a704d06c3cd" "inventory.mesh-demo.svc.cluster.local" "10.42.0.27:8080" inbound|8080|| 127.0.0.6:35582 10.42.0.27:8080 10.42.0.28:36508 outbound_.80_._.inventory.mesh-demo.svc.cluster.local default
+[2026-11-29T09:08:20.311Z] "GET /items HTTP/1.1" 403 - rbac_access_denied_matched_policy[none] - "-" 0 19 0 - "-" "Go-http-client/1.1" "61a23298-fa33-43f0-ba7f-8ec3837cb3e3" "inventory.mesh-demo.svc.cluster.local" "-" inbound|8080|| - 10.42.0.27:8080 10.42.0.29:56190 outbound_.80_._.inventory.mesh-demo.svc.cluster.local default
+[2026-11-29T09:08:20.529Z] "GET /items HTTP/1.1" 200 - via_upstream - "-" 0 150 0 0 "-" "Go-http-client/1.1" "da44f0e7-84a6-4fd7-9231-2ace9e456782" "inventory.mesh-demo.svc.cluster.local" "10.42.0.27:8080" inbound|8080|| 127.0.0.6:35582 10.42.0.27:8080 10.42.0.28:36508 outbound_.80_._.inventory.mesh-demo.svc.cluster.local default
+[2026-11-29T09:08:20.830Z] "GET / HTTP/1.1" 403 - rbac_access_denied_matched_policy[none] - "-" 0 19 0 - "-" "Go-http-client/1.1" "fd2604da-ff53-4951-ada2-a9945e2fbc6f" "inventory.mesh-demo.svc.cluster.local" "-" inbound|8080|| - 10.42.0.27:8080 10.42.0.28:37086 outbound_.80_._.inventory.mesh-demo.svc.cluster.local default
+[2026-11-29T09:08:21.009Z] "GET /items HTTP/1.1" 200 - via_upstream - "-" 0 150 0 0 "-" "Go-http-client/1.1" "30f11691-b48c-484c-a9f3-e0b359d6aa95" "inventory.mesh-demo.svc.cluster.local" "10.42.0.27:8080" inbound|8080|| 127.0.0.6:35582 10.42.0.27:8080 10.42.0.28:37086 outbound_.80_._.inventory.mesh-demo.svc.cluster.local default

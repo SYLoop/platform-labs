@@ -1,0 +1,49 @@
+## Trivy CI gate (GitHub Actions, workflow service-mesh-governance-platform)
+## Gate: trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 (fixable HIGH/CRITICAL fail the job; push and tag bump run only after it)
+
+### PASS: real image, push to main 9f88c6d (default base gcr.io/distroless/static-debian13:nonroot)
+run: https://github.com/yansigit/platform-labs/actions/runs/46245593398  (conclusion: success)
+steps: Build success -> Trivy image gate success -> Smoke test success -> Push to GHCR success -> Bump image tag success (commit c41738c)
+Report Summary
+
+┌──────────────────────────────────────────────────────────────────────────────────┬──────────┬─────────────────┬─────────┐
+│                                      Target                                      │   Type   │ Vulnerabilities │ Secrets │
+├──────────────────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+│ ghcr.io/yansigit/service-mesh-governance-platform:9f88c6d6f50c7c58cf53a6d0b4c98- │  debian  │        0        │    -    │
+│ 42c905716cf (debian 13.8)                                                        │          │                 │         │
+├──────────────────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+│ mesh-demo                                                                        │ gobinary │        0        │    -    │
+└──────────────────────────────────────────────────────────────────────────────────┴──────────┴─────────────────┴─────────┘
+Legend:
+
+### FAIL: deliberately vulnerable base, workflow_dispatch on main with base_image=alpine:3.10 (never pushed)
+run: https://github.com/yansigit/platform-labs/actions/runs/46245818224  (conclusion: failure)
+steps: Build success -> Trivy image gate FAILURE -> Smoke test skipped -> Push to GHCR skipped -> Bump image tag skipped
+Report Summary
+┌──────────────────────────────────────────────────────────────────────────────────┬──────────┬─────────────────┬─────────┐
+│                                      Target                                      │   Type   │ Vulnerabilities │ Secrets │
+├──────────────────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+│ ghcr.io/yansigit/service-mesh-governance-platform:c41738c4f78d9100c8cf319537032- │  alpine  │        1        │    -    │
+│ f19124db792 (alpine 3.10.9)                                                      │          │                 │         │
+├──────────────────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+│ mesh-demo                                                                        │ gobinary │        0        │    -    │
+└──────────────────────────────────────────────────────────────────────────────────┴──────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+ghcr.io/yansigit/service-mesh-governance-platform:c41738c4f78d9100c8cf319537032f19124db792 (alpine 3.10.9)
+==========================================================================================================
+Total: 1 (HIGH: 0, CRITICAL: 1)
+┌───────────┬────────────────┬──────────┬────────┬───────────────────┬───────────────┬──────────────────────────────────────────────────────────────┐
+│  Library  │ Vulnerability  │ Severity │ Status │ Installed Version │ Fixed Version │                            Title                             │
+├───────────┼────────────────┼──────────┼────────┼───────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ apk-tools │ CVE-2021-36159 │ CRITICAL │ fixed  │ 2.10.6-r0         │ 2.10.7-r0     │ libfetch: an out of boundary read while libfetch uses strtol │
+│           │                │          │        │                   │               │ to parse...                                                  │
+│           │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2021-36159                   │
+└───────────┴────────────────┴──────────┴────────┴───────────────────┴───────────────┴──────────────────────────────────────────────────────────────┘
+##[error]Process completed with exit code 1.
+
+### Report-only scan of the other projects' published images (job platform-images, continue-on-error; same run 46245593398)
+real-time-decisioning-platform:latest  debian 13.8: 0, gobinaries: 0  -> PASS
+progressive-delivery-platform:latest   debian 13.8: 0, gobinary: 0   -> PASS
+agentic-retrieval-platform:latest      Total: 1 (HIGH: 1, CRITICAL: 0) libzstd1 CVE-2026-124851 1.5.7+dfsg-1 -> fixed in 1.5.7+dfsg-1+deb13u1 -> would FAIL if enforced (reported, not blocking)

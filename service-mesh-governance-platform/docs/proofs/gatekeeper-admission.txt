@@ -1,0 +1,86 @@
+## captured 2026-11-29 03:08 CST (America/Resolute), Gatekeeper v3.23.1
+
+### Templates and constraints (enforced = deny in namespaces labelled platform-labs.dev/governance=enforce; *-audit = dryrun cluster-wide)
+$ kubectl get constrainttemplates
+NAME                 AGE
+k8sallowedrepos      3m57s
+k8scontainerlimits   3m57s
+k8sdisallowedtags    3m57s
+k8snoprivileged      3m57s
+k8srequiredlabels    3m57s
+(exit 0)
+
+$ kubectl get constraints -o custom-columns=KIND:.kind,NAME:.metadata.name,ACTION:.spec.enforcementAction,VIOLATIONS:.status.totalViolations
+KIND                 NAME                              ACTION   VIOLATIONS
+K8sAllowedRepos      allowed-registries                deny     0
+K8sAllowedRepos      allowed-registries-audit          dryrun   40
+K8sContainerLimits   container-limits-required         deny     0
+K8sContainerLimits   container-limits-required-audit   dryrun   79
+K8sDisallowedTags    no-floating-image-tags            deny     0
+K8sDisallowedTags    no-floating-image-tags-audit      dryrun   0
+K8sNoPrivileged      no-privileged-containers          deny     0
+K8sNoPrivileged      no-privileged-containers-audit    dryrun   0
+K8sRequiredLabels    require-owner-labels              deny     0
+K8sRequiredLabels    require-owner-labels-audit        dryrun   16
+(exit 0)
+
+$ kubectl get ns -l platform-labs.dev/governance=enforce
+NAME             STATUS   AGE
+legacy-clients   Active   2m57s
+mesh-demo        Active   2m57s
+(exit 0)
+
+### Admission: violating manifests are DENIED (namespace mesh-demo)
+$ kubectl apply -f /home/box/work/platform-labs/service-mesh-governance-platform/policy-tests/cases/missing-owner-label.yaml
+Warning: would violate PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "app" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "app" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "app" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "app" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+Error from server (Forbidden): error when creating "/home/box/work/platform-labs/service-mesh-governance-platform/policy-tests/cases/missing-owner-label.yaml": admission webhook "validation.gatekeeper.sh" denied the request: [require-owner-labels] Deployment no-owner is missing required label "platform-labs.dev/owner"
+(exit 1)
+
+$ kubectl apply -f /home/box/work/platform-labs/service-mesh-governance-platform/policy-tests/cases/latest-tag.yaml
+Warning: would violate PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "app" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "app" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "app" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "app" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+Error from server (Forbidden): error when creating "/home/box/work/platform-labs/service-mesh-governance-platform/policy-tests/cases/latest-tag.yaml": admission webhook "validation.gatekeeper.sh" denied the request: [no-floating-image-tags] container "app" image "ghcr.io/yansigit/service-mesh-governance-platform:latest" uses disallowed tag "latest"; pin a version or digest
+(exit 1)
+
+$ kubectl apply -f /home/box/work/platform-labs/service-mesh-governance-platform/policy-tests/cases/no-tag.yaml
+Warning: would violate PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "app" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "app" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "app" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "app" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+Error from server (Forbidden): error when creating "/home/box/work/platform-labs/service-mesh-governance-platform/policy-tests/cases/no-tag.yaml": admission webhook "validation.gatekeeper.sh" denied the request: [no-floating-image-tags] container "app" image "ghcr.io/yansigit/service-mesh-governance-platform" has no tag (implicit :latest); pin a version or digest
+(exit 1)
+
+$ kubectl apply -f /home/box/work/platform-labs/service-mesh-governance-platform/policy-tests/cases/no-limits.yaml
+Warning: would violate PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "app" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "app" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "app" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "app" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+Error from server (Forbidden): error when creating "/home/box/work/platform-labs/service-mesh-governance-platform/policy-tests/cases/no-limits.yaml": admission webhook "validation.gatekeeper.sh" denied the request: [container-limits-required] container "app" has no cpu limit
+[container-limits-required] container "app" has no memory limit
+(exit 1)
+
+$ kubectl apply -f /home/box/work/platform-labs/service-mesh-governance-platform/policy-tests/cases/privileged.yaml
+Warning: would violate PodSecurity "restricted:latest": privileged (container "app" must not set securityContext.privileged=true), allowPrivilegeEscalation != false (container "app" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "app" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "app" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "app" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+Error from server (Forbidden): error when creating "/home/box/work/platform-labs/service-mesh-governance-platform/policy-tests/cases/privileged.yaml": admission webhook "validation.gatekeeper.sh" denied the request: [no-privileged-containers] container "app" is privileged
+(exit 1)
+
+$ kubectl apply -f /home/box/work/platform-labs/service-mesh-governance-platform/policy-tests/cases/foreign-registry.yaml
+Warning: would violate PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "app" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "app" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "app" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "app" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+Error from server (Forbidden): error when creating "/home/box/work/platform-labs/service-mesh-governance-platform/policy-tests/cases/foreign-registry.yaml": admission webhook "validation.gatekeeper.sh" denied the request: [allowed-registries] container "app" image "docker.io/library/nginx:1.29" is not from an allowed registry ["ghcr.io/yansigit/", "docker.io/istio/"]
+(exit 1)
+
+### Admission: a pod with several violations at once (mesh-demo; PSS there is 'privileged'+warn, so Gatekeeper is the gate)
+$ kubectl -n mesh-demo run adhoc --image=nginx:latest --privileged --restart=Never
+Warning: would violate PodSecurity "restricted:latest": privileged (container "adhoc" must not set securityContext.privileged=true), allowPrivilegeEscalation != false (container "adhoc" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "adhoc" must set securityContext.capabilities.drop=["ALL"]; container "istio-init" must not include "NET_ADMIN", "NET_RAW" in securityContext.capabilities.add), runAsNonRoot != true (container "istio-init" must not set securityContext.runAsNonRoot=false), runAsUser=0 (container "istio-init" must not set runAsUser=0), seccompProfile (pod or containers "istio-init", "istio-proxy", "adhoc" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+Error from server (Forbidden): admission webhook "validation.gatekeeper.sh" denied the request: [container-limits-required] container "adhoc" has no cpu limit
+[container-limits-required] container "adhoc" has no memory limit
+[allowed-registries] container "adhoc" image "nginx:latest" is not from an allowed registry ["ghcr.io/yansigit/", "docker.io/istio/"]
+[no-floating-image-tags] container "adhoc" image "nginx:latest" uses disallowed tag "latest"; pin a version or digest
+[no-privileged-containers] container "adhoc" is privileged
+(exit 1)
+
+(The same command in legacy-clients is already refused earlier by Pod Security Admission 'restricted', before the Gatekeeper webhook runs.)
+### Admission: the compliant fixture is admitted (server-side dry run, nothing persisted)
+$ kubectl apply --dry-run=server -f /home/box/work/platform-labs/service-mesh-governance-platform/policy-tests/cases/compliant.yaml
+Warning: would violate PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "app" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "app" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "app" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "app" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+deployment.apps/compliant created (server dry run)
+(exit 0)
+
+### Outside the enforced namespaces the same violation is admitted (audit-only there)
+$ kubectl -n default create deployment audit-only-demo --image=nginx:latest --dry-run=server -o name
+deployment.apps/audit-only-demo
+(exit 0)
+

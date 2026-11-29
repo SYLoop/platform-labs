@@ -122,6 +122,7 @@ a V2 database directly).
 | `observability-root.yaml` | bootstrap (+ Secret `monitoring/grafana-admin`) | app-of-apps -> `observability/`: the ONE shared Prometheus (projects add rule files as values) and Grafana (dashboards from labelled ConfigMaps in any namespace) |
 | `progressive-delivery-platform-root.yaml` | bootstrap | app-of-apps -> `progressive-delivery-platform/` (Argo Rollouts, workload; analysis uses the shared Prometheus) |
 | `real-time-decisioning-platform-root.yaml` | bootstrap | app-of-apps -> `real-time-decisioning-platform/` (AppProject + ApplicationSet) |
+| `service-mesh-governance-platform-root.yaml` | bootstrap | app-of-apps -> `service-mesh-governance-platform/`: AppProject and wave-ordered Applications (istio-base, gatekeeper, istiod, mesh baseline, policy library, workload) |
 | `multi-region-gitops-platform-root.yaml` | `local/multi-region.sh up` | app-of-apps -> `multi-region-gitops-platform/`: fleet AppProject, ApplicationSets over clusters (`platform-labs.dev/fleet=multi-region`) × tenants, stateful primary, Velero per region; `clusters/examples/` = AKS/EKS registrations (not applied) |
 
 Deploy targets: `k3s-host` (k3s on the host running the shared-services
@@ -139,7 +140,9 @@ bootstrap (shared services, cluster, Secret, root);
 Progressive Delivery Platform and
 `local/cluster.sh up observability real-time-decisioning-platform` the
 Real-Time Decisioning Platform (with `local/shared-services.sh up` first
-for its Redis). `local/multi-region.sh up|down` is the Multi-Region
+for its Redis). `local/cluster.sh up service-mesh-governance-platform` brings up the
+Service Mesh Governance Platform (no shared services needed).
+`local/multi-region.sh up|down` is the Multi-Region
 GitOps Platform fleet: the management cluster (Argo CD) plus
 `region-east` and `region-west` started with `cluster.sh`
 (`INSTALL_ARGOCD=0`, `PUBLISH` for NodePorts), registered as Argo CD

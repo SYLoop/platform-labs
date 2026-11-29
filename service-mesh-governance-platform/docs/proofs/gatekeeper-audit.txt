@@ -1,0 +1,43 @@
+## Gatekeeper audit results (constraint .status, written by the audit controller every 30 s)
+## captured 2026-11-29 03:08 CST (America/Resolute)
+$ kubectl get constraints -o json | <summarised: totals, per-namespace counts, first entries verbatim>
+
+### K8sAllowedRepos/allowed-registries  enforcementAction=deny  totalViolations=0  auditTimestamp=2026-11-29T09:08:43Z
+
+### K8sContainerLimits/container-limits-required  enforcementAction=deny  totalViolations=0  auditTimestamp=2026-11-29T09:08:43Z
+
+### K8sDisallowedTags/no-floating-image-tags  enforcementAction=deny  totalViolations=0  auditTimestamp=2026-11-29T09:08:43Z
+
+### K8sNoPrivileged/no-privileged-containers  enforcementAction=deny  totalViolations=0  auditTimestamp=2026-11-29T09:08:43Z
+
+### K8sRequiredLabels/require-owner-labels  enforcementAction=deny  totalViolations=0  auditTimestamp=2026-11-29T09:08:43Z
+
+### K8sAllowedRepos/allowed-registries-audit  enforcementAction=dryrun  totalViolations=40  auditTimestamp=2026-11-29T09:08:43Z
+  by namespace (listed, limit 50): {'kube-system': 11, 'argocd': 29}
+  - Job kube-system/helm-install-gateway-api-crd: container "helm" image "rancher/klipper-helm:v0.13.3-build20261021" is not from an allowed registry ["ghcr.io/yansigit/", "docker.io/istio/"]
+  - StatefulSet argocd/argocd-application-controller: container "argocd-application-controller" image "quay.io/argoproj/argocd:v3.6.3" is not from an allowed registry ["ghcr.io/yansigit/", "docker.io/istio/"]
+  - ReplicaSet kube-system/metrics-server-778c4649b4: container "metrics-server" image "rancher/mirrored-metrics-server:v0.9.0" is not from an allowed registry ["ghcr.io/yansigit/", "docker.io/istio/"]
+  - ReplicaSet kube-system/local-path-provisioner-56c6584955: container "local-path-provisioner" image "rancher/local-path-provisioner:v0.0.37" is not from an allowed registry ["ghcr.io/yansigit/", "docker.io/istio/"]
+  - ReplicaSet kube-system/coredns-577d995dff: container "coredns" image "rancher/mirrored-coredns-coredns:1.14.7" is not from an allowed registry ["ghcr.io/yansigit/", "docker.io/istio/"]
+
+### K8sContainerLimits/container-limits-required-audit  enforcementAction=dryrun  totalViolations=73  auditTimestamp=2026-11-29T09:08:43Z
+  by namespace (listed, limit 50): {'argocd': 40, 'kube-system': 10}
+  - ReplicaSet argocd/argocd-applicationset-controller-56846db5fb: container "argocd-applicationset-controller" has no memory limit
+  - ReplicaSet argocd/argocd-applicationset-controller-56846db5fb: container "argocd-applicationset-controller" has no cpu limit
+  - Deployment kube-system/metrics-server: container "metrics-server" has no memory limit
+  - Deployment kube-system/metrics-server: container "metrics-server" has no cpu limit
+  - Deployment kube-system/local-path-provisioner: container "local-path-provisioner" has no memory limit
+
+### K8sDisallowedTags/no-floating-image-tags-audit  enforcementAction=dryrun  totalViolations=0  auditTimestamp=2026-11-29T09:08:43Z
+
+### K8sNoPrivileged/no-privileged-containers-audit  enforcementAction=dryrun  totalViolations=0  auditTimestamp=2026-11-29T09:08:43Z
+
+### K8sRequiredLabels/require-owner-labels-audit  enforcementAction=dryrun  totalViolations=14  auditTimestamp=2026-11-29T09:08:43Z
+  by namespace (listed, limit 50): {'argocd': 7, 'kube-system': 6, 'istio-system': 1}
+  - StatefulSet argocd/argocd-application-controller: StatefulSet argocd-application-controller is missing required label "platform-labs.dev/owner"
+  - Deployment kube-system/metrics-server: Deployment metrics-server is missing required label "platform-labs.dev/owner"
+  - Deployment kube-system/metrics-server: Deployment metrics-server is missing required label "app.kubernetes.io/name"
+  - Deployment kube-system/local-path-provisioner: Deployment local-path-provisioner is missing required label "platform-labs.dev/owner"
+  - Deployment kube-system/local-path-provisioner: Deployment local-path-provisioner is missing required label "app.kubernetes.io/name"
+
+### Violations in the governed namespaces (mesh-demo, legacy-clients): 0

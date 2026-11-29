@@ -1,0 +1,115 @@
+## captured 2026-11-29 03:07 CST (America/Resolute) on k3s v1.37.2 (k3s-in-docker), Istio 1.32.0 (sidecar mode, nativeNftables), Argo CD v3.6.3
+
+### Mesh-wide PeerAuthentication
+$ kubectl get peerauthentication -A
+NAMESPACE      NAME      MODE     AGE
+istio-system   default   STRICT   108s
+(exit 0)
+
+$ kubectl -n mesh-demo get pods -o custom-columns=POD:.metadata.name,SA:.spec.serviceAccountName,CONTAINERS:.spec.containers[*].name,INIT:.spec.initContainers[*].name
+POD                          SA           CONTAINERS   INIT
+intruder-7d98b6b757-5h4ls    intruder     app          istio-init,istio-proxy
+inventory-77f87f7c58-hdtcn   inventory    app          istio-init,istio-proxy
+storefront-f75d799bb-7pprm   storefront   app          istio-init,istio-proxy
+(exit 0)
+
+$ kubectl -n legacy-clients get pods -o custom-columns=POD:.metadata.name,CONTAINERS:.spec.containers[*].name
+POD                              CONTAINERS
+legacy-client-86cb6c4744-dvg5n   app
+(exit 0)
+
+### 1. Plaintext from a non-mesh pod (legacy-clients, no sidecar) to storefront: refused under STRICT
+$ kubectl -n legacy-clients exec deploy/legacy-client -- /mesh-demo get http://storefront.mesh-demo.svc.cluster.local/
+error: Get "http://storefront.mesh-demo.svc.cluster.local/": read tcp 10.42.0.26:56252->10.43.140.54:80: read: connection reset by peer
+command terminated with exit code 1
+(exit 1)
+
+### 2. Meshed caller (sa/intruder) to storefront: mTLS, the server sees the caller's SPIFFE ID
+$ kubectl -n mesh-demo exec deploy/intruder -c app -- /mesh-demo get http://storefront.mesh-demo.svc.cluster.local/
+HTTP 200
+{"service":"storefront","caller":"spiffe://cluster.local/ns/mesh-demo/sa/intruder"}
+(exit 0)
+
+### 3. storefront /checkout -> inventory /items (inventory sees sa/storefront)
+$ kubectl -n mesh-demo exec deploy/intruder -c app -- /mesh-demo get http://storefront.mesh-demo.svc.cluster.local/checkout
+HTTP 200
+{"service":"storefront","caller":"spiffe://cluster.local/ns/mesh-demo/sa/intruder","upstream":{"url":"http://inventory.mesh-demo.svc.cluster.local/items","status":200,"body":"{\"service\":\"inventory\",\"caller\":\"spiffe://cluster.local/ns/mesh-demo/sa/storefront\",\"items\":[\"sku-1001 keyboard\",\"sku-1002 monitor\",\"sku-1003 dock\"]}"}}
+(exit 0)
+
+### 4. SPIFFE identities issued by istiod (workload certificate SANs, from the sidecars' SDS)
+$ istioctl proxy-config secret storefront-f75d799bb-7pprm -n mesh-demo -o json | <default cert> | openssl x509 -noout -ext subjectAltName -issuer -dates
+X509v3 Subject Alternative Name: critical
+    URI:spiffe://cluster.local/ns/mesh-demo/sa/storefront
+issuer=O=cluster.local
+notBefore=Nov 29 09:04:21 2026 GMT
+notAfter=Nov 30 09:06:21 2026 GMT
+
+$ istioctl proxy-config secret inventory-77f87f7c58-hdtcn -n mesh-demo -o json | <default cert> | openssl x509 -noout -ext subjectAltName -issuer -dates
+X509v3 Subject Alternative Name: critical
+    URI:spiffe://cluster.local/ns/mesh-demo/sa/inventory
+issuer=O=cluster.local
+notBefore=Nov 29 09:04:22 2026 GMT
+notAfter=Nov 30 09:06:22 2026 GMT
+
+$ istioctl proxy-config secret intruder-7d98b6b757-5h4ls -n mesh-demo -o json | <default cert> | openssl x509 -noout -ext subjectAltName -issuer -dates
+X509v3 Subject Alternative Name: critical
+    URI:spiffe://cluster.local/ns/mesh-demo/sa/intruder
+issuer=O=cluster.local
+notBefore=Nov 29 09:04:22 2026 GMT
+notAfter=Nov 30 09:06:22 2026 GMT
+
+### 5. istioctl describe: STRICT mTLS and the policies applying to storefront
+$ istioctl x describe pod storefront-f75d799bb-7pprm -n mesh-demo
+Pod: storefront-f75d799bb-7pprm
+   Pod Revision: default
+   Pod Ports: 8080 (app)
+--------------------
+Service: storefront
+   Port: http 80/HTTP targets pod port 8080
+RBAC policies: ns[mesh-demo]-policy[allow-nothing]-rule[0], ns[mesh-demo]-policy[storefront-from-namespace]-rule[0]
+--------------------
+Effective PeerAuthentication:
+   Workload mTLS mode: STRICT
+Applied PeerAuthentication:
+   default.istio-system
+Skipping Gateway information (no ingress gateway pods)
+(exit 0)
+
+### 6. Control (scratch namespace mtls-control, not managed by Argo CD, deleted afterwards):
+### same image, meshed, namespace-level PeerAuthentication PERMISSIVE: the same plaintext client gets through, with no peer identity
+$ kubectl -n mtls-control get peerauthentication,pods
+NAME                                              MODE         AGE
+peerauthentication.security.istio.io/permissive   PERMISSIVE   6s
+
+NAME                        READY   STATUS    RESTARTS   AGE
+pod/echo-576fd8f5ff-t9z7g   2/2     Running   0          6s
+(exit 0)
+
+$ kubectl -n legacy-clients exec deploy/legacy-client -- /mesh-demo get http://echo.mtls-control.svc.cluster.local/
+HTTP 200
+{"service":"mesh-demo","caller":"none (no client certificate)"}
+(exit 0)
+
+$ kubectl -n mesh-demo exec deploy/intruder -c app -- /mesh-demo get http://echo.mtls-control.svc.cluster.local/
+HTTP 200
+{"service":"mesh-demo","caller":"spiffe://cluster.local/ns/mesh-demo/sa/intruder"}
+(exit 0)
+
+
+### 7. Traffic interception on this kernel: istio-init programs native nftables (global.nativeNftables=true)
+$ kubectl -n mesh-demo logs deploy/storefront -c istio-init | grep -E 'add (table|rule) inet istio-proxy-nat' | head -8
+add table inet istio-proxy-nat
+add rule inet istio-proxy-nat istio-inbound meta l4proto tcp tcp dport 15008 counter return
+add rule inet istio-proxy-nat istio-redirect meta l4proto tcp counter redirect to :15001
+add rule inet istio-proxy-nat istio-in-redirect meta l4proto tcp counter redirect to :15006
+add rule inet istio-proxy-nat prerouting meta l4proto tcp counter jump istio-inbound
+add rule inet istio-proxy-nat istio-inbound meta l4proto tcp tcp dport 15090 counter return
+add rule inet istio-proxy-nat istio-inbound meta l4proto tcp tcp dport 15021 counter return
+add rule inet istio-proxy-nat istio-inbound meta l4proto tcp tcp dport 15020 counter return
+$ zcat /proc/config.gz (box kernel 6.12) | relevant options
+CONFIG_NF_TABLES_INET=y
+CONFIG_NFT_REDIR=y
+# CONFIG_NETFILTER_XT_MATCH_MARK is not set
+# CONFIG_NETFILTER_XT_MATCH_MULTIPORT is not set
+# CONFIG_NETFILTER_XT_MATCH_OWNER is not set
+# CONFIG_IP_SET is not set

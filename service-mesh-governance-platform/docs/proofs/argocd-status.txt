@@ -1,0 +1,33 @@
+## Argo CD state, captured 2026-11-29 03:09 CST (America/Resolute)
+$ kubectl -n argocd get applications -o wide
+NAME                                    SYNC     HEALTH    REVISION                                   WAVE
+service-mesh-governance-platform-root   Synced   Healthy   c41738c4f78d9100c8cf319537032f19124db792   <none>
+smgp-gatekeeper                         Synced   Healthy   3.23.1                                     0
+smgp-istio-base                         Synced   Healthy   1.32.0                                     0
+smgp-istiod                             Synced   Healthy   1.32.0                                     1
+smgp-mesh-baseline                      Synced   Healthy   c41738c4f78d9100c8cf319537032f19124db792   2
+smgp-policy-library                     Synced   Healthy   c41738c4f78d9100c8cf319537032f19124db792   2
+smgp-workload                           Synced   Healthy   c41738c4f78d9100c8cf319537032f19124db792   3
+
+$ kubectl get pods -n istio-system,gatekeeper-system,mesh-demo,legacy-clients
+istio-system  istiod-f6f797964-trl9d   1/1   Running   0     4m33s
+gatekeeper-system  gatekeeper-audit-7c9d5b4777-z6mqr                1/1   Running   0     4m56s
+gatekeeper-system  gatekeeper-controller-manager-544cbd8d95-xfnh7   1/1   Running   0     4m56s
+mesh-demo  intruder-7d98b6b757-5h4ls    2/2   Running   0     3m14s
+mesh-demo  inventory-77f87f7c58-hdtcn   2/2   Running   0     3m14s
+mesh-demo  storefront-f75d799bb-7pprm   2/2   Running   0     3m14s
+legacy-clients  legacy-client-86cb6c4744-dvg5n   1/1   Running   0     3m14s
+
+$ kubectl top pods (requests are sized small: istiod 50m/128Mi, sidecars 10m/48Mi, gatekeeper 50m/128Mi each)
+istio-system  istiod-f6f797964-trl9d   discovery   2m    50Mi   
+gatekeeper-system  gatekeeper-audit-7c9d5b4777-z6mqr                manager   85m   84Mi   
+gatekeeper-system  gatekeeper-controller-manager-544cbd8d95-xfnh7   manager   6m    74Mi   
+mesh-demo  intruder-7d98b6b757-5h4ls    app           1m    1Mi    
+mesh-demo  intruder-7d98b6b757-5h4ls    istio-proxy   2m    32Mi   
+mesh-demo  inventory-77f87f7c58-hdtcn   app           1m    1Mi    
+mesh-demo  inventory-77f87f7c58-hdtcn   istio-proxy   2m    32Mi   
+mesh-demo  storefront-f75d799bb-7pprm   app           1m    1Mi    
+mesh-demo  storefront-f75d799bb-7pprm   istio-proxy   2m    35Mi   
+
+$ kubectl -n mesh-demo get deploy storefront -o jsonpath='{.spec.template.spec.containers[0].image}'
+ghcr.io/yansigit/service-mesh-governance-platform:9f88c6d6f50c7c58cf53a6d0b4c9842c905716cf
