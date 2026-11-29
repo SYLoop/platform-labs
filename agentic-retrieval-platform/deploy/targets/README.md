@@ -1,6 +1,6 @@
 # Agentic Retrieval Platform deploy targets
 
-`../k8s/` is the target-agnostic base (Deployment, Service, PreSync seed
+`../k8s/` is the target-agnostic base (Deployment, Service, seed
 Job, image tag). A target adds only what differs between hosts: where
 the **shared services** (one PostgreSQL 16 + pgvector stack for every
 project, `shared-services/`) are reachable from inside the cluster.

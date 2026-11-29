@@ -2,6 +2,9 @@ apiVersion: v1
 kind: Service
 metadata:
   name: agentic-retrieval-platform
+  annotations:
+    # After the seed Job (wave 0) has completed.
+    argocd.argoproj.io/sync-wave: "1"
   labels:
     app: agentic-retrieval-platform
 spec:

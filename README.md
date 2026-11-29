@@ -60,7 +60,7 @@ state graph (with a conditional retry loop), served by FastAPI.
   groundedness, relevance, and completeness with a Jev-style claim
   verifier (one verdict per claim, pass rates aggregated in code).
 - **GitOps** — `agentic-retrieval-platform-root` app-of-apps -> AppProject + ApplicationSet
-  -> `agentic-retrieval-platform` Application per registered cluster; a PreSync Job seeds
+  -> `agentic-retrieval-platform` Application per registered cluster; a Sync-hook Job (wave 0, after the bridge Service) seeds
   the shared Postgres. Verified end to end on a throwaway local k3s;
   raw output in `agentic-retrieval-platform/docs/`.
 - **Measured baseline** (seed corpus, 6 judged cases):

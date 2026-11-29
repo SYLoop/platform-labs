@@ -11,7 +11,7 @@
 #      (cluster.sh apply agentic-retrieval-platform)
 #
 # Argo CD then creates the AppProject and ApplicationSet, which renders
-# the `agentic-retrieval-platform` Application for this cluster's target; its PreSync Job
+# the `agentic-retrieval-platform` Application for this cluster's target; its seed Job (Sync hook, wave 0)
 # seeds the corpus into the shared Postgres before the Deployment rolls.
 #
 #   ./agentic-retrieval-platform.sh up | down     (down removes the cluster; shared services

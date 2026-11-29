@@ -1,5 +1,10 @@
-# Schema + corpus seeding as part of every sync (Argo CD PreSync hook),
-# replacing the manual `python -m app.seed` step. The seeder is
+# Schema + corpus seeding as part of every sync (Argo CD Sync hook),
+# replacing the manual `python -m app.seed` step. Ordering by sync wave:
+#   -1  bridge Service/EndpointSlice `postgres` (deploy/targets/*)
+#    0  this Job (Argo CD waits for it to complete)
+#    1  Deployment + Service
+# A PreSync hook would run before the bridge Service exists on a fresh
+# cluster and time out. The seeder is
 # idempotent (CREATE ... IF NOT EXISTS, upsert by id), so re-running it
 # on each sync is safe and keeps the corpus in step with the image.
 # The kustomize image transformer pins this Job to the same image tag
@@ -12,7 +17,8 @@ metadata:
     app: agentic-retrieval-platform
     role: seed
   annotations:
-    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: "0"
     # Keep the last run for inspection; replace it on the next sync.
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
