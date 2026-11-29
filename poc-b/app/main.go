@@ -29,7 +29,7 @@ import (
 // release is the human-readable application release; bump it with any
 // behavior change. version is the build identifier (the commit SHA in
 // CI), set with -ldflags "-X main.version=...".
-const release = "1.1.0"
+const release = "1.2.0"
 
 var version = "dev"
 
@@ -79,7 +79,7 @@ func main() {
 	})
 	mux.HandleFunc("GET /behavior", instrument("behavior", func(w http.ResponseWriter, r *http.Request) {
 		newBehavior, _ := client.BooleanValue(r.Context(), "new-behavior", false, openfeature.EvaluationContext{})
-		msg := "classic behavior (v1.1)"
+		msg := "classic behavior (v1.2)"
 		if newBehavior {
 			msg = "NEW behavior (flag new-behavior=on)"
 		}
