@@ -1,0 +1,84 @@
+# Fault drill: 50% injected decision errors, delivered through git + Argo CD; error budget burns, burn-rate alert fires
+# captured 2026-11-29 01:10 CST (America/Resolute)
+
+## timeline (America/Resolute)
+  01:05:02  commit 6683e74 pushed: deploy/k8s/faults.env FAULT_ERROR_PERCENT=0 -> 50
+  01:05:41  Argo CD synced 6683e74 (new ConfigMap hash -> decision-gate rolled, Recreate)
+  01:07:34  DecisioningAvailabilityBudgetSlowBurn pending   (for: 15m)
+  01:07:54  DecisioningAvailabilityBudgetFastBurn pending   (for: 2m)
+  01:09:54  DecisioningAvailabilityBudgetFastBurn FIRING
+  (alert state polled from /api/v1/alerts every 20s)
+
+$ git show --stat --format='%h %s' 6683e74 -- real-time-decisioning-platform/deploy/k8s/faults.env | head -3; git show 6683e74 -- real-time-decisioning-platform/deploy/k8s/faults.env | grep '^[-+]FAULT'
+6683e74 Real-Time Decisioning Platform: SLO drill, inject 50% decision errors
+
+ real-time-decisioning-platform/deploy/k8s/faults.env | 2 +-
+-FAULT_ERROR_PERCENT=0
++FAULT_ERROR_PERCENT=50
+
+$ kubectl -n argocd get application real-time-decisioning-platform -o jsonpath='{.status.sync.status} {.status.health.status} {.status.sync.revision}{"\n"}'
+Synced Healthy 6683e74dc7f61604f256537a0bb801b0b8cbd91c
+
+$ kubectl -n real-time-decisioning-platform logs deploy/decision-gate | grep -m1 deciding
+{"time":"2026-11-29T07:05:44.236645467Z","level":"INFO","msg":"deciding","rules_version":"2026.11.1","fault_error_percent":50,"fault_delay_ms":0}
+
+$ GET /api/v1/alerts
+{"alertname": "DecisioningAvailabilityBudgetFastBurn", "state": "firing", "severity": "page", "window": "1h/5m", "activeAt": "2026-11-29T07:07:46.645573192Z", "value": "2.9876269913156186e+01", "summary": "Decision availability (99.5%) SLO error budget burning fast (>14.4x)"}
+{"alertname": "DecisioningAvailabilityBudgetSlowBurn", "state": "pending", "severity": "ticket", "window": "6h/30m", "activeAt": "2026-11-29T07:07:16.645573192Z", "value": "2.987626991315618e+01", "summary": "Decision availability (99.5%) SLO error budget burning (>6x)"}
+
+## SLI, burn rates, error budget during the drill
+PromQL> sum by (outcome) (rate(decision_gate_events_total[5m]))
+   {"outcome": "approve"} => 9.936805342222222
+   {"outcome": "decline"} => 0.6950773066666667
+   {"outcome": "review"} => 0.47702297777777775
+   {"outcome": "duplicate"} => 0.18371498666666666
+   {"outcome": "error"} => 8.6476012
+
+PromQL> 1 - decisioning:sli_error_ratio:rate5m
+   {} => 0.5964932291954035
+
+PromQL> {__name__=~"decisioning:availability_burn_rate:rate.*"}
+   {"__name__": "decisioning:availability_burn_rate:rate5m"} => 80.70135416091924
+   {"__name__": "decisioning:availability_burn_rate:rate30m"} => 32.80908594122431
+   {"__name__": "decisioning:availability_burn_rate:rate1h"} => 32.80908594122431
+   {"__name__": "decisioning:availability_burn_rate:rate6h"} => 32.80908594122432
+
+PromQL> decisioning:availability_error_budget_remaining:ratio30d
+   {"__name__": "decisioning:availability_error_budget_remaining:ratio30d"} => -31.809085941224318
+
+PromQL> decision_gate_fault_error_percent
+   {"__name__": "decision_gate_fault_error_percent", "app_kubernetes_io_name": "decision-gate", "app_kubernetes_io_part_of": "real-time-decisioning-platform", "instance": "10.42.0.23:8080", "job": "kubernetes-pods", "namespace": "real-time-decisioning-platform", "node": "223c735dfdf4", "pod": "decision-gate-7574ddb886-4429f", "pod_template_hash": "7574ddb886"} => 50
+
+## error budget remaining, 1-minute steps across the drill (query_range)
+   01:03:09 1
+   01:04:09 1
+   01:05:09 1
+   01:06:09 1
+   01:07:09 -9.954193033931118
+   01:08:09 -18.752935187685924
+   01:09:09 -25.93574099307828
+   01:10:09 -31.809085941224318
+
+## failed events go to decisions.dlq (one sample, read_committed)
+$ kubectl -n real-time-decisioning-platform exec kafka-0 -- env KAFKA_HEAP_OPTS=-Xmx128m /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic decisions.dlq --from-beginning --isolation-level read_committed --max-messages 2 --property print.key=true --property key.separator=' | '
+Option --property is deprecated and will be removed in a future version. Use --formatter-property instead.
+The consumer rebalance protocol (KIP-848) is production-ready! Set group.protocol=consumer to try it out. See https://kafka.apache.org/documentation/#consumer_rebalance_protocol
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.xerial.snappy.SnappyLoader in an unnamed module (file:/opt/kafka/libs/snappy-java-1.1.10.7.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+evt-20786-00009756 | {"event_id":"evt-20786-00009756","type":"card_payment","error":"injected scorer fault","failed_at":"2026-11-29T07:05:44.286980494Z"}
+evt-20786-00009743 | {"event_id":"evt-20786-00009743","type":"card_payment","error":"injected scorer fault","failed_at":"2026-11-29T07:05:44.288499565Z"}
+Processed a total of 2 messages
+
+$ kubectl -n real-time-decisioning-platform exec kafka-0 -- env KAFKA_HEAP_OPTS=-Xmx128m /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group decision-gate
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                              HOST            CLIENT-ID
+decision-gate   orders.events   0          1465            1465            0               kgo-5a267984-16d6-4496-bfd5-9a7edebd4f47 /10.42.0.23     kgo
+decision-gate   orders.events   1          1399            1399            0               kgo-5a267984-16d6-4496-bfd5-9a7edebd4f47 /10.42.0.23     kgo
+decision-gate   orders.events   2          1535            1536            1               kgo-5a267984-16d6-4496-bfd5-9a7edebd4f47 /10.42.0.23     kgo
+decision-gate   payments.events 0          3281            3281            0               kgo-5a267984-16d6-4496-bfd5-9a7edebd4f47 /10.42.0.23     kgo
+decision-gate   payments.events 1          3696            3696            0               kgo-5a267984-16d6-4496-bfd5-9a7edebd4f47 /10.42.0.23     kgo
+decision-gate   payments.events 2          3968            3968            0               kgo-5a267984-16d6-4496-bfd5-9a7edebd4f47 /10.42.0.23     kgo
+

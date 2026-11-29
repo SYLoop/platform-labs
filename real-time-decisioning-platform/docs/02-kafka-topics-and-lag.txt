@@ -1,0 +1,56 @@
+# Kafka (KRaft, no ZooKeeper): metadata quorum, topics, consumer-group lag
+# captured 2026-11-29 01:03 CST (America/Resolute)
+
+$ kubectl -n real-time-decisioning-platform exec kafka-0 -- env KAFKA_HEAP_OPTS=-Xmx128m /opt/kafka/bin/kafka-metadata-quorum.sh --bootstrap-server localhost:9092 describe --status
+ClusterId:              yxXktJ5KTdClPksMyJtavg
+LeaderId:               1
+LeaderEpoch:            1
+HighWatermark:          979
+MaxFollowerLag:         0
+MaxFollowerLagTimeMs:   0
+CurrentVoters:          [{"id": 1, "endpoints": ["CONTROLLER://localhost:9093"]}]
+CurrentObservers:       []
+
+$ kubectl -n real-time-decisioning-platform exec kafka-0 -- env KAFKA_HEAP_OPTS=-Xmx128m /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --exclude-internal
+Topic: decisions.dlq	TopicId: quEw5tUlQ_SCT043aQqbMg	PartitionCount: 3	ReplicationFactor: 1	Configs: min.insync.replicas=1,segment.bytes=67108864,retention.ms=86400000
+	Topic: decisions.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: decisions.dlq	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: decisions.dlq	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: orders.events	TopicId: MAKdc63wTw2RQs3Or7fzOg	PartitionCount: 3	ReplicationFactor: 1	Configs: min.insync.replicas=1,segment.bytes=67108864,retention.ms=21600000
+	Topic: orders.events	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: orders.events	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: orders.events	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: payments.events	TopicId: 8gFzEzvyQpqH8sWVkQbOYg	PartitionCount: 3	ReplicationFactor: 1	Configs: min.insync.replicas=1,segment.bytes=67108864,retention.ms=21600000
+	Topic: payments.events	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: payments.events	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: payments.events	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: decisions.verdicts	TopicId: 4iY0GlQOSpOr5NqSAcvvAA	PartitionCount: 3	ReplicationFactor: 1	Configs: min.insync.replicas=1,segment.bytes=67108864,retention.ms=86400000
+	Topic: decisions.verdicts	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: decisions.verdicts	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: decisions.verdicts	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+
+$ kubectl -n real-time-decisioning-platform exec kafka-0 -- env KAFKA_HEAP_OPTS=-Xmx128m /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group decision-gate
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                              HOST            CLIENT-ID
+decision-gate   orders.events   0          765             765             0               kgo-c0949c9f-928a-4ee5-819c-aedf1512a22a /10.42.0.20     kgo
+decision-gate   orders.events   1          690             690             0               kgo-c0949c9f-928a-4ee5-819c-aedf1512a22a /10.42.0.20     kgo
+decision-gate   orders.events   2          749             749             0               kgo-c0949c9f-928a-4ee5-819c-aedf1512a22a /10.42.0.20     kgo
+decision-gate   payments.events 0          1736            1737            1               kgo-c0949c9f-928a-4ee5-819c-aedf1512a22a /10.42.0.20     kgo
+decision-gate   payments.events 1          1855            1855            0               kgo-c0949c9f-928a-4ee5-819c-aedf1512a22a /10.42.0.20     kgo
+decision-gate   payments.events 2          1965            1965            0               kgo-c0949c9f-928a-4ee5-819c-aedf1512a22a /10.42.0.20     kgo
+
+$ kubectl -n real-time-decisioning-platform exec kafka-0 -- env KAFKA_HEAP_OPTS=-Xmx128m /opt/kafka/bin/kafka-transactions.sh --bootstrap-server localhost:9092 list
+TransactionalId                             	Coordinator	ProducerId	TransactionState	
+decision-gate-decision-gate-568fddd696-9tgxp	1          	1         	CompleteCommit  	
+
+# consumer-group lag as scraped by kafka-exporter
+PromQL> sum by (topic) (kafka_consumergroup_lag{consumergroup="decision-gate"})
+   {"topic": "orders.events"} => 1
+   {"topic": "payments.events"} => 0
+
+PromQL> sum by (topic) (rate(kafka_topic_partition_current_offset{topic=~"payments.events|orders.events|decisions.*"}[5m]))
+   {"topic": "decisions.dlq"} => 0
+   {"topic": "decisions.verdicts"} => 39.9896551724138
+   {"topic": "orders.events"} => 5.741379310344828
+   {"topic": "payments.events"} => 14.500000000000002
+

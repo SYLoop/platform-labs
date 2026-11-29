@@ -1,0 +1,41 @@
+# Verdicts on decisions.verdicts (read_committed): all three outcomes with reason codes
+# captured 2026-11-29 01:04 CST (America/Resolute); event/decision timestamps in the payload are UTC
+
+$ kubectl -n real-time-decisioning-platform exec kafka-0 -- kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic decisions.verdicts --from-beginning --isolation-level read_committed --max-messages 6000 --property print.key=true > verdicts.txt
+# summary of the 6000 verdicts read (python over verdicts.txt), then one sample per distinct (decision, reason codes, type)
+# idempotency: the feed re-sends ~1% of events with the same event_id; every event_id below has exactly one verdict.
+# the first few verdicts (latency ~1.6s) were decided while the gate drained the backlog produced before it joined the group.
+# verdicts read: 6000  by decision: {'APPROVE': 5245, 'DECLINE': 392, 'REVIEW': 363}
+# distinct event_ids: 6000  event_ids with more than one verdict: 0
+# reason codes seen: {'RESTRICTED_SYMBOL': 217, 'VELOCITY_REVIEW': 172, 'AMOUNT_OVER_REVIEW_LIMIT': 80, 'HIGH_RISK_MCC': 79, 'VELOCITY_DECLINE': 72, 'PRICE_BAND_REVIEW': 53, 'BLOCKLISTED_CARD': 41, 'PRICE_BAND_FAT_FINGER': 30, 'NOTIONAL_OVER_REVIEW_LIMIT': 22, 'QUANTITY_OVER_HARD_LIMIT': 20, 'AMOUNT_OVER_HARD_LIMIT': 15, 'BLOCKLISTED_MERCHANT': 4, 'CROSS_BORDER_HIGH_VALUE': 1}
+
+evt-20786-00000002 | {"event_id":"evt-20786-00000002","type":"card_payment","subject":"card-00058","decision":"APPROVE","reason_codes":[],"rules_version":"2026.11.1","event_time":"2026-11-29T06:57:36.391030287Z","decided_at":"2026-11-29T06:57:37.979583134Z","latency_ms":1588.552}
+evt-20786-00000001 | {"event_id":"evt-20786-00000001","type":"equity_order","subject":"acct-0259","decision":"APPROVE","reason_codes":[],"rules_version":"2026.11.1","event_time":"2026-11-29T06:57:36.341030627Z","decided_at":"2026-11-29T06:57:37.981701214Z","latency_ms":1640.67}
+evt-20786-00000305 | {"event_id":"evt-20786-00000305","type":"card_payment","subject":"card-00028","decision":"REVIEW","reason_codes":["AMOUNT_OVER_REVIEW_LIMIT"],"details":["AMOUNT_OVER_REVIEW_LIMIT: amount 340105 > 200000"],"rules_version":"2026.11.1","event_time":"2026-11-29T06:57:51.541030442Z","decided_at":"2026-11-29T06:57:51.563575417Z","latency_ms":22.544}
+evt-20786-00000628 | {"event_id":"evt-20786-00000628","type":"card_payment","subject":"card-00202","decision":"REVIEW","reason_codes":["HIGH_RISK_MCC"],"details":["HIGH_RISK_MCC: mcc 7995"],"rules_version":"2026.11.1","event_time":"2026-11-29T06:58:07.691031102Z","decided_at":"2026-11-29T06:58:07.713685528Z","latency_ms":22.654}
+evt-20786-00000992 | {"event_id":"evt-20786-00000992","type":"card_payment","subject":"card-00270","decision":"REVIEW","reason_codes":["VELOCITY_REVIEW"],"details":["VELOCITY_REVIEW: 6 txns in 1m0s"],"rules_version":"2026.11.1","event_time":"2026-11-29T06:58:25.891030217Z","decided_at":"2026-11-29T06:58:25.91303505Z","latency_ms":22.004}
+evt-20786-00001001 | {"event_id":"evt-20786-00001001","type":"equity_order","subject":"acct-0273","decision":"REVIEW","reason_codes":["PRICE_BAND_REVIEW"],"details":["PRICE_BAND_REVIEW: 598 bps from reference 4210"],"rules_version":"2026.11.1","event_time":"2026-11-29T06:58:26.341030696Z","decided_at":"2026-11-29T06:58:26.363348416Z","latency_ms":22.317}
+evt-20786-00003074 | {"event_id":"evt-20786-00003074","type":"card_payment","subject":"card-00418","decision":"REVIEW","reason_codes":["HIGH_RISK_MCC","VELOCITY_REVIEW"],"details":["HIGH_RISK_MCC: mcc 6051","VELOCITY_REVIEW: 6 txns in 1m0s"],"rules_version":"2026.11.1","event_time":"2026-11-29T07:00:09.991031735Z","decided_at":"2026-11-29T07:00:10.012975164Z","latency_ms":21.943}
+evt-20786-00005504 | {"event_id":"evt-20786-00005504","type":"card_payment","subject":"card-00200","decision":"REVIEW","reason_codes":["CROSS_BORDER_HIGH_VALUE"],"details":["CROSS_BORDER_HIGH_VALUE: US->GB"],"rules_version":"2026.11.1","event_time":"2026-11-29T07:02:11.5410309Z","decided_at":"2026-11-29T07:02:11.562307452Z","latency_ms":21.276}
+evt-20786-00003444 | {"event_id":"evt-20786-00003444","type":"card_payment","subject":"card-00025","decision":"REVIEW","reason_codes":["AMOUNT_OVER_REVIEW_LIMIT","VELOCITY_REVIEW"],"details":["AMOUNT_OVER_REVIEW_LIMIT: amount 387204 > 200000","VELOCITY_REVIEW: 6 txns in 1m0s"],"rules_version":"2026.11.1","event_time":"2026-11-29T07:00:28.491030328Z","decided_at":"2026-11-29T07:00:28.513173589Z","latency_ms":22.143}
+evt-20786-00000012 | {"event_id":"evt-20786-00000012","type":"card_payment","subject":"card-00058","decision":"DECLINE","reason_codes":["VELOCITY_DECLINE"],"details":["VELOCITY_DECLINE: 11 txns in 1m0s"],"rules_version":"2026.11.1","event_time":"2026-11-29T06:57:36.891030362Z","decided_at":"2026-11-29T06:57:37.981270283Z","latency_ms":1090.239}
+evt-20786-00000058 | {"event_id":"evt-20786-00000058","type":"card_payment","subject":"card-00056","decision":"DECLINE","reason_codes":["BLOCKLISTED_MERCHANT"],"details":["BLOCKLISTED_MERCHANT: merch-0666"],"rules_version":"2026.11.1","event_time":"2026-11-29T06:57:39.191030703Z","decided_at":"2026-11-29T06:57:39.214429179Z","latency_ms":23.398}
+evt-20786-00000079 | {"event_id":"evt-20786-00000079","type":"equity_order","subject":"acct-0128","decision":"DECLINE","reason_codes":["RESTRICTED_SYMBOL"],"details":["RESTRICTED_SYMBOL: OSCRP"],"rules_version":"2026.11.1","event_time":"2026-11-29T06:57:40.241030362Z","decided_at":"2026-11-29T06:57:40.315511599Z","latency_ms":74.481}
+evt-20786-00000303 | {"event_id":"evt-20786-00000303","type":"card_payment","subject":"card-00067","decision":"DECLINE","reason_codes":["AMOUNT_OVER_HARD_LIMIT"],"details":["AMOUNT_OVER_HARD_LIMIT: amount 2236187 > 1000000"],"rules_version":"2026.11.1","event_time":"2026-11-29T06:57:51.441030647Z","decided_at":"2026-11-29T06:57:51.463547234Z","latency_ms":22.516}
+evt-20786-00000468 | {"event_id":"evt-20786-00000468","type":"equity_order","subject":"acct-0177","decision":"DECLINE","reason_codes":["PRICE_BAND_FAT_FINGER"],"details":["PRICE_BAND_FAT_FINGER: 1500 bps from reference 9420"],"rules_version":"2026.11.1","event_time":"2026-11-29T06:57:59.691032639Z","decided_at":"2026-11-29T06:57:59.712926594Z","latency_ms":21.893}
+evt-20786-00000664 | {"event_id":"evt-20786-00000664","type":"equity_order","subject":"acct-0285","decision":"DECLINE","reason_codes":["NOTIONAL_OVER_REVIEW_LIMIT","QUANTITY_OVER_HARD_LIMIT"],"details":["NOTIONAL_OVER_REVIEW_LIMIT: notional 4176450000 > 100000000","QUANTITY_OVER_HARD_LIMIT: qty 150000 > 100000"],"rules_version":"2026.11.1","event_time":"2026-11-29T06:58:09.491030397Z","decided_at":"2026-11-29T06:58:09.513513198Z","latency_ms":22.482}
+evt-20786-00001048 | {"event_id":"evt-20786-00001048","type":"card_payment","subject":"card-00404","decision":"DECLINE","reason_codes":["BLOCKLISTED_CARD"],"details":["BLOCKLISTED_CARD: card-00404"],"rules_version":"2026.11.1","event_time":"2026-11-29T06:58:28.691030685Z","decided_at":"2026-11-29T06:58:28.712976405Z","latency_ms":21.945}
+
+# duplicates suppressed by the gate (Redis SET NX claims) vs re-sends by the producer, since start:
+PromQL> sum(decision_gate_events_total{outcome="duplicate"})
+   {} => 93
+
+PromQL> sum(feed_producer_duplicates_total)
+   {} => 95
+
+$ kubectl -n real-time-decisioning-platform exec kafka-0 -- env KAFKA_HEAP_OPTS=-Xmx128m /opt/kafka/bin/kafka-get-offsets.sh --bootstrap-server localhost:9092 --topic decisions.dlq
+decisions.dlq:0:0
+decisions.dlq:1:0
+decisions.dlq:2:0
+
+# (dlq offsets 0 in normal operation; see 06-fault-drill.txt for the DLQ during the drill)

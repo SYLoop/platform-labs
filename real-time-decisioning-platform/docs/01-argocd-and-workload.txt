@@ -1,0 +1,53 @@
+# Argo CD applications and workload (local k3s-in-docker, deployed from git)
+# captured 2026-11-29 01:03 CST (America/Resolute)
+
+$ git log --oneline -1
+51443e6 ci: bump real-time-decisioning-platform image to 31bbfa907ac0df60d64439d3e6e13b494f3fddb8 [skip ci]
+
+$ kubectl -n argocd get applications -o custom-columns=NAME:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status,REVISION:.status.sync.revision
+NAME                                  SYNC     HEALTH    REVISION
+grafana                               Synced   Healthy   14.6.1
+observability-root                    Synced   Healthy   51443e6b8ba336b40ccea7356ffe5cc9dfc80a9e
+prometheus                            Synced   Healthy   <none>
+real-time-decisioning-platform        Synced   Healthy   51443e6b8ba336b40ccea7356ffe5cc9dfc80a9e
+real-time-decisioning-platform-root   Synced   Healthy   51443e6b8ba336b40ccea7356ffe5cc9dfc80a9e
+
+$ kubectl -n real-time-decisioning-platform get statefulset,deploy,job,svc,pvc -o wide
+NAME                     READY   AGE     CONTAINERS   IMAGES
+statefulset.apps/kafka   1/1     6m46s   kafka        apache/kafka:4.4.0
+
+NAME                                     READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS       IMAGES                                                                                     SELECTOR
+deployment.apps/decision-gate            1/1     1            1           5m56s   decision-gate    ghcr.io/yansigit/real-time-decisioning-platform:31bbfa907ac0df60d64439d3e6e13b494f3fddb8   app.kubernetes.io/name=decision-gate
+deployment.apps/feed-producer            1/1     1            1           5m56s   feed-producer    ghcr.io/yansigit/real-time-decisioning-platform:31bbfa907ac0df60d64439d3e6e13b494f3fddb8   app.kubernetes.io/name=feed-producer
+deployment.apps/kafka-exporter           1/1     1            1           5m56s   kafka-exporter   danielqsj/kafka-exporter:v1.11.0                                                           app.kubernetes.io/name=kafka-exporter
+deployment.apps/shared-services-bridge   1/1     1            1           6m49s   socat            alpine/socat:1.8.1.3                                                                       app.kubernetes.io/name=shared-services-bridge
+
+NAME                     STATUS     COMPLETIONS   DURATION   AGE     CONTAINERS   IMAGES               SELECTOR
+job.batch/kafka-topics   Complete   1/1           26s        6m27s   topics       apache/kafka:4.4.0   batch.kubernetes.io/controller-uid=3682d997-3385-46f0-87ed-47d97b672223
+
+NAME                     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)             AGE     SELECTOR
+service/decision-gate    ClusterIP   10.43.6.225    <none>        8080/TCP            6m46s   app.kubernetes.io/name=decision-gate
+service/kafka            ClusterIP   10.43.2.75     <none>        9092/TCP            6m46s   app.kubernetes.io/name=kafka
+service/kafka-headless   ClusterIP   None           <none>        9092/TCP,9093/TCP   6m46s   app.kubernetes.io/name=kafka
+service/redis            ClusterIP   10.43.46.248   <none>        6379/TCP            6m49s   app.kubernetes.io/name=shared-services-bridge
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE     VOLUMEMODE
+persistentvolumeclaim/data-kafka-0   Bound    pvc-59332e69-f887-4905-83a2-177f63307b61   2Gi        RWO            local-path     <unset>                 6m46s   Filesystem
+
+$ kubectl -n real-time-decisioning-platform get pods -o custom-columns=POD:.metadata.name,STATUS:.status.phase,IMAGE:.spec.containers[0].image,CPU_REQ:.spec.containers[0].resources.requests.cpu,MEM_LIMIT:.spec.containers[0].resources.limits.memory
+POD                                       STATUS      IMAGE                                                                                      CPU_REQ   MEM_LIMIT
+decision-gate-568fddd696-9tgxp            Running     ghcr.io/yansigit/real-time-decisioning-platform:31bbfa907ac0df60d64439d3e6e13b494f3fddb8   50m       192Mi
+feed-producer-b88c86cb6-mhfv2             Running     ghcr.io/yansigit/real-time-decisioning-platform:31bbfa907ac0df60d64439d3e6e13b494f3fddb8   20m       128Mi
+kafka-0                                   Running     apache/kafka:4.4.0                                                                         200m      896Mi
+kafka-exporter-78fb75c4b4-jnc4q           Running     danielqsj/kafka-exporter:v1.11.0                                                           10m       96Mi
+kafka-topics-25mx4                        Succeeded   apache/kafka:4.4.0                                                                         50m       384Mi
+shared-services-bridge-7bf9b56cc9-fwbhh   Running     alpine/socat:1.8.1.3                                                                       10m       64Mi
+
+$ kubectl -n monitoring get pods
+NAME                                 READY   STATUS    RESTARTS   AGE
+grafana-7565f89b4d-7s49j             2/2     Running   0          8m14s
+prometheus-server-695bbfb55f-j2klv   2/2     Running   0          8m15s
+
+$ kubectl -n real-time-decisioning-platform logs deploy/decision-gate --tail=3
+{"time":"2026-11-29T06:57:36.288731496Z","level":"INFO","msg":"deciding","rules_version":"2026.11.1","fault_error_percent":0,"fault_delay_ms":0}
+

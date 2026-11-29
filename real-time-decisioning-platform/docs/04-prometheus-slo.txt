@@ -1,0 +1,52 @@
+# Prometheus (shared, monitoring/prometheus-server): throughput, latency, SLIs, burn rates, error budget — normal operation
+# captured 2026-11-29 01:04 CST (America/Resolute)
+
+# rule groups loaded from /etc/config/real-time-decisioning-platform.rules.yml
+  group decisioning-slo-alerts file /etc/config/real-time-decisioning-platform.rules.yml rules 6 health ['ok']
+  group decisioning-slo-recording file /etc/config/real-time-decisioning-platform.rules.yml rules 20 health ['ok']
+
+## throughput
+PromQL> sum by (type) (rate(feed_producer_events_total[5m]))
+   {"type": "card_payment"} => 14.431034482758623
+   {"type": "equity_order"} => 5.810344827586207
+
+PromQL> sum by (outcome) (rate(decision_gate_events_total[5m]))
+   {"outcome": "approve"} => 17.231034482758623
+   {"outcome": "decline"} => 1.420689655172414
+   {"outcome": "review"} => 1.341379310344828
+   {"outcome": "duplicate"} => 0.24827586206896554
+
+PromQL> sum by (result) (rate(decision_gate_transactions_total[5m]))
+   {"result": "committed"} => 19.98275862068966
+
+## latency (event creation -> verdict)
+PromQL> histogram_quantile(0.50, sum by (le) (rate(decision_gate_decision_latency_seconds_bucket[5m])))
+   {} => 0.017710180915218164
+
+PromQL> decisioning:decision_latency_seconds:p99_5m
+   {"__name__": "decisioning:decision_latency_seconds:p99_5m"} => 0.04351442307692306
+
+## SLIs, burn rates, error budget
+PromQL> 1 - decisioning:sli_error_ratio:rate5m
+   {} => 1
+
+PromQL> 1 - decisioning:sli_slow_ratio:rate5m
+   {} => 1
+
+PromQL> {__name__=~"decisioning:(availability|latency)_burn_rate:rate.*"}
+   {"__name__": "decisioning:availability_burn_rate:rate5m"} => 0
+   {"__name__": "decisioning:latency_burn_rate:rate5m"} => 0
+   {"__name__": "decisioning:availability_burn_rate:rate30m"} => 0
+   {"__name__": "decisioning:latency_burn_rate:rate30m"} => 0.3972030461188433
+   {"__name__": "decisioning:availability_burn_rate:rate1h"} => 0
+   {"__name__": "decisioning:latency_burn_rate:rate1h"} => 0.3972030461188433
+   {"__name__": "decisioning:availability_burn_rate:rate6h"} => 0
+   {"__name__": "decisioning:latency_burn_rate:rate6h"} => 0.3972030461188544
+
+PromQL> {__name__=~"decisioning:(availability|latency)_error_budget_remaining:ratio30d"}
+   {"__name__": "decisioning:availability_error_budget_remaining:ratio30d"} => 1
+   {"__name__": "decisioning:latency_error_budget_remaining:ratio30d"} => 0.6027969538811567
+
+PromQL> ALERTS{alertname=~"Decision.*"}
+  (empty)
+

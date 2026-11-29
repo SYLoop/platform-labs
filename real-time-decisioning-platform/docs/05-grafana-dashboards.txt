@@ -1,0 +1,76 @@
+# Grafana (shared, monitoring/grafana): provisioned datasource and dashboard, via the HTTP API
+# captured 2026-11-29 01:04 CST (America/Resolute); admin credentials read from Secret monitoring/grafana-admin (not shown)
+
+$ GET /api/health
+{
+  "database": "ok",
+  "version": "13.3.2",
+  "commit": "bd754986872f554d30a147ebd605a7fe15881a28"
+}
+
+$ GET /api/datasources (name, uid, type, url, readOnly)
+  Prometheus prometheus prometheus http://prometheus-server.monitoring.svc.cluster.local readOnly= True
+
+$ GET /api/search?query=Decisioning
+[
+    {
+        "id": 1234335385661440,
+        "uid": "eg5qmy8c2tnuoc",
+        "orgId": 1,
+        "title": "Real-Time Decisioning Platform",
+        "uri": "db/real-time-decisioning-platform",
+        "url": "/dashboards/f/eg5qmy8c2tnuoc/real-time-decisioning-platform",
+        "slug": "",
+        "type": "dash-folder",
+        "tags": [],
+        "isStarred": false,
+        "sortMeta": 0,
+        "isDeleted": false
+    },
+    {
+        "id": 1234335456923648,
+        "uid": "rtdp-slo",
+        "orgId": 1,
+        "title": "Real-Time Decisioning Platform \u2014 SLOs",
+        "uri": "db/real-time-decisioning-platform-e28094-slos",
+        "url": "/d/rtdp-slo/real-time-decisioning-platform-e28094-slos",
+        "slug": "",
+        "type": "dash-db",
+        "tags": [
+            "kafka",
+            "real-time-decisioning-platform",
+            "slo"
+        ],
+        "isStarred": false,
+        "folderId": 1234335385661440,
+        "folderUid": "eg5qmy8c2tnuoc",
+        "folderTitle": "Real-Time Decisioning Platform",
+        "folderUrl": "/dashboards/f/eg5qmy8c2tnuoc/real-time-decisioning-platform",
+        "sortMeta": 0,
+        "isDeleted": false
+    }
+]
+
+$ GET /api/dashboards/uid/rtdp-slo  (meta.provisioned + panels)
+  title: Real-Time Decisioning Platform — SLOs  uid: rtdp-slo  folder: Real-Time Decisioning Platform  provisioned: True  provisionedExternalId: Real-Time Decisioning Platform/decisioning-slo.json
+  panel  1 row         Service level objectives (30d window)    
+  panel  2 stat        Availability SLI (5m)                    1 - decisioning:sli_error_ratio:rate5m
+  panel  3 stat        Decision latency p99 (5m)                decisioning:decision_latency_seconds:p99_5m
+  panel  4 stat        Availability error budget remaining      decisioning:availability_error_budget_remaining:ratio30d
+  panel  5 stat        Latency error budget remaining           decisioning:latency_error_budget_remaining:ratio30d
+  panel  6 stat        SLO alerts firing                        count(ALERTS{alertname=~"Decision.*",alertstate="firing"}) or vector(0)
+  panel  7 stat        Injected fault (error %)                 max(decision_gate_fault_error_percent{namespace="real-time-decisioning-platform"})
+  panel  8 timeseries  Availability burn rate                   decisioning:availability_burn_rate:rate5m
+  panel  9 timeseries  Latency burn rate                        decisioning:latency_burn_rate:rate5m
+  panel 10 row         Throughput and decisions                 
+  panel 11 timeseries  Events per second by outcome             sum by (outcome) (rate(decision_gate_events_total{namespace="real-time-decisioning-platform"}[1m]))
+  panel 12 timeseries  Produced per second by type              sum by (type) (rate(feed_producer_events_total{namespace="real-time-decisioning-platform"}[1m]))
+  panel 13 timeseries  Decision latency quantiles               histogram_quantile(0.5, sum by (le) (rate(decision_gate_decision_latency_seconds_bucket{namespace="real-time-d
+  panel 14 timeseries  Top reason codes (rate)                  topk(8, sum by (code) (rate(decision_gate_reason_codes_total{namespace="real-time-decisioning-platform"}[5m]))
+  panel 15 row         Pipeline health                          
+  panel 16 timeseries  Consumer-group lag (decision-gate)       sum by (topic) (kafka_consumergroup_lag{namespace="real-time-decisioning-platform",consumergroup="decision-gat
+  panel 17 timeseries  Kafka transactions                       sum by (result) (rate(decision_gate_transactions_total{namespace="real-time-decisioning-platform"}[1m]))
+
+# one panel queried through Grafana's datasource proxy (what the dashboard renders):
+$ GET /api/datasources/proxy/uid/prometheus/api/v1/query?query=decisioning:decision_latency_seconds:p99_5m
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"decisioning:decision_latency_seconds:p99_5m"},"value":[1795935893.145,"0.044730468749999946"]}]}}

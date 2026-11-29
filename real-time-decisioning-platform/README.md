@@ -152,6 +152,16 @@ push, and Argo CD rolls the gate. Faulted events are chosen by a hash of
 - The error-budget panels use `increase(...[30d])`, but the lab
   Prometheus keeps 6h; budget remaining is over the retained data.
 
+## Verified
+
+On a throwaway local k3s, deployed only through Argo CD (raw output in
+`docs/`): ~20 events/s, every event decided exactly once (6000 of 6000
+verdicts with distinct event ids while the feed re-sent ~1%), steady
+state p50 18ms / p99 44ms from event creation to verdict, consumer lag
+0-1. A git-driven drill with 50% injected errors drove the availability
+burn rate to 30-80x and fired `DecisioningAvailabilityBudgetFastBurn`
+about 5 minutes after the commit.
+
 ## Run it
 
 Tests: `cd app && go test ./...`.
