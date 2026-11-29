@@ -20,6 +20,13 @@
 #   attributes: step cursor, status, updated_at. This table is the
 #   checkpoint store for the Spot interruption design.
 #
+# BOTH tables: on_demand_throughput { max_read_request_units =
+# var.dynamodb_max_read_request_units, max_write_request_units =
+# var.dynamodb_max_write_request_units }. On-demand's default
+# ceiling is 40,000 units/s per table — a runaway writer against
+# that is a four-figure month. The configured caps bound a table
+# to ~$0.20/h worst case (see variables).
+#
 # TODO: aws_sqs_queue.work — STANDARD queue (not FIFO: FIFO costs
 #   more and ordering is not required; idempotency keys already make
 #   duplicate/out-of-order delivery safe). visibility_timeout_seconds

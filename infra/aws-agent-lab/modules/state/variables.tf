@@ -14,3 +14,15 @@ variable "artifact_retention_days" {
   description = "S3 lifecycle expiry for drill artifacts. Baseline artifacts opt out per-prefix; drill output is disposable by design."
   default     = 30
 }
+
+variable "dynamodb_max_read_request_units" {
+  type        = number
+  description = "Per-table on-demand maximum read throughput (OnDemandThroughput.MaxReadRequestUnits) applied to both state tables. A rate ceiling for runaway readers: at 100 RRU/s a table's read burn is capped near $0.09/h. NOTE: AWS applies on-demand max throughput on a best-effort basis ('targets, not guaranteed ceilings') — it is a rate limiter in front of the budget ladder, not a guarantee."
+  default     = 100
+}
+
+variable "dynamodb_max_write_request_units" {
+  type        = number
+  description = "Per-table on-demand maximum write throughput (OnDemandThroughput.MaxWriteRequestUnits). Writes cost 5x reads per unit, so the write cap is the tighter one: at 25 WRU/s a table's write burn is capped near $0.11/h. Session/checkpoint traffic at lab scale (<= 5 tenants) is orders of magnitude below this."
+  default     = 25
+}

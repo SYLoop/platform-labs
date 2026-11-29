@@ -76,7 +76,10 @@ Rules that the modules encode (see the design doc for why):
 
 ## Always-on baseline vs drills
 
-Only the pieces in the design doc's ~$25/mo baseline (prototype DB,
-cache, business site, metrics) are meant to persist between drills,
-behind their own toggles in `variables.tf`. Everything in `compute`
-defaults to drill-scoped: applied on Saturday, destroyed on Sunday.
+Only the pieces in the design doc's slimmed ~$12/mo baseline
+(prototype DB storage, business site, state storage, capped logs)
+are meant to persist between drills, behind their own toggles in
+`variables.tf`. Everything in `compute` defaults to drill-scoped:
+applied on Saturday, destroyed on Sunday. The whole lab is bound
+by the $100/month hard cap (`monthly_budget_usd`, enforced by
+`modules/guardrails`) — see the design doc's hard-cap section.

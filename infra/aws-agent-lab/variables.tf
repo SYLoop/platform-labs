@@ -15,7 +15,7 @@ variable "environment" {
 
 variable "enable_baseline" {
   type        = bool
-  description = "Whether the always-on ~$25/mo baseline (prototype DB, cache, business site, metrics) is part of this stack. Baseline and drills are usually separate applies of the same root module."
+  description = "Whether the always-on ~$12/mo slimmed baseline (prototype DB storage, business site, state storage, capped logs) is part of this stack. Baseline and drills are usually separate applies of the same root module."
   default     = true
 }
 
@@ -35,6 +35,12 @@ variable "budget_alert_email" {
   type        = string
   description = "Email address for AWS Budgets alarms from modules/guardrails. Env: TF_VAR_budget_alert_email."
   default     = ""
+}
+
+variable "monthly_budget_usd" {
+  type        = number
+  description = "The lab's hard monthly cap in USD, enforced by modules/guardrails (budget ladder + kill switch + per-service ceilings). 100 is the design point: slimmed baseline ~$12 + elastic envelope ~$55 + drill envelope ~$33. See the design doc, 'Hard cap: US$100/month'. Env: TF_VAR_monthly_budget_usd."
+  default     = 100
 }
 
 variable "cpu_architecture" {

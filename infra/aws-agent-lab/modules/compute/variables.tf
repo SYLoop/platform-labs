@@ -39,6 +39,42 @@ variable "system_node_instance_type" {
   default     = "t4g.medium"
 }
 
+variable "karpenter_nodepool_cpu_limit" {
+  type        = number
+  description = "Hard ceiling on total vCPU the Karpenter worker NodePool may provision (NodePool spec.limits.cpu). This is a cost ceiling, not a sizing guess: 32 vCPU of Spot Graviton burns ~$0.65/h worst case, which is what bounds the damage during the ~12 h Budgets data lag. Raise it for a drill only by lowering something else in the drill envelope (~$33/mo of the $100 cap)."
+  default     = 32
+}
+
+variable "karpenter_nodepool_memory_limit_gib" {
+  type        = number
+  description = "Hard ceiling on total memory the Karpenter worker NodePool may provision (NodePool spec.limits.memory), paired with karpenter_nodepool_cpu_limit at the Graviton families' typical 1:4 ratio."
+  default     = 128
+}
+
+variable "batch_max_vcpus" {
+  type        = number
+  description = "aws_batch_compute_environment max_vcpus for the fan-out environment. Same envelope logic as the Karpenter cap: 32 vCPU of Graviton Spot ≈ $0.50/h worst case. min_vcpus stays 0 — scale to zero is the point."
+  default     = 32
+}
+
+variable "doorkeeper_reserved_concurrency" {
+  type        = number
+  description = "Reserved concurrency for the doorkeeper Lambda. Reserved concurrency is a floor AND a ceiling: at 20 concurrent x 512 MB (arm64) the function's worst-case duration burn is ~$0.48/h, and a recursive-invoke loop hits this wall instead of the account limit. Provisioned concurrency is banned lab-wide (guardrails boundary)."
+  default     = 20
+}
+
+variable "apigw_throttle_rate_limit" {
+  type        = number
+  description = "HTTP API stage throttling steady-state rate (requests/second) for the doorkeeper API. Caps request-driven spend at the ingress; the guardrails kill switch can drive this to ~0 when the cap trips."
+  default     = 50
+}
+
+variable "apigw_throttle_burst_limit" {
+  type        = number
+  description = "HTTP API stage throttling burst limit for the doorkeeper API."
+  default     = 100
+}
+
 variable "vpc_id" {
   type        = string
   description = "VPC id from modules/network."

@@ -174,8 +174,10 @@ Wiring, owned by `modules/ai`:
 ### Layer 5 — Cost guardrails (enforced in code, not by vigilance)
 
 - **Scale-to-zero everywhere.** The only always-on spend is the
-  ~$25/mo baseline in the cost model below, and every line of it is a
-  deliberate keep (prototype DB, cache, business site, metrics).
+  slimmed ~$12/mo baseline in the cost model below, and every line
+  of it is a deliberate keep (prototype DB storage, business site,
+  state storage, capped logs). Anything with an idle floor that
+  isn't on that list is drill-only by construction.
 - **No NAT gateways, ever.** A NAT gateway is ~$32/mo each plus
   per-GB processing, and it survives cluster teardowns if the VPC
   isn't deleted. Drill VPCs use public subnets + IGW, or VPC
@@ -196,9 +198,14 @@ Wiring, owned by `modules/ai`:
 - **Secrets default to SSM Parameter Store SecureString** (standard
   tier is free). Secrets Manager ($0.40/secret/mo) is used only where
   automatic rotation is genuinely required.
-- **AWS Budgets alarm** at $25 / $50 / $100 thresholds from day one,
-  plus mandatory cost-allocation tags (`project`, `env`, `drill`) so
-  Cost Explorer can attribute every drill.
+- **The $100 monthly cap is enforced, not observed.** AWS Budgets
+  (counting **gross** cost — `include_credit = false`, or the
+  credit balance hides everything) drives a ladder of alarms,
+  budget actions, and an SNS → Lambda kill switch, on top of
+  per-service ceilings and deny permission boundaries. Mandatory
+  cost-allocation tags (`project`, `env`, `drill`) let Cost
+  Explorer attribute every drill. Full design: the
+  [hard cap](#hard-cap-us100month) section below.
 - **Full teardown is a first-class operation.** Drill environments
   are built to be `tofu destroy`ed the same weekend they are built,
   followed by a Cost Explorer check 48 h later for orphaned EBS
@@ -233,7 +240,127 @@ the default, and the full-price variant needs a stated reason.*
 | Secrets | SSM Parameter Store SecureString (standard tier, free) by default; Secrets Manager only where rotation is required | Free tier vs $0.40/secret/mo | Secrets Manager line items multiplying per secret |
 | Logs / metrics | CloudWatch Logs retention 7–14 days default; Container Insights off or basic for drills | Retention caps; no per-node enhanced metrics | "Never expire" log defaults; enhanced Container Insights on drill clusters |
 | Static web | CloudFront + S3 | Per-request, no server | Any always-on web server for a landing page |
-| Cache | ElastiCache smallest Graviton node / serverless floor, baseline-only | Small fixed cost, deliberate keep | Larger cache tiers bought "just in case" |
+| Cache | ElastiCache smallest Graviton node, **drill-only** (session state lives in DynamoDB; no cache floor in the baseline) | Hourly pro-rating, $0 while deleted | A cache tier idling in the baseline "just in case" (~$8/mo floor) |
+
+## Hard cap: US$100/month
+
+The requirement is a **maximum**, not an estimate: no month of this
+lab may cost more than ~$100, including the pathological ones. This
+section is the enforcement design. Research and sources:
+`~/workspace/research_notes/aws-100usd-hardcap-20261129/report.md`.
+
+**First, the honest constraint: AWS sells no hard cap this lab can
+use.** AWS Budgets tracks and notifies; it does not stop spend, and
+its data lags usage by up to ~12 h (refreshes ≤ 3×/day). The one
+genuine hard cap — the **Project Spend Limit** in the new sign-up
+experience (Sept 2026), which pauses a project at a monthly
+pre-tax limit — is **removed permanently when advanced features
+are activated**, and advanced features are required for full IAM
+administration *and for AWS Activate credits themselves* (the
+$1,000 of this lab's funding). So the signup sequence is: earn the
+activity credits first, then activate advanced features and accept
+that from that moment the cap is this section's stack, not an AWS
+setting. Design target, stated plainly: **a month over ~$120
+requires multiple independent failures of the layers below.**
+
+### The enforcement stack (cheapest failure first)
+
+1. **Preventive ceilings bound the hourly burn rate.** Every
+   elastic service carries a config-set ceiling, because a cap on
+   *rate* is what turns billing lag from unbounded to arithmetic:
+   - Karpenter NodePool `spec.limits`: **32 vCPU / 128 GiB** total
+     (≈ $0.65/h worst case, Spot Graviton).
+   - AWS Batch compute environment `max_vcpus`: **32** (≈ $0.50/h).
+   - Doorkeeper Lambda reserved concurrency: **20** (reserving is
+     also a ceiling; 20 × 512 MB arm64 ≈ $0.48/h max duration
+     burn). Provisioned concurrency is banned — it is a floor.
+   - DynamoDB on-demand per-table max throughput: **100 read /
+     25 write units/s** (≈ $0.20/h per table sustained at cap;
+     AWS applies these best-effort — rate limiters, not
+     guarantees).
+   - API Gateway stage throttling (50 rps / 100 burst) caps
+     request-driven spend at the ingress.
+   - Fargate Spot tasks for the agent's own workers: bounded by
+     the SQS queue's consumers and the same envelope (~$0.40/h).
+   Summed worst case ≈ **$2.2/h** — one full Budgets lag window of
+   everything running away at once is ~$25, which is why the
+   ladder below trips at 50/80/100 instead of at 100 only.
+2. **Deny permission boundaries make the traps un-creatable.**
+   A single account has no SCPs, so every workload/operator role
+   carries a boundary that denies: non-Graviton instance types
+   (`ec2:InstanceType` not like `*g`), on-demand launches for
+   worker roles (`ec2:InstanceMarketType` ≠ `spot`), NAT gateway
+   creation outright, MSK Serverless and OpenSearch Serverless
+   creation (the $547/mo and ~$350/mo idle floors), and Lambda
+   provisioned concurrency. Prevention beats reaction: these
+   lines can never appear on the bill in the first place.
+3. **The budget ladder reacts.** One monthly budget at $100,
+   counting **gross** cost (`include_credit = false` — with
+   credits applied, a netted budget reads $0 all year and nothing
+   ever fires; this flag is the cap's single point of silent
+   failure and is pinned in code):
+   - **50% actual** — alarm (email + SNS). Human looks.
+   - **100% forecasted** — alarm. The month is trending over.
+   - **80% actual** — Budgets **action** (automatic): apply the
+     deny-launches policy to operator/workload roles. New
+     instances, clusters, and jobs stop; running work finishes
+     its hour. (Stopping without denying doesn't work — an
+     autoscaler relaunches what you stop.)
+   - **100% actual** — the **kill switch**: Budgets → SNS →
+     Lambda stops the drill fleet (tagged EC2 terminated, ECS
+     worker desired counts to 0, worker-Lambda reserved
+     concurrency to 0 — seconds-fast, and the only lever that
+     stops a recursive Lambda loop, which Budgets actions cannot
+     throttle), drives doorkeeper API throttling to ~0, and sets
+     a fail-closed SSM flag that blocks re-provisioning until the
+     user clears it by hand. The doorkeeper and baseline state
+     are never touched: they are ~$0 idle and are how the user
+     finds out.
+4. **Time-boxing makes teardown the default.** Every drill
+   resource carries a `ttl` tag (drill end + 2 h); an EventBridge
+   schedule at drill creation triggers the teardown path, and an
+   hourly sweeper Lambda terminates anything expired — including
+   any EKS cluster older than 72 h, which is by definition
+   forgotten ($73/mo control plane). A drill that nobody
+   remembers cannot bill for a month.
+5. **Shift-left:** Infracost runs on infra PRs (free tier) with a
+   committed usage file, pricing the *shape* errors (a NAT
+   gateway, an on-demand node group) before apply — the boundary
+   catches at apply what the review missed.
+
+### How the cap binds: the monthly envelopes
+
+| Envelope | Cap | Contents |
+|---|---|---|
+| Baseline (always-on) | **~$12** | The slimmed floor in the cost model below |
+| Elastic compute | **~$55** | Agent workers (Fargate Spot), doorkeeper Lambda/API, DynamoDB/SQS requests, warm pool **on a schedule** (EventBridge on/off windows cut a warm resource's hours ~65–70% vs 24/7 — the Instance Scheduler arithmetic, without the Instance Scheduler's own ~$5–9/mo running cost) |
+| Drills | **~$33** | EKS weekends at the capped pool size (~$12–15 each at 32 vCPU Spot instead of $15–40 uncapped), plus one data-drill block; heavy blocks (an MSK two-week run ≈ $45) consume a whole month's drill envelope and crowd out that month's other drills |
+| **Total** | **$100** | `monthly_budget_usd` in the root module; the ladder above is percentages of it |
+
+### Residual risk — the holes, named
+
+- **Billing lag** is irreducible: the ladder fires on data up to
+  ~12 h old. The ceilings (layer 1) are what make that safe —
+  the bound is *cap + one lag window of a deliberately small
+  fleet* (~$25), not cap + a day of arbitrary spend.
+- **Data egress** ($0.09/GB) has no per-service ceiling anywhere
+  in AWS. A runaway sync is bounded only by the capped fleet's
+  instance-hours and per-instance bandwidth; mitigation is a
+  CloudWatch alarm on egress growth feeding the kill-switch
+  topic. This is the least capp-able line in the design and is
+  accepted knowingly.
+- **Log ingestion** ($0.50/GB) is bounded by retention only for
+  *storage*, not ingestion. A looping container is an ingestion
+  attack on oneself; an `IncomingBytes` alarm triggers a Lambda
+  that cuts the offending log group to 1-day retention and stops
+  the producing task.
+- **Soft ceilings:** DynamoDB max throughput is best-effort by
+  AWS's own description; Karpenter limits are eventually
+  consistent. Both are rate limiters standing in front of the
+  budget ladder, which is the guarantee-shaped layer.
+- **Credits masking:** if `include_credit` is ever flipped, every
+  control above silently stops working while credits last. The
+  Terraform pins it false, with a comment saying why.
 
 ## Interruption and checkpoint design
 
@@ -262,21 +389,28 @@ checkpointing (true for compiles and eval sweeps).
 
 Source: `~/workspace/research_notes/aws-credit-burn-plan-20261129/report.md`
 (on-demand list prices, us-east-1 / ca-central-1 ballpark, checked
-2026-11-29). Revised 2026-11-29 after the no-Bedrock decision:
-planned burn is now ~US$960 of the ~US$1,200, leaving ~$240 of
-headroom for extra drills and overruns. Because LLM spend is
-off-AWS (flat subscriptions), heavy agent use no longer draws the
-balance down — at this burn rate the credits plausibly outlast the
-12-month plan instead of expiring mid-flight.
+2026-11-29). Revised 2026-11-29 after the no-Bedrock decision and
+the $100 hard-cap slimming: planned burn is now ~US$805 of the
+~US$1,200 (baseline ~$145/yr + scheduled blocks ~$660), leaving
+~$395 of headroom for extra drills and overruns. Because LLM spend
+is off-AWS (flat subscriptions), heavy agent use no longer draws
+the balance down — at this burn rate the credits plausibly outlast
+the 12-month plan instead of expiring mid-flight.
 
-**Always-on baseline (~US$25/mo, ~$300/yr)** — the keep-alive stack:
+**Always-on baseline (~US$12/mo, ~$145/yr)** — the keep-alive
+stack, slimmed for the $100 cap (it was ~$25/mo in the first draft;
+at $100/mo a $25–40 floor eats a third of the cap before any
+compute exists, so everything with an idle floor that isn't
+load-bearing moved to drill-only):
 
 | Item | $/mo |
 |---|---|
-| Aurora Serverless v2 (min 0 ACU, auto-pause; prototype DB; Graviton-backed ACUs) | 8 |
-| ElastiCache (t4g.micro / serverless floor; session cache) | 8 |
-| CloudFront + S3 + SES (business site; no always-on web server) | 5 |
-| Managed Prometheus workspace + CloudWatch | 4 |
+| Aurora Serverless v2 (min 0 ACU, verified auto-paused; residual is storage + backup only; prototype DB) | 3 |
+| CloudFront + S3 + SES (business site; no always-on web server) | 4 |
+| CloudWatch logs/metrics (retention capped at 7/14 days) | 3 |
+| DynamoDB + S3 storage (session state, artifacts, remote state) | 2 |
+| ElastiCache — **removed from baseline** (session state already lives in DynamoDB; cache is drill-only) | 0 |
+| Managed Prometheus / Grafana — **drill-only** (the always-on metrics home is P2's self-hosted stack on ServaRICA) | 0 |
 
 **Scheduled blocks (~$660 over 12 months):**
 
@@ -293,9 +427,18 @@ There is deliberately **no LLM line** in this table: model spend is
 off-AWS on flat subscriptions (Layer 4), $0 against credits. The
 earlier draft carried a ~$240/yr Bedrock allocation; removing it is
 what drops the scheduled blocks from ~$900 to ~$660 and turns the
-credit balance from a countdown into headroom. For planning, a
-heavy-use month in the lab (baseline + active Spot workers + drill
-weekends) runs roughly **$55–105 of AWS cost with a $0 token line**.
+credit balance from a countdown into headroom.
+
+**Monthly view (the cap's view).** The annual blocks above are
+scheduled *inside* the hard cap's monthly envelopes (baseline ~$12
++ elastic ~$55 + drills ~$33 = $100 — see the hard-cap section).
+A typical heavy-use month (baseline + active Spot workers + two
+drill weekends) runs **~$50–85**; the pre-cap draft's $80–150
+expected range and $300–350 worst case are exactly what the
+enforcement stack exists to make impossible. Months carrying a
+heavy block (an MSK run, a SageMaker weekend) spend their whole
+drill envelope on it and run no other drills that month — the cap
+rations breadth, which is the correct trade for a hard maximum.
 
 **Traps the modules must make impossible** (each has burned real
 money for someone): OpenSearch Serverless Classic collections bill a
@@ -344,7 +487,7 @@ Implemented as a skeleton in `infra/aws-agent-lab/`:
 | `state` | DynamoDB session table, S3 artifact bucket, SQS work queue + DLQ |
 | `compute` | EKS cluster + Karpenter (Spot Graviton), on-demand system node group, AWS Batch compute environment (Spot), doorkeeper Lambda + API Gateway |
 | `ai` | External AI provider wiring: SSM SecureString key references, env/secret injection config, provider routing variables. No IAM, no Bedrock (intentionally absent — see Layer 4) |
-| `guardrails` | AWS Budgets alarms, mandatory tag policy/defaults, log-retention defaults |
+| `guardrails` | The $100 hard-cap stack: Budgets ladder (gross cost), budget actions, SNS → Lambda kill switch, deny permission boundaries, TTL sweeper, egress/log-ingestion alarms; mandatory tag defaults, log-retention defaults |
 
 Remote state is S3 + DynamoDB lock, bootstrapped once by
 `infra/aws-agent-lab/scripts/bootstrap-state.sh` (the bucket/table

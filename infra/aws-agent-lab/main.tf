@@ -74,4 +74,10 @@ module "guardrails" {
 
   environment        = var.environment
   budget_alert_email = var.budget_alert_email
+  # The cap is a root-level decision; guardrails turns it into the
+  # budget ladder, the kill switch, and the deny boundaries. The
+  # per-service ceilings that make the cap arithmetically real live
+  # in modules/compute and modules/state (their own variables, sized
+  # to the same envelopes — see the design doc's hard-cap section).
+  monthly_budget_usd = var.monthly_budget_usd
 }
