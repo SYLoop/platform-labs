@@ -10,5 +10,6 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=${VERSION}"
 FROM gcr.io/distroless/static-debian13:nonroot
 COPY --from=build /out/poc-b /poc-b
 EXPOSE 8080
-USER nonroot:nonroot
+# Numeric UID so the kubelet can enforce runAsNonRoot.
+USER 65532:65532
 ENTRYPOINT ["/poc-b"]
