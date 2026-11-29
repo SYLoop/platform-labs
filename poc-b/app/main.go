@@ -29,7 +29,7 @@ import (
 // release is the human-readable application release; bump it with any
 // behavior change. version is the build identifier (the commit SHA in
 // CI), set with -ldflags "-X main.version=...".
-const release = "1.2.0"
+const release = "1.2.1"
 
 var version = "dev"
 
@@ -107,6 +107,10 @@ func connectFlagd(host string, port uint16) {
 			flagd.WithHost(host),
 			flagd.WithPort(port),
 			flagd.WithDeadline(5000),
+			// No client-side cache: a flag change rolls the flagd pod
+			// (hashed ConfigMap), and a cached value survived that
+			// reconnect. One local gRPC call per evaluation is cheap.
+			flagd.WithoutCache(),
 		)
 		if err == nil {
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
