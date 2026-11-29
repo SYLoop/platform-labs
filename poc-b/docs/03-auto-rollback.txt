@@ -1,0 +1,351 @@
+===== 2026-11-29T05:37:50Z $ kubectl argo rollouts get rollout poc-b -n poc-b
+Name:            poc-b
+Namespace:       poc-b
+Status:          ✔ Healthy
+Strategy:        Canary
+  Step:          5/5
+  SetWeight:     100
+  ActualWeight:  100
+Images:          ghcr.io/yansigit/poc-b:0e97f57d1a5f01f63ad406957e3460c5992ccaaa (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       5
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS        AGE    INFO
+⟳ poc-b                            Rollout      ✔ Healthy     14m    
+├──# revision:3                                                      
+│  ├──⧉ poc-b-665894bf96           ReplicaSet   ✔ Healthy     5m39s  stable
+│  │  ├──□ poc-b-665894bf96-z8z4f  Pod          ✔ Running     5m39s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-225zg  Pod          ✔ Running     4m8s   ready:1/1
+│  │  ├──□ poc-b-665894bf96-djktm  Pod          ✔ Running     4m8s   ready:1/1
+│  │  ├──□ poc-b-665894bf96-47g4q  Pod          ✔ Running     3m7s   ready:1/1
+│  │  └──□ poc-b-665894bf96-4q7tv  Pod          ✔ Running     3m7s   ready:1/1
+│  └──α poc-b-665894bf96-3         AnalysisRun  ✔ Successful  5m38s  ✔ 7
+├──# revision:2                                                      
+│  ├──⧉ poc-b-59bdcd694d           ReplicaSet   • ScaledDown  11m    
+│  └──α poc-b-59bdcd694d-2         AnalysisRun  ✔ Successful  11m    ✔ 7
+└──# revision:1                                                      
+   └──⧉ poc-b-749f48764b           ReplicaSet   • ScaledDown  14m    
+
+===== 2026-11-29T05:38:05Z $ kubectl argo rollouts get rollout poc-b -n poc-b
+Name:            poc-b
+Namespace:       poc-b
+Status:          ॥ Paused
+Message:         CanaryPauseStep
+Strategy:        Canary
+  Step:          1/5
+  SetWeight:     20
+  ActualWeight:  20
+Images:          ghcr.io/yansigit/poc-b:0e97f57d1a5f01f63ad406957e3460c5992ccaaa (stable)
+                 ghcr.io/yansigit/poc-b:492227cf863cbd33fbb8acdb06d45133c76d3ab5 (canary)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       1
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS        AGE    INFO
+⟳ poc-b                            Rollout      ॥ Paused      14m    
+├──# revision:4                                                      
+│  ├──⧉ poc-b-5b9845856c           ReplicaSet   ✔ Healthy     12s    canary
+│  │  └──□ poc-b-5b9845856c-7t248  Pod          ✔ Running     12s    ready:1/1
+│  └──α poc-b-5b9845856c-4         AnalysisRun  ◌ Running     10s    
+├──# revision:3                                                      
+│  ├──⧉ poc-b-665894bf96           ReplicaSet   ✔ Healthy     5m54s  stable
+│  │  ├──□ poc-b-665894bf96-z8z4f  Pod          ✔ Running     5m54s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-225zg  Pod          ✔ Running     4m23s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-47g4q  Pod          ✔ Running     3m22s  ready:1/1
+│  │  └──□ poc-b-665894bf96-4q7tv  Pod          ✔ Running     3m22s  ready:1/1
+│  └──α poc-b-665894bf96-3         AnalysisRun  ✔ Successful  5m53s  ✔ 7
+├──# revision:2                                                      
+│  ├──⧉ poc-b-59bdcd694d           ReplicaSet   • ScaledDown  11m    
+│  └──α poc-b-59bdcd694d-2         AnalysisRun  ✔ Successful  11m    ✔ 7
+└──# revision:1                                                      
+   └──⧉ poc-b-749f48764b           ReplicaSet   • ScaledDown  14m    
+
+===== 2026-11-29T05:38:20Z $ kubectl argo rollouts get rollout poc-b -n poc-b
+Name:            poc-b
+Namespace:       poc-b
+Status:          ॥ Paused
+Message:         CanaryPauseStep
+Strategy:        Canary
+  Step:          1/5
+  SetWeight:     20
+  ActualWeight:  20
+Images:          ghcr.io/yansigit/poc-b:0e97f57d1a5f01f63ad406957e3460c5992ccaaa (stable)
+                 ghcr.io/yansigit/poc-b:492227cf863cbd33fbb8acdb06d45133c76d3ab5 (canary)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       1
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS        AGE    INFO
+⟳ poc-b                            Rollout      ॥ Paused      15m    
+├──# revision:4                                                      
+│  ├──⧉ poc-b-5b9845856c           ReplicaSet   ✔ Healthy     27s    canary
+│  │  └──□ poc-b-5b9845856c-7t248  Pod          ✔ Running     27s    ready:1/1
+│  └──α poc-b-5b9845856c-4         AnalysisRun  ◌ Running     25s    
+├──# revision:3                                                      
+│  ├──⧉ poc-b-665894bf96           ReplicaSet   ✔ Healthy     6m9s   stable
+│  │  ├──□ poc-b-665894bf96-z8z4f  Pod          ✔ Running     6m9s   ready:1/1
+│  │  ├──□ poc-b-665894bf96-225zg  Pod          ✔ Running     4m38s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-47g4q  Pod          ✔ Running     3m37s  ready:1/1
+│  │  └──□ poc-b-665894bf96-4q7tv  Pod          ✔ Running     3m37s  ready:1/1
+│  └──α poc-b-665894bf96-3         AnalysisRun  ✔ Successful  6m8s   ✔ 7
+├──# revision:2                                                      
+│  ├──⧉ poc-b-59bdcd694d           ReplicaSet   • ScaledDown  12m    
+│  └──α poc-b-59bdcd694d-2         AnalysisRun  ✔ Successful  12m    ✔ 7
+└──# revision:1                                                      
+   └──⧉ poc-b-749f48764b           ReplicaSet   • ScaledDown  15m    
+
+===== 2026-11-29T05:38:35Z $ kubectl argo rollouts get rollout poc-b -n poc-b
+Name:            poc-b
+Namespace:       poc-b
+Status:          ॥ Paused
+Message:         CanaryPauseStep
+Strategy:        Canary
+  Step:          1/5
+  SetWeight:     20
+  ActualWeight:  20
+Images:          ghcr.io/yansigit/poc-b:0e97f57d1a5f01f63ad406957e3460c5992ccaaa (stable)
+                 ghcr.io/yansigit/poc-b:492227cf863cbd33fbb8acdb06d45133c76d3ab5 (canary)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       1
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS        AGE    INFO
+⟳ poc-b                            Rollout      ॥ Paused      15m    
+├──# revision:4                                                      
+│  ├──⧉ poc-b-5b9845856c           ReplicaSet   ✔ Healthy     43s    canary
+│  │  └──□ poc-b-5b9845856c-7t248  Pod          ✔ Running     43s    ready:1/1
+│  └──α poc-b-5b9845856c-4         AnalysisRun  ◌ Running     41s    ✖ 1
+├──# revision:3                                                      
+│  ├──⧉ poc-b-665894bf96           ReplicaSet   ✔ Healthy     6m25s  stable
+│  │  ├──□ poc-b-665894bf96-z8z4f  Pod          ✔ Running     6m25s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-225zg  Pod          ✔ Running     4m54s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-47g4q  Pod          ✔ Running     3m53s  ready:1/1
+│  │  └──□ poc-b-665894bf96-4q7tv  Pod          ✔ Running     3m53s  ready:1/1
+│  └──α poc-b-665894bf96-3         AnalysisRun  ✔ Successful  6m24s  ✔ 7
+├──# revision:2                                                      
+│  ├──⧉ poc-b-59bdcd694d           ReplicaSet   • ScaledDown  12m    
+│  └──α poc-b-59bdcd694d-2         AnalysisRun  ✔ Successful  12m    ✔ 7
+└──# revision:1                                                      
+   └──⧉ poc-b-749f48764b           ReplicaSet   • ScaledDown  15m    
+
+===== 2026-11-29T05:38:51Z $ kubectl argo rollouts get rollout poc-b -n poc-b
+Name:            poc-b
+Namespace:       poc-b
+Status:          ✖ Degraded
+Message:         RolloutAborted: Rollout aborted update to revision 4: Background analysis phase error/failed: Metric "success-rate" assessed Failed due to failed (2) > failureLimit (1)
+Strategy:        Canary
+  Step:          0/5
+  SetWeight:     0
+  ActualWeight:  0
+Images:          ghcr.io/yansigit/poc-b:0e97f57d1a5f01f63ad406957e3460c5992ccaaa (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       0
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS        AGE    INFO
+⟳ poc-b                            Rollout      ✖ Degraded    15m    
+├──# revision:4                                                      
+│  ├──⧉ poc-b-5b9845856c           ReplicaSet   • ScaledDown  58s    canary
+│  └──α poc-b-5b9845856c-4         AnalysisRun  ✖ Failed      56s    ✖ 2
+├──# revision:3                                                      
+│  ├──⧉ poc-b-665894bf96           ReplicaSet   ✔ Healthy     6m40s  stable
+│  │  ├──□ poc-b-665894bf96-z8z4f  Pod          ✔ Running     6m40s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-225zg  Pod          ✔ Running     5m9s   ready:1/1
+│  │  ├──□ poc-b-665894bf96-47g4q  Pod          ✔ Running     4m8s   ready:1/1
+│  │  ├──□ poc-b-665894bf96-4q7tv  Pod          ✔ Running     4m8s   ready:1/1
+│  │  └──□ poc-b-665894bf96-v5fqh  Pod          ✔ Running     6s     ready:1/1
+│  └──α poc-b-665894bf96-3         AnalysisRun  ✔ Successful  6m39s  ✔ 7
+├──# revision:2                                                      
+│  ├──⧉ poc-b-59bdcd694d           ReplicaSet   • ScaledDown  12m    
+│  └──α poc-b-59bdcd694d-2         AnalysisRun  ✔ Successful  12m    ✔ 7
+└──# revision:1                                                      
+   └──⧉ poc-b-749f48764b           ReplicaSet   • ScaledDown  15m    
+
+===== 2026-11-29T05:39:06Z $ kubectl argo rollouts get rollout poc-b -n poc-b
+Name:            poc-b
+Namespace:       poc-b
+Status:          ✖ Degraded
+Message:         RolloutAborted: Rollout aborted update to revision 4: Background analysis phase error/failed: Metric "success-rate" assessed Failed due to failed (2) > failureLimit (1)
+Strategy:        Canary
+  Step:          0/5
+  SetWeight:     0
+  ActualWeight:  0
+Images:          ghcr.io/yansigit/poc-b:0e97f57d1a5f01f63ad406957e3460c5992ccaaa (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       0
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS        AGE    INFO
+⟳ poc-b                            Rollout      ✖ Degraded    15m    
+├──# revision:4                                                      
+│  ├──⧉ poc-b-5b9845856c           ReplicaSet   • ScaledDown  73s    canary
+│  └──α poc-b-5b9845856c-4         AnalysisRun  ✖ Failed      71s    ✖ 2
+├──# revision:3                                                      
+│  ├──⧉ poc-b-665894bf96           ReplicaSet   ✔ Healthy     6m55s  stable
+│  │  ├──□ poc-b-665894bf96-z8z4f  Pod          ✔ Running     6m55s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-225zg  Pod          ✔ Running     5m24s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-47g4q  Pod          ✔ Running     4m23s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-4q7tv  Pod          ✔ Running     4m23s  ready:1/1
+│  │  └──□ poc-b-665894bf96-v5fqh  Pod          ✔ Running     21s    ready:1/1
+│  └──α poc-b-665894bf96-3         AnalysisRun  ✔ Successful  6m54s  ✔ 7
+├──# revision:2                                                      
+│  ├──⧉ poc-b-59bdcd694d           ReplicaSet   • ScaledDown  12m    
+│  └──α poc-b-59bdcd694d-2         AnalysisRun  ✔ Successful  12m    ✔ 7
+└──# revision:1                                                      
+   └──⧉ poc-b-749f48764b           ReplicaSet   • ScaledDown  15m    
+
+===== 2026-11-29T05:39:21Z $ kubectl argo rollouts get rollout poc-b -n poc-b
+Name:            poc-b
+Namespace:       poc-b
+Status:          ✖ Degraded
+Message:         RolloutAborted: Rollout aborted update to revision 4: Background analysis phase error/failed: Metric "success-rate" assessed Failed due to failed (2) > failureLimit (1)
+Strategy:        Canary
+  Step:          0/5
+  SetWeight:     0
+  ActualWeight:  0
+Images:          ghcr.io/yansigit/poc-b:0e97f57d1a5f01f63ad406957e3460c5992ccaaa (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       0
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS        AGE    INFO
+⟳ poc-b                            Rollout      ✖ Degraded    16m    
+├──# revision:4                                                      
+│  ├──⧉ poc-b-5b9845856c           ReplicaSet   • ScaledDown  88s    canary
+│  └──α poc-b-5b9845856c-4         AnalysisRun  ✖ Failed      86s    ✖ 2
+├──# revision:3                                                      
+│  ├──⧉ poc-b-665894bf96           ReplicaSet   ✔ Healthy     7m10s  stable
+│  │  ├──□ poc-b-665894bf96-z8z4f  Pod          ✔ Running     7m10s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-225zg  Pod          ✔ Running     5m39s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-47g4q  Pod          ✔ Running     4m38s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-4q7tv  Pod          ✔ Running     4m38s  ready:1/1
+│  │  └──□ poc-b-665894bf96-v5fqh  Pod          ✔ Running     36s    ready:1/1
+│  └──α poc-b-665894bf96-3         AnalysisRun  ✔ Successful  7m9s   ✔ 7
+├──# revision:2                                                      
+│  ├──⧉ poc-b-59bdcd694d           ReplicaSet   • ScaledDown  13m    
+│  └──α poc-b-59bdcd694d-2         AnalysisRun  ✔ Successful  13m    ✔ 7
+└──# revision:1                                                      
+   └──⧉ poc-b-749f48764b           ReplicaSet   • ScaledDown  16m    
+
+===== 2026-11-29T05:39:36Z $ kubectl argo rollouts get rollout poc-b -n poc-b
+Name:            poc-b
+Namespace:       poc-b
+Status:          ✖ Degraded
+Message:         RolloutAborted: Rollout aborted update to revision 4: Background analysis phase error/failed: Metric "success-rate" assessed Failed due to failed (2) > failureLimit (1)
+Strategy:        Canary
+  Step:          0/5
+  SetWeight:     0
+  ActualWeight:  0
+Images:          ghcr.io/yansigit/poc-b:0e97f57d1a5f01f63ad406957e3460c5992ccaaa (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       0
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS        AGE    INFO
+⟳ poc-b                            Rollout      ✖ Degraded    16m    
+├──# revision:4                                                      
+│  ├──⧉ poc-b-5b9845856c           ReplicaSet   • ScaledDown  103s   canary
+│  └──α poc-b-5b9845856c-4         AnalysisRun  ✖ Failed      101s   ✖ 2
+├──# revision:3                                                      
+│  ├──⧉ poc-b-665894bf96           ReplicaSet   ✔ Healthy     7m25s  stable
+│  │  ├──□ poc-b-665894bf96-z8z4f  Pod          ✔ Running     7m25s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-225zg  Pod          ✔ Running     5m54s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-47g4q  Pod          ✔ Running     4m53s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-4q7tv  Pod          ✔ Running     4m53s  ready:1/1
+│  │  └──□ poc-b-665894bf96-v5fqh  Pod          ✔ Running     51s    ready:1/1
+│  └──α poc-b-665894bf96-3         AnalysisRun  ✔ Successful  7m24s  ✔ 7
+├──# revision:2                                                      
+│  ├──⧉ poc-b-59bdcd694d           ReplicaSet   • ScaledDown  13m    
+│  └──α poc-b-59bdcd694d-2         AnalysisRun  ✔ Successful  13m    ✔ 7
+└──# revision:1                                                      
+   └──⧉ poc-b-749f48764b           ReplicaSet   • ScaledDown  16m    
+
+===== 2026-11-29T05:39:51Z $ kubectl argo rollouts get rollout poc-b -n poc-b
+Name:            poc-b
+Namespace:       poc-b
+Status:          ✖ Degraded
+Message:         RolloutAborted: Rollout aborted update to revision 4: Background analysis phase error/failed: Metric "success-rate" assessed Failed due to failed (2) > failureLimit (1)
+Strategy:        Canary
+  Step:          0/5
+  SetWeight:     0
+  ActualWeight:  0
+Images:          ghcr.io/yansigit/poc-b:0e97f57d1a5f01f63ad406957e3460c5992ccaaa (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       0
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS        AGE    INFO
+⟳ poc-b                            Rollout      ✖ Degraded    16m    
+├──# revision:4                                                      
+│  ├──⧉ poc-b-5b9845856c           ReplicaSet   • ScaledDown  118s   canary
+│  └──α poc-b-5b9845856c-4         AnalysisRun  ✖ Failed      116s   ✖ 2
+├──# revision:3                                                      
+│  ├──⧉ poc-b-665894bf96           ReplicaSet   ✔ Healthy     7m40s  stable
+│  │  ├──□ poc-b-665894bf96-z8z4f  Pod          ✔ Running     7m40s  ready:1/1
+│  │  ├──□ poc-b-665894bf96-225zg  Pod          ✔ Running     6m9s   ready:1/1
+│  │  ├──□ poc-b-665894bf96-47g4q  Pod          ✔ Running     5m8s   ready:1/1
+│  │  ├──□ poc-b-665894bf96-4q7tv  Pod          ✔ Running     5m8s   ready:1/1
+│  │  └──□ poc-b-665894bf96-v5fqh  Pod          ✔ Running     66s    ready:1/1
+│  └──α poc-b-665894bf96-3         AnalysisRun  ✔ Successful  7m39s  ✔ 7
+├──# revision:2                                                      
+│  ├──⧉ poc-b-59bdcd694d           ReplicaSet   • ScaledDown  13m    
+│  └──α poc-b-59bdcd694d-2         AnalysisRun  ✔ Successful  13m    ✔ 7
+└──# revision:1                                                      
+   └──⧉ poc-b-749f48764b           ReplicaSet   • ScaledDown  16m    
+
+===== 2026-11-29T05:40:01Z $ kubectl -n poc-b get analysisrun poc-b-5b9845856c-4 -o jsonpath=<measurements>
+phase=Failed message=Metric "success-rate" assessed Failed due to failed (2) > failureLimit (1)
+2026-11-29T05:38:25Z Failed value=[]
+2026-11-29T05:38:45Z Failed value=[]
+
+$ kubectl -n poc-b get events --field-selector involvedObject.kind=Rollout --sort-by=.lastTimestamp | tail
+13m         Normal    AnalysisRunRunning       rollout/poc-b   Background Analysis Run 'poc-b-59bdcd694d-2' Status New: 'Running' Previous: ''
+12m         Normal    ScalingReplicaSet        rollout/poc-b   Scaled down ReplicaSet poc-b-749f48764b (revision 1) from 4 to 3
+12m         Normal    ScalingReplicaSet        rollout/poc-b   Scaled up ReplicaSet poc-b-59bdcd694d (revision 2) from 1 to 3
+12m         Normal    RolloutStepCompleted     rollout/poc-b   Rollout step 3/5 completed (setWeight: 50)
+12m         Normal    RolloutPaused            rollout/poc-b   Rollout is paused (CanaryPauseStep)
+11m         Normal    RolloutResumed           rollout/poc-b   Rollout is resumed
+11m         Normal    RolloutStepCompleted     rollout/poc-b   Rollout step 4/5 completed (pause: 60s)
+11m         Normal    ScalingReplicaSet        rollout/poc-b   Scaled down ReplicaSet poc-b-749f48764b (revision 1) from 3 to 1
+6m19s       Normal    RolloutStepCompleted     rollout/poc-b   Rollout step 2/5 completed (pause: 90s)
+76s         Warning   AnalysisRunFailed        rollout/poc-b   Background Analysis Run 'poc-b-5b9845856c-4' Status New: 'Failed' Previous: 'Running'
+76s         Warning   RolloutAborted           rollout/poc-b   Rollout aborted update to revision 4: Background analysis phase error/failed: Metric "success-rate" assessed Failed due to failed (2) > failureLimit (1)
+76s         Normal    SwitchService            rollout/poc-b   Switched selector for service 'poc-b-canary' from '5b9845856c' to '665894bf96'
+
+$ 10 x wget -qO- http://poc-b/behavior | sort | uniq -c   (after the abort)
+     10 {"message":"NEW behavior (flag new-behavior=on)","new-behavior":true,"release":"1.2.1","version":"0e97f57d1a5f01f63ad406957e3460c5992ccaaa"}
+
+$ kubectl -n argocd get application poc-b
+NAME    SYNC STATUS   HEALTH STATUS
+poc-b   Synced        Degraded
+===== 2026-11-29T05:40:18Z Prometheus: sum by (rollouts_pod_template_hash, code) (increase(http_requests_total{namespace="poc-b",handler="behavior"}[5m]))
+{'code': '200', 'rollouts_pod_template_hash': '665894bf96'} 2760.6841208333335
+{'code': '500', 'rollouts_pod_template_hash': '5b9845856c'} 77.5

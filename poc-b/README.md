@@ -42,7 +42,8 @@ Helm charts.
 Flags are evaluated through the OpenFeature Go SDK with the flagd
 provider (gRPC to the `flagd` Service). If flagd is unreachable the
 service keeps serving with code defaults and reconnects in the
-background.
+background. The provider's client-side cache is off: verification
+showed a cached value surviving a flagd restart (see `docs/02a-*`).
 
 ## Delivery and rollback
 
@@ -66,6 +67,12 @@ background.
   do not trigger CI or a canary: kustomize's hashed ConfigMap name rolls
   only flagd, and the service picks up the new value over the provider
   stream.
+
+## Verification
+
+Canary advance, flag flip and automatic rollback were verified on a
+throwaway local k3s; the raw `kubectl` / `kubectl argo rollouts` output
+is in [`docs/`](docs/README.md).
 
 ## Run it locally
 

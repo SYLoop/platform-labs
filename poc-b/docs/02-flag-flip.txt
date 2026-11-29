@@ -1,0 +1,28 @@
+===== 2026-11-29T05:36:24Z BEFORE: flags.json new-behavior defaultVariant=off (synced revision below)
+ec3f5cbb8ca49e06d4d4ba921fe4acb4f664b280 Synced Healthy
+$ kubectl -n poc-b get configmap | grep flagd; kubectl -n poc-b get pods -l app=flagd; kubectl -n poc-b get rs -l app=poc-b
+flagd-flags-gff4ctgdbk   1      4m14s
+NAME                     READY   STATUS    RESTARTS   AGE
+flagd-6cc7fddb47-7r5c9   1/1     Running   0          4m13s
+NAME               DESIRED   CURRENT   READY   AGE
+poc-b-59bdcd694d   0         0         0       10m
+poc-b-665894bf96   5         5         5       4m13s
+poc-b-749f48764b   0         0         0       13m
+$ 10 x wget -qO- http://poc-b/behavior | sort | uniq -c
+     10 {"message":"classic behavior (v1.2)","new-behavior":false,"release":"1.2.1","version":"0e97f57d1a5f01f63ad406957e3460c5992ccaaa"}
+===== 2026-11-29T05:37:19Z AFTER: flip commit synced by Argo CD
+ab4d1d7eb7dba1c95268caf702b9738f821f91c3 Synced Healthy
+$ kubectl -n poc-b get configmap | grep flagd; kubectl -n poc-b get pods -l app=flagd; kubectl -n poc-b get rs -l app=poc-b
+flagd-flags-2hfk4c9hff   1      43s
+NAME                     READY   STATUS    RESTARTS   AGE
+flagd-6c4db58576-rzhhf   1/1     Running   0          43s
+NAME               DESIRED   CURRENT   READY   AGE
+poc-b-59bdcd694d   0         0         0       11m
+poc-b-665894bf96   5         5         5       5m8s
+poc-b-749f48764b   0         0         0       14m
+$ kubectl argo rollouts get rollout poc-b -n poc-b | sed -n 3,5p
+Status:          ✔ Healthy
+Strategy:        Canary
+  Step:          5/5
+$ 10 x wget -qO- http://poc-b/behavior | sort | uniq -c
+     10 {"message":"NEW behavior (flag new-behavior=on)","new-behavior":true,"release":"1.2.1","version":"0e97f57d1a5f01f63ad406957e3460c5992ccaaa"}
