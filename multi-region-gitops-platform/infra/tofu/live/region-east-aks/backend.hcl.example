@@ -1,0 +1,6 @@
+# Copy to backend.hcl (gitignored) and run: tofu init -backend-config=backend.hcl
+resource_group_name  = "rg-platform-labs-tfstate"
+storage_account_name = "stplatformlabstfstate" # globally unique
+container_name       = "tfstate"
+key                  = "multi-region-gitops-platform/region-east-aks.tfstate"
+use_azuread_auth     = true

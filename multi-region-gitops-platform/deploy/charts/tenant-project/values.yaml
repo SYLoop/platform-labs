@@ -1,0 +1,6 @@
+tenant: ""
+displayName: ""
+groups:
+  admins: ""
+  viewers: ""
+repoURL: https://github.com/yansigit/platform-labs.git

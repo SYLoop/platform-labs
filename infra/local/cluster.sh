@@ -11,6 +11,13 @@
 #   ./cluster.sh import <image>      load a locally built image into the cluster
 #   ./cluster.sh down                delete the cluster container (and its volumes)
 #
+# Environment: NAME, API_PORT and KUBECONFIG_OUT select the cluster, so
+# several can run side by side (infra/local/multi-region.sh starts a
+# management cluster plus two region clusters). For a cluster that only
+# runs workloads managed by another cluster's Argo CD, set
+# INSTALL_ARGOCD=0 (no Argo CD, no self-registration). PUBLISH adds
+# host port mappings, e.g. PUBLISH="127.0.0.1:18081:30081".
+#
 # Only Argo CD itself, the cluster registration and the root
 # Applications are applied here; Argo CD installs everything else from
 # the repository. Versions match infra/ansible/group_vars/all.yml.
@@ -31,6 +38,8 @@ K3S_IMAGE=${K3S_IMAGE:-rancher/k3s:v1.37.2-k3s1}
 ARGOCD_VERSION=${ARGOCD_VERSION:-v3.6.3}
 API_PORT=${API_PORT:-6443}
 KUBECONFIG_OUT=${KUBECONFIG_OUT:-$HOME/.kube/platform-labs.yaml}
+INSTALL_ARGOCD=${INSTALL_ARGOCD:-1}
+PUBLISH=${PUBLISH:-}
 HERE=$(cd "$(dirname "$0")" && pwd)
 ARGOCD_DIR="$HERE/../argocd"
 
@@ -50,9 +59,11 @@ apply_root() {
 
 case "${1:-}" in
   up)
-    docker run -d --privileged --name "$NAME" \
+    publish_args=()
+    for p in $PUBLISH; do publish_args+=(-p "$p"); done
+    docker run -d --privileged --name "$NAME" --hostname "$NAME" \
       --tmpfs /run --tmpfs /var/run \
-      -p "127.0.0.1:${API_PORT}:6443" \
+      -p "127.0.0.1:${API_PORT}:6443" "${publish_args[@]}" \
       "$K3S_IMAGE" server --disable=traefik --flannel-backend=host-gw \
       --kube-proxy-arg=proxy-mode=nftables \
       --tls-san 127.0.0.1 --write-kubeconfig-mode 644
@@ -64,6 +75,10 @@ case "${1:-}" in
     # The in-container check can pass before the published API port
     # serves reliably; wait for readiness through the host port too.
     until kubectl get --raw=/readyz >/dev/null 2>&1; do sleep 2; done
+    if [ "$INSTALL_ARGOCD" != 1 ]; then
+      echo "KUBECONFIG=$KUBECONFIG_OUT"
+      exit 0
+    fi
     kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
     kubectl apply -n argocd --server-side --force-conflicts \
       -f "https://raw.githubusercontent.com/argoproj/argo-cd/${ARGOCD_VERSION}/manifests/install.yaml"

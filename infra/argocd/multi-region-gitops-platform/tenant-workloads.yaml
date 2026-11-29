@@ -1,0 +1,56 @@
+# Tenant workloads on every fleet region, under the tenant's own
+# AppProject (namespace-scoped, guard rails not editable).
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: mrgp-tenant-workloads
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - matrix:
+        generators:
+          - clusters:
+              selector:
+                matchLabels:
+                  platform-labs.dev/fleet: multi-region
+          - git:
+              repoURL: https://github.com/yansigit/platform-labs.git
+              revision: main
+              files:
+                - path: multi-region-gitops-platform/deploy/tenants/*/tenant.yaml
+  template:
+    metadata:
+      name: 'tenant-{{ .tenant }}-web-{{ .name }}'
+      labels:
+        app.kubernetes.io/part-of: multi-region-gitops-platform
+        platform-labs.dev/tenant: '{{ .tenant }}'
+        platform-labs.dev/region: '{{ index .metadata.labels "platform-labs.dev/region" }}'
+    spec:
+      project: 'tenant-{{ .tenant }}'
+      source:
+        repoURL: https://github.com/yansigit/platform-labs.git
+        targetRevision: main
+        path: multi-region-gitops-platform/deploy/charts/tenant-web
+        helm:
+          valueFiles:
+            - '../../tenants/{{ .tenant }}/tenant.yaml'
+          parameters:
+            - name: region
+              value: '{{ index .metadata.labels "platform-labs.dev/region" }}'
+      destination:
+        server: '{{ .server }}'
+        namespace: 'tenant-{{ .tenant }}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=false
+        retry:
+          limit: 10
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m

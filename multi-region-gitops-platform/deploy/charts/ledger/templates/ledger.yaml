@@ -1,0 +1,143 @@
+# Stateful tenant service, active-passive (primary region from
+# deploy/failover/primary.yaml). A writer appends one record every
+# writeIntervalSeconds to a file on a PersistentVolume:
+#   <seq> <unix-ms> <iso-time> <region-that-wrote-it>
+# and a static web server exposes the file. After a regional failover the
+# restored file shows exactly which records survived (RPO) and the region
+# that continues the sequence. Velero backs up the volume (file-system
+# backup) on the Schedule in charts/backup-schedule.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ledger-data
+  namespace: {{ include "tenant.ns" . }}
+  labels:
+    {{- include "tenant.labels" . | nindent 4 }}
+    app.kubernetes.io/name: ledger
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 256Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledger
+  namespace: {{ include "tenant.ns" . }}
+  labels:
+    {{- include "tenant.labels" . | nindent 4 }}
+    app.kubernetes.io/name: ledger
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ledger
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/part-of: multi-region-gitops-platform
+        platform-labs.dev/tenant: {{ .Values.tenant }}
+        app.kubernetes.io/name: ledger
+        platform-labs.dev/expose: "true"
+      annotations:
+        backup.velero.io/backup-volumes: data
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: writer
+          image: {{ .Values.image }}
+          env:
+            - name: REGION
+              value: {{ .Values.region | quote }}
+            - name: INTERVAL
+              value: {{ .Values.writeIntervalSeconds | quote }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              f=/data/ledger.log
+              seq=$(tail -n1 "$f" 2>/dev/null | cut -d' ' -f1); seq=${seq:-0}
+              echo "resuming after seq=$seq in $REGION"
+              while true; do
+                seq=$((seq+1))
+                ms=$(($(date +%s)*1000))
+                echo "$seq $ms $(date -u +%Y-%m-%dT%H:%M:%SZ) $REGION" >> "$f"
+                cp "$f" /data/.ledger.tmp && mv /data/.ledger.tmp /data/ledger.txt
+                sleep "$INTERVAL"
+              done
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 5m
+              memory: 8Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
+        - name: web
+          image: {{ .Values.image }}
+          command: ["httpd", "-f", "-p", "8080", "-h", "/data"]
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /ledger.txt
+              port: http
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /data
+              readOnly: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 5m
+              memory: 8Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: ledger-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ledger
+  namespace: {{ include "tenant.ns" . }}
+  labels:
+    {{- include "tenant.labels" . | nindent 4 }}
+    app.kubernetes.io/name: ledger
+spec:
+  type: NodePort
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/name: ledger
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      nodePort: {{ .Values.ledger.nodePort }}

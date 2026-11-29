@@ -1,0 +1,8 @@
+region: ""
+# Protected stateful workloads: namespace + label selector.
+namespace: tenant-alpha
+selector:
+  app.kubernetes.io/name: ledger
+# Backup cadence = the RPO bound for the regional failover path.
+schedule: "@every 1m"
+ttl: 24h0m0s

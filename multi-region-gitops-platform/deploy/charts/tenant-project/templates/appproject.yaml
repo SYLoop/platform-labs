@@ -1,0 +1,56 @@
+# One Argo CD AppProject per tenant: the tenant's Applications may deploy
+# only from this repo, only into namespace tenant-<name> (on any fleet
+# region), only namespaced workload kinds, and never cluster-scoped
+# objects or the guard rails the platform owns (quota, limits, network
+# policy, RBAC). Argo CD roles map the tenant's SSO groups.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: tenant-{{ required "tenant is required" .Values.tenant }}
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: multi-region-gitops-platform
+    platform-labs.dev/tenant: {{ .Values.tenant }}
+spec:
+  description: {{ .Values.displayName | quote }}
+  sourceRepos:
+    - {{ .Values.repoURL }}
+  destinations:
+    - server: "*"
+      namespace: tenant-{{ .Values.tenant }}
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: PersistentVolumeClaim
+    - group: ""
+      kind: ServiceAccount
+    - group: apps
+      kind: Deployment
+    - group: apps
+      kind: StatefulSet
+    - group: policy
+      kind: PodDisruptionBudget
+    - group: autoscaling
+      kind: HorizontalPodAutoscaler
+  orphanedResources:
+    warn: true
+  roles:
+    - name: admin
+      description: Tenant admins (sync, rollback, read)
+      groups:
+        - {{ .Values.groups.admins }}
+      policies:
+        - p, proj:tenant-{{ .Values.tenant }}:admin, applications, get, tenant-{{ .Values.tenant }}/*, allow
+        - p, proj:tenant-{{ .Values.tenant }}:admin, applications, sync, tenant-{{ .Values.tenant }}/*, allow
+        - p, proj:tenant-{{ .Values.tenant }}:admin, applications, action/*, tenant-{{ .Values.tenant }}/*, allow
+        - p, proj:tenant-{{ .Values.tenant }}:admin, logs, get, tenant-{{ .Values.tenant }}/*, allow
+    - name: viewer
+      description: Tenant viewers (read only)
+      groups:
+        - {{ .Values.groups.viewers }}
+      policies:
+        - p, proj:tenant-{{ .Values.tenant }}:viewer, applications, get, tenant-{{ .Values.tenant }}/*, allow

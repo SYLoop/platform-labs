@@ -1,0 +1,35 @@
+# Platform-owned scope: tenant AppProjects (in argocd on the management
+# cluster), tenant namespace foundations and the Velero add-on on every
+# fleet region. Tenants never get this project; their Applications run
+# under tenant-<name> (deploy/charts/tenant-project).
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: multi-region-platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Multi-Region GitOps Platform — fleet and tenant foundations (platform team)
+  sourceRepos:
+    - https://github.com/yansigit/platform-labs.git
+    - https://vmware-tanzu.github.io/helm-charts
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+    - server: "*"
+      namespace: "tenant-*"
+    - server: "*"
+      namespace: velero
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"

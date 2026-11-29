@@ -1,0 +1,80 @@
+# Active-passive stateful services: rendered only on the cluster whose
+# platform-labs.dev/region label equals primaryRegion in
+# multi-region-gitops-platform/deploy/failover/primary.yaml. Two
+# Applications per primary: the tenant ledger (tenant AppProject) and its
+# Velero backup Schedule (platform AppProject).
+#
+# The resources finalizer matters for DR: when primaryRegion moves, the
+# old region's Applications are deleted, and their resources are removed
+# from that cluster as soon as it is reachable again — a recovered region
+# cannot resume as a second writer.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: mrgp-stateful-primary
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    # matrix(matrix(primary-region file, clusters in that region), components)
+    - matrix:
+        generators:
+          - matrix:
+              generators:
+                - git:
+                    repoURL: https://github.com/yansigit/platform-labs.git
+                    revision: main
+                    files:
+                      - path: multi-region-gitops-platform/deploy/failover/primary.yaml
+                - clusters:
+                    selector:
+                      matchLabels:
+                        platform-labs.dev/fleet: multi-region
+                        platform-labs.dev/region: '{{ .primaryRegion }}'
+          - list:
+              elements:
+                - component: ledger
+                  project: tenant-alpha
+                  chart: ledger
+                  namespace: tenant-alpha
+                  valueFile: ../../tenants/alpha/tenant.yaml
+                - component: backup-schedule
+                  project: multi-region-platform
+                  chart: backup-schedule
+                  namespace: velero
+                  valueFile: values.yaml
+  template:
+    metadata:
+      name: '{{ .component }}-{{ .name }}'
+      labels:
+        app.kubernetes.io/part-of: multi-region-gitops-platform
+        platform-labs.dev/region: '{{ .primaryRegion }}'
+        platform-labs.dev/role: stateful-primary
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: '{{ .project }}'
+      source:
+        repoURL: https://github.com/yansigit/platform-labs.git
+        targetRevision: main
+        path: 'multi-region-gitops-platform/deploy/charts/{{ .chart }}'
+        helm:
+          valueFiles:
+            - '{{ .valueFile }}'
+          parameters:
+            - name: region
+              value: '{{ .primaryRegion }}'
+      destination:
+        server: '{{ .server }}'
+        namespace: '{{ .namespace }}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        retry:
+          limit: 10
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m

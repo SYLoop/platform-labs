@@ -1,0 +1,48 @@
+# Hard ceiling for the tenant on this region...
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: tenant-quota
+  namespace: {{ include "tenant.ns" . }}
+  labels:
+    {{- include "tenant.labels" . | nindent 4 }}
+spec:
+  hard:
+    requests.cpu: {{ .Values.quota.requestsCpu | quote }}
+    requests.memory: {{ .Values.quota.requestsMemory | quote }}
+    limits.cpu: {{ .Values.quota.limitsCpu | quote }}
+    limits.memory: {{ .Values.quota.limitsMemory | quote }}
+    pods: {{ .Values.quota.pods | quote }}
+    services: {{ .Values.quota.services | quote }}
+    services.nodeports: {{ .Values.quota.nodePorts | quote }}
+    services.loadbalancers: "0"
+    persistentvolumeclaims: {{ .Values.quota.pvcs | quote }}
+    requests.storage: {{ .Values.quota.storage | quote }}
+---
+# ...and per-container defaults/bounds, so a pod without resources still
+# lands inside the quota and no single container can take all of it.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: tenant-limits
+  namespace: {{ include "tenant.ns" . }}
+  labels:
+    {{- include "tenant.labels" . | nindent 4 }}
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 25m
+        memory: 32Mi
+      default:
+        cpu: 200m
+        memory: 128Mi
+      min:
+        cpu: 5m
+        memory: 8Mi
+      max:
+        cpu: "1"
+        memory: 512Mi
+    - type: PersistentVolumeClaim
+      max:
+        storage: 2Gi

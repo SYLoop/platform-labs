@@ -1,0 +1,28 @@
+# Example: region-west on EKS (multi-region-gitops-platform/infra/tofu/live/region-west-eks).
+# Replace <...> from `tofu output`. Argo CD assumes the IAM role (IRSA or
+# EKS Pod Identity on its ServiceAccounts); the role is granted an EKS
+# access entry with AmazonEKSClusterAdminPolicy. No secret material here.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cluster-region-west
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: cluster
+    platform-labs.dev/fleet: multi-region
+    platform-labs.dev/region: region-west
+type: Opaque
+stringData:
+  name: region-west
+  server: <cluster_endpoint>
+  config: |
+    {
+      "awsAuthConfig": {
+        "clusterName": "mrgp-region-west",
+        "roleARN": "arn:aws:iam::<account-id>:role/argocd-fleet-manager"
+      },
+      "tlsClientConfig": {
+        "insecure": false,
+        "caData": "<cluster_certificate_authority_data>"
+      }
+    }

@@ -1,0 +1,7 @@
+tenant: ""
+region: ""
+ledger:
+  nodePort: 30083
+image: busybox:1.37.0
+# Seconds between ledger appends (the RPO measurement resolution).
+writeIntervalSeconds: 2

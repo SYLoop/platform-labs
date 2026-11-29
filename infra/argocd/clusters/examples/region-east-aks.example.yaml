@@ -1,0 +1,38 @@
+# Example: region-east on AKS (multi-region-gitops-platform/infra/tofu/live/region-east-aks).
+# Replace <...> from `tofu output`. Argo CD's application controller and
+# server use Entra workload identity (federated credential on their
+# ServiceAccounts); kubelogin exchanges it for an AKS token. No secret
+# material in this file.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cluster-region-east
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: cluster
+    platform-labs.dev/fleet: multi-region
+    platform-labs.dev/region: region-east
+type: Opaque
+stringData:
+  name: region-east
+  server: https://<api_server_fqdn>:443
+  config: |
+    {
+      "execProviderConfig": {
+        "command": "argocd-k8s-auth",
+        "args": ["azure"],
+        "env": {
+          "AAD_ENVIRONMENT_NAME": "AzurePublicCloud",
+          "AZURE_CLIENT_ID": "<argocd-workload-identity-client-id>",
+          "AZURE_TENANT_ID": "<entra-tenant-id>",
+          "AZURE_FEDERATED_TOKEN_FILE": "/var/run/secrets/azure/tokens/azure-identity-token",
+          "AZURE_AUTHORITY_HOST": "https://login.microsoftonline.com/",
+          "AAD_LOGIN_METHOD": "workloadidentity"
+        },
+        "apiVersion": "client.authentication.k8s.io/v1beta1"
+      },
+      "tlsClientConfig": {
+        "insecure": false,
+        "caData": "<base64 cluster CA>"
+      }
+    }

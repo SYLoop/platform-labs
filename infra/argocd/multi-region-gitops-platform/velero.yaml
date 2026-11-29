@@ -1,0 +1,87 @@
+# Velero on every fleet region, all pointing at ONE fleet-wide backup
+# location, so any region can restore what another backed up. The S3
+# endpoint comes from the cluster registration's annotation
+# platform-labs.dev/backup-s3-url (locally: the shared-services MinIO on
+# the Docker bridge). In the cloud the same Application uses the native
+# plugin and a geo-redundant bucket instead (see the project README).
+# Credentials: Secret velero/velero-credentials, created at registration,
+# never in git.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: mrgp-velero
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - clusters:
+        selector:
+          matchLabels:
+            platform-labs.dev/fleet: multi-region
+  template:
+    metadata:
+      name: 'velero-{{ .name }}'
+      labels:
+        app.kubernetes.io/part-of: multi-region-gitops-platform
+        platform-labs.dev/region: '{{ index .metadata.labels "platform-labs.dev/region" }}'
+    spec:
+      project: multi-region-platform
+      source:
+        repoURL: https://vmware-tanzu.github.io/helm-charts
+        chart: velero
+        targetRevision: 12.2.5
+        helm:
+          valuesObject:
+            upgradeCRDs: false
+            cleanUpCRDs: false
+            snapshotsEnabled: false
+            deployNodeAgent: true
+            initContainers:
+              - name: velero-plugin-for-aws
+                image: velero/velero-plugin-for-aws:v1.14.4
+                imagePullPolicy: IfNotPresent
+                volumeMounts:
+                  - mountPath: /target
+                    name: plugins
+            credentials:
+              useSecret: true
+              existingSecret: velero-credentials
+            configuration:
+              uploaderType: kopia
+              defaultVolumesToFsBackup: false
+              backupSyncPeriod: 30s
+              backupStorageLocation:
+                - name: default
+                  provider: aws
+                  bucket: velero-fleet
+                  default: true
+                  config:
+                    region: minio
+                    s3ForcePathStyle: "true"
+                    s3Url: '{{ index .metadata.annotations "platform-labs.dev/backup-s3-url" }}'
+            resources:
+              requests:
+                cpu: 50m
+                memory: 96Mi
+              limits:
+                cpu: 500m
+                memory: 384Mi
+            nodeAgent:
+              resources:
+                requests:
+                  cpu: 20m
+                  memory: 64Mi
+                limits:
+                  cpu: 500m
+                  memory: 384Mi
+      destination:
+        server: '{{ .server }}'
+        namespace: velero
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true

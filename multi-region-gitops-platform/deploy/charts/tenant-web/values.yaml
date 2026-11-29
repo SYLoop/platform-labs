@@ -1,0 +1,6 @@
+tenant: ""
+region: ""
+web:
+  replicas: 2
+  nodePort: 30081
+image: traefik/whoami:v1.11.0

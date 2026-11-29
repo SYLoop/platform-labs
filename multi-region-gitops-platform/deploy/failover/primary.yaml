@@ -1,0 +1,7 @@
+# Active region for stateful services (active-passive). Stateless tenant
+# web apps run active-active in every region. Changing this value is the
+# GitOps half of a failover (docs/dr-runbook.md): the ledger Application
+# and its backup Schedule move to the named region, and the old region's
+# copy is deleted by Argo CD as soon as that cluster is reachable again,
+# so a recovered region cannot come back as a second writer.
+primaryRegion: region-east

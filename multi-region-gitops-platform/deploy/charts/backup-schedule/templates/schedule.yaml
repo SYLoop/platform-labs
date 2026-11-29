@@ -1,0 +1,31 @@
+# Velero Schedule for the stateful tenant workloads, deployed only to the
+# current primary region (stateful-primary ApplicationSet). Backups go to
+# the fleet-wide backup location (shared MinIO bucket locally; a
+# geo-redundant bucket in the cloud), so every region sees them and the
+# standby can restore. File-system backup (kopia) because the local-path
+# volumes have no CSI snapshots.
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: tenant-stateful
+  namespace: velero
+  labels:
+    app.kubernetes.io/part-of: multi-region-gitops-platform
+    platform-labs.dev/region: {{ required "region is required" .Values.region }}
+spec:
+  schedule: {{ .Values.schedule | quote }}
+  useOwnerReferencesInBackup: false
+  template:
+    includedNamespaces:
+      - {{ .Values.namespace }}
+    labelSelector:
+      matchLabels:
+        {{- toYaml .Values.selector | nindent 8 }}
+    includeClusterResources: false
+    defaultVolumesToFsBackup: true
+    snapshotVolumes: false
+    storageLocation: default
+    ttl: {{ .Values.ttl }}
+    metadata:
+      labels:
+        platform-labs.dev/source-region: {{ .Values.region }}

@@ -1,0 +1,7 @@
+# Accepted findings for `trivy config` (reviewed 2026-11-29).
+
+# AWS-0104: unrestricted egress on the EKS node security group (upstream
+# terraform-aws-modules/eks default). Nodes pull images from public
+# registries and reach AWS APIs; egress is constrained per pod by tenant
+# NetworkPolicies (VPC CNI enforcement enabled) instead.
+AWS-0104

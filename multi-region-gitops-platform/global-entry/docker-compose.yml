@@ -1,0 +1,22 @@
+# Global entry (HAProxy) for the local multi-region drill. Host network:
+# it reaches the region clusters' loopback-published NodePorts and binds
+# only on 127.0.0.1 itself.
+name: multi-region-global-entry
+
+services:
+  haproxy:
+    image: haproxy:3.2-alpine
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    user: "99:99"
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    healthcheck:
+      test: ["CMD", "haproxy", "-c", "-f", "/usr/local/etc/haproxy/haproxy.cfg"]
+      interval: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 64M

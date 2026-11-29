@@ -1,0 +1,19 @@
+# Tenant onboarding record (see tenants/alpha/tenant.yaml).
+tenant: beta
+displayName: Tenant Beta (analytics team)
+groups:
+  admins: tenant-beta-admins
+  viewers: tenant-beta-viewers
+quota:
+  requestsCpu: 500m
+  requestsMemory: 512Mi
+  limitsCpu: "1"
+  limitsMemory: 1Gi
+  pods: "8"
+  services: "2"
+  nodePorts: "1"
+  pvcs: "0"
+  storage: 0Gi
+web:
+  replicas: 2
+  nodePort: 30082

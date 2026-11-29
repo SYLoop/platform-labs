@@ -1,0 +1,25 @@
+# Tenant onboarding record. Adding a directory like this one is the whole
+# onboarding: Argo CD ApplicationSets render the tenant's AppProject,
+# namespace foundation (quota, limits, network isolation, RBAC) and
+# workloads on every fleet region (clusters x tenants).
+tenant: alpha
+displayName: Tenant Alpha (payments team)
+groups:
+  admins: tenant-alpha-admins
+  viewers: tenant-alpha-viewers
+quota:
+  requestsCpu: "1"
+  requestsMemory: 1Gi
+  limitsCpu: "2"
+  limitsMemory: 2Gi
+  pods: "12"
+  services: "4"
+  nodePorts: "2"
+  pvcs: "2"
+  storage: 4Gi
+web:
+  replicas: 2
+  nodePort: 30081
+# Stateful service (active-passive, primary region in deploy/failover/primary.yaml)
+ledger:
+  nodePort: 30083

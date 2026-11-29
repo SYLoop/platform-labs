@@ -1,0 +1,5 @@
+apiVersion: v2
+name: backup-schedule
+description: Multi-Region GitOps Platform — backup-schedule
+type: application
+version: 1.0.0

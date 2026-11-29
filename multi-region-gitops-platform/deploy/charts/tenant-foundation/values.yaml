@@ -1,0 +1,11 @@
+# Supplied by deploy/tenants/<tenant>/tenant.yaml and the ApplicationSet.
+tenant: ""
+region: ""
+groups:
+  admins: ""
+  viewers: ""
+quota: {}
+# Pod CIDR of the region cluster: excluded from the "external ingress"
+# rule so other tenants' pods cannot use it as a side door.
+clusterPodCidr: 10.42.0.0/16
+clusterServiceCidr: 10.43.0.0/16

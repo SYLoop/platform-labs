@@ -1,0 +1,3 @@
+region                       = "us-west-2"
+cluster_admin_principal_arns = ["arn:aws:iam::123456789012:role/platform-admins"]
+endpoint_public_access_cidrs = ["203.0.113.0/24"]

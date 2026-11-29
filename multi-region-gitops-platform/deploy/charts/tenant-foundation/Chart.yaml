@@ -1,0 +1,5 @@
+apiVersion: v2
+name: tenant-foundation
+description: Multi-Region GitOps Platform — tenant-foundation
+type: application
+version: 1.0.0

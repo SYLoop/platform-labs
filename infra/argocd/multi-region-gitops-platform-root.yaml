@@ -1,0 +1,25 @@
+# App-of-apps for the Multi-Region GitOps Platform, applied once to the
+# management cluster's Argo CD. Region clusters are registered separately
+# (Argo CD cluster Secrets labelled platform-labs.dev/fleet=multi-region
+# and platform-labs.dev/region=<region>; credentials never in git, see
+# clusters/examples/ and infra/local/multi-region.sh). Everything below —
+# the platform AppProject and the ApplicationSets over clusters x tenants —
+# is reconciled from infra/argocd/multi-region-gitops-platform/.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: multi-region-gitops-platform-root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/yansigit/platform-labs.git
+    targetRevision: main
+    path: infra/argocd/multi-region-gitops-platform
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
