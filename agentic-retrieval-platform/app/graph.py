@@ -30,6 +30,7 @@ class RagState(TypedDict, total=False):
     eval_score: float
     eval_notes: str
     attempts: int
+    retrieval_backend: str
 
 
 # ---------------------------------------------------------------- generate
@@ -76,9 +77,15 @@ def retrieve_node(state: RagState) -> RagState:
     try:
         with db.connect() as conn:
             docs = retrieval.hybrid_search(conn, question, limit=5, embedder=_embedder)
+        backend = "postgres"
     except Exception:
         docs = retrieval.hybrid_search_local(question, _local_docs, limit=5, embedder=_embedder)
-    return {"documents": docs, "attempts": state.get("attempts", 0) + 1}
+        backend = "local-fallback"
+    return {
+        "documents": docs,
+        "attempts": state.get("attempts", 0) + 1,
+        "retrieval_backend": backend,
+    }
 
 
 def generate_node(state: RagState) -> RagState:
@@ -132,4 +139,7 @@ def run_rag(question: str) -> dict[str, Any]:
         "eval_score": final.get("eval_score"),
         "eval_notes": final.get("eval_notes", ""),
         "attempts": final.get("attempts", 0),
+        # "postgres" = hybrid search ran in the shared pgvector DB;
+        # "local-fallback" = DB unreachable, in-process scoring used.
+        "retrieval_backend": final.get("retrieval_backend", ""),
     }

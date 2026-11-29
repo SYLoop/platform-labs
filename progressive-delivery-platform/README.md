@@ -75,7 +75,7 @@ is in [`docs/`](docs/README.md).
 ## Run it locally
 
 ```sh
-infra/local/cluster.sh up                 # k3s in Docker + Argo CD + progressive-delivery-platform-root
+infra/local/cluster.sh up progressive-delivery-platform   # k3s in Docker + Argo CD + its root app
 docker build --build-arg VERSION=$(git rev-parse HEAD) \
   -t ghcr.io/yansigit/progressive-delivery-platform:$(git rev-parse HEAD) progressive-delivery-platform
 infra/local/cluster.sh import ghcr.io/yansigit/progressive-delivery-platform:$(git rev-parse HEAD)

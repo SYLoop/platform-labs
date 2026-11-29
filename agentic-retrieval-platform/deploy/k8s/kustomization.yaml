@@ -1,14 +1,17 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
+# Target-agnostic base. It is not deployed on its own: Argo CD syncs
+# agentic-retrieval-platform/deploy/targets/<target>/, which adds the bridge to wherever the
+# shared services run on that target.
 resources:
   - deployment.yaml
   - service.yaml
-  - postgres-bridge.yaml
+  - seed-job.yaml
 
-# The GitOps repo points Argo CD at this path. Image tag updates are
-# applied here (by the CI pipeline or by hand) so the Deployment's
-# placeholder tag is replaced at sync time.
+# Image tag updates are applied here (by the CI pipeline or by hand) so
+# the placeholder tag in the Deployment and seed Job is replaced at
+# sync time. CI's sed targets this file, so it stays at this path.
 images:
   - name: ghcr.io/yansigit/agentic-retrieval-platform
     newTag: 76e3678b564aaa7e554e623df80dc3b69e96f427

@@ -19,3 +19,19 @@ k3s_version: "v1.37.2+k3s1"
 argocd_version: "v3.6.3"
 argocd_manifest_url: "https://raw.githubusercontent.com/argoproj/argo-cd/{{ argocd_version }}/manifests/install.yaml"
 shared_services_dir: /opt/side-projects/shared-services
+
+# Host-internal address on which the shared services are also
+# published for in-cluster consumers (docker-compose.cluster-bridge.yml).
+# 10.42.0.1 = k3s cni0 when k3s runs on this host. Empty = no bridge.
+shared_services_cluster_bridge_addr: "10.42.0.1"
+
+# Argo CD deploy target of this host's cluster. Selects
+# infra/argocd/clusters/<target>.yaml (cluster registration) and thereby
+# agentic-retrieval-platform/deploy/targets/<target>/ through the agentic-retrieval-platform ApplicationSet.
+platform_target: k3s-host
+platform_labs_repo_dir: "{{ playbook_dir }}/../.."
+
+# agentic-retrieval-platform-secrets values. Supply from Ansible Vault or the environment,
+# never in git. Defaults read the environment of the control node.
+agentic_retrieval_database_url: "{{ lookup('ansible.builtin.env', 'AGENTIC_RETRIEVAL_DATABASE_URL') }}"
+agentic_retrieval_opencode_api_key: "{{ lookup('ansible.builtin.env', 'OPENCODE_API_KEY') }}"

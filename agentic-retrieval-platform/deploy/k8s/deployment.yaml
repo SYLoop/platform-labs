@@ -6,6 +6,7 @@ metadata:
     app: agentic-retrieval-platform
 spec:
   replicas: 1
+  revisionHistoryLimit: 3
   selector:
     matchLabels:
       app: agentic-retrieval-platform
@@ -16,6 +17,13 @@ spec:
     spec:
       # No imagePullSecrets: the GHCR package ghcr.io/yansigit/agentic-retrieval-platform is
       # public, so the cluster pulls it anonymously.
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: api
           # Placeholder tag. CI bumps the kustomization newTag to the
@@ -23,37 +31,46 @@ spec:
           image: ghcr.io/yansigit/agentic-retrieval-platform:latest
           imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 8000
+            - name: http
+              containerPort: 8000
           env:
-            # `postgres` is a bridge Service (postgres-bridge.yaml)
-            # pointing at the Docker Compose Postgres on the host
-            # until shared services move into the cluster. The full
-            # URL (with password) lives in the agentic-retrieval-platform-secrets Secret.
+            # `postgres` is the shared PostgreSQL (pgvector) instance.
+            # This base does not say where it runs: each deploy target
+            # (agentic-retrieval-platform/deploy/targets/<target>/) supplies a `postgres`
+            # Service that bridges to the shared-services stack. The
+            # full URL (with password) lives in the agentic-retrieval-platform-secrets
+            # Secret, created by the bootstrap (Ansible / local script)
+            # from values that never enter git.
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
                   name: agentic-retrieval-platform-secrets
                   key: database-url
-            - name: REDIS_URL
-              value: redis://redis:6379/0
-            # Passwords and API keys come from a Secret created on the
-            # cluster, never from this repo.
+            # Only eval layer 2 (Jev) uses it; the service runs without.
             - name: OPENCODE_API_KEY
               valueFrom:
                 secretKeyRef:
                   name: agentic-retrieval-platform-secrets
                   key: opencode-api-key
                   optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           readinessProbe:
             httpGet:
               path: /health
-              port: 8000
+              port: http
             initialDelaySeconds: 5
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /health
-              port: 8000
+              port: http
             initialDelaySeconds: 15
             periodSeconds: 20
           resources:
@@ -63,3 +80,7 @@ spec:
             limits:
               cpu: 500m
               memory: 512Mi
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

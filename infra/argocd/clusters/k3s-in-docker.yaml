@@ -1,0 +1,18 @@
+# Registers the cluster Argo CD runs in ("in-cluster") as deploy target
+# `k3s-in-docker`. No credentials: for https://kubernetes.default.svc Argo CD
+# uses its own service account. ApplicationSets that deploy per target
+# (e.g. infra/argocd/agentic-retrieval-platform/) select clusters on this label. Applied by
+# the bootstrap, once per cluster, choosing the file for that host.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cluster-in-cluster
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: cluster
+    platform-labs.dev/target: k3s-in-docker
+type: Opaque
+stringData:
+  name: in-cluster
+  server: https://kubernetes.default.svc
+  config: '{"tlsClientConfig":{"insecure":false}}'

@@ -1,51 +1,83 @@
 #!/usr/bin/env bash
-# Throwaway single-node k3s (in Docker) for verifying Progressive Delivery Platform locally.
+# Throwaway single-node k3s (in Docker) + Argo CD for verifying any of
+# this repo's GitOps roots locally. Deploy target: k3s-in-docker.
 #
-#   ./cluster.sh up              start k3s, install Argo CD, apply the progressive-delivery-platform-root app
-#   ./cluster.sh import <image>  load a locally built image into the cluster
-#   ./cluster.sh down            delete the cluster container
+#   ./cluster.sh up [<root>...]      start k3s in Docker, install Argo CD, register
+#                                    the cluster as target k3s-in-docker, then apply
+#                                    the named roots (infra/argocd/<root>-root.yaml)
+#   ./cluster.sh apply <root>...     apply roots to a running cluster, e.g.
+#                                    progressive-delivery-platform, agentic-retrieval-platform
+#   ./cluster.sh import <image>      load a locally built image into the cluster
+#   ./cluster.sh down                delete the cluster container (and its volumes)
 #
-# Only Argo CD itself and the progressive-delivery-platform-root Application are applied by
-# hand; Argo CD installs Argo Rollouts, Prometheus and the progressive-delivery-platform
-# workload from this repository. Versions match infra/ansible.
+# Only Argo CD itself, the cluster registration and the root
+# Applications are applied here; Argo CD installs everything else from
+# the repository. Versions match infra/ansible/group_vars/all.yml.
+#
+# Networking notes (learned on hosts where k3d/kind networking broke):
+#  - flannel host-gw: vxlan is not available in every Docker host kernel.
+#  - kube-proxy nftables mode: iptables mode needs xt_statistic for
+#    multi-endpoint Services, which some kernels lack (nft numgen works).
+#  - the node stays on Docker's default bridge (user-defined bridges had
+#    no egress and no container-to-container traffic on the verification
+#    host). Pods reach the shared services (shared-services/) at the
+#    default-bridge gateway 172.17.0.1, where shared-services.sh
+#    publishes them (docker-compose.cluster-bridge.yml).
 set -euo pipefail
 
 NAME=${NAME:-platform-labs-k3s}
 K3S_IMAGE=${K3S_IMAGE:-rancher/k3s:v1.37.2-k3s1}
 ARGOCD_VERSION=${ARGOCD_VERSION:-v3.6.3}
+API_PORT=${API_PORT:-6443}
 KUBECONFIG_OUT=${KUBECONFIG_OUT:-$HOME/.kube/platform-labs.yaml}
 HERE=$(cd "$(dirname "$0")" && pwd)
+ARGOCD_DIR="$HERE/../argocd"
 
 case "${1:-}" in
   up)
-    # host-gw: vxlan is not available in every Docker host kernel.
-    # nftables kube-proxy: the iptables mode needs xt_statistic for
-    # multi-endpoint Services, which some kernels lack (nft numgen works).
     docker run -d --privileged --name "$NAME" \
       --tmpfs /run --tmpfs /var/run \
-      -p 127.0.0.1:6443:6443 \
+      -p "127.0.0.1:${API_PORT}:6443" \
       "$K3S_IMAGE" server --disable=traefik --flannel-backend=host-gw \
       --kube-proxy-arg=proxy-mode=nftables \
       --tls-san 127.0.0.1 --write-kubeconfig-mode 644
     until docker exec "$NAME" kubectl get nodes >/dev/null 2>&1; do sleep 2; done
     mkdir -p "$(dirname "$KUBECONFIG_OUT")"
-    docker exec "$NAME" cat /etc/rancher/k3s/k3s.yaml | sed 's/: default/: platform-labs/' > "$KUBECONFIG_OUT"
+    docker exec "$NAME" cat /etc/rancher/k3s/k3s.yaml \
+      | sed -e "s/: default/: platform-labs/" -e "s#127.0.0.1:6443#127.0.0.1:${API_PORT}#" > "$KUBECONFIG_OUT"
     export KUBECONFIG=$KUBECONFIG_OUT
+    # The in-container check can pass before the published API port
+    # serves reliably; wait for readiness through the host port too.
+    until kubectl get --raw=/readyz >/dev/null 2>&1; do sleep 2; done
     kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
     kubectl apply -n argocd --server-side --force-conflicts \
       -f "https://raw.githubusercontent.com/argoproj/argo-cd/${ARGOCD_VERSION}/manifests/install.yaml"
-    kubectl -n argocd rollout status deploy/argocd-repo-server --timeout=300s
-    kubectl apply -f "$HERE/../argocd/progressive-delivery-platform-root.yaml"
+    for d in argocd-repo-server argocd-applicationset-controller argocd-server; do
+      kubectl -n argocd rollout status "deploy/$d" --timeout=300s
+    done
+    kubectl apply -f "$ARGOCD_DIR/clusters/k3s-in-docker.yaml"
+    shift
+    for root in "$@"; do
+      kubectl apply -f "$ARGOCD_DIR/${root}-root.yaml"
+    done
     echo "KUBECONFIG=$KUBECONFIG_OUT"
+    ;;
+  apply)
+    shift
+    export KUBECONFIG=$KUBECONFIG_OUT
+    for root in "$@"; do
+      kubectl apply -f "$ARGOCD_DIR/${root}-root.yaml"
+    done
     ;;
   import)
     docker save "${2:?image}" | docker exec -i "$NAME" ctr -n k8s.io images import -
     ;;
   down)
     docker rm -f -v "$NAME"   # -v: also drop k3s anonymous volumes
+    rm -f "$KUBECONFIG_OUT"
     ;;
   *)
-    echo "usage: $0 up|import <image>|down" >&2
+    echo "usage: $0 up [<root>...] | apply <root>... | import <image> | down" >&2
     exit 2
     ;;
 esac

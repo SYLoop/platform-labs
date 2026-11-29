@@ -1,0 +1,8 @@
+# Only app/, eval/ and requirements.txt belong in the image.
+*
+!requirements.txt
+!app/
+!eval/
+**/__pycache__
+**/*.py[cod]
+eval/results.jsonl

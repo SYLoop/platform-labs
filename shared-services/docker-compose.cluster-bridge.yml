@@ -1,0 +1,24 @@
+# Override for hosts where a Kubernetes cluster consumes the shared
+# services: additionally publish Postgres/Redis/MinIO on ONE
+# host-internal address that the cluster's pods can reach, never on a
+# public interface. The cluster side is a selectorless bridge Service
+# per deploy target (agentic-retrieval-platform/deploy/targets/):
+#
+#   target          CLUSTER_BRIDGE_ADDR   what it is
+#   k3s-host        10.42.0.1             k3s cni0 bridge (k3s on this host)
+#   k3s-in-docker   172.17.0.1            Docker default-bridge gateway
+#                                         (k3s node runs as a container)
+#
+#   CLUSTER_BRIDGE_ADDR=10.42.0.1 docker compose \
+#     -f docker-compose.yml -f docker-compose.cluster-bridge.yml up -d
+services:
+  postgres:
+    ports:
+      - "${CLUSTER_BRIDGE_ADDR:?set CLUSTER_BRIDGE_ADDR}:${POSTGRES_PORT:-5432}:5432"
+  redis:
+    ports:
+      - "${CLUSTER_BRIDGE_ADDR:?set CLUSTER_BRIDGE_ADDR}:${REDIS_PORT:-6379}:6379"
+  minio:
+    ports:
+      - "${CLUSTER_BRIDGE_ADDR:?set CLUSTER_BRIDGE_ADDR}:${MINIO_API_PORT:-9000}:9000"
+      - "${CLUSTER_BRIDGE_ADDR:?set CLUSTER_BRIDGE_ADDR}:${MINIO_CONSOLE_PORT:-9001}:9001"

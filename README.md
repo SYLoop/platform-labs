@@ -35,8 +35,12 @@ git (source of truth)  ------------>  Argo CD  --->  k3s cluster
 - Shared services run once per host as Docker containers on a shared
   network — PostgreSQL 16 with pgvector, Redis, MinIO, and Traefik —
   and projects join that network and consume them by name. Cluster
-  workloads reach the shared PostgreSQL through an in-cluster bridge
-  Service until the shared services themselves move into the cluster.
+  workloads reach the same stack through a per-target bridge Service
+  (`agentic-retrieval-platform/deploy/targets/`), never through a per-project copy.
+- Deployment targets are a property of the cluster: the bootstrap
+  registers each cluster with a `platform-labs.dev/target` label and
+  ApplicationSets render the matching overlay, so the same repo serves
+  a single k3s host, a local k3s-in-Docker, or new servers later.
 
 ## Projects
 
@@ -55,6 +59,10 @@ state graph (with a conditional retry loop), served by FastAPI.
   decomposes each answer into atomic claims and scores them for
   groundedness, relevance, and completeness with a Jev-style claim
   verifier (one verdict per claim, pass rates aggregated in code).
+- **GitOps** — `agentic-retrieval-platform-root` app-of-apps -> AppProject + ApplicationSet
+  -> `agentic-retrieval-platform` Application per registered cluster; a PreSync Job seeds
+  the shared Postgres. Verified end to end on a throwaway local k3s;
+  raw output in `agentic-retrieval-platform/docs/`.
 - **Measured baseline** (seed corpus, 6 judged cases):
   hit rate@5 **1.00**, MRR **0.917**, Jev groundedness pass rate
   **1.00**. The full eval, including the stricter claim-level
@@ -99,7 +107,9 @@ deployment is Argo CD's job.
 ├── agentic-retrieval-platform/       FastAPI + LangGraph retrieval service
 │   ├── app/                          Retrieval, graph, API, seeding
 │   ├── eval/                         Two-layer eval harness (metrics + Jev claims)
-│   └── deploy/k8s/                   Kustomize manifests Argo CD syncs
+│   ├── deploy/k8s/                   Target-agnostic base (CI bumps the image tag here)
+│   ├── deploy/targets/               Per-target overlays (shared-services bridge)
+│   └── docs/                         Raw verification output
 ├── progressive-delivery-platform/    Rollouts + flagd progressive delivery
 │   ├── app/                          Go service (OpenFeature, Prometheus metrics)
 │   ├── deploy/k8s/                   Rollout, AnalysisTemplate, flagd (Argo CD syncs)
@@ -107,20 +117,21 @@ deployment is Argo CD's job.
 ├── shared-services/                  Postgres+pgvector, Redis, MinIO, Traefik
 │                                     (one shared Docker stack for all projects)
 └── infra/                            OpenTofu (provider APIs) + Ansible (servers)
-    ├── argocd/                       Argo CD Applications (app-of-apps)
-    └── local/                        Throwaway local k3s for verification
+    ├── argocd/                       Argo CD roots, AppProjects, ApplicationSets,
+    │                                 cluster registrations
+    └── local/                        Throwaway local k3s + shared services for verification
 ```
 
 ## Running Agentic Retrieval Platform locally
 
 ```sh
-# once: shared infrastructure
+# once: shared infrastructure (the one stack every project uses)
 cd shared-services
 docker network create shared-net
 cp .env.example .env               # then change the passwords
 docker compose up -d
 
-# seed the corpus, then serve
+# seed the corpus, then serve (DATABASE_URL must match .env)
 cd ../agentic-retrieval-platform
 docker compose run --rm api python -m app.seed
 docker compose up -d --build
@@ -130,5 +141,10 @@ curl -X POST localhost:8000/query \
   -d '{"question": "What is the GitOps deployment flow?"}'
 ```
 
-On the cluster, the same service is deployed by Argo CD from
-`agentic-retrieval-platform/deploy/k8s/` — see the delivery architecture above.
+On a cluster, the same service is deployed by Argo CD — locally:
+
+```sh
+infra/local/agentic-retrieval-platform.sh up      # shared services + k3s + Argo CD + agentic-retrieval-platform-root
+infra/local/agentic-retrieval-platform.sh down    # remove the cluster
+infra/local/shared-services.sh down   # remove the shared stack + volumes
+```

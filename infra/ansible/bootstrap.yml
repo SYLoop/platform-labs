@@ -1,13 +1,14 @@
 ---
-# Bootstrap playbook — codifies the live fleet state (verified
-# 2026-11-28 on both boxes). Safe to re-run: every task is idempotent
-# and `ansible-playbook bootstrap.yml --check --diff` reports no
-# changes against the running servers.
+# Bootstrap playbook — codifies the fleet state (first written against
+# the live servers on 2026-11-28; since then the servers were returned
+# and the playbook is the target state for the next hosts). Safe to
+# re-run: every task is idempotent.
 #
 # Fleet:
 #   agents       → V3 agent box        (base layer only)
 #   sideprojects → V2 side-project box (base layer + shared services,
-#                                        k3s, Argo CD, agentic-retrieval-platform Application)
+#                                        k3s, Argo CD, cluster registration,
+#                                        agentic-retrieval-platform-secrets, agentic-retrieval-platform-root app-of-apps)
 #
 # Management is key-only SSH to root over the public IPs (see
 # inventory.example.yml). There is no separate operator user and no

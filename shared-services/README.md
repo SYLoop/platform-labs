@@ -6,12 +6,12 @@ Docker network and reach these services by name.
 
 ## Services
 
-| Service  | Image                    | Name on shared-net | Host ports (defaults) |
-|----------|--------------------------|--------------------|-----------------------|
-| Postgres | pgvector/pgvector:pg16   | `postgres`         | 5432                  |
-| Redis    | redis:7-alpine           | `redis`            | 6379                  |
-| MinIO    | minio/minio              | `minio`            | 9000 (S3), 9001 (console) |
-| Traefik  | traefik:v3               | `traefik`          | 80                    |
+| Service  | Image                    | Name on shared-net | Host ports (loopback, defaults) | Limits |
+|----------|--------------------------|--------------------|---------------------------------|--------|
+| Postgres | pgvector/pgvector:pg16   | `postgres`         | 5432                            | 1 CPU, 1 GiB |
+| Redis    | redis:7-alpine           | `redis`            | 6379                            | 0.5 CPU, 256 MiB |
+| MinIO    | chainguard/minio         | `minio`            | 9000 (S3), 9001 (console)       | 0.5 CPU, 512 MiB |
+| Traefik  | traefik:v3               | `traefik`          | 80                              | 0.25 CPU, 128 MiB |
 
 Traefik uses the Docker provider with `exposedbydefault=false`: a
 container is only routed when it carries `traefik.enable=true` labels.
@@ -25,21 +25,25 @@ cp .env.example .env               # then change the passwords
 docker compose up -d
 ```
 
-## On the server
+Ansible (`infra/ansible`, side-project hosts) and the local script
+(`infra/local/shared-services.sh`) start this stack the same way;
+nothing duplicates it per project.
 
-This compose file is the local/dev path. On the server, these same
-services run under k3s, deployed by Argo CD from the GitOps repo
-(pull-based: GitHub push -> Actions build -> GHCR -> Argo CD sync; no
-server credentials in GitHub). The service names (`postgres`, `redis`,
-`minio`) stay the same, so project configuration does not change
-between local and server, only the orchestrator does.
+## Kubernetes consumers
 
-Multi-server note: there are two VPS servers (an agent box and the
-side-project box), and the shared services may live on one box while
-being consumed from the other. Cross-server access goes over the
-Tailscale (WireGuard) mesh using the peer's tailnet address; the
-databases are never exposed on public ports. See `../infra/README.md`
-for the full design.
+Workloads in a cluster consume this same stack over the network; the
+services are never re-deployed inside the cluster per project. Add
+`docker-compose.cluster-bridge.yml` with `CLUSTER_BRIDGE_ADDR` set to
+one host-internal address the pods can reach, and the project's deploy
+target supplies a selectorless `postgres` Service pointing at it:
+
+| Deploy target | Cluster shape | `CLUSTER_BRIDGE_ADDR` |
+|---|---|---|
+| `k3s-host` | k3s installed on this host | `10.42.0.1` (k3s `cni0`) |
+| `k3s-in-docker` | k3s node as a Docker container (local verification) | `172.17.0.1` (Docker default-bridge gateway) |
+
+Either way the project sees a Service named `postgres` and its
+configuration does not change between targets.
 
 ## How a project stack joins
 

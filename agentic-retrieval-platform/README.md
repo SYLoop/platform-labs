@@ -72,8 +72,8 @@ layer 1 still runs.** Transport failure reports layer 2 as
 
 ```sh
 # once: shared infrastructure
-cd ../shared-services && docker network create shared-net && docker compose up -d
-# seed the corpus
+../infra/local/shared-services.sh up   # creates shared-net (fixed subnet) + starts the ONE shared stack
+# seed the corpus (set DATABASE_URL to match the shared stack's credentials)
 docker compose run --rm api python -m app.seed
 # serve
 docker compose up -d --build
@@ -84,33 +84,42 @@ curl -X POST localhost:8000/query -H 'Content-Type: application/json' \
 docker compose run --rm api python eval/run_evals.py
 ```
 
-## Deployment: GitOps (server)
+## Deployment: GitOps (Argo CD, target-agnostic)
 
-Deployment is pull-based GitOps. GitHub never holds server
+Deployment is pull-based GitOps; GitHub never holds cluster
 credentials.
 
-1. Push to this repository's `main`.
-2. GitHub Actions (`.github/workflows/agentic-retrieval-platform.yml`)
-   builds the image and pushes it to GHCR
-   (`ghcr.io/yansigit/agentic-retrieval-platform:<sha>`), using the
-   built-in `GITHUB_TOKEN`, then commits the new tag into
-   `deploy/k8s/kustomization.yaml` (`[skip ci]`, so no loop).
-3. Argo CD on the cluster detects the change and syncs: it pulls the
-   manifests and the GHCR image and rolls out the new version.
+```
+push to main (agentic-retrieval-platform/**)
+  -> GitHub Actions: build image, push ghcr.io/yansigit/agentic-retrieval-platform:<sha>
+  -> CI commits newTag=<sha> to deploy/k8s/kustomization.yaml [skip ci]
+  -> Argo CD (agentic-retrieval-platform Application) syncs deploy/targets/<target>/
+       PreSync: Job agentic-retrieval-platform-seed  (schema + corpus upsert into shared Postgres)
+       Sync:    Deployment + Service agentic-retrieval-platform, bridge Service `postgres`
+```
 
-The shared services (Postgres, Redis, MinIO, Traefik) run on the
-server under the same k3s/Argo CD setup from the GitOps repo; the
-`DATABASE_URL` in `deploy/k8s/deployment.yaml` points at their
-in-cluster Service names, and secrets (DB password, `OPENCODE_API_KEY`)
-live in a cluster Secret created out of band, never in Git.
+Layout:
 
-**One-time bootstrap (separate step, done later):** installing k3s and
-Argo CD on the server and creating the Argo CD Application that points
-at the GitOps repo. That is the only step that needs direct server
-access; everything after it is push-to-deploy.
+| Path | What |
+|---|---|
+| `deploy/k8s/` | Target-agnostic base: Deployment (non-root, read-only rootfs, requests/limits), Service, PreSync seed Job, image tag (CI bumps it here) |
+| `deploy/targets/<target>/` | Base + a selectorless `postgres` Service/EndpointSlice to wherever the shared services run on that kind of host (`k3s-host`, `k3s-in-docker`; see `deploy/targets/README.md`) |
+| `../infra/argocd/agentic-retrieval-platform-root.yaml` | App-of-apps, the one root object the bootstrap applies |
+| `../infra/argocd/agentic-retrieval-platform/` | AppProject `agentic-retrieval-platform` + ApplicationSet `agentic-retrieval-platform` (one Application per registered cluster, path chosen by the cluster's `platform-labs.dev/target` label) |
+| `../infra/argocd/clusters/<target>.yaml` | Cluster registration (in-cluster, no credentials) carrying the target label |
 
-<!-- ci trigger check -->
+Bootstrap per cluster (the only imperative step, codified twice):
+install Argo CD, apply the cluster registration for the host's target,
+create the `agentic-retrieval-platform-secrets` Secret (`database-url`, optional
+`opencode-api-key`) from values outside git, apply `agentic-retrieval-platform-root`.
 
-<!-- CI re-trigger after repo went public, 2026-11-28 -->
+- Server: `infra/ansible` (`platform_target`, secret values from Vault
+  or the environment).
+- Local: `infra/local/agentic-retrieval-platform.sh up` (k3s in Docker,
+  target `k3s-in-docker`); `infra/local/agentic-retrieval-platform.sh down` removes it.
 
-<!-- CI verification on renamed repo platform-labs, 2026-11-28 -->
+The service itself needs no LLM key: embeddings and generation default
+to deterministic local stubs. `OPENCODE_API_KEY` is only used by eval
+layer 2. Verification output: `docs/`. CI: `.github/workflows/agentic-retrieval-platform.yml`
+(build -> read-only smoke test -> push -> tag bump; manifest/doc-only
+commits do not rebuild).

@@ -1,0 +1,56 @@
+# Schema + corpus seeding as part of every sync (Argo CD PreSync hook),
+# replacing the manual `python -m app.seed` step. The seeder is
+# idempotent (CREATE ... IF NOT EXISTS, upsert by id), so re-running it
+# on each sync is safe and keeps the corpus in step with the image.
+# The kustomize image transformer pins this Job to the same image tag
+# as the Deployment.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: agentic-retrieval-platform-seed
+  labels:
+    app: agentic-retrieval-platform
+    role: seed
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    # Keep the last run for inspection; replace it on the next sync.
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 4
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app: agentic-retrieval-platform
+        role: seed
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: seed
+          image: ghcr.io/yansigit/agentic-retrieval-platform:latest
+          command: ["python", "-m", "app.seed"]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: agentic-retrieval-platform-secrets
+                  key: database-url
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

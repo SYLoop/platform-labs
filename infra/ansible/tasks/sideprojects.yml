@@ -23,13 +23,16 @@
     group: root
     mode: "0770"
 
-- name: Shared-services compose file matches the repo copy
+- name: Shared-services compose files match the repo copies
   ansible.builtin.copy:
-    src: "{{ playbook_dir }}/../../shared-services/docker-compose.yml"
-    dest: "{{ shared_services_dir }}/docker-compose.yml"
+    src: "{{ platform_labs_repo_dir }}/shared-services/{{ item }}"
+    dest: "{{ shared_services_dir }}/{{ item }}"
     owner: root
     group: root
     mode: "0640"
+  loop:
+    - docker-compose.yml
+    - docker-compose.cluster-bridge.yml
   register: shared_services_compose
 
 - name: Server-side .env is present (values stay on the server, never in git)
@@ -40,8 +43,13 @@
 
 - name: Converge the shared-services compose project
   ansible.builtin.command:
-    cmd: docker compose up -d
+    cmd: >-
+      docker compose -f docker-compose.yml
+      {{ '-f docker-compose.cluster-bridge.yml' if shared_services_cluster_bridge_addr else '' }}
+      up -d --wait
     chdir: "{{ shared_services_dir }}"
+  environment:
+    CLUSTER_BRIDGE_ADDR: "{{ shared_services_cluster_bridge_addr }}"
   when: shared_services_compose.changed
   changed_when: true
 
@@ -90,32 +98,48 @@
   when: argocd_ns.rc != 0
   changed_when: true
 
-# --- agentic-retrieval-platform Application -------------------------------------------------------
+# --- Cluster registration + Agentic Retrieval Platform (GitOps root) ---------
+# Only three objects are applied from here; Argo CD reconciles everything
+# else from the repo (infra/argocd/agentic-retrieval-platform/ ->
+# AppProject + ApplicationSet -> Application for this cluster's target).
 
-- name: Read the live agentic-retrieval-platform Application
-  ansible.builtin.command: kubectl get application agentic-retrieval-platform -n argocd -o json
-  register: agentic_retrieval_live
-  changed_when: false
-  failed_when: false
-  check_mode: false
-
-- name: Decide whether the agentic-retrieval-platform Application needs (re)applying
-  ansible.builtin.set_fact:
-    agentic_retrieval_needs_apply: >-
-      {{ agentic_retrieval_live.rc != 0 or
-         (agentic_retrieval_live.stdout | from_json).spec.source.repoURL != 'git@github.com:yansigit/platform-labs.git' or
-         (agentic_retrieval_live.stdout | from_json).spec.source.path != 'agentic-retrieval-platform/deploy/k8s' or
-         (agentic_retrieval_live.stdout | from_json).spec.source.targetRevision != 'main' or
-         (agentic_retrieval_live.stdout | from_json).spec.destination.namespace != 'agentic-retrieval-platform' or
-         (agentic_retrieval_live.stdout | from_json).spec.destination.server != 'https://kubernetes.default.svc' or
-         (agentic_retrieval_live.stdout | from_json).spec.project != 'default' or
-         not (agentic_retrieval_live.stdout | from_json).spec.syncPolicy.automated.prune or
-         not (agentic_retrieval_live.stdout | from_json).spec.syncPolicy.automated.selfHeal or
-         'CreateNamespace=true' not in (agentic_retrieval_live.stdout | from_json).spec.syncPolicy.syncOptions }}
-
-- name: Apply the agentic-retrieval-platform Application
+- name: Register this cluster as deploy target {{ platform_target }}
   ansible.builtin.command:
     cmd: kubectl apply -f -
-    stdin: "{{ lookup('ansible.builtin.template', 'agentic-retrieval-platform-application.yaml.j2') }}"
-  when: agentic_retrieval_needs_apply | bool
-  changed_when: true
+    stdin: "{{ lookup('ansible.builtin.file', platform_labs_repo_dir ~ '/infra/argocd/clusters/' ~ platform_target ~ '.yaml') }}"
+  register: cluster_registration
+  changed_when: "'unchanged' not in cluster_registration.stdout"
+
+- name: Namespace exists (the Secret must exist before the first sync)
+  ansible.builtin.shell: |
+    set -o pipefail
+    kubectl create namespace agentic-retrieval-platform --dry-run=client -o yaml | kubectl apply -f -
+  args:
+    executable: /bin/bash
+  register: arp_ns
+  changed_when: "'unchanged' not in arp_ns.stdout"
+
+- name: Secret agentic-retrieval-platform-secrets (values from Vault / environment, never git)
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ arp_secret_manifest | to_json }}"
+  vars:
+    arp_secret_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: agentic-retrieval-platform-secrets
+        namespace: agentic-retrieval-platform
+      type: Opaque
+      stringData: "{{ {'database-url': agentic_retrieval_database_url} | combine({'opencode-api-key': agentic_retrieval_opencode_api_key} if agentic_retrieval_opencode_api_key else {}) }}"
+  when: agentic_retrieval_database_url | length > 0
+  register: arp_secret
+  changed_when: "'unchanged' not in arp_secret.stdout"
+  no_log: true
+
+- name: Apply the agentic-retrieval-platform root app-of-apps
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ lookup('ansible.builtin.file', platform_labs_repo_dir ~ '/infra/argocd/agentic-retrieval-platform-root.yaml') }}"
+  register: arp_root
+  changed_when: "'unchanged' not in arp_root.stdout"

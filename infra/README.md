@@ -57,9 +57,19 @@ Side-project box only (V2):
 - Argo CD v3.6.3 installed from the upstream manifest
   (`manifests/install.yaml` via `kubectl apply`) — not Helm; there is
   no Helm binary on the box.
-- The `agentic-retrieval-platform` Argo CD Application (this repo, path
-  `agentic-retrieval-platform/deploy/k8s`, automated prune + selfHeal,
-  `CreateNamespace=true`, destination namespace `agentic-retrieval-platform`).
+- The `docker-compose.cluster-bridge.yml` override
+  (`shared_services_cluster_bridge_addr`, default the k3s `cni0`
+  address `10.42.0.1`), which publishes the shared services on a
+  host-internal address for in-cluster consumers. This replaces the
+  hard-coded `10.42.0.1` bindings that used to sit in the base compose
+  file and made it fail on any host without k3s.
+- GitOps bootstrap, three objects only: the cluster registration
+  `infra/argocd/clusters/<platform_target>.yaml`, the `agentic-retrieval-platform-secrets`
+  Secret (values from Vault/environment, `no_log`), and the
+  `agentic-retrieval-platform-root` app-of-apps. Argo CD creates the rest (AppProject,
+  ApplicationSet, `agentic-retrieval-platform` Application) from `infra/argocd/agentic-retrieval-platform/`.
+  A legacy hand-made `agentic-retrieval-platform` Application is handed over to the
+  ApplicationSet under the same name.
 
 The agent box (V3) gets the common layer only. Its agent runtime and
 tunnel services are managed outside this playbook.
@@ -79,7 +89,8 @@ applies to the fleet, not to one machine at a time.
 Each box is self-contained. The shared services live on the
 side-project box and are consumed from inside that box: containers
 reach them over the `shared-net` Docker network, and k3s workloads
-reach them through the bridge address 10.42.0.1. Nothing
+reach them through the per-target bridge (`10.42.0.1` for target
+`k3s-host`; see `agentic-retrieval-platform/deploy/targets/`). Nothing
 database-shaped is exposed on the public internet; host ports bind to
 loopback and the bridge address only, and Docker-published ports
 bypass ufw, so the bindings are the real firewall for those services.
@@ -101,3 +112,29 @@ There is no private cross-server traffic, so the Tailscale mesh layer
 management is key-only SSH to root over the public IPs. Revisit only
 if a concrete cross-server need appears (e.g. the agent box consuming
 a V2 database directly).
+
+## Argo CD layout (`argocd/`) and local verification (`local/`)
+
+| Path | Applied by | Contents |
+|---|---|---|
+| `clusters/<target>.yaml` | bootstrap | in-cluster registration labelled `platform-labs.dev/target` (no credentials) |
+| `agentic-retrieval-platform-root.yaml` | bootstrap | app-of-apps -> `agentic-retrieval-platform/` (AppProject + ApplicationSet) |
+| `progressive-delivery-platform-root.yaml` | bootstrap | app-of-apps -> `progressive-delivery-platform/` (Argo Rollouts, Prometheus, workload) |
+
+Deploy targets: `k3s-host` (k3s on the host running the shared-services
+stack) and `k3s-in-docker` (local). New servers pick a target in
+Ansible (`platform_target`); no manifest changes are needed unless the
+host layout is new.
+
+`local/cluster.sh` is the shared throwaway cluster (k3s in Docker on the
+default bridge, kube-proxy nftables, flannel host-gw, Argo CD pinned to
+the Ansible version); `local/shared-services.sh` runs the one shared
+stack with generated passwords kept outside the repo;
+`local/agentic-retrieval-platform.sh` is the Agentic Retrieval Platform
+bootstrap (shared services, cluster, Secret, root);
+`local/cluster.sh up progressive-delivery-platform` brings up the
+Progressive Delivery Platform.
+
+OpenTofu is unchanged by the GitOps wiring: it has no provider-backed
+resource to add (the GHCR package's public visibility is a GitHub
+package setting the GitHub provider does not manage).
