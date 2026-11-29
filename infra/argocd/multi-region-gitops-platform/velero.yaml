@@ -60,6 +60,30 @@ spec:
                     region: minio
                     s3ForcePathStyle: "true"
                     s3Url: '{{ index .metadata.annotations "platform-labs.dev/backup-s3-url" }}'
+            extraObjects:
+              # Used by every DR restore (docs/dr-runbook.md). The source
+              # region's PersistentVolume never exists in the target
+              # region, so the claim is rebound to a fresh volume from the
+              # local StorageClass and the file-system backup refills it.
+              # Found in the first drill: without this the restored claim
+              # stays Pending on the dead region's volume name.
+              - apiVersion: v1
+                kind: ConfigMap
+                metadata:
+                  name: dr-restore-modifiers
+                  namespace: velero
+                data:
+                  rules.yaml: |
+                    version: v1
+                    resourceModifierRules:
+                      - conditions:
+                          groupResource: persistentvolumeclaims
+                          resourceNameRegex: ".*"
+                        patches:
+                          # Only paths that always exist: one failing
+                          # JSON-patch op skips the whole rule.
+                          - operation: remove
+                            path: "/spec/volumeName"
             resources:
               requests:
                 cpu: 50m

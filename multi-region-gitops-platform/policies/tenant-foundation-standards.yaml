@@ -1,0 +1,49 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: tenant-namespace-pod-security
+  annotations:
+    policies.kyverno.io/description: Tenant namespaces enforce Pod Security "restricted".
+spec:
+  validationActions: [Deny]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["namespaces"]
+  matchConditions:
+    - name: tenant-namespace
+      expression: "has(object.metadata.labels) && 'platform-labs.dev/tenant' in object.metadata.labels"
+  validations:
+    - expression: >-
+        'pod-security.kubernetes.io/enforce' in object.metadata.labels &&
+        object.metadata.labels['pod-security.kubernetes.io/enforce'] == 'restricted'
+      message: tenant namespaces must enforce Pod Security restricted
+---
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: tenant-appproject-scope
+  annotations:
+    policies.kyverno.io/description: >-
+      Tenant Argo CD projects cannot create cluster-scoped objects and can
+      only target their own namespace.
+spec:
+  validationActions: [Deny]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["argoproj.io"]
+        apiVersions: ["v1alpha1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["appprojects"]
+  matchConditions:
+    - name: tenant-project
+      expression: "has(object.metadata.labels) && 'platform-labs.dev/tenant' in object.metadata.labels"
+  validations:
+    - expression: "!has(object.spec.clusterResourceWhitelist) || size(object.spec.clusterResourceWhitelist) == 0"
+      message: tenant AppProjects may not whitelist cluster-scoped resources
+    - expression: >-
+        object.spec.destinations.all(d,
+          d.namespace == 'tenant-' + object.metadata.labels['platform-labs.dev/tenant'])
+      message: tenant AppProjects may only target namespace tenant-<tenant>

@@ -1,0 +1,41 @@
+# Negative fixtures: CI expects every one of these to be rejected.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: unbounded
+  namespace: tenant-alpha
+spec:
+  selector:
+    matchLabels: {app: unbounded}
+  template:
+    metadata:
+      labels: {app: unbounded}
+    spec:
+      containers:
+        - name: app
+          image: nginx:latest
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: public-lb
+  namespace: tenant-alpha
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: tenant-rogue
+  namespace: argocd
+  labels:
+    platform-labs.dev/tenant: rogue
+spec:
+  destinations:
+    - server: "*"
+      namespace: kube-system
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
