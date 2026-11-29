@@ -1,0 +1,95 @@
+## captured 2026-11-29 02:17 CST (America/Resolute)
+### region-east: tenant namespaces, quota, limits, policies
+NAME           STATUS   AGE   ENFORCE
+tenant-alpha   Active   32m   restricted
+tenant-beta    Active   32m   restricted
+NAME                         REQUEST                                                                                                                                                                                     LIMIT                                          AGE
+resourcequota/tenant-quota   persistentvolumeclaims: 1/2, pods: 3/12, requests.cpu: 30m/1, requests.memory: 48Mi/1Gi, requests.storage: 256Mi/4Gi, services: 2/4, services.loadbalancers: 0/0, services.nodeports: 2/2   limits.cpu: 300m/2, limits.memory: 128Mi/2Gi   32m
+
+NAME                       CREATED AT
+limitrange/tenant-limits   2026-11-29T07:45:27Z
+
+NAME                                                     POD-SELECTOR                    AGE
+networkpolicy.networking.k8s.io/allow-dns                <none>                          32m
+networkpolicy.networking.k8s.io/allow-external-ingress   platform-labs.dev/expose=true   32m
+networkpolicy.networking.k8s.io/allow-same-namespace     <none>                          32m
+networkpolicy.networking.k8s.io/default-deny-all         <none>                          32m
+Name:                   tenant-quota
+Namespace:              tenant-beta
+Resource                Used  Hard
+--------                ----  ----
+limits.cpu              200m  1
+limits.memory           64Mi  1Gi
+persistentvolumeclaims  0     0
+pods                    2     8
+requests.cpu            20m   500m
+requests.memory         32Mi  512Mi
+requests.storage        0     0
+services                1     2
+services.loadbalancers  0     0
+services.nodeports      1     1
+### region-west: tenant namespaces, quota, limits, policies
+NAME           STATUS   AGE   ENFORCE
+tenant-alpha   Active   32m   restricted
+tenant-beta    Active   32m   restricted
+NAME                         REQUEST                                                                                                                                                                                 LIMIT                                         AGE
+resourcequota/tenant-quota   persistentvolumeclaims: 0/2, pods: 2/12, requests.cpu: 20m/1, requests.memory: 32Mi/1Gi, requests.storage: 0/4Gi, services: 1/4, services.loadbalancers: 0/0, services.nodeports: 1/2   limits.cpu: 200m/2, limits.memory: 64Mi/2Gi   32m
+
+NAME                       CREATED AT
+limitrange/tenant-limits   2026-11-29T07:45:27Z
+
+NAME                                                     POD-SELECTOR                    AGE
+networkpolicy.networking.k8s.io/allow-dns                <none>                          32m
+networkpolicy.networking.k8s.io/allow-external-ingress   platform-labs.dev/expose=true   32m
+networkpolicy.networking.k8s.io/allow-same-namespace     <none>                          32m
+networkpolicy.networking.k8s.io/default-deny-all         <none>                          32m
+Name:                   tenant-quota
+Namespace:              tenant-beta
+Resource                Used  Hard
+--------                ----  ----
+limits.cpu              200m  1
+limits.memory           64Mi  1Gi
+persistentvolumeclaims  0     0
+pods                    2     8
+requests.cpu            20m   500m
+requests.memory         32Mi  512Mi
+requests.storage        0     0
+services                1     2
+services.loadbalancers  0     0
+services.nodeports      1     1
+### RBAC (region-east): impersonating tenant groups
+create deployments -n tenant-alpha            alpha-admin=yes  beta-viewer=no
+create deployments -n tenant-beta             alpha-admin=no  beta-viewer=no
+get secrets -n tenant-beta                    alpha-admin=no  beta-viewer=no
+create namespaces                             alpha-admin=no  beta-viewer=no
+create resourcequotas -n tenant-alpha         alpha-admin=no  beta-viewer=no
+delete networkpolicies -n tenant-alpha        alpha-admin=no  beta-viewer=no
+create rolebindings -n tenant-alpha           alpha-admin=no  beta-viewer=no
+### Pod Security (restricted) rejects a privileged pod
+Error from server (Forbidden): pods "priv" is forbidden: violates PodSecurity "restricted:latest": privileged (container "priv" must not set securityContext.privileged=true), allowPrivilegeEscalation != false (container "priv" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "priv" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "priv" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "priv" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+### LimitRange defaults applied to a pod that sets no resources (server dry-run)
+{"limits":{"cpu":"200m","memory":"128Mi"},"requests":{"cpu":"25m","memory":"32Mi"}}
+### ResourceQuota rejects an oversized pod
+Error from server (Forbidden): error when creating "STDIN": pods "quota-probe" is forbidden: [maximum cpu usage per Container is 1, but limit is 4, maximum memory usage per Container is 512Mi, but limit is 8Gi]
+### NetworkPolicy probes (from tenant-beta)
+$ [region-east / tenant-beta] wget -q -T3 -O- http://web.tenant-beta.svc:8080/health && echo " same-tenant: ALLOWED"
+ same-tenant: ALLOWED
+
+$ [region-east / tenant-beta] wget -q -T3 -O- http://web.tenant-alpha.svc:8080/health && echo " cross-tenant: ALLOWED" || echo "cross-tenant: BLOCKED"
+ cross-tenant: ALLOWED
+
+### ResourceQuota rejects a pod that fits the LimitRange but exceeds the tenant-beta quota (requests.cpu 500m)
+Error from server (Forbidden): error when creating "STDIN": pods "quota-probe" is forbidden: exceeded quota: tenant-quota, requested: limits.cpu=1,requests.cpu=900m, used: limits.cpu=200m,requests.cpu=20m, limited: limits.cpu=1,requests.cpu=500m
+### Argo CD AppProject boundary: project tenant-beta targeting namespace tenant-alpha
+InvalidSpecError: application destination server 'https://172.17.0.3:6443' and namespace 'tenant-alpha' do not match any of the allowed destinations in project 'tenant-beta'
+### AppProject tenant-beta scope
+destinations=[{"namespace":"tenant-beta","server":"*"}]
+clusterResourceWhitelist=[]
+
+### NetworkPolicy enforcement gap (local simulation only)
+$ docker logs region-east | grep 'network policy'
+time="2026-11-29T07:45:16Z" level=warning msg="Skipping network policy controller start, ipset save failed: ipset v7.16: Kernel error received: Invalid argument\n"
+$ zcat /proc/config.gz | grep -E 'IP_SET|NETLINK_QUEUE|XT_TARGET_CT'
+# CONFIG_NETFILTER_NETLINK_QUEUE is not set
+# CONFIG_NETFILTER_XT_TARGET_CT is not set
+# CONFIG_IP_SET is not set

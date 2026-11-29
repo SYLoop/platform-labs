@@ -1,0 +1,150 @@
+# Multi-Region GitOps Platform: static checks for everything that cannot
+# be exercised without cloud accounts, plus the tenant manifests that
+# Argo CD renders onto every region.
+#
+#   iac:       OpenTofu fmt + init -backend=false + validate for every
+#              module, live root and example (AKS and EKS), tflint with
+#              the azurerm/aws rulesets, trivy config (HIGH/CRITICAL).
+#              Nothing is planned or applied: there are no cloud
+#              credentials in this repository or in GitHub.
+#   manifests: render tenant x region exactly as the ApplicationSets do,
+#              guard-rail assertions, kubeconform (core + CRD schemas),
+#              Kyverno policies (must pass on renders, must fail on the
+#              violation fixtures), Argo CD manifests, HAProxy config.
+name: multi-region-gitops-platform
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "multi-region-gitops-platform/**"
+      - "!multi-region-gitops-platform/docs/**"
+      - "!multi-region-gitops-platform/**/*.md"
+      - "infra/argocd/multi-region-gitops-platform*/**"
+      - "infra/argocd/multi-region-gitops-platform-root.yaml"
+      - ".github/workflows/multi-region-gitops-platform.yml"
+  pull_request:
+    paths:
+      - "multi-region-gitops-platform/**"
+      - "infra/argocd/multi-region-gitops-platform*/**"
+      - ".github/workflows/multi-region-gitops-platform.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: multi-region-gitops-platform-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TOFU_VERSION: 1.13.10
+  TFLINT_VERSION: v0.66.0
+  TRIVY_VERSION: 0.76.2
+  HELM_VERSION: v3.19.0
+  KUBECONFORM_VERSION: v0.8.0
+  KYVERNO_VERSION: v1.20.0
+
+jobs:
+  iac:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: multi-region-gitops-platform/infra/tofu
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+
+      - uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: ${{ env.TFLINT_VERSION }}
+
+      - name: tofu fmt
+        run: tofu fmt -check -recursive -diff
+
+      - name: tofu init -backend=false && tofu validate (all roots, no apply)
+        run: |
+          set -e
+          for d in modules/* live/* examples/*; do
+            echo "::group::$d"
+            tofu -chdir="$d" init -backend=false -input=false -no-color > /dev/null
+            tofu -chdir="$d" validate -no-color
+            echo "::endgroup::"
+          done
+
+      - name: tflint (azurerm + aws rulesets)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          tflint --init --config "$PWD/.tflint.hcl"
+          tflint --recursive --config "$PWD/.tflint.hcl" --format compact
+
+      - name: trivy config (HIGH/CRITICAL fail the build)
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
+            | sh -s -- -b /usr/local/bin "v${TRIVY_VERSION}"
+          trivy config --severity HIGH,CRITICAL --skip-dirs '**/.terraform/**/examples' \
+            --ignorefile .trivyignore --exit-code 1 .
+
+  manifests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: multi-region-gitops-platform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - name: Install kubeconform and kyverno CLI
+        run: |
+          set -e
+          mkdir -p "$HOME/bin"
+          curl -sfL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" | tar -xz -C "$HOME/bin" kubeconform
+          curl -sfL "https://github.com/kyverno/kyverno/releases/download/${KYVERNO_VERSION}/kyverno-cli_${KYVERNO_VERSION}_linux_x86_64.tar.gz" | tar -xz -C "$HOME/bin" kyverno
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Lint and render tenant x region (as the ApplicationSets do)
+        run: |
+          for c in deploy/charts/*/; do helm lint --quiet "$c" -f deploy/tenants/alpha/tenant.yaml --set region=region-east; done
+          scripts/render.sh rendered
+
+      - name: Guard rails (quota, limits, default-deny, RBAC, PSS per tenant)
+        run: python3 scripts/check-guardrails.py rendered
+
+      - name: Schemas (kubeconform, core + CRDs)
+        run: |
+          kubeconform -strict -summary -output text \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            rendered/ ../infra/argocd/multi-region-gitops-platform/ ../infra/argocd/multi-region-gitops-platform-root.yaml
+
+      - name: Policies (Kyverno, must pass on every render)
+        run: |
+          set -e
+          for f in rendered/*.yaml; do
+            kyverno apply policies/tenant-workload-standards.yaml policies/tenant-foundation-standards.yaml \
+              --resource "$f" --remove-color
+          done
+
+      - name: Policies (Kyverno, must fail on the violation fixtures)
+        run: |
+          if kyverno apply policies/tenant-workload-standards.yaml policies/tenant-foundation-standards.yaml \
+               --resource policy-tests/violations.yaml --remove-color; then
+            echo "::error::violation fixtures passed the policies"; exit 1
+          fi
+          echo "violation fixtures rejected as expected"
+
+      - name: Global entry config (haproxy -c)
+        run: |
+          docker run --rm -v "$PWD/global-entry/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro" \
+            haproxy:3.2-alpine haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg
+
+      - name: Shell scripts
+        run: bash -n scripts/*.sh ../infra/local/multi-region.sh ../infra/local/cluster.sh

@@ -110,6 +110,14 @@ PY
 
 case "${1:-}" in
   up)
+    # Three k3s nodes in one kernel exhaust the default inotify instance
+    # limit (128): kubelet/containerd then fail with "too many open files"
+    # and the node never turns Ready.
+    if [ "$(cat /proc/sys/fs/inotify/max_user_instances)" -lt 512 ]; then
+      echo "raise fs.inotify.max_user_instances first, e.g.:" >&2
+      echo "  sudo sysctl -w fs.inotify.max_user_instances=1024 fs.inotify.max_user_watches=524288" >&2
+      exit 1
+    fi
     "$HERE/shared-services.sh" up
     setup_backup_store
     docker inspect "$MGMT" >/dev/null 2>&1 || "$HERE/cluster.sh" up

@@ -1,0 +1,6 @@
+modules/aks-cluster: Success! The configuration is valid.
+modules/eks-cluster: Success! The configuration is valid.
+live/region-east-aks: Success! The configuration is valid.
+live/region-west-eks: Success! The configuration is valid.
+examples/aks-minimal: Success! The configuration is valid.
+examples/eks-minimal: Success! The configuration is valid.

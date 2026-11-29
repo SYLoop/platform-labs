@@ -122,6 +122,7 @@ a V2 database directly).
 | `observability-root.yaml` | bootstrap (+ Secret `monitoring/grafana-admin`) | app-of-apps -> `observability/`: the ONE shared Prometheus (projects add rule files as values) and Grafana (dashboards from labelled ConfigMaps in any namespace) |
 | `progressive-delivery-platform-root.yaml` | bootstrap | app-of-apps -> `progressive-delivery-platform/` (Argo Rollouts, workload; analysis uses the shared Prometheus) |
 | `real-time-decisioning-platform-root.yaml` | bootstrap | app-of-apps -> `real-time-decisioning-platform/` (AppProject + ApplicationSet) |
+| `multi-region-gitops-platform-root.yaml` | `local/multi-region.sh up` | app-of-apps -> `multi-region-gitops-platform/`: fleet AppProject, ApplicationSets over clusters (`platform-labs.dev/fleet=multi-region`) × tenants, stateful primary, Velero per region; `clusters/examples/` = AKS/EKS registrations (not applied) |
 
 Deploy targets: `k3s-host` (k3s on the host running the shared-services
 stack) and `k3s-in-docker` (local). New servers pick a target in
@@ -138,7 +139,12 @@ bootstrap (shared services, cluster, Secret, root);
 Progressive Delivery Platform and
 `local/cluster.sh up observability real-time-decisioning-platform` the
 Real-Time Decisioning Platform (with `local/shared-services.sh up` first
-for its Redis). `cluster.sh` creates the Grafana admin Secret with a
+for its Redis). `local/multi-region.sh up|down` is the Multi-Region
+GitOps Platform fleet: the management cluster (Argo CD) plus
+`region-east` and `region-west` started with `cluster.sh`
+(`INSTALL_ARGOCD=0`, `PUBLISH` for NodePorts), registered as Argo CD
+cluster Secrets, Velero credentials scoped to one bucket on the shared
+MinIO, and the HAProxy global entry. `cluster.sh` creates the Grafana admin Secret with a
 generated password when it applies the observability root; Ansible does
 the same on servers.
 

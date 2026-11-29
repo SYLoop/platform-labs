@@ -1,0 +1,15 @@
+T0 kill region-west (current primary): 1795941746894 02:42:26.895 CST
+waiting for the dead region's last backup to show up in region-east (BSL sync 30s)
+restore started: 1795941777614 02:42:57.615 CST
+restoring tenant-stateful-20261129084157 (tenant-alpha, app.kubernetes.io/name=ledger) as velero/dr-20261129084257
+restore.velero.io/dr-20261129084257 created
+restore dr-20261129084257 Completed
+pod/ledger-77cc985d77-7pjqj condition met
+restore done, pod Ready: 1795941786153 02:43:06.154 CST
+first good ledger read after T0: 1795941787247 02:43:07.248 8083 200 1238 1795941786000 2026-11-29T08:43:06Z region-west
+global entry fence: ledger primary -> region-east, reloaded: 1795941806531 02:43:26.532 CST
+git flip pushed 5c53747: 1795941808161 02:43:28.162 CST
+ledger-region-east Synced/Healthy (Argo adopted restored ledger): 1795942023693 02:47:03.694 CST
+region-west restarted: 1795942023696 02:47:03.697 CST
+region-west API ready: 1795942032060 02:47:12.061 CST
+ledger-region-west Application gone (stale west ledger pruned): 1795942071644 02:47:51.645 CST

@@ -104,6 +104,25 @@ gate that returns `APPROVE` / `REVIEW` / `DECLINE` with reason codes.
   fast-burn alert firing; raw output in
   `real-time-decisioning-platform/docs/`.
 
+### Multi-Region GitOps Platform (`multi-region-gitops-platform/`)
+
+A multi-tenant platform across two regions (AKS and EKS) driven by one
+Argo CD fleet.
+
+- **Cloud IaC, validated not applied**: OpenTofu modules for AKS
+  (azurerm) and EKS (terraform-aws-modules), live roots per region with
+  remote state, examples. CI runs `tofu validate`, tflint and trivy on
+  them. No cloud account was used.
+- **Tenants as data**: one directory per tenant. ApplicationSets over
+  clusters × tenants render a Namespace (PSS restricted), ResourceQuota,
+  LimitRange, NetworkPolicies, RBAC and an Argo CD AppProject per
+  tenant.
+- **Executed DR**: on a local two-region fleet (k3s in Docker, Velero to
+  the shared MinIO, HAProxy global entry), two failover drills measured
+  stateful RTO at 12 min 40 s on the first run, then 40 s with the fixed
+  runbook. RPO was 26–30 s, and stateless traffic lost ≤ 1 sample.
+  Runbook and raw evidence are in `multi-region-gitops-platform/docs/`.
+
 ## Infrastructure layers
 
 Infrastructure is managed as code in three layers, split by what
@@ -135,6 +154,11 @@ deployment is Argo CD's job.
 │   ├── app/                          Go service (OpenFeature, Prometheus metrics)
 │   ├── deploy/k8s/                   Rollout, AnalysisTemplate, flagd (Argo CD syncs)
 │   └── docs/                         Raw verification output
+├── multi-region-gitops-platform/     AKS + EKS fleet: tenants, ApplicationSets, DR
+│   ├── infra/tofu/                   OpenTofu modules/live roots (validated, not applied)
+│   ├── deploy/                       Tenant records, charts, stateful primary region
+│   ├── global-entry/                 HAProxy global entry (local)
+│   └── docs/                         DR runbook, drill results, raw proofs
 ├── real-time-decisioning-platform/   Kafka (KRaft) decision pipeline with SLOs
 │   ├── app/                          Go feed producer + decision gate (rules engine)
 │   ├── deploy/k8s/                   Kafka, topics, gate, producer, dashboard

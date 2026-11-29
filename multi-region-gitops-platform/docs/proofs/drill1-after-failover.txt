@@ -1,0 +1,20 @@
+### state after failover 02:36:46 CST
+NAME                      READY   STATUS    RESTARTS   AGE
+ledger-77cc985d77-7pjqj   2/2     Running   0          70s
+resuming after seq=1046 in region-west
+$ curl 127.0.0.1:8083/ledger.txt (records around the gap)
+926 1795940306000 2026-11-29T08:18:26Z region-east
+927 1795940308000 2026-11-29T08:18:28Z region-east
+928 1795940310000 2026-11-29T08:18:30Z region-east
+929 1795940312000 2026-11-29T08:18:32Z region-east
+930 1795941100000 2026-11-29T08:31:40Z region-east
+931 1795941102000 2026-11-29T08:31:42Z region-east
+932 1795941105000 2026-11-29T08:31:45Z region-east
+933 1795941107000 2026-11-29T08:31:47Z region-east
+1080 1795941404000 2026-11-29T08:36:44Z region-west
+1081 1795941406000 2026-11-29T08:36:46Z region-west
+NAME              STATUS    SCHEDULE    LASTBACKUP   AGE    PAUSED
+tenant-stateful   Enabled   @every 1m                101s   
+tenant-stateful-20261129081732   Completed
+tenant-stateful-20261129081832   Completed
+ledger-region-east deletionTimestamp=2026-11-29T08:35:05Z conditions=failed to get api resource: failed to discover server resources for group version v1: Get "https://172.17.0.3:6443/api/v1?timeout=32s": dial tcp 172.17.0.3:6443: connect: no route to host

@@ -1,0 +1,43 @@
+### state after drill 2 02:48:49 CST
+NAME                                  SYNC STATUS   HEALTH STATUS
+backup-schedule-region-east           Synced        Healthy
+ledger-region-east                    Synced        Healthy
+multi-region-gitops-platform-root     Synced        Healthy
+tenant-alpha-foundation-region-east   Synced        Healthy
+tenant-alpha-foundation-region-west   Synced        Healthy
+tenant-alpha-project                  Synced        Healthy
+tenant-alpha-web-region-east          Synced        Healthy
+tenant-alpha-web-region-west          Synced        Healthy
+tenant-beta-foundation-region-east    Synced        Healthy
+tenant-beta-foundation-region-west    Synced        Healthy
+tenant-beta-project                   Synced        Healthy
+tenant-beta-web-region-east           Synced        Healthy
+tenant-beta-web-region-west           Synced        Healthy
+velero-region-east                    Synced        Healthy
+velero-region-west                    Synced        Healthy
+NAME                     READY   STATUS    RESTARTS   AGE
+ledger-6b45477b7-6xrgq   2/2     Running   0          111s
+resuming after seq=1351 in region-east
+region-west ledger objects:
+No resources found in tenant-alpha namespace.
+NAME              STATUS    SCHEDULE    LASTBACKUP   AGE     PAUSED
+tenant-stateful   Enabled   @every 1m   28s          2m21s   
+No resources found in velero namespace.
+$ curl 127.0.0.1:8083/ledger.txt (around the gap, then tail)
+1234 1795941714000 2026-11-29T08:41:54Z region-west
+1235 1795941716000 2026-11-29T08:41:56Z region-west
+1236 1795941718000 2026-11-29T08:41:58Z region-west
+1237 1795941784000 2026-11-29T08:43:04Z region-west
+1238 1795941786000 2026-11-29T08:43:06Z region-west
+1239 1795941788000 2026-11-29T08:43:08Z region-west
+1406 1795942128000 2026-11-29T08:48:48Z region-east
+ledger reads served by a region-west writer after region-west restarted (fence check):
+0
+ledger reads after west restart by writer region:
+    208 200 region-east
+port 8081 after west restart (code, backend):
+    117 200 tenant-alpha@region-east
+     91 200 tenant-alpha@region-west
+port 8082 after west restart (code, backend):
+    119 200 tenant-beta@region-east
+     89 200 tenant-beta@region-west

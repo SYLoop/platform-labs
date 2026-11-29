@@ -1,0 +1,18 @@
+T0 kill region-east: 1795940343410 02:19:03.411 CST
+region-east
+restore created: 1795940386006 02:19:46.007 CST backup=tenant-stateful-20261129081832
+restore InProgress: 1795940509116 02:21:49.117 CST
+restore 1 stuck: PVC restored with east volumeName (PV not in label-selected backup); retrying with resource modifier: 02:22:11 CST
+restore 2 created: 1795940532054 02:22:12.055 CST backup=tenant-stateful-20261129081832
+restore 2 : 1795940716704 02:25:16.705 CST
+restore 2 InProgress: 1795941009998 02:30:09.999 CST
+restore 2 stuck: JSON-patch remove of absent annotations aborted the modifier; retrying with volumeName-only rule: 02:30:25 CST
+restore 3 created: 1795941092932 02:31:32.933 CST
+restore 3 Completed: 1795941101221 02:31:41.222 CST
+first good ledger read via global entry after T0: 1795941103770 02:31:43.771 8083 200 931 1795941102000 2026-11-29T08:31:42Z region-east
+git flip pushed e4f41b1: 1795941120065 02:32:00.066 CST
+ledger-region-west Synced/Healthy: 1795941338638 02:35:38.639 CST
+global entry: ledger primary swapped to region-west and reloaded: 02:37:02 CST
+region-east restarted: 1795941429718 02:37:09.718 CST
+region-east API ready: 02:37:18 CST
+ledger-region-east Application gone (stale east ledger pruned): 1795941472069 02:37:52.070 CST
