@@ -22,4 +22,4 @@ configMapGenerator:
 # placeholder tag is replaced at sync time.
 images:
   - name: ghcr.io/yansigit/poc-b
-    newTag: ec48831e0034f295a0d5aac38d9e1a6281760e29
+    newTag: e219ed486812b03a79bd1e15e94b594cbb4e8203
