@@ -1,6 +1,6 @@
 # Shared infrastructure for all side projects.
 # Every service lives on the external "shared-net" network so project
-# stacks (poc-a, future POCs) can reach them by service name:
+# stacks (the Agentic Retrieval Platform and future projects) can reach them by service name:
 #   postgres, redis, minio, traefik
 # Create the network once before first use:
 #   docker network create shared-net
@@ -11,21 +11,21 @@ services:
     image: pgvector/pgvector:pg16
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-poc}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-poc_dev_password}
-      POSTGRES_DB: ${POSTGRES_DB:-poc_a}
+      POSTGRES_USER: ${POSTGRES_USER:-platform}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-platform_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-agentic_retrieval}
     # Host publishing is loopback-only: other containers reach
     # Postgres over shared-net, and Docker-published ports bypass
     # ufw, so a 0.0.0.0 binding would expose the DB to the internet.
     # On the ServaRICA V2 server an extra binding on the k3s cni0
-    # address (10.42.0.1) is added server-side for the POC-A bridge.
+    # address (10.42.0.1) is added server-side for the Agentic Retrieval Platform postgres bridge.
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
       - "10.42.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-poc}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-platform}"]
       interval: 10s
       timeout: 5s
       retries: 5

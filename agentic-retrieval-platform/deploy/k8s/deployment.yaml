@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agentic-retrieval-platform
+  labels:
+    app: agentic-retrieval-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agentic-retrieval-platform
+  template:
+    metadata:
+      labels:
+        app: agentic-retrieval-platform
+    spec:
+      # No imagePullSecrets: the GHCR package ghcr.io/yansigit/agentic-retrieval-platform is
+      # public, so the cluster pulls it anonymously.
+      containers:
+        - name: api
+          # Placeholder tag. CI bumps the kustomization newTag to the
+          # immutable commit-SHA tag built by GitHub Actions (GHCR).
+          image: ghcr.io/yansigit/agentic-retrieval-platform:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            # `postgres` is a bridge Service (postgres-bridge.yaml)
+            # pointing at the Docker Compose Postgres on the host
+            # until shared services move into the cluster. The full
+            # URL (with password) lives in the agentic-retrieval-platform-secrets Secret.
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: agentic-retrieval-platform-secrets
+                  key: database-url
+            - name: REDIS_URL
+              value: redis://redis:6379/0
+            # Passwords and API keys come from a Secret created on the
+            # cluster, never from this repo.
+            - name: OPENCODE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: agentic-retrieval-platform-secrets
+                  key: opencode-api-key
+                  optional: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

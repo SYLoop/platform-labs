@@ -1,0 +1,530 @@
+===== 2026-11-29T05:26:09Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ✔ Healthy
+Strategy:        Canary
+  Step:          5/5
+  SetWeight:     100
+  ActualWeight:  100
+Images:          ghcr.io/yansigit/progressive-delivery-platform:1c00b32110eb939b2cd15c866b219ba75c416986 (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       5
+  Ready:         5
+  Available:     5
+
+NAME                               KIND        STATUS     AGE    INFO
+⟳ progressive-delivery-platform                            Rollout     ✔ Healthy  2m54s  
+└──# revision:1                                                  
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet  ✔ Healthy  2m54s  stable
+      ├──□ progressive-delivery-platform-749f48764b-n98ww  Pod         ✔ Running  2m54s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-p9klw  Pod         ✔ Running  2m54s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-pdkq7  Pod         ✔ Running  2m54s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-q5ggz  Pod         ✔ Running  2m54s  ready:1/1
+      └──□ progressive-delivery-platform-749f48764b-snz74  Pod         ✔ Running  2m54s  ready:1/1
+
+===== 2026-11-29T05:26:24Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ॥ Paused
+Message:         CanaryPauseStep
+Strategy:        Canary
+  Step:          1/5
+  SetWeight:     20
+  ActualWeight:  20
+Images:          ghcr.io/yansigit/progressive-delivery-platform:1c00b32110eb939b2cd15c866b219ba75c416986 (stable)
+                 ghcr.io/yansigit/progressive-delivery-platform:e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5 (canary)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       1
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS     AGE   INFO
+⟳ progressive-delivery-platform                            Rollout      ॥ Paused   3m9s  
+├──# revision:2                                                  
+│  ├──⧉ progressive-delivery-platform-59bdcd694d           ReplicaSet   ✔ Healthy  12s   canary
+│  │  └──□ progressive-delivery-platform-59bdcd694d-kr6hk  Pod          ✔ Running  12s   ready:1/1
+│  └──α progressive-delivery-platform-59bdcd694d-2         AnalysisRun  ◌ Running  10s   
+└──# revision:1                                                  
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet   ✔ Healthy  3m9s  stable
+      ├──□ progressive-delivery-platform-749f48764b-n98ww  Pod          ✔ Running  3m9s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-p9klw  Pod          ✔ Running  3m9s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-pdkq7  Pod          ✔ Running  3m9s  ready:1/1
+      └──□ progressive-delivery-platform-749f48764b-q5ggz  Pod          ✔ Running  3m9s  ready:1/1
+
+===== 2026-11-29T05:26:39Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ॥ Paused
+Message:         CanaryPauseStep
+Strategy:        Canary
+  Step:          1/5
+  SetWeight:     20
+  ActualWeight:  20
+Images:          ghcr.io/yansigit/progressive-delivery-platform:1c00b32110eb939b2cd15c866b219ba75c416986 (stable)
+                 ghcr.io/yansigit/progressive-delivery-platform:e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5 (canary)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       1
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS     AGE    INFO
+⟳ progressive-delivery-platform                            Rollout      ॥ Paused   3m24s  
+├──# revision:2                                                   
+│  ├──⧉ progressive-delivery-platform-59bdcd694d           ReplicaSet   ✔ Healthy  27s    canary
+│  │  └──□ progressive-delivery-platform-59bdcd694d-kr6hk  Pod          ✔ Running  27s    ready:1/1
+│  └──α progressive-delivery-platform-59bdcd694d-2         AnalysisRun  ◌ Running  25s    
+└──# revision:1                                                   
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet   ✔ Healthy  3m24s  stable
+      ├──□ progressive-delivery-platform-749f48764b-n98ww  Pod          ✔ Running  3m24s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-p9klw  Pod          ✔ Running  3m24s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-pdkq7  Pod          ✔ Running  3m24s  ready:1/1
+      └──□ progressive-delivery-platform-749f48764b-q5ggz  Pod          ✔ Running  3m24s  ready:1/1
+
+===== 2026-11-29T05:26:54Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ॥ Paused
+Message:         CanaryPauseStep
+Strategy:        Canary
+  Step:          1/5
+  SetWeight:     20
+  ActualWeight:  20
+Images:          ghcr.io/yansigit/progressive-delivery-platform:1c00b32110eb939b2cd15c866b219ba75c416986 (stable)
+                 ghcr.io/yansigit/progressive-delivery-platform:e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5 (canary)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       1
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS     AGE    INFO
+⟳ progressive-delivery-platform                            Rollout      ॥ Paused   3m40s  
+├──# revision:2                                                   
+│  ├──⧉ progressive-delivery-platform-59bdcd694d           ReplicaSet   ✔ Healthy  43s    canary
+│  │  └──□ progressive-delivery-platform-59bdcd694d-kr6hk  Pod          ✔ Running  43s    ready:1/1
+│  └──α progressive-delivery-platform-59bdcd694d-2         AnalysisRun  ◌ Running  41s    ✔ 1
+└──# revision:1                                                   
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet   ✔ Healthy  3m40s  stable
+      ├──□ progressive-delivery-platform-749f48764b-n98ww  Pod          ✔ Running  3m40s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-p9klw  Pod          ✔ Running  3m40s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-pdkq7  Pod          ✔ Running  3m40s  ready:1/1
+      └──□ progressive-delivery-platform-749f48764b-q5ggz  Pod          ✔ Running  3m40s  ready:1/1
+
+===== 2026-11-29T05:27:10Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ॥ Paused
+Message:         CanaryPauseStep
+Strategy:        Canary
+  Step:          1/5
+  SetWeight:     20
+  ActualWeight:  20
+Images:          ghcr.io/yansigit/progressive-delivery-platform:1c00b32110eb939b2cd15c866b219ba75c416986 (stable)
+                 ghcr.io/yansigit/progressive-delivery-platform:e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5 (canary)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       1
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS     AGE    INFO
+⟳ progressive-delivery-platform                            Rollout      ॥ Paused   3m55s  
+├──# revision:2                                                   
+│  ├──⧉ progressive-delivery-platform-59bdcd694d           ReplicaSet   ✔ Healthy  58s    canary
+│  │  └──□ progressive-delivery-platform-59bdcd694d-kr6hk  Pod          ✔ Running  58s    ready:1/1
+│  └──α progressive-delivery-platform-59bdcd694d-2         AnalysisRun  ◌ Running  56s    ✔ 2
+└──# revision:1                                                   
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet   ✔ Healthy  3m55s  stable
+      ├──□ progressive-delivery-platform-749f48764b-n98ww  Pod          ✔ Running  3m55s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-p9klw  Pod          ✔ Running  3m55s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-pdkq7  Pod          ✔ Running  3m55s  ready:1/1
+      └──□ progressive-delivery-platform-749f48764b-q5ggz  Pod          ✔ Running  3m55s  ready:1/1
+
+===== 2026-11-29T05:27:25Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ॥ Paused
+Message:         CanaryPauseStep
+Strategy:        Canary
+  Step:          1/5
+  SetWeight:     20
+  ActualWeight:  20
+Images:          ghcr.io/yansigit/progressive-delivery-platform:1c00b32110eb939b2cd15c866b219ba75c416986 (stable)
+                 ghcr.io/yansigit/progressive-delivery-platform:e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5 (canary)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       1
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS     AGE    INFO
+⟳ progressive-delivery-platform                            Rollout      ॥ Paused   4m10s  
+├──# revision:2                                                   
+│  ├──⧉ progressive-delivery-platform-59bdcd694d           ReplicaSet   ✔ Healthy  73s    canary
+│  │  └──□ progressive-delivery-platform-59bdcd694d-kr6hk  Pod          ✔ Running  73s    ready:1/1
+│  └──α progressive-delivery-platform-59bdcd694d-2         AnalysisRun  ◌ Running  71s    ✔ 3
+└──# revision:1                                                   
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet   ✔ Healthy  4m10s  stable
+      ├──□ progressive-delivery-platform-749f48764b-n98ww  Pod          ✔ Running  4m10s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-p9klw  Pod          ✔ Running  4m10s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-pdkq7  Pod          ✔ Running  4m10s  ready:1/1
+      └──□ progressive-delivery-platform-749f48764b-q5ggz  Pod          ✔ Running  4m10s  ready:1/1
+
+===== 2026-11-29T05:27:40Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ॥ Paused
+Message:         CanaryPauseStep
+Strategy:        Canary
+  Step:          1/5
+  SetWeight:     20
+  ActualWeight:  20
+Images:          ghcr.io/yansigit/progressive-delivery-platform:1c00b32110eb939b2cd15c866b219ba75c416986 (stable)
+                 ghcr.io/yansigit/progressive-delivery-platform:e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5 (canary)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       1
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS     AGE    INFO
+⟳ progressive-delivery-platform                            Rollout      ॥ Paused   4m25s  
+├──# revision:2                                                   
+│  ├──⧉ progressive-delivery-platform-59bdcd694d           ReplicaSet   ✔ Healthy  88s    canary
+│  │  └──□ progressive-delivery-platform-59bdcd694d-kr6hk  Pod          ✔ Running  88s    ready:1/1
+│  └──α progressive-delivery-platform-59bdcd694d-2         AnalysisRun  ◌ Running  86s    ✔ 3
+└──# revision:1                                                   
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet   ✔ Healthy  4m25s  stable
+      ├──□ progressive-delivery-platform-749f48764b-n98ww  Pod          ✔ Running  4m25s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-p9klw  Pod          ✔ Running  4m25s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-pdkq7  Pod          ✔ Running  4m25s  ready:1/1
+      └──□ progressive-delivery-platform-749f48764b-q5ggz  Pod          ✔ Running  4m25s  ready:1/1
+
+===== 2026-11-29T05:27:55Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ॥ Paused
+Message:         CanaryPauseStep
+Strategy:        Canary
+  Step:          3/5
+  SetWeight:     50
+  ActualWeight:  50
+Images:          ghcr.io/yansigit/progressive-delivery-platform:1c00b32110eb939b2cd15c866b219ba75c416986 (stable)
+                 ghcr.io/yansigit/progressive-delivery-platform:e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5 (canary)
+Replicas:
+  Desired:       5
+  Current:       6
+  Updated:       3
+  Ready:         6
+  Available:     6
+
+NAME                               KIND         STATUS     AGE    INFO
+⟳ progressive-delivery-platform                            Rollout      ॥ Paused   4m40s  
+├──# revision:2                                                   
+│  ├──⧉ progressive-delivery-platform-59bdcd694d           ReplicaSet   ✔ Healthy  103s   canary
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-kr6hk  Pod          ✔ Running  103s   ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-m2bsl  Pod          ✔ Running  11s    ready:1/1
+│  │  └──□ progressive-delivery-platform-59bdcd694d-m7mbs  Pod          ✔ Running  11s    ready:1/1
+│  └──α progressive-delivery-platform-59bdcd694d-2         AnalysisRun  ◌ Running  101s   ✔ 4
+└──# revision:1                                                   
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet   ✔ Healthy  4m40s  stable
+      ├──□ progressive-delivery-platform-749f48764b-n98ww  Pod          ✔ Running  4m40s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-p9klw  Pod          ✔ Running  4m40s  ready:1/1
+      └──□ progressive-delivery-platform-749f48764b-q5ggz  Pod          ✔ Running  4m40s  ready:1/1
+
+===== 2026-11-29T05:28:10Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ॥ Paused
+Message:         CanaryPauseStep
+Strategy:        Canary
+  Step:          3/5
+  SetWeight:     50
+  ActualWeight:  50
+Images:          ghcr.io/yansigit/progressive-delivery-platform:1c00b32110eb939b2cd15c866b219ba75c416986 (stable)
+                 ghcr.io/yansigit/progressive-delivery-platform:e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5 (canary)
+Replicas:
+  Desired:       5
+  Current:       6
+  Updated:       3
+  Ready:         6
+  Available:     6
+
+NAME                               KIND         STATUS     AGE    INFO
+⟳ progressive-delivery-platform                            Rollout      ॥ Paused   4m56s  
+├──# revision:2                                                   
+│  ├──⧉ progressive-delivery-platform-59bdcd694d           ReplicaSet   ✔ Healthy  119s   canary
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-kr6hk  Pod          ✔ Running  119s   ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-m2bsl  Pod          ✔ Running  27s    ready:1/1
+│  │  └──□ progressive-delivery-platform-59bdcd694d-m7mbs  Pod          ✔ Running  27s    ready:1/1
+│  └──α progressive-delivery-platform-59bdcd694d-2         AnalysisRun  ◌ Running  117s   ✔ 5
+└──# revision:1                                                   
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet   ✔ Healthy  4m56s  stable
+      ├──□ progressive-delivery-platform-749f48764b-n98ww  Pod          ✔ Running  4m56s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-p9klw  Pod          ✔ Running  4m56s  ready:1/1
+      └──□ progressive-delivery-platform-749f48764b-q5ggz  Pod          ✔ Running  4m56s  ready:1/1
+
+===== 2026-11-29T05:28:26Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ॥ Paused
+Message:         CanaryPauseStep
+Strategy:        Canary
+  Step:          3/5
+  SetWeight:     50
+  ActualWeight:  50
+Images:          ghcr.io/yansigit/progressive-delivery-platform:1c00b32110eb939b2cd15c866b219ba75c416986 (stable)
+                 ghcr.io/yansigit/progressive-delivery-platform:e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5 (canary)
+Replicas:
+  Desired:       5
+  Current:       6
+  Updated:       3
+  Ready:         6
+  Available:     6
+
+NAME                               KIND         STATUS     AGE    INFO
+⟳ progressive-delivery-platform                            Rollout      ॥ Paused   5m11s  
+├──# revision:2                                                   
+│  ├──⧉ progressive-delivery-platform-59bdcd694d           ReplicaSet   ✔ Healthy  2m14s  canary
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-kr6hk  Pod          ✔ Running  2m14s  ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-m2bsl  Pod          ✔ Running  42s    ready:1/1
+│  │  └──□ progressive-delivery-platform-59bdcd694d-m7mbs  Pod          ✔ Running  42s    ready:1/1
+│  └──α progressive-delivery-platform-59bdcd694d-2         AnalysisRun  ◌ Running  2m12s  ✔ 6
+└──# revision:1                                                   
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet   ✔ Healthy  5m11s  stable
+      ├──□ progressive-delivery-platform-749f48764b-n98ww  Pod          ✔ Running  5m11s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-p9klw  Pod          ✔ Running  5m11s  ready:1/1
+      └──□ progressive-delivery-platform-749f48764b-q5ggz  Pod          ✔ Running  5m11s  ready:1/1
+
+===== 2026-11-29T05:28:41Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ॥ Paused
+Message:         CanaryPauseStep
+Strategy:        Canary
+  Step:          3/5
+  SetWeight:     50
+  ActualWeight:  50
+Images:          ghcr.io/yansigit/progressive-delivery-platform:1c00b32110eb939b2cd15c866b219ba75c416986 (stable)
+                 ghcr.io/yansigit/progressive-delivery-platform:e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5 (canary)
+Replicas:
+  Desired:       5
+  Current:       6
+  Updated:       3
+  Ready:         6
+  Available:     6
+
+NAME                               KIND         STATUS     AGE    INFO
+⟳ progressive-delivery-platform                            Rollout      ॥ Paused   5m26s  
+├──# revision:2                                                   
+│  ├──⧉ progressive-delivery-platform-59bdcd694d           ReplicaSet   ✔ Healthy  2m29s  canary
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-kr6hk  Pod          ✔ Running  2m29s  ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-m2bsl  Pod          ✔ Running  57s    ready:1/1
+│  │  └──□ progressive-delivery-platform-59bdcd694d-m7mbs  Pod          ✔ Running  57s    ready:1/1
+│  └──α progressive-delivery-platform-59bdcd694d-2         AnalysisRun  ◌ Running  2m27s  ✔ 6
+└──# revision:1                                                   
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet   ✔ Healthy  5m26s  stable
+      ├──□ progressive-delivery-platform-749f48764b-n98ww  Pod          ✔ Running  5m26s  ready:1/1
+      ├──□ progressive-delivery-platform-749f48764b-p9klw  Pod          ✔ Running  5m26s  ready:1/1
+      └──□ progressive-delivery-platform-749f48764b-q5ggz  Pod          ✔ Running  5m26s  ready:1/1
+
+===== 2026-11-29T05:28:56Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ✔ Healthy
+Strategy:        Canary
+  Step:          5/5
+  SetWeight:     100
+  ActualWeight:  100
+Images:          ghcr.io/yansigit/progressive-delivery-platform:e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5 (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       5
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS        AGE    INFO
+⟳ progressive-delivery-platform                            Rollout      ✔ Healthy     5m41s  
+├──# revision:2                                                      
+│  ├──⧉ progressive-delivery-platform-59bdcd694d           ReplicaSet   ✔ Healthy     2m44s  stable
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-kr6hk  Pod          ✔ Running     2m44s  ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-m2bsl  Pod          ✔ Running     72s    ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-m7mbs  Pod          ✔ Running     72s    ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-gf6x9  Pod          ✔ Running     11s    ready:1/1
+│  │  └──□ progressive-delivery-platform-59bdcd694d-r9jtg  Pod          ✔ Running     11s    ready:1/1
+│  └──α progressive-delivery-platform-59bdcd694d-2         AnalysisRun  ✔ Successful  2m42s  ✔ 7
+└──# revision:1                                                      
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet   • ScaledDown  5m41s  
+
+===== 2026-11-29T05:29:11Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ✔ Healthy
+Strategy:        Canary
+  Step:          5/5
+  SetWeight:     100
+  ActualWeight:  100
+Images:          ghcr.io/yansigit/progressive-delivery-platform:e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5 (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       5
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS        AGE    INFO
+⟳ progressive-delivery-platform                            Rollout      ✔ Healthy     5m56s  
+├──# revision:2                                                      
+│  ├──⧉ progressive-delivery-platform-59bdcd694d           ReplicaSet   ✔ Healthy     2m59s  stable
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-kr6hk  Pod          ✔ Running     2m59s  ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-m2bsl  Pod          ✔ Running     87s    ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-m7mbs  Pod          ✔ Running     87s    ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-gf6x9  Pod          ✔ Running     26s    ready:1/1
+│  │  └──□ progressive-delivery-platform-59bdcd694d-r9jtg  Pod          ✔ Running     26s    ready:1/1
+│  └──α progressive-delivery-platform-59bdcd694d-2         AnalysisRun  ✔ Successful  2m57s  ✔ 7
+└──# revision:1                                                      
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet   • ScaledDown  5m56s  
+
+===== 2026-11-29T05:29:26Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ✔ Healthy
+Strategy:        Canary
+  Step:          5/5
+  SetWeight:     100
+  ActualWeight:  100
+Images:          ghcr.io/yansigit/progressive-delivery-platform:e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5 (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       5
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS        AGE    INFO
+⟳ progressive-delivery-platform                            Rollout      ✔ Healthy     6m11s  
+├──# revision:2                                                      
+│  ├──⧉ progressive-delivery-platform-59bdcd694d           ReplicaSet   ✔ Healthy     3m14s  stable
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-kr6hk  Pod          ✔ Running     3m14s  ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-m2bsl  Pod          ✔ Running     102s   ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-m7mbs  Pod          ✔ Running     102s   ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-gf6x9  Pod          ✔ Running     41s    ready:1/1
+│  │  └──□ progressive-delivery-platform-59bdcd694d-r9jtg  Pod          ✔ Running     41s    ready:1/1
+│  └──α progressive-delivery-platform-59bdcd694d-2         AnalysisRun  ✔ Successful  3m12s  ✔ 7
+└──# revision:1                                                      
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet   • ScaledDown  6m11s  
+
+===== 2026-11-29T05:29:41Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ✔ Healthy
+Strategy:        Canary
+  Step:          5/5
+  SetWeight:     100
+  ActualWeight:  100
+Images:          ghcr.io/yansigit/progressive-delivery-platform:e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5 (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       5
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS        AGE    INFO
+⟳ progressive-delivery-platform                            Rollout      ✔ Healthy     6m27s  
+├──# revision:2                                                      
+│  ├──⧉ progressive-delivery-platform-59bdcd694d           ReplicaSet   ✔ Healthy     3m30s  stable
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-kr6hk  Pod          ✔ Running     3m30s  ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-m2bsl  Pod          ✔ Running     118s   ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-m7mbs  Pod          ✔ Running     118s   ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-gf6x9  Pod          ✔ Running     57s    ready:1/1
+│  │  └──□ progressive-delivery-platform-59bdcd694d-r9jtg  Pod          ✔ Running     57s    ready:1/1
+│  └──α progressive-delivery-platform-59bdcd694d-2         AnalysisRun  ✔ Successful  3m28s  ✔ 7
+└──# revision:1                                                      
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet   • ScaledDown  6m27s  
+
+===== 2026-11-29T05:29:57Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ✔ Healthy
+Strategy:        Canary
+  Step:          5/5
+  SetWeight:     100
+  ActualWeight:  100
+Images:          ghcr.io/yansigit/progressive-delivery-platform:e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5 (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       5
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS        AGE    INFO
+⟳ progressive-delivery-platform                            Rollout      ✔ Healthy     6m42s  
+├──# revision:2                                                      
+│  ├──⧉ progressive-delivery-platform-59bdcd694d           ReplicaSet   ✔ Healthy     3m45s  stable
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-kr6hk  Pod          ✔ Running     3m45s  ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-m2bsl  Pod          ✔ Running     2m13s  ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-m7mbs  Pod          ✔ Running     2m13s  ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-gf6x9  Pod          ✔ Running     72s    ready:1/1
+│  │  └──□ progressive-delivery-platform-59bdcd694d-r9jtg  Pod          ✔ Running     72s    ready:1/1
+│  └──α progressive-delivery-platform-59bdcd694d-2         AnalysisRun  ✔ Successful  3m43s  ✔ 7
+└──# revision:1                                                      
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet   • ScaledDown  6m42s  
+
+===== 2026-11-29T05:30:12Z $ kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform
+Name:            progressive-delivery-platform
+Namespace:       progressive-delivery-platform
+Status:          ✔ Healthy
+Strategy:        Canary
+  Step:          5/5
+  SetWeight:     100
+  ActualWeight:  100
+Images:          ghcr.io/yansigit/progressive-delivery-platform:e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5 (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       5
+  Ready:         5
+  Available:     5
+
+NAME                               KIND         STATUS        AGE    INFO
+⟳ progressive-delivery-platform                            Rollout      ✔ Healthy     6m57s  
+├──# revision:2                                                      
+│  ├──⧉ progressive-delivery-platform-59bdcd694d           ReplicaSet   ✔ Healthy     4m     stable
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-kr6hk  Pod          ✔ Running     4m     ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-m2bsl  Pod          ✔ Running     2m28s  ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-m7mbs  Pod          ✔ Running     2m28s  ready:1/1
+│  │  ├──□ progressive-delivery-platform-59bdcd694d-gf6x9  Pod          ✔ Running     87s    ready:1/1
+│  │  └──□ progressive-delivery-platform-59bdcd694d-r9jtg  Pod          ✔ Running     87s    ready:1/1
+│  └──α progressive-delivery-platform-59bdcd694d-2         AnalysisRun  ✔ Successful  3m58s  ✔ 7
+└──# revision:1                                                      
+   └──⧉ progressive-delivery-platform-749f48764b           ReplicaSet   • ScaledDown  6m57s  
+
+===== 2026-11-29T05:28:36Z $ kubectl -n progressive-delivery-platform logs sample50 | sort | uniq -c   (40 x wget http://progressive-delivery-platform/behavior; pod run during the 50% step)
+     23 {"message":"classic behavior (v1.1)","new-behavior":false,"release":"1.1.0","version":"1c00b32110eb939b2cd15c866b219ba75c416986"}
+     17 {"message":"classic behavior (v1.2)","new-behavior":false,"release":"1.2.0","version":"e4e6b4eeed37e9ee95d0bd23b221c739c14e5bc5"}
+===== 2026-11-29T05:30:25Z $ kubectl -n progressive-delivery-platform get analysisrun progressive-delivery-platform-59bdcd694d-2 -o jsonpath=<measurements>
+phase=Successful
+2026-11-29T05:26:44Z Successful value=[1]
+2026-11-29T05:27:04Z Successful value=[1]
+2026-11-29T05:27:24Z Successful value=[1]
+2026-11-29T05:27:44Z Successful value=[1]
+2026-11-29T05:28:04Z Successful value=[1]
+2026-11-29T05:28:24Z Successful value=[1]
+2026-11-29T05:28:44Z Successful value=[1]
+
+===== $ kubectl -n argocd get application progressive-delivery-platform
+NAME    SYNC STATUS   HEALTH STATUS
+progressive-delivery-platform   Synced        Healthy

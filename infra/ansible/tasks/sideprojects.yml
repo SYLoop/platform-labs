@@ -90,32 +90,32 @@
   when: argocd_ns.rc != 0
   changed_when: true
 
-# --- poc-a Application -------------------------------------------------------
+# --- agentic-retrieval-platform Application -------------------------------------------------------
 
-- name: Read the live poc-a Application
-  ansible.builtin.command: kubectl get application poc-a -n argocd -o json
-  register: poc_a_live
+- name: Read the live agentic-retrieval-platform Application
+  ansible.builtin.command: kubectl get application agentic-retrieval-platform -n argocd -o json
+  register: agentic_retrieval_live
   changed_when: false
   failed_when: false
   check_mode: false
 
-- name: Decide whether the poc-a Application needs (re)applying
+- name: Decide whether the agentic-retrieval-platform Application needs (re)applying
   ansible.builtin.set_fact:
-    poc_a_needs_apply: >-
-      {{ poc_a_live.rc != 0 or
-         (poc_a_live.stdout | from_json).spec.source.repoURL != 'git@github.com:yansigit/platform-labs.git' or
-         (poc_a_live.stdout | from_json).spec.source.path != 'poc-a/deploy/k8s' or
-         (poc_a_live.stdout | from_json).spec.source.targetRevision != 'main' or
-         (poc_a_live.stdout | from_json).spec.destination.namespace != 'poc-a' or
-         (poc_a_live.stdout | from_json).spec.destination.server != 'https://kubernetes.default.svc' or
-         (poc_a_live.stdout | from_json).spec.project != 'default' or
-         not (poc_a_live.stdout | from_json).spec.syncPolicy.automated.prune or
-         not (poc_a_live.stdout | from_json).spec.syncPolicy.automated.selfHeal or
-         'CreateNamespace=true' not in (poc_a_live.stdout | from_json).spec.syncPolicy.syncOptions }}
+    agentic_retrieval_needs_apply: >-
+      {{ agentic_retrieval_live.rc != 0 or
+         (agentic_retrieval_live.stdout | from_json).spec.source.repoURL != 'git@github.com:yansigit/platform-labs.git' or
+         (agentic_retrieval_live.stdout | from_json).spec.source.path != 'agentic-retrieval-platform/deploy/k8s' or
+         (agentic_retrieval_live.stdout | from_json).spec.source.targetRevision != 'main' or
+         (agentic_retrieval_live.stdout | from_json).spec.destination.namespace != 'agentic-retrieval-platform' or
+         (agentic_retrieval_live.stdout | from_json).spec.destination.server != 'https://kubernetes.default.svc' or
+         (agentic_retrieval_live.stdout | from_json).spec.project != 'default' or
+         not (agentic_retrieval_live.stdout | from_json).spec.syncPolicy.automated.prune or
+         not (agentic_retrieval_live.stdout | from_json).spec.syncPolicy.automated.selfHeal or
+         'CreateNamespace=true' not in (agentic_retrieval_live.stdout | from_json).spec.syncPolicy.syncOptions }}
 
-- name: Apply the poc-a Application
+- name: Apply the agentic-retrieval-platform Application
   ansible.builtin.command:
     cmd: kubectl apply -f -
-    stdin: "{{ lookup('ansible.builtin.template', 'poc-a-application.yaml.j2') }}"
-  when: poc_a_needs_apply | bool
+    stdin: "{{ lookup('ansible.builtin.template', 'agentic-retrieval-platform-application.yaml.j2') }}"
+  when: agentic_retrieval_needs_apply | bool
   changed_when: true

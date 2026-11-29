@@ -1,0 +1,13 @@
+===== 2026-11-29T05:44:24Z $ kubectl top pods -n progressive-delivery-platform; kubectl top pods -n monitoring; kubectl top pods -n argo-rollouts
+NAME                       CPU(cores)   MEMORY(bytes)   
+flagd-6c4db58576-rzhhf     8m           27Mi            
+loadgen-68fcf8899d-x4pzs   27m          1Mi             
+progressive-delivery-platform-665894bf96-225zg     2m           8Mi             
+progressive-delivery-platform-665894bf96-47g4q     2m           9Mi             
+progressive-delivery-platform-665894bf96-4q7tv     3m           10Mi            
+progressive-delivery-platform-665894bf96-9nsc5     3m           9Mi             
+progressive-delivery-platform-665894bf96-z8z4f     2m           10Mi            
+NAME                                 CPU(cores)   MEMORY(bytes)   
+prometheus-server-695bbfb55f-kgjcb   18m          283Mi           
+NAME                            CPU(cores)   MEMORY(bytes)   
+argo-rollouts-d7b955d96-5bn99   1m           22Mi            

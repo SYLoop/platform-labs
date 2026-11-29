@@ -1,0 +1,44 @@
+# progressive-delivery-platform        all pods (stable + canary), what clients call
+# progressive-delivery-platform-stable stable ReplicaSet only (selector managed by Rollouts)
+# progressive-delivery-platform-canary canary ReplicaSet only (selector managed by Rollouts)
+apiVersion: v1
+kind: Service
+metadata:
+  name: progressive-delivery-platform
+  labels:
+    app: progressive-delivery-platform
+spec:
+  selector:
+    app: progressive-delivery-platform
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: progressive-delivery-platform-stable
+  labels:
+    app: progressive-delivery-platform
+spec:
+  selector:
+    app: progressive-delivery-platform
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: progressive-delivery-platform-canary
+  labels:
+    app: progressive-delivery-platform
+spec:
+  selector:
+    app: progressive-delivery-platform
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

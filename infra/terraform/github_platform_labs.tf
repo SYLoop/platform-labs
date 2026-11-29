@@ -16,7 +16,7 @@ resource "github_repository" "platform_labs" {
     "k3s",
     "langgraph",
     "platform-engineering",
-    "poc",
+    "progressive-delivery",
   ]
 
   has_issues   = true

@@ -1,0 +1,80 @@
+# Progressive Delivery Platform image build + GitOps tag bump
+# (same flow as the Agentic Retrieval Platform workflow).
+#
+# Flow: push to main (application code) -> build image -> push to GHCR
+# with the commit SHA as tag -> bump
+# progressive-delivery-platform/deploy/k8s/kustomization.yaml newTag
+# to that SHA and commit it back ([skip ci], so no loop) -> Argo CD
+# pulls the repo and the Rollout runs a canary.
+# Changes under progressive-delivery-platform/deploy/ (flags,
+# manifests) do not rebuild: a flag flip must not start a canary.
+name: progressive-delivery-platform
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "progressive-delivery-platform/**"
+      - "!progressive-delivery-platform/deploy/**"
+      - "!progressive-delivery-platform/docs/**"
+      - "!progressive-delivery-platform/**/*.md"
+      - ".github/workflows/progressive-delivery-platform.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: progressive-delivery-platform
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: progressive-delivery-platform/app/go.mod
+          cache-dependency-path: progressive-delivery-platform/app/go.sum
+
+      - name: Vet
+        working-directory: progressive-delivery-platform/app
+        run: go vet ./...
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: progressive-delivery-platform
+          file: progressive-delivery-platform/Dockerfile
+          push: true
+          build-args: |
+            VERSION=${{ github.sha }}
+          tags: |
+            ghcr.io/yansigit/progressive-delivery-platform:latest
+            ghcr.io/yansigit/progressive-delivery-platform:${{ github.sha }}
+
+      - name: Bump image tag in kustomization
+        run: |
+          sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" progressive-delivery-platform/deploy/k8s/kustomization.yaml
+          if git diff --quiet -- progressive-delivery-platform/deploy/k8s/kustomization.yaml; then
+            echo "Image tag already at ${GITHUB_SHA}; nothing to bump."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add progressive-delivery-platform/deploy/k8s/kustomization.yaml
+          git commit -m "ci: bump progressive-delivery-platform image to ${GITHUB_SHA} [skip ci]"
+          git pull --rebase origin main
+          git push

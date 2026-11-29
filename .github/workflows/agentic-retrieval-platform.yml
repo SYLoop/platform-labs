@@ -1,0 +1,64 @@
+# Agentic Retrieval Platform image build + GitOps tag bump.
+#
+# Flow: push to main (agentic-retrieval-platform/**) -> build image ->
+# push to GHCR with the commit SHA as tag -> bump
+# agentic-retrieval-platform/deploy/k8s/kustomization.yaml newTag to
+# that SHA and commit it back ([skip ci], so no loop) -> Argo CD pulls
+# the repo and syncs. No server credentials live in GitHub: GHCR push
+# uses the built-in GITHUB_TOKEN, Argo CD pulls.
+name: agentic-retrieval-platform
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "agentic-retrieval-platform/**"
+      - ".github/workflows/agentic-retrieval-platform.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: agentic-retrieval-platform
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: agentic-retrieval-platform
+          file: agentic-retrieval-platform/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/yansigit/agentic-retrieval-platform:latest
+            ghcr.io/yansigit/agentic-retrieval-platform:${{ github.sha }}
+
+      - name: Bump image tag in kustomization
+        run: |
+          sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" agentic-retrieval-platform/deploy/k8s/kustomization.yaml
+          if git diff --quiet -- agentic-retrieval-platform/deploy/k8s/kustomization.yaml; then
+            echo "Image tag already at ${GITHUB_SHA}; nothing to bump."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add agentic-retrieval-platform/deploy/k8s/kustomization.yaml
+          git commit -m "ci: bump agentic-retrieval-platform image to ${GITHUB_SHA} [skip ci]"
+          git pull --rebase origin main
+          git push

@@ -8,7 +8,7 @@ instead of reinvented per project.
 
 The lab exists to build and demonstrate platform skills end to end:
 container platforms, GitOps delivery, retrieval-augmented agent
-services, and formal evaluation of AI components. Every POC is real,
+services, and formal evaluation of AI components. Every project is real,
 runnable code with a measured baseline, not a slide deck.
 
 ## Delivery architecture
@@ -38,9 +38,9 @@ git (source of truth)  ------------>  Argo CD  --->  k3s cluster
   workloads reach the shared PostgreSQL through an in-cluster bridge
   Service until the shared services themselves move into the cluster.
 
-## Proof-of-concept services
+## Projects
 
-### POC-A — Agent platform (`poc-a/`)
+### Agentic Retrieval Platform (`agentic-retrieval-platform/`)
 
 A LangGraph agent service with a retrieve → generate → evaluate
 state graph (with a conditional retry loop), served by FastAPI.
@@ -48,7 +48,7 @@ state graph (with a conditional retry loop), served by FastAPI.
 - **Hybrid retrieval** — dense vector search (pgvector cosine
   similarity) plus PostgreSQL full-text search, merged and re-ranked
   with reciprocal rank fusion (RRF). Embeddings and generation sit
-  behind interfaces, so the POC runs with deterministic local stubs
+  behind interfaces, so the service runs with deterministic local stubs
   and a real model drops in without code changes.
 - **Two-layer evaluation harness** — layer 1 is deterministic
   retrieval metrics (hit rate, MRR) over a judged case set; layer 2
@@ -59,9 +59,9 @@ state graph (with a conditional retry loop), served by FastAPI.
   hit rate@5 **1.00**, MRR **0.917**, Jev groundedness pass rate
   **1.00**. The full eval, including the stricter claim-level
   relevance and completeness scores, is reproducible from
-  `poc-a/eval/`.
+  `agentic-retrieval-platform/eval/`.
 
-### POC-B — Progressive delivery (`poc-b/`)
+### Progressive Delivery Platform (`progressive-delivery-platform/`)
 
 A small Go service released with Argo Rollouts canaries and gated by
 Prometheus metrics, with server-side feature flags.
@@ -72,8 +72,8 @@ Prometheus metrics, with server-side feature flags.
 - **Feature flags** — OpenFeature Go SDK with the flagd provider; flags
   live in git and a flip changes behavior without a redeploy.
 - **Add-ons by GitOps** — Argo Rollouts and a lean Prometheus are Argo CD
-  Applications (`infra/argocd/poc-b/`). Verified end to end on a
-  throwaway local k3s; raw output in `poc-b/docs/`.
+  Applications (`infra/argocd/progressive-delivery-platform/`). Verified end to end on a
+  throwaway local k3s; raw output in `progressive-delivery-platform/docs/`.
 
 ## Infrastructure layers
 
@@ -95,23 +95,23 @@ deployment is Argo CD's job.
 
 ```
 .
-├── .github/workflows/   CI: image build -> GHCR -> kustomize tag bump
-├── poc-a/               Agent platform POC (FastAPI + LangGraph)
-│   ├── app/             Retrieval, graph, API, seeding
-│   ├── eval/            Two-layer eval harness (metrics + Jev claims)
-│   └── deploy/k8s/      Kustomize manifests Argo CD syncs
-├── poc-b/               Progressive delivery POC (Rollouts + flagd)
-│   ├── app/             Go service (OpenFeature, Prometheus metrics)
-│   ├── deploy/k8s/      Rollout, AnalysisTemplate, flagd (Argo CD syncs)
-│   └── docs/            Raw verification output
-├── shared-services/     Postgres+pgvector, Redis, MinIO, Traefik
-│                        (one shared Docker stack for all projects)
-└── infra/               OpenTofu (provider APIs) + Ansible (servers)
-    ├── argocd/          Argo CD Applications (POC-B app-of-apps)
-    └── local/           Throwaway local k3s for verification
+├── .github/workflows/                CI: image build -> GHCR -> kustomize tag bump
+├── agentic-retrieval-platform/       FastAPI + LangGraph retrieval service
+│   ├── app/                          Retrieval, graph, API, seeding
+│   ├── eval/                         Two-layer eval harness (metrics + Jev claims)
+│   └── deploy/k8s/                   Kustomize manifests Argo CD syncs
+├── progressive-delivery-platform/    Rollouts + flagd progressive delivery
+│   ├── app/                          Go service (OpenFeature, Prometheus metrics)
+│   ├── deploy/k8s/                   Rollout, AnalysisTemplate, flagd (Argo CD syncs)
+│   └── docs/                         Raw verification output
+├── shared-services/                  Postgres+pgvector, Redis, MinIO, Traefik
+│                                     (one shared Docker stack for all projects)
+└── infra/                            OpenTofu (provider APIs) + Ansible (servers)
+    ├── argocd/                       Argo CD Applications (app-of-apps)
+    └── local/                        Throwaway local k3s for verification
 ```
 
-## Running POC-A locally
+## Running Agentic Retrieval Platform locally
 
 ```sh
 # once: shared infrastructure
@@ -121,7 +121,7 @@ cp .env.example .env               # then change the passwords
 docker compose up -d
 
 # seed the corpus, then serve
-cd ../poc-a
+cd ../agentic-retrieval-platform
 docker compose run --rm api python -m app.seed
 docker compose up -d --build
 curl localhost:8000/health
@@ -131,4 +131,4 @@ curl -X POST localhost:8000/query \
 ```
 
 On the cluster, the same service is deployed by Argo CD from
-`poc-a/deploy/k8s/` — see the delivery architecture above.
+`agentic-retrieval-platform/deploy/k8s/` — see the delivery architecture above.

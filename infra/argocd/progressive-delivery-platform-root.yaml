@@ -1,0 +1,22 @@
+# App-of-apps for Progressive Delivery Platform. This is the only object applied by hand (once,
+# after Argo CD itself is installed); everything below it — the Argo
+# Rollouts controller, Prometheus and the progressive-delivery-platform workload — is created
+# and reconciled by Argo CD from infra/argocd/progressive-delivery-platform/ in this repo.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: progressive-delivery-platform-root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/yansigit/platform-labs.git
+    targetRevision: main
+    path: infra/argocd/progressive-delivery-platform
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

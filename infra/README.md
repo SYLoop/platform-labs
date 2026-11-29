@@ -7,7 +7,7 @@ Three layers, three tools, no overlap:
 |---|---|---|
 | Provider-backed resources | Terraform / OpenTofu (`terraform/`) | GitHub repos and Actions configuration, Cloudflare DNS records |
 | Server configuration | Ansible (`ansible/`) | OS hardening, firewall, unattended upgrades, Docker + Compose on each VPS; on the side-project box also the shared-services compose stack, k3s and Argo CD install |
-| In-cluster workloads | Argo CD (GitOps repo) | Everything running inside k3s, including the POCs |
+| In-cluster workloads | Argo CD (GitOps repo) | Everything running inside k3s, including the applications |
 
 ## Why Ansible for the servers
 
@@ -57,9 +57,9 @@ Side-project box only (V2):
 - Argo CD v3.6.3 installed from the upstream manifest
   (`manifests/install.yaml` via `kubectl apply`) — not Helm; there is
   no Helm binary on the box.
-- The `poc-a` Argo CD Application (this repo, path
-  `poc-a/deploy/k8s`, automated prune + selfHeal,
-  `CreateNamespace=true`, destination namespace `poc-a`).
+- The `agentic-retrieval-platform` Argo CD Application (this repo, path
+  `agentic-retrieval-platform/deploy/k8s`, automated prune + selfHeal,
+  `CreateNamespace=true`, destination namespace `agentic-retrieval-platform`).
 
 The agent box (V3) gets the common layer only. Its agent runtime and
 tunnel services are managed outside this playbook.
@@ -69,7 +69,7 @@ tunnel services are managed outside this playbook.
 There are two VPS servers:
 
 - **agent box** (V3) — runs the 24/7 agent workloads
-- **side-project box** (V2) — runs the shared services and the POCs
+- **side-project box** (V2) — runs the shared services and the applications
 
 Both live in ONE Ansible inventory (groups `agents` and
 `sideprojects`; see `ansible/inventory.example.yml` — the real

@@ -49,7 +49,7 @@ In the project's own `docker-compose.yml`:
 services:
   api:
     environment:
-      DATABASE_URL: postgresql://poc:<password>@postgres:5432/poc_a
+      DATABASE_URL: postgresql://platform:<password>@postgres:5432/agentic_retrieval
       REDIS_URL: redis://redis:6379/0
     networks:
       - shared-net

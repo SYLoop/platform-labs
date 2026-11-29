@@ -23,7 +23,7 @@ venv/
 .pytest_cache/
 
 # Eval output
-poc-a/eval/results.jsonl
+agentic-retrieval-platform/eval/results.jsonl
 
 # OS / editor
 .DS_Store

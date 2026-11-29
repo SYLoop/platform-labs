@@ -1,0 +1,43 @@
+# Bridge to the Docker Compose Postgres running on the host.
+#
+# Shared services still run as a Compose stack on the host; only
+# Agentic Retrieval Platform runs in k3s for now. This Service has no selector: its
+# EndpointSlice points at the host's cni0 address (10.42.0.1), where
+# the Compose Postgres publishes 5432 for cluster-internal access
+# only (it also binds 127.0.0.1; it is NOT exposed on the public IP).
+# (An EndpointSlice is used rather than legacy Endpoints: on k8s
+# 1.33+ a hand-written Endpoints object for a selectorless Service
+# does not survive the endpointslice mirroring controller.)
+# When Postgres moves into the cluster, delete this file and let a
+# real `postgres` Service take over the name.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels:
+    app: agentic-retrieval-platform
+    role: host-bridge
+spec:
+  type: ClusterIP
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: postgres-host
+  labels:
+    app: agentic-retrieval-platform
+    role: host-bridge
+    kubernetes.io/service-name: postgres
+addressType: IPv4
+ports:
+  - name: postgres
+    port: 5432
+    protocol: TCP
+endpoints:
+  - addresses: ["10.42.0.1"]
+    conditions:
+      ready: true

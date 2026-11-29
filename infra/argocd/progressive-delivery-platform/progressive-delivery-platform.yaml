@@ -1,0 +1,30 @@
+# The progressive-delivery-platform workload: Rollout, canary/stable Services, AnalysisTemplate,
+# flagd and its flag config, synthetic traffic.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: progressive-delivery-platform
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/yansigit/platform-labs.git
+    targetRevision: main
+    path: progressive-delivery-platform/deploy/k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: progressive-delivery-platform
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    # The Rollout/AnalysisTemplate CRDs arrive with the argo-rollouts
+    # Application; retry until they exist on a fresh cluster.
+    retry:
+      limit: 10
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

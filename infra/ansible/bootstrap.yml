@@ -7,7 +7,7 @@
 # Fleet:
 #   agents       → V3 agent box        (base layer only)
 #   sideprojects → V2 side-project box (base layer + shared services,
-#                                        k3s, Argo CD, poc-a Application)
+#                                        k3s, Argo CD, agentic-retrieval-platform Application)
 #
 # Management is key-only SSH to root over the public IPs (see
 # inventory.example.yml). There is no separate operator user and no
