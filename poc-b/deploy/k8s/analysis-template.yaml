@@ -23,7 +23,9 @@ spec:
       provider:
         prometheus:
           address: http://prometheus-server.monitoring.svc.cluster.local
+          # "or vector(0)": a canary that answers only 5xx has no non-5xx
+          # series at all; report that as 0 rather than an empty result.
           query: |
-            sum(rate(http_requests_total{namespace="poc-b",handler="behavior",rollouts_pod_template_hash="{{args.canary-hash}}",code!~"5.."}[1m]))
+            (sum(rate(http_requests_total{namespace="poc-b",handler="behavior",rollouts_pod_template_hash="{{args.canary-hash}}",code!~"5.."}[1m])) or vector(0))
             /
             sum(rate(http_requests_total{namespace="poc-b",handler="behavior",rollouts_pod_template_hash="{{args.canary-hash}}"}[1m]))
