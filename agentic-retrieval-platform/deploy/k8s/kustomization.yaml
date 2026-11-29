@@ -11,4 +11,4 @@ resources:
 # placeholder tag is replaced at sync time.
 images:
   - name: ghcr.io/yansigit/agentic-retrieval-platform
-    newTag: e4f384f722c8fa807a26f00965d4218d1e1aa56b
+    newTag: 76e3678b564aaa7e554e623df80dc3b69e96f427
