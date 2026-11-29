@@ -22,4 +22,4 @@ configMapGenerator:
 # placeholder tag is replaced at sync time.
 images:
   - name: ghcr.io/yansigit/progressive-delivery-platform
-    newTag: 0e8b6df9967d92e03298834cb08ddcb44fa87371
+    newTag: 76e3678b564aaa7e554e623df80dc3b69e96f427
