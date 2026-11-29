@@ -1,8 +1,3 @@
-# NOT YET ACTIVE: move to .github/workflows/ to enable. The pushing
-# token lacked the GitHub `workflow` scope when this POC was committed,
-# so the image tag bumps in this POC were done by hand (local build +
-# commit to deploy/k8s/kustomization.yaml), exactly as the bot would.
-#
 # POC-B image build + GitOps tag bump (same flow as build.yml / poc-a).
 #
 # Flow: push to main (poc-b app code) -> build image -> push to GHCR
@@ -21,7 +16,6 @@ on:
       - "!poc-b/deploy/**"
       - "!poc-b/docs/**"
       - "!poc-b/**/*.md"
-      - "!poc-b/ci/**"
       - ".github/workflows/build-poc-b.yml"
 
 permissions:

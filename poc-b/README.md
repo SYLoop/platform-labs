@@ -14,7 +14,7 @@ Personal side project; verified on a throwaway local k3s cluster
 poc-b/
 ├── app/              Go HTTP service (OpenFeature flagd provider, Prometheus metrics)
 ├── Dockerfile        static binary on distroless/static:nonroot (~8 MB)
-├── ci/               build-poc-b.yml, the CI workflow (to move into .github/workflows/)
+(CI workflow: .github/workflows/build-poc-b.yml)
 ├── deploy/k8s/       Kustomize manifests Argo CD syncs
 │   ├── rollout.yaml            Rollout: 20% -> 50% -> 100% with pauses, background analysis
 │   ├── analysis-template.yaml  Prometheus success-rate gate (canary pods only)
@@ -48,7 +48,7 @@ showed a cached value surviving a flagd restart (see `docs/02a-*`).
 ## Delivery and rollback
 
 - A code push to `main` under `poc-b/` runs the build workflow
-  (`ci/build-poc-b.yml`, same shape as POC-A's `build.yml`): `go vet`,
+  (`.github/workflows/build-poc-b.yml`, same shape as POC-A's `build.yml`): `go vet`,
   image build, push to `ghcr.io/yansigit/poc-b:<sha>`, then a
   `[skip ci]` commit bumping `deploy/k8s/kustomization.yaml` `newTag`.
   The workflow is not active yet — the token used to commit it lacked
