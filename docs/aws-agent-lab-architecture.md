@@ -1,0 +1,380 @@
+# AWS Agent Lab — Architecture
+
+Status: design, agreed 2026-11-29. Implementation skeleton lives in
+`infra/aws-agent-lab/` (root module + six submodules, interfaces real,
+resources stubbed with TODOs). Nothing in this design is deployed yet.
+
+## Context and goals
+
+The lab is a 12-month AWS environment funded by roughly **US$1,200 of
+expiring credits** (US$200 new-account Free Tier credits + US$1,000 AWS
+Activate Founders credits, assuming approval). The credits die at
+~month 12 and cannot pay for Marketplace purchases,
+training/certification, Route 53 domain registrations, taxes, or
+Savings Plan / Reserved Instance upfront fees.
+
+The lab has two jobs:
+
+1. **EKS drills.** Close the confirmed EKS/ECS skill gap with real,
+   repeated, short-lived clusters: provision with OpenTofu, deploy a
+   workload with Argo CD, exercise IRSA / VPC CNI / EBS CSI / AWS Load
+   Balancer Controller, run a DR drill, tear everything down. Budget
+   per weekend: US$15–40.
+2. **A real workload: the Zephyr agent runtime.** Instead of drilling
+   on empty clusters, the drills carry the user's own Rust agent
+   runtime (per-person containers, sandbox, permissions, subagents) as
+   the payload — so the lab doubles as production-shaped practice for
+   the event-driven agent architecture described below, with the
+   agent's real traffic as the drill workload.
+
+**Exit is part of the design.** When the credits expire, the validated
+setup migrates to the user's ServaRICA VPS boxes (V3 agent box, V2
+side-project box; see `infra/README.md`). Every pattern chosen here
+must have a 1:1 counterpart in the ServaRICA/k3s world — see the
+[migration mapping](#migration-mapping-servarica) table. AWS-only
+services with no self-hosted analogue are avoided for anything on the
+agent's critical path.
+
+Non-goals: a permanent AWS home for the agent (the post-credit
+run-rate is 5–17× the ServaRICA equivalent), Savings Plans / Reserved
+Instances (credits can't pay the upfront fees and the account's
+funding horizon is 12 months), and anything that bills a meaningful
+floor while idle (see [traps](#cost-model)).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    user([User message]) --> apigw[API Gateway]
+    apigw --> door[Lambda doorkeeper]
+    door -->|session state| ddb[(DynamoDB)]
+    door -->|work items + idempotency key| sqs[[SQS work queue]]
+    door -->|fast reply| user
+
+    sched[EventBridge Scheduler<br/>all cron] --> sfn
+    sched --> batch
+    sched --> door
+
+    sqs --> sfn[Step Functions<br/>long workflows]
+    sfn --> eks[EKS + Karpenter<br/>Spot Graviton workers]
+    sfn --> fargate[Fargate<br/>short turns / system pods]
+    sfn --> batch[AWS Batch + Spot<br/>compile farm, eval sweeps]
+
+    eks --> llm[External LLM providers<br/>OpenCode Go API · agy-pool · Cursor<br/>off-AWS, flat subscription]
+    eks --> s3[(S3 artifacts)]
+    fargate --> llm
+    batch --> llm
+    batch --> s3
+
+    eks -.->|2-min Spot warning:<br/>checkpoint + requeue| sqs
+```
+
+### Layer 1 — Doorkeeper (always on, near-zero idle cost)
+
+API Gateway + a Lambda function is the only always-on ingress. It
+receives a user message, writes session state to DynamoDB, enqueues a
+work item to SQS with a per-message **idempotency key**, and replies
+fast (accept/short-turn responses). It never runs the agent loop
+itself. Scale-to-zero is total: with no traffic this layer costs
+storage plus per-request pennies. The Lambda runs on **arm64**
+(Graviton) — Lambda prices arm64 ~20% below x86 for identical work,
+and the doorkeeper has no native dependencies that would argue
+otherwise.
+
+Rationale: a 24/7 orchestrator process on an always-on instance is
+the cost shape this lab exists to avoid. The doorkeeper is the only
+component that must be awake, so it is the cheapest component AWS
+sells.
+
+### Layer 2 — Orchestration
+
+- **Step Functions** runs every workflow longer than a single turn.
+  Waiting is free (no per-second charge while a state machine waits),
+  and retries/branching live in the state machine instead of in agent
+  code. This is where multi-hour agent tasks, drill sequences
+  (provision → deploy → verify → teardown), and eval pipelines are
+  expressed. Workflow class is chosen per cost: **Express** workflows
+  for high-volume, short orchestrations (per-request + duration
+  pricing, at-least-once semantics); **Standard** only when long
+  waits or exactly-once execution actually matter.
+- **EventBridge Scheduler** owns *all* cron. No in-cluster CronJobs,
+  no always-on scheduler process. Schedules invoke the doorkeeper,
+  Step Functions, or Batch directly.
+
+### Layer 3 — Workers (Spot-first, checkpointed)
+
+- **EKS + Karpenter on Spot Graviton nodes** is the default compute
+  for agent workers and drill workloads. Node pools are ARM-first:
+  `c7g`/`c8g` and `m7g`/`m8g` families for general workers, `r7g` for
+  memory-heavy Spot work, capacity-optimized allocation; interruption
+  handling is via the standard SQS/EventBridge interruption queue.
+  System pods (CoreDNS and friends) run on one small **on-demand ARM**
+  node (t4g/m7g class) or on Fargate (ARM64) so a Spot reclaim never
+  destabilises the cluster itself.
+- **AWS Batch + Spot** takes the embarrassingly parallel, restartable
+  work: the compile farm and eval sweeps. Its compute environments
+  are Graviton Spot for the same reason. A job that dies mid-run is
+  requeued, not mourned.
+- **Fargate** takes short turns and anything that needs a fast,
+  interruption-free start (Spot capacity acquisition can take
+  30 s–3 min; the doorkeeper path must not wait for it). Task
+  definitions specify the ARM64 runtime platform. Capacity is split
+  by tolerance: orchestrator/worker tasks run on the **FARGATE_SPOT**
+  capacity provider (~70% off, reclaimable with the same checkpoint
+  contract as EC2 Spot); regular Fargate is reserved for the
+  doorkeeper-critical path only.
+
+**State is never on a worker.** Session state lives in DynamoDB,
+artifacts in S3, work in SQS. A worker is a disposable executor of
+one step of one work item — the same contract the agent runtime
+already assumes for its own sandboxed subagents.
+
+**Operational note — multi-arch images are now a hard requirement.**
+ARM-first compute means every container image the lab runs must have
+an arm64 build: Zephyr, the POC services, and any third-party image
+pulled into a drill. The existing GitHub Actions → GHCR pipeline
+must publish multi-arch manifests (arm64 + amd64), not amd64-only
+tags — an amd64-only image on a Graviton pool is an `exec format
+error`, not a slow path. Rust workloads cross-compile cleanly
+(`aarch64-unknown-linux-gnu`); images with native dependencies are
+the ones to audit before the first drill. Keeping amd64 in the
+manifest is also what makes the ServaRICA migration free: the k3s
+boxes are x86, and the same tags must run there unchanged.
+
+### Layer 4 — External LLM providers (off-AWS)
+
+**Amazon Bedrock is intentionally not used anywhere in this lab**
+(user decision, 2026-11-29) — and neither is Bedrock AgentCore.
+The lab supplies compute, orchestration, and state only; the model
+plane lives outside AWS, on subscriptions the user already pays
+for:
+
+- **OpenCode Go API** is the primary LLM route: agent turns and
+  evals call it directly. It is an existing flat subscription, so
+  token spend is $0 against the credit balance no matter how heavily
+  the agent is used — heavy use burns wall-clock, not credits.
+- **agy-pool and Cursor** are the coding-work backends, selected per
+  job; they run as worker tooling, not as AWS services.
+
+Wiring, owned by `modules/ai`:
+
+- Provider API keys live in **SSM Parameter Store SecureString**
+  (standard tier, free), created and rotated out of band. OpenTofu
+  only ever handles parameter *names*; key values never appear in
+  code, variables, or state. Workers resolve keys at runtime via
+  the injection paths (Lambda environment, ECS `valueFrom`, EKS
+  ExternalSecrets).
+- Provider base URLs and the job-class → provider routing map are
+  module variables, so re-pointing a job class is a config change.
+- **Egress:** workers reach provider endpoints over the public
+  internet from the drill VPCs' public subnets + IGW. This layer is
+  one more reason the no-NAT design holds — outbound HTTPS to
+  `opencode.ai` et al. needs no NAT gateway and no VPC endpoint.
+
+### Layer 5 — Cost guardrails (enforced in code, not by vigilance)
+
+- **Scale-to-zero everywhere.** The only always-on spend is the
+  ~$25/mo baseline in the cost model below, and every line of it is a
+  deliberate keep (prototype DB, cache, business site, metrics).
+- **No NAT gateways, ever.** A NAT gateway is ~$32/mo each plus
+  per-GB processing, and it survives cluster teardowns if the VPC
+  isn't deleted. Drill VPCs use public subnets + IGW, or VPC
+  endpoints (ECR/S3) where private subnets are the thing being
+  practised.
+- **ARM-first (Graviton) + Spot are the defaults** in every compute
+  module: EKS/Karpenter pools, Lambda (`arm64`), Fargate (ARM64),
+  Batch compute environments, and Graviton instance classes for
+  Aurora where applicable. Graviton is AWS's best price/performance
+  axis (~20–40% over comparable x86) and Spot stacks on top of it.
+  x86 remains available as a documented fallback *variable* (e.g. for
+  a workload with an x86-only dependency), never as the default; the
+  same applies to on-demand over Spot.
+- **Log retention is set explicitly** on every log group the modules
+  create — 7 days for drills, 14 for baseline. (CloudWatch Logs'
+  default is "never expire", which is a slow leak.) Container
+  Insights stays off (or basic) on drill clusters.
+- **Secrets default to SSM Parameter Store SecureString** (standard
+  tier is free). Secrets Manager ($0.40/secret/mo) is used only where
+  automatic rotation is genuinely required.
+- **AWS Budgets alarm** at $25 / $50 / $100 thresholds from day one,
+  plus mandatory cost-allocation tags (`project`, `env`, `drill`) so
+  Cost Explorer can attribute every drill.
+- **Full teardown is a first-class operation.** Drill environments
+  are built to be `tofu destroy`ed the same weekend they are built,
+  followed by a Cost Explorer check 48 h later for orphaned EBS
+  volumes, EIPs, and per-replica storage that outlived the compute.
+
+### Cost posture — every component takes its cheapest viable shape
+
+The rule generalises beyond EC2 Spot: *wherever a service sells a
+discounted, reclaimable, or scale-to-zero variant, that variant is
+the default, and the full-price variant needs a stated reason.*
+
+| Component | Chosen cheap option | Discount mechanism | Trap it avoids |
+|---|---|---|---|
+| EKS worker nodes | Graviton (c7g/c8g, m7g/m8g, r7g) via Karpenter | EC2 Spot, capacity-optimized | On-demand x86 at 2–3× the price |
+| EKS system pods | One small on-demand ARM node (t4g/m7g) or Fargate ARM64 | Small fixed cost, deliberately | Spot reclaim destabilising CoreDNS/cluster |
+| ECS tasks (workers/orchestration) | FARGATE_SPOT capacity provider | ~70% off Fargate | Full-price Fargate for interruption-tolerant work |
+| ECS tasks (doorkeeper path) | Regular Fargate ARM64 | — (reliability bought on purpose, tiny scope) | Spot reclaim on the user-facing ingress path |
+| Lambda | arm64, memory right-sized | Graviton pricing (~20% under x86) | x86 default; over-provisioned memory |
+| AWS Batch | Graviton Spot compute environments | EC2 Spot | On-demand batch fleets |
+| LLM inference | External providers on existing flat subscriptions: OpenCode Go API (agent turns, evals); agy-pool / Cursor (coding) | $0 against credits — spend is off-AWS and unmetered by AWS | Metered per-token Bedrock spend draining the credit balance; provisioned throughput floors |
+| SageMaker (when in scope) | Managed Spot Training; notebooks stopped when idle | Spot training discount | Real-time endpoints / notebooks billing 24/7 (~$166/mo forgotten endpoint) |
+| EMR / data drills | Spot task nodes or EMR Serverless; transient only | Spot / per-second serverless | Persistent clusters idling between drills |
+| Kafka (drills) | MSK Provisioned, smallest brokers (kafka.t3.small), drill-only + destroy | Hourly pro-rating, no floor while deleted | **MSK Serverless banned** — ~$547/mo minimum burn |
+| Search / vectors | S3 Vectors (~$0 floor); if OpenSearch is the lesson, a small Graviton domain spun up per drill | Scale-to-zero storage pricing | **OpenSearch Serverless Classic banned** — 2-OCU floor ≈ $350/mo idle |
+| Database | Aurora Serverless v2, min 0 ACU auto-pause | Pay only for active ACU-hours + storage | The 0.5-ACU no-pause floor ($43.80/mo) |
+| Session/work state | DynamoDB on-demand; SQS Standard (FIFO only if ordering is proven necessary) | Per-request, no idle floor | Provisioned capacity idling; FIFO premium by default |
+| Artifacts / storage | S3 Intelligent-Tiering; gp3-only EBS, snapshot-and-delete in drills; ECR lifecycle policies | Tiering + lifecycle expiry | Standard S3 for cold artifacts; orphaned EBS volumes; unbounded image registries |
+| Streaming (if used) | Kinesis on-demand | Per-request, no shard floor | Provisioned shards billing while idle (~$11/shard/mo) |
+| Orchestration | Step Functions Express for high-volume short flows; Standard only for long waits / exactly-once | Express per-request pricing | Standard transition costs on chatty flows |
+| Cron | EventBridge Scheduler | Per-invocation | An always-on scheduler host |
+| Networking | Gateway VPC endpoints (S3/DynamoDB — free) preferred; interface endpoints only when necessary; single-AZ bias for drills | Free gateway endpoints; no NAT (~$32/mo each avoided) | NAT gateways; interface-endpoint hourly creep; cross-AZ transfer charges |
+| Secrets | SSM Parameter Store SecureString (standard tier, free) by default; Secrets Manager only where rotation is required | Free tier vs $0.40/secret/mo | Secrets Manager line items multiplying per secret |
+| Logs / metrics | CloudWatch Logs retention 7–14 days default; Container Insights off or basic for drills | Retention caps; no per-node enhanced metrics | "Never expire" log defaults; enhanced Container Insights on drill clusters |
+| Static web | CloudFront + S3 | Per-request, no server | Any always-on web server for a landing page |
+| Cache | ElastiCache smallest Graviton node / serverless floor, baseline-only | Small fixed cost, deliberate keep | Larger cache tiers bought "just in case" |
+
+## Interruption and checkpoint design
+
+Spot reclaims are a normal event, not an error path:
+
+1. Every work item carries an idempotency key (assigned by the
+   doorkeeper at ingress) and a step cursor stored in DynamoDB.
+2. On the 2-minute Spot interruption warning (delivered via the
+   Karpenter interruption queue / EC2 rebalance recommendation), the
+   worker finishes or abandons the current step, writes the cursor,
+   and exits. The SQS visibility timeout expires and the item is
+   requeued with its cursor intact.
+3. The next worker — possibly a different instance type in a
+   different AZ — resumes from the cursor. Duplicate delivery is
+   expected and harmless because the idempotency key makes step
+   effects safe to replay.
+4. Long workflows don't hold state in memory at all: Step Functions
+   owns the workflow state, so a worker loss never loses the
+   workflow, only the in-flight step.
+
+Batch jobs follow the same rule with coarser granularity: jobs are
+sized so that a full restart is cheaper than fine-grained
+checkpointing (true for compiles and eval sweeps).
+
+## Cost model
+
+Source: `~/workspace/research_notes/aws-credit-burn-plan-20261129/report.md`
+(on-demand list prices, us-east-1 / ca-central-1 ballpark, checked
+2026-11-29). Revised 2026-11-29 after the no-Bedrock decision:
+planned burn is now ~US$960 of the ~US$1,200, leaving ~$240 of
+headroom for extra drills and overruns. Because LLM spend is
+off-AWS (flat subscriptions), heavy agent use no longer draws the
+balance down — at this burn rate the credits plausibly outlast the
+12-month plan instead of expiring mid-flight.
+
+**Always-on baseline (~US$25/mo, ~$300/yr)** — the keep-alive stack:
+
+| Item | $/mo |
+|---|---|
+| Aurora Serverless v2 (min 0 ACU, auto-pause; prototype DB; Graviton-backed ACUs) | 8 |
+| ElastiCache (t4g.micro / serverless floor; session cache) | 8 |
+| CloudFront + S3 + SES (business site; no always-on web server) | 5 |
+| Managed Prometheus workspace + CloudWatch | 4 |
+
+**Scheduled blocks (~$660 over 12 months):**
+
+| Item | Pattern | Total |
+|---|---|---|
+| EKS drills | 10 weekends × ~$25 (range $15–40) | $250 |
+| MSK Provisioned runs | 2 × two-week runs incl. storage | $90 |
+| SageMaker | notebook evenings + 2 training weekends | $120 |
+| Data drill weekends (Glue/Athena/EMR/Kinesis/Redshift/Neptune/DocDB) | months 3–10 | $120 |
+| Managed Grafana | 6 mo × $9 (after 90-day trial) | $54 |
+| Buffer / overruns | | $26 |
+
+There is deliberately **no LLM line** in this table: model spend is
+off-AWS on flat subscriptions (Layer 4), $0 against credits. The
+earlier draft carried a ~$240/yr Bedrock allocation; removing it is
+what drops the scheduled blocks from ~$900 to ~$660 and turns the
+credit balance from a countdown into headroom. For planning, a
+heavy-use month in the lab (baseline + active Spot workers + drill
+weekends) runs roughly **$55–105 of AWS cost with a $0 token line**.
+
+**Traps the modules must make impossible** (each has burned real
+money for someone): OpenSearch Serverless Classic collections bill a
+2-OCU floor ≈ $350/mo *idle* — not used; the retrieval comparison
+runs on S3 Vectors at ~$0. MSK Serverless floors at ~$547/mo —
+Provisioned only. An EKS cluster left running bills $73/mo for the
+control plane alone ($0.60/hr instead of $0.10/hr on Kubernetes
+versions past standard support — always provision the current
+version). SageMaker real-time endpoints and notebooks bill until
+explicitly stopped/deleted. Redshift Serverless defaults to 128 RPU
+base capacity ($48/active-hour) — cap it at 4 RPU before first use.
+
+## Migration mapping (ServaRICA)
+
+The lab is a 12-month rental of patterns, not of services. When the
+credits expire, each layer lands on the existing ServaRICA/k3s stack
+(`infra/ansible/`, Argo CD, shared services) as follows:
+
+| AWS lab | ServaRICA home | Notes |
+|---|---|---|
+| API Gateway + Lambda doorkeeper | Small always-on service on the V3 agent box behind Traefik | The one component that was scale-to-zero becomes simply always-on; the box is already paid for |
+| DynamoDB (session state) | PostgreSQL 16 (shared services) | Sessions are relational-shaped; pg was the prototype DB choice there anyway |
+| SQS work queue + DLQ | Redis (shared services) list/stream | Idempotency keys and step cursors carry over unchanged — they are data, not AWS features |
+| S3 artifacts | MinIO (shared services) | S3 API compatibility makes this a config change |
+| EventBridge Scheduler | k8s CronJob | Schedules are the one place in-cluster cron is acceptable post-migration: the cluster is always on anyway |
+| Step Functions | Argo Workflows | State machines translate to workflow DAGs; retry/branch semantics map directly |
+| EKS + Karpenter (Spot) | k3s on the V2 box | No Spot market on a owned box — "interruption handling" becomes ordinary pod rescheduling |
+| AWS Batch + Spot | Argo Workflows / k8s Jobs | Compile farm and eval sweeps are already GitOps workloads in the poc repos |
+| External LLM providers (OpenCode Go API, agy-pool, Cursor) | The same providers, called from the ServaRICA boxes | Nothing to migrate: the model plane was never in AWS. Only the callers move, and they already speak plain HTTPS to provider endpoints |
+| Managed Prometheus + Grafana | Self-hosted Prometheus + Grafana in-cluster | P2 already runs this stack self-hosted |
+| Aurora Serverless v2 | PostgreSQL 16 (shared services) | Same engine, no ACU floor to manage |
+
+Because state, queues, and workflow definitions are all portable
+data/shapes, the migration is a redeploy, not a rewrite — provided
+the lab code never lets an AWS-proprietary API leak into the agent's
+core loop. That constraint is the real deliverable of the lab year.
+
+## Module map
+
+Implemented as a skeleton in `infra/aws-agent-lab/`:
+
+| Module | Owns |
+|---|---|
+| `network` | NAT-free VPC: public subnets + IGW, optional VPC endpoints (ECR/S3), security groups |
+| `events` | EventBridge Scheduler schedules + targets (all cron) |
+| `state` | DynamoDB session table, S3 artifact bucket, SQS work queue + DLQ |
+| `compute` | EKS cluster + Karpenter (Spot Graviton), on-demand system node group, AWS Batch compute environment (Spot), doorkeeper Lambda + API Gateway |
+| `ai` | External AI provider wiring: SSM SecureString key references, env/secret injection config, provider routing variables. No IAM, no Bedrock (intentionally absent — see Layer 4) |
+| `guardrails` | AWS Budgets alarms, mandatory tag policy/defaults, log-retention defaults |
+
+Remote state is S3 + DynamoDB lock, bootstrapped once by
+`infra/aws-agent-lab/scripts/bootstrap-state.sh` (the bucket/table
+cannot be managed by the state they store). This deliberately
+differs from `infra/terraform/`, which keeps local state out of git:
+the AWS lab is drill infrastructure that gets created and destroyed
+from possibly-ephemeral operator machines, so its state must survive
+the operator machine — and the state bucket is itself destroyed at
+lab end.
+
+## Open questions
+
+- **Bedrock / AgentCore — closed, not open.** Both were removed
+  from the architecture by the 2026-11-29 no-Bedrock decision
+  (Layer 4): the model plane is external providers on flat
+  subscriptions. Provider-coverage questions for AgentCore are
+  therefore moot; do not re-open without revisiting the decision.
+- **Existing EKS module location.** The Multi-Region GitOps
+  Platform's OpenTofu EKS module (validated, never provisioned) does
+  **not** live in this repository — the platform-labs repo currently
+  contains poc-a, shared-services, and infra only. Before the
+  `compute` module grows a real EKS implementation, decide: import
+  that module here, or reference it where it lives. The skeleton
+  therefore defines the module *interface* (variables/outputs) and
+  leaves the implementation as a TODO rather than duplicating an
+  unverified copy.
+- **Activate approval itself.** The $1,000 is discretionary. If it is
+  denied, the lab shrinks to the $200 Free Tier balance: EKS drills
+  survive (~5–13 drills), the Tier-2 breadth blocks mostly do not.
+  The architecture does not change.
+- **Region.** ca-central-1 (Montreal) matches the ServaRICA latency
+  profile and keeps data in Canada; some services/models land in
+  us-east-1 first. Default to ca-central-1, allow per-module override.

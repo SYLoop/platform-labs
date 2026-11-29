@@ -1,0 +1,77 @@
+# AWS agent lab — root module.
+#
+# Design: docs/aws-agent-lab-architecture.md
+# Status: SKELETON. Module wiring and interfaces are real; the
+# resources inside each submodule are commented outlines with TODOs.
+# Blocks land as each piece is actually deployed (repo rule: no fake
+# resources).
+
+locals {
+  common_tags = {
+    project = "aws-agent-lab"
+    env     = var.environment
+    # 'drill' is set per-apply for drill stacks so Cost Explorer can
+    # attribute a weekend's spend; baseline applies leave it "none".
+    drill   = var.enable_eks_drill || var.enable_batch ? var.environment : "none"
+    managed = "opentofu"
+  }
+}
+
+module "network" {
+  source = "./modules/network"
+
+  region      = var.region
+  environment = var.environment
+  # TODO: drill VPCs default to public subnets + IGW (no NAT). Set
+  # true only for a drill that specifically practises private-subnet
+  # patterns; endpoints are still cheaper than a NAT gateway.
+  enable_vpc_endpoints = false
+}
+
+module "state" {
+  source = "./modules/state"
+
+  environment = var.environment
+}
+
+module "events" {
+  source = "./modules/events"
+
+  environment = var.environment
+  # Targets are wired once the compute module exposes real ARNs.
+  # TODO: pass doorkeeper / Step Functions / Batch ARNs in here when
+  # modules/compute lands them.
+}
+
+module "compute" {
+  source = "./modules/compute"
+
+  environment            = var.environment
+  enable_eks_drill       = var.enable_eks_drill
+  enable_batch           = var.enable_batch
+  eks_kubernetes_version = var.eks_kubernetes_version
+  cpu_architecture       = var.cpu_architecture
+
+  vpc_id             = module.network.vpc_id
+  public_subnet_ids  = module.network.public_subnet_ids
+  session_table_name = module.state.session_table_name
+  work_queue_url     = module.state.work_queue_url
+  artifact_bucket    = module.state.artifact_bucket_name
+}
+
+module "ai" {
+  source = "./modules/ai"
+
+  environment = var.environment
+  # External AI provider wiring only (no Bedrock — see modules/ai).
+  # TODO: pass workload identities from modules/compute once they
+  # exist, so provider secret references can be scoped to the real
+  # consumers.
+}
+
+module "guardrails" {
+  source = "./modules/guardrails"
+
+  environment        = var.environment
+  budget_alert_email = var.budget_alert_email
+}

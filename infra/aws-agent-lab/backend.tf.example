@@ -1,0 +1,18 @@
+# Copy to backend.tf (gitignored) after running
+# scripts/bootstrap-state.sh, and fill in the values it prints.
+#
+# Remote state is deliberate here (unlike infra/terraform/'s local
+# state): drill infrastructure is created and destroyed from
+# possibly-ephemeral operator machines, and its state must survive
+# them. The bucket/table are created out of band by the bootstrap
+# script because they cannot be managed by the state they store.
+#
+# terraform {
+#   backend "s3" {
+#     bucket         = "TODO-state-bucket-name"
+#     key            = "aws-agent-lab/baseline.tfstate"
+#     region         = "ca-central-1"
+#     dynamodb_table = "TODO-lock-table-name"
+#     encrypt        = true
+#   }
+# }
