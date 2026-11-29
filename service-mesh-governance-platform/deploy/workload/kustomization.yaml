@@ -9,4 +9,4 @@ resources:
   - legacy-client.yaml
 images:
   - name: ghcr.io/yansigit/service-mesh-governance-platform
-    newTag: dev
+    newTag: 9f88c6d6f50c7c58cf53a6d0b4c9842c905716cf
