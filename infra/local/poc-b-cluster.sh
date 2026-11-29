@@ -19,10 +19,13 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 case "${1:-}" in
   up)
     # host-gw: vxlan is not available in every Docker host kernel.
+    # nftables kube-proxy: the iptables mode needs xt_statistic for
+    # multi-endpoint Services, which some kernels lack (nft numgen works).
     docker run -d --privileged --name "$NAME" \
       --tmpfs /run --tmpfs /var/run \
       -p 127.0.0.1:6443:6443 \
       "$K3S_IMAGE" server --disable=traefik --flannel-backend=host-gw \
+      --kube-proxy-arg=proxy-mode=nftables \
       --tls-san 127.0.0.1 --write-kubeconfig-mode 644
     until docker exec "$NAME" kubectl get nodes >/dev/null 2>&1; do sleep 2; done
     mkdir -p "$(dirname "$KUBECONFIG_OUT")"
