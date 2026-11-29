@@ -38,4 +38,4 @@ configMapGenerator:
 # CI's sed targets this file, so it stays at this path.
 images:
   - name: ghcr.io/yansigit/real-time-decisioning-platform
-    newTag: placeholder
+    newTag: 31bbfa907ac0df60d64439d3e6e13b494f3fddb8
