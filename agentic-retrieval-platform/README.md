@@ -94,7 +94,7 @@ push to main (agentic-retrieval-platform/**)
   -> GitHub Actions: build image, push ghcr.io/yansigit/agentic-retrieval-platform:<sha>
   -> CI commits newTag=<sha> to deploy/k8s/kustomization.yaml [skip ci]
   -> Argo CD (agentic-retrieval-platform Application) syncs deploy/targets/<target>/
-       wave -1: bridge Service `postgres` (+ EndpointSlice)
+       wave -2/-1: ConfigMap + forwarder Deployment + Service `postgres` (bridge to shared Postgres)
        wave  0: Sync-hook Job agentic-retrieval-platform-seed (schema + corpus upsert into shared Postgres)
        wave  1: Deployment + Service agentic-retrieval-platform
 ```
@@ -104,7 +104,7 @@ Layout:
 | Path | What |
 |---|---|
 | `deploy/k8s/` | Target-agnostic base: Deployment (non-root, read-only rootfs, requests/limits), Service, Sync-hook seed Job, image tag (CI bumps it here) |
-| `deploy/targets/<target>/` | Base + a selectorless `postgres` Service/EndpointSlice to wherever the shared services run on that kind of host (`k3s-host`, `k3s-in-docker`; see `deploy/targets/README.md`) |
+| `deploy/targets/<target>/` | Base + the shared-services address for that kind of host (forwarder upstream) (`k3s-host`, `k3s-in-docker`; see `deploy/targets/README.md`) |
 | `../infra/argocd/agentic-retrieval-platform-root.yaml` | App-of-apps, the one root object the bootstrap applies |
 | `../infra/argocd/agentic-retrieval-platform/` | AppProject `agentic-retrieval-platform` + ApplicationSet `agentic-retrieval-platform` (one Application per registered cluster, path chosen by the cluster's `platform-labs.dev/target` label) |
 | `../infra/argocd/clusters/<target>.yaml` | Cluster registration (in-cluster, no credentials) carrying the target label |

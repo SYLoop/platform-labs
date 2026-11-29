@@ -20,9 +20,9 @@ spec:
   namespaceResourceWhitelist:
     - group: ""
       kind: Service
+    - group: ""
+      kind: ConfigMap
     - group: apps
       kind: Deployment
     - group: batch
       kind: Job
-    - group: discovery.k8s.io
-      kind: EndpointSlice

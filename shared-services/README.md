@@ -35,7 +35,7 @@ Workloads in a cluster consume this same stack over the network; the
 services are never re-deployed inside the cluster per project. Add
 `docker-compose.cluster-bridge.yml` with `CLUSTER_BRIDGE_ADDR` set to
 one host-internal address the pods can reach, and the project's deploy
-target supplies a selectorless `postgres` Service pointing at it:
+target points the in-cluster `postgres` bridge (a small forwarder) at it:
 
 | Deploy target | Cluster shape | `CLUSTER_BRIDGE_ADDR` |
 |---|---|---|

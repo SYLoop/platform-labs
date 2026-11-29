@@ -1,8 +1,8 @@
 # Override for hosts where a Kubernetes cluster consumes the shared
 # services: additionally publish Postgres/Redis/MinIO on ONE
 # host-internal address that the cluster's pods can reach, never on a
-# public interface. The cluster side is a selectorless bridge Service
-# per deploy target (agentic-retrieval-platform/deploy/targets/):
+# public interface. The cluster side is the `postgres` bridge (a small
+# forwarder) whose upstream is set per deploy target (agentic-retrieval-platform/deploy/targets/):
 #
 #   target          CLUSTER_BRIDGE_ADDR   what it is
 #   k3s-host        10.42.0.1             k3s cni0 bridge (k3s on this host)

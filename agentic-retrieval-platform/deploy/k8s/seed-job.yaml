@@ -1,6 +1,6 @@
 # Schema + corpus seeding as part of every sync (Argo CD Sync hook),
 # replacing the manual `python -m app.seed` step. Ordering by sync wave:
-#   -1  bridge Service/EndpointSlice `postgres` (deploy/targets/*)
+#   -1  bridge Service `postgres` + forwarder (shared-services-bridge.yaml)
 #    0  this Job (Argo CD waits for it to complete)
 #    1  Deployment + Service
 # A PreSync hook would run before the bridge Service exists on a fresh

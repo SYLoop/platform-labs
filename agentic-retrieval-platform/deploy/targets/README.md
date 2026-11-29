@@ -4,11 +4,18 @@
 Job, image tag). A target adds only what differs between hosts: where
 the **shared services** (one PostgreSQL 16 + pgvector stack for every
 project, `shared-services/`) are reachable from inside the cluster.
-Each target provides a selectorless `postgres` Service plus an
-EndpointSlice, so the workload always connects to `postgres:5432` and
-never runs a database of its own. The shared stack publishes Postgres on
-that address via `shared-services/docker-compose.cluster-bridge.yml`
-(`CLUSTER_BRIDGE_ADDR`).
+The base runs a `postgres` Service in front of a tiny TCP forwarder
+(`../k8s/shared-services-bridge.yaml`, socat, 10m CPU / 16Mi); each
+target only sets the forwarder's upstream address (ConfigMap
+`shared-services-bridge`, key `POSTGRES_HOST`). The workload always
+connects to `postgres:5432` and never runs a database of its own. The
+shared stack publishes Postgres on that address via
+`shared-services/docker-compose.cluster-bridge.yml` (`CLUSTER_BRIDGE_ADDR`).
+
+A forwarder rather than a selectorless Service + EndpointSlice: Argo CD
+excludes Endpoints/EndpointSlice from management by default, so an
+EndpointSlice kept in git is never applied (found during local
+verification).
 
 | Target | Cluster shape | Shared-services address |
 |---|---|---|
