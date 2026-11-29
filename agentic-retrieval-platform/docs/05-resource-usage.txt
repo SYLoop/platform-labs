@@ -1,0 +1,15 @@
+$ date -u
+Sun Nov 29 06:38:45 UTC 2026
+$ kubectl -n agentic-retrieval-platform top pods
+NAME                                         CPU(cores)   MEMORY(bytes)   
+agentic-retrieval-platform-c8559b4bc-jhc5p   3m           71Mi            
+shared-services-bridge-8456f6b95f-65492      1m           0Mi             
+$ docker stats --no-stream (shared services, limits from shared-services/docker-compose.yml)
+NAME                         CPU %     MEM USAGE / LIMIT
+platform-labs-k3s            7.37%     1.691GiB / 15.63GiB
+shared-services-redis-1      0.34%     3.633MiB / 256MiB
+shared-services-postgres-1   0.29%     46.17MiB / 1GiB
+shared-services-traefik-1    0.00%     18.7MiB / 128MiB
+shared-services-minio-1      0.03%     58.35MiB / 512MiB
+$ docker images ghcr.io/yansigit/agentic-retrieval-platform --format '{{.Tag}} {{.Size}}'
+b32de36a86cd2446155e96b7e5f48c6bc609748c 328MB

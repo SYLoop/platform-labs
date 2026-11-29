@@ -1,0 +1,66 @@
+$ date -u
+Sun Nov 29 06:37:46 UTC 2026
+$ kubectl -n agentic-retrieval-platform port-forward svc/agentic-retrieval-platform 18000:8000 &
+
+$ curl -s localhost:18000/health
+{"status":"ok","db":true}
+
+$ curl -s -X POST localhost:18000/query -H 'Content-Type: application/json' -d '{"question": "How does hybrid retrieval combine vector and full-text search?"}' | jq '{retrieval_backend, attempts, eval_score, eval_notes, documents: [.documents[] | {id, title}], answer}'
+{
+  "retrieval_backend": "postgres",
+  "attempts": 1,
+  "eval_score": 1.0,
+  "eval_notes": "45/45 answer terms grounded in context",
+  "documents": [
+    {
+      "id": 7,
+      "title": "Hybrid retrieval and re-ranking"
+    },
+    {
+      "id": 5,
+      "title": "PostgreSQL full-text search"
+    },
+    {
+      "id": 4,
+      "title": "Vector similarity search with pgvector"
+    },
+    {
+      "id": 9,
+      "title": "Evaluating retrieval augmented generation"
+    },
+    {
+      "id": 6,
+      "title": "Caching patterns with Redis"
+    }
+  ],
+  "answer": "Hybrid retrieval combines dense vector search, which captures semantic similarity, with lexical search such as BM25 or full-text search, which captures exact terms and identifiers. PostgreSQL full-text search turns documents into tsvector values with lexemes and positions, and queries into tsquery values. HNSW and IVFFlat indexes make approximate nearest neighbour search fast enough for retrieval augmented generation over millions of rows."
+}
+
+$ curl -s -X POST localhost:18000/query -H 'Content-Type: application/json' -d '{"question": "How do canary rollouts reduce deployment risk?"}' | jq '{retrieval_backend, attempts, eval_score, documents: [.documents[].id]}'
+{"retrieval_backend":"postgres","attempts":1,"eval_score":1.0,"documents":[2,3,1,7,5]}
+
+# The corpus lives in the ONE shared-services Postgres (Docker, outside the cluster):
+$ docker exec shared-services-postgres-1 psql -U platform -d agentic_retrieval -c 'SELECT count(*) AS documents, count(embedding) AS embeddings, count(content_tsv) AS tsvectors FROM documents' -c '\di documents*'
+ documents | embeddings | tsvectors 
+-----------+------------+-----------
+        11 |         11 |        11
+(1 row)
+
+                        List of relations
+ Schema |          Name           | Type  |  Owner   |   Table   
+--------+-------------------------+-------+----------+-----------
+ public | documents_embedding_idx | index | platform | documents
+ public | documents_pkey          | index | platform | documents
+ public | documents_tsv_idx       | index | platform | documents
+(3 rows)
+
+$ docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}'   # one shared stack + the throwaway k3s node; no per-project database
+platform-labs-k3s	rancher/k3s:v1.37.2-k3s1	Up About a minute
+shared-services-redis-1	redis:7-alpine	Up About a minute
+shared-services-postgres-1	pgvector/pgvector:pg16	Up About a minute (healthy)
+shared-services-traefik-1	traefik:v3	Up About a minute
+shared-services-minio-1	chainguard/minio:latest	Up About a minute
+
+# No LLM key configured: OPENCODE_API_KEY absent from the Secret (only eval layer 2 uses it); embeddings/generation are the deterministic local stubs.
+$ kubectl -n agentic-retrieval-platform get secret agentic-retrieval-platform-secrets -o jsonpath='{.data}' | jq 'keys'   # key names only
+["database-url"]

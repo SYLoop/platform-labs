@@ -1,0 +1,44 @@
+$ date -u
+Sun Nov 29 06:37:56 UTC 2026
+# Drift 1: manual scale-up (not in git) -> Argo CD selfHeal reverts to replicas: 1
+$ kubectl -n agentic-retrieval-platform scale deploy/agentic-retrieval-platform --replicas=3
+deployment.apps/agentic-retrieval-platform scaled
+$ kubectl -n agentic-retrieval-platform get deploy agentic-retrieval-platform -o jsonpath='{.spec.replicas}'  (t+2s)
+1
+$ kubectl -n agentic-retrieval-platform get deploy agentic-retrieval-platform -o jsonpath='{.spec.replicas}'  (06:37:58)
+1
+
+# Drift 2: delete the bridge Service -> Argo CD re-creates it
+$ kubectl -n agentic-retrieval-platform delete svc postgres
+service "postgres" deleted from agentic-retrieval-platform namespace
+$ kubectl -n agentic-retrieval-platform get svc postgres  (06:38:03)
+NAME       TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)    AGE
+postgres   ClusterIP   10.43.246.0   <none>        5432/TCP   1s
+
+$ kubectl -n argocd get application agentic-retrieval-platform -o jsonpath='{.status.sync.status} {.status.health.status}'
+Synced Healthy
+$ kubectl -n argocd get events --field-selector involvedObject.name=agentic-retrieval-platform --sort-by=.lastTimestamp -o custom-columns=TIME:.lastTimestamp,REASON:.reason,MESSAGE:.message
+TIME                   REASON               MESSAGE
+2026-11-29T06:36:41Z   created              created Application "agentic-retrieval-platform"
+2026-11-29T06:36:42Z   OperationStarted     Initiated automated sync to 'e94549394f6cd1e1c6aea8d0de166daadece1b78'
+2026-11-29T06:36:42Z   ResourceUpdated      Updated sync status:  -> OutOfSync
+2026-11-29T06:36:42Z   ResourceUpdated      Updated health status:  -> Missing
+2026-11-29T06:36:42Z   ResourceUpdated      Updated health status: Missing -> Healthy
+2026-11-29T06:36:44Z   ResourceUpdated      Updated health status: Healthy -> Progressing (Caused by apps/Deployment:agentic-retrieval-platform/shared-services-bridge)
+2026-11-29T06:36:46Z   ResourceUpdated      Updated health status: Progressing -> Healthy
+2026-11-29T06:36:58Z   OperationCompleted   Sync operation to e94549394f6cd1e1c6aea8d0de166daadece1b78 succeeded
+2026-11-29T06:36:58Z   OperationStarted     Initiated automated sync to 'e94549394f6cd1e1c6aea8d0de166daadece1b78'
+2026-11-29T06:36:58Z   ResourceUpdated      Updated sync status: OutOfSync -> Synced
+2026-11-29T06:36:58Z   ResourceUpdated      Updated health status: Healthy -> Progressing (Caused by apps/Deployment:agentic-retrieval-platform/agentic-retrieval-platform)
+2026-11-29T06:36:58Z   OperationCompleted   Partial sync operation to e94549394f6cd1e1c6aea8d0de166daadece1b78 succeeded
+2026-11-29T06:37:09Z   ResourceUpdated      Updated health status: Progressing -> Healthy
+2026-11-29T06:37:56Z   OperationStarted     Initiated automated sync to 'e94549394f6cd1e1c6aea8d0de166daadece1b78'
+2026-11-29T06:37:56Z   ResourceUpdated      Updated sync status: Synced -> OutOfSync
+2026-11-29T06:37:56Z   ResourceUpdated      Updated health status: Healthy -> Progressing (Caused by apps/Deployment:agentic-retrieval-platform/agentic-retrieval-platform)
+2026-11-29T06:37:56Z   OperationCompleted   Partial sync operation to e94549394f6cd1e1c6aea8d0de166daadece1b78 succeeded
+2026-11-29T06:37:56Z   ResourceUpdated      Updated sync status: OutOfSync -> Synced
+2026-11-29T06:37:56Z   ResourceUpdated      Updated health status: Progressing -> Healthy
+2026-11-29T06:37:58Z   ResourceUpdated      Updated sync status: Synced -> OutOfSync
+2026-11-29T06:38:02Z   OperationStarted     Initiated automated sync to 'e94549394f6cd1e1c6aea8d0de166daadece1b78'
+2026-11-29T06:38:02Z   OperationCompleted   Partial sync operation to e94549394f6cd1e1c6aea8d0de166daadece1b78 succeeded
+2026-11-29T06:38:02Z   ResourceUpdated      Updated sync status: OutOfSync -> Synced
