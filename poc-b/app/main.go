@@ -29,7 +29,7 @@ import (
 // release is the human-readable application release; bump it with any
 // behavior change. version is the build identifier (the commit SHA in
 // CI), set with -ldflags "-X main.version=...".
-const release = "1.2.1"
+const release = "1.3.0"
 
 var version = "dev"
 
@@ -78,6 +78,11 @@ func main() {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "release": release, "version": version})
 	})
 	mux.HandleFunc("GET /behavior", instrument("behavior", func(w http.ResponseWriter, r *http.Request) {
+		// DELIBERATELY BROKEN RELEASE (rollback demo): every request fails.
+		if release == "1.3.0" {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "deliberate fault in 1.3.0", "release": release})
+			return
+		}
 		newBehavior, _ := client.BooleanValue(r.Context(), "new-behavior", false, openfeature.EvaluationContext{})
 		msg := "classic behavior (v1.2)"
 		if newBehavior {
