@@ -42,7 +42,7 @@ case "${1:-}" in
     docker save "${2:?image}" | docker exec -i "$NAME" ctr -n k8s.io images import -
     ;;
   down)
-    docker rm -f "$NAME"
+    docker rm -f -v "$NAME"   # -v: also drop k3s anonymous volumes
     ;;
   *)
     echo "usage: $0 up|import <image>|down" >&2
