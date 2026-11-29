@@ -2,7 +2,8 @@
 # platform-labs.dev/region label equals primaryRegion in
 # multi-region-gitops-platform/deploy/failover/primary.yaml. Two
 # Applications per primary: the tenant ledger (tenant AppProject) and its
-# Velero backup Schedule (platform AppProject).
+# Velero backup Schedule (platform AppProject). The list key is
+# appProject because the clusters generator already sets .project.
 #
 # The resources finalizer matters for DR: when primaryRegion moves, the
 # old region's Applications are deleted, and their resources are removed
@@ -35,12 +36,12 @@ spec:
           - list:
               elements:
                 - component: ledger
-                  project: tenant-alpha
+                  appProject: tenant-alpha
                   chart: ledger
                   namespace: tenant-alpha
                   valueFile: ../../tenants/alpha/tenant.yaml
                 - component: backup-schedule
-                  project: multi-region-platform
+                  appProject: multi-region-platform
                   chart: backup-schedule
                   namespace: velero
                   valueFile: values.yaml
@@ -54,7 +55,7 @@ spec:
       finalizers:
         - resources-finalizer.argocd.argoproj.io
     spec:
-      project: '{{ .project }}'
+      project: '{{ .appProject }}'
       source:
         repoURL: https://github.com/yansigit/platform-labs.git
         targetRevision: main
