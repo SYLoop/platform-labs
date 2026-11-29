@@ -1,0 +1,31 @@
+# Privileged containers (and privilege escalation via privileged: true) are not allowed.
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8snoprivileged
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+    metadata.gatekeeper.sh/title: "No privileged containers"
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sNoPrivileged
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8snoprivileged
+
+        # Containers of a Pod or of a workload's pod template, init and
+        # ephemeral containers included.
+        pod_spec := input.review.object.spec { input.review.object.kind == "Pod" }
+        pod_spec := input.review.object.spec.template.spec { input.review.object.kind != "Pod" }
+        containers[c] { c := pod_spec.containers[_] }
+        containers[c] { c := pod_spec.initContainers[_] }
+        containers[c] { c := pod_spec.ephemeralContainers[_] }
+
+        violation[{"msg": msg}] {
+          c := containers[_]
+          c.securityContext.privileged == true
+          msg := sprintf("container %q is privileged", [c.name])
+        }

@@ -1,0 +1,12 @@
+# Sample workload. CI rewrites newTag to the commit SHA of the image that
+# passed the Trivy gate; Argo CD syncs it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - storefront.yaml
+  - inventory.yaml
+  - intruder.yaml
+  - legacy-client.yaml
+images:
+  - name: ghcr.io/yansigit/service-mesh-governance-platform
+    newTag: dev

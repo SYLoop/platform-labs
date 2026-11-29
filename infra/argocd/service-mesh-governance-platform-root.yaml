@@ -1,0 +1,30 @@
+# App-of-apps for the Service Mesh Governance Platform. Applied once per
+# cluster by the bootstrap (Ansible on a server, infra/local/cluster.sh
+# locally) after Argo CD itself. Everything below it is reconciled by Argo
+# CD from infra/argocd/service-mesh-governance-platform/:
+#   wave -1  AppProject
+#   wave  0  istio-base (CRDs), gatekeeper
+#   wave  1  istiod (sidecar injector, CA)
+#   wave  2  mesh baseline (namespaces, STRICT mTLS, AuthorizationPolicies)
+#            and the Gatekeeper policy library (templates, constraints)
+#   wave  3  sample workload
+# Later waves also retry, so a cold start converges even when a CRD or
+# webhook from an earlier wave is not ready yet. No Secret is needed.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: service-mesh-governance-platform-root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/yansigit/platform-labs.git
+    targetRevision: main
+    path: infra/argocd/service-mesh-governance-platform
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

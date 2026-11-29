@@ -1,0 +1,68 @@
+# Not in the mesh (namespace without injection): no certificate, so it
+# can only speak plaintext, which STRICT mTLS refuses.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: legacy-client
+  namespace: legacy-clients
+  labels:
+    app.kubernetes.io/name: legacy-client
+    app.kubernetes.io/part-of: service-mesh-governance-platform
+    platform-labs.dev/owner: legacy-team
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: legacy-client
+  namespace: legacy-clients
+  labels: &id001
+    app.kubernetes.io/name: legacy-client
+    app.kubernetes.io/part-of: service-mesh-governance-platform
+    platform-labs.dev/owner: legacy-team
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: legacy-client
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      serviceAccountName: legacy-client
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: app
+        image: ghcr.io/yansigit/service-mesh-governance-platform:dev
+        args:
+        - serve
+        env:
+        - name: SERVICE_NAME
+          value: legacy-client
+        ports:
+        - name: http
+          containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL

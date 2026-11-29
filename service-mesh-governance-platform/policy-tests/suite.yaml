@@ -1,0 +1,39 @@
+# gator verify: every ConstraintTemplate against compliant and violating
+# objects. Run: gator verify service-mesh-governance-platform/policy-tests/
+kind: Suite
+apiVersion: test.gatekeeper.sh/v1alpha1
+metadata:
+  name: service-mesh-governance-policies
+tests:
+  - name: required-labels
+    template: ../deploy/gatekeeper/templates/required-labels.yaml
+    constraint: constraints/require-owner-labels.yaml
+    cases:
+      - {name: compliant, object: cases/compliant.yaml, assertions: [{violations: no}]}
+      - {name: missing-owner, object: cases/missing-owner-label.yaml, assertions: [{violations: 1, message: "missing required label \"platform-labs.dev/owner\""}]}
+  - name: disallowed-tags
+    template: ../deploy/gatekeeper/templates/disallowed-tags.yaml
+    constraint: constraints/no-floating-image-tags.yaml
+    cases:
+      - {name: compliant, object: cases/compliant.yaml, assertions: [{violations: no}]}
+      - {name: digest-pinned, object: cases/digest-pinned.yaml, assertions: [{violations: no}]}
+      - {name: latest, object: cases/latest-tag.yaml, assertions: [{violations: 1, message: "disallowed tag \"latest\""}]}
+      - {name: no-tag, object: cases/no-tag.yaml, assertions: [{violations: 1, message: "has no tag"}]}
+  - name: container-limits
+    template: ../deploy/gatekeeper/templates/container-limits.yaml
+    constraint: constraints/container-limits-required.yaml
+    cases:
+      - {name: compliant, object: cases/compliant.yaml, assertions: [{violations: no}]}
+      - {name: no-limits, object: cases/no-limits.yaml, assertions: [{violations: 2}]}
+  - name: no-privileged
+    template: ../deploy/gatekeeper/templates/no-privileged.yaml
+    constraint: constraints/no-privileged-containers.yaml
+    cases:
+      - {name: compliant, object: cases/compliant.yaml, assertions: [{violations: no}]}
+      - {name: privileged, object: cases/privileged.yaml, assertions: [{violations: 1, message: "is privileged"}]}
+  - name: allowed-repos
+    template: ../deploy/gatekeeper/templates/allowed-repos.yaml
+    constraint: constraints/allowed-registries.yaml
+    cases:
+      - {name: compliant, object: cases/compliant.yaml, assertions: [{violations: no}]}
+      - {name: foreign, object: cases/foreign-registry.yaml, assertions: [{violations: 1, message: "not from an allowed registry"}]}

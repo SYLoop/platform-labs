@@ -1,0 +1,69 @@
+# A meshed workload WITHOUT a grant to inventory: it has a valid mesh
+# identity (sa/intruder) but the AuthorizationPolicy refuses it. Used
+# with `kubectl exec ... /mesh-demo get <url>` to probe policy.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: intruder
+  namespace: mesh-demo
+  labels:
+    app.kubernetes.io/name: intruder
+    app.kubernetes.io/part-of: service-mesh-governance-platform
+    platform-labs.dev/owner: security-team
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: intruder
+  namespace: mesh-demo
+  labels: &id001
+    app.kubernetes.io/name: intruder
+    app.kubernetes.io/part-of: service-mesh-governance-platform
+    platform-labs.dev/owner: security-team
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: intruder
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      serviceAccountName: intruder
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: app
+        image: ghcr.io/yansigit/service-mesh-governance-platform:dev
+        args:
+        - serve
+        env:
+        - name: SERVICE_NAME
+          value: intruder
+        ports:
+        - name: http
+          containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL

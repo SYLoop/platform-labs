@@ -1,0 +1,53 @@
+# OPA Gatekeeper: validating admission (deny) + periodic audit. One
+# replica and small requests for a single-node cluster; Argo CD installs
+# the CRDs, so the chart's CRD-upgrade and post-install hook Jobs are off.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: smgp-gatekeeper
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+spec:
+  project: service-mesh-governance-platform
+  source:
+    repoURL: https://open-policy-agent.github.io/gatekeeper/charts
+    chart: gatekeeper
+    targetRevision: 3.23.1
+    helm:
+      valuesObject:
+        replicas: 1
+        auditInterval: 30
+        constraintViolationsLimit: 50
+        logDenies: true
+        upgradeCRDs: {enabled: false}
+        postInstall:
+          labelNamespace: {enabled: false}
+          probeWebhook: {enabled: false}
+        pdb:
+          controllerManager: {minAvailable: 0}
+        controllerManager:
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 384Mi}
+        audit:
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 384Mi}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gatekeeper-system
+  ignoreDifferences:
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+      jqPathExpressions: [".webhooks[]?.clientConfig.caBundle"]
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+      jqPathExpressions: [".webhooks[]?.clientConfig.caBundle"]
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    managedNamespaceMetadata:
+      labels:
+        admission.gatekeeper.sh/ignore: no-self-managing
+    syncOptions: [CreateNamespace=true, ServerSideApply=true, RespectIgnoreDifferences=true]

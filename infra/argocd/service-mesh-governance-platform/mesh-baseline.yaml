@@ -1,0 +1,22 @@
+# Namespaces, mesh-wide STRICT mTLS and the default-deny AuthorizationPolicies (needs the Istio CRDs: wave 2, retried).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: smgp-mesh-baseline
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+spec:
+  project: service-mesh-governance-platform
+  source:
+    repoURL: https://github.com/yansigit/platform-labs.git
+    targetRevision: main
+    path: service-mesh-governance-platform/deploy/mesh
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: mesh-demo
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [ServerSideApply=true]
+    retry: {limit: 10, backoff: {duration: 10s, factor: 2, maxDuration: 3m}}

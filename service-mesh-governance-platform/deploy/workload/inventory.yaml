@@ -1,0 +1,85 @@
+# Back service: only sa/storefront may call it (authorization-policies.yaml).
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: inventory
+  namespace: mesh-demo
+  labels:
+    app.kubernetes.io/name: inventory
+    app.kubernetes.io/part-of: service-mesh-governance-platform
+    platform-labs.dev/owner: commerce-team
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory
+  namespace: mesh-demo
+  labels: &id001
+    app.kubernetes.io/name: inventory
+    app.kubernetes.io/part-of: service-mesh-governance-platform
+    platform-labs.dev/owner: commerce-team
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: inventory
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      serviceAccountName: inventory
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: app
+        image: ghcr.io/yansigit/service-mesh-governance-platform:dev
+        args:
+        - serve
+        env:
+        - name: SERVICE_NAME
+          value: inventory
+        ports:
+        - name: http
+          containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory
+  namespace: mesh-demo
+  labels:
+    app.kubernetes.io/name: inventory
+    app.kubernetes.io/part-of: service-mesh-governance-platform
+    platform-labs.dev/owner: commerce-team
+spec:
+  selector:
+    app.kubernetes.io/name: inventory
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+    appProtocol: http

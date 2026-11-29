@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: latest-tag
+  namespace: mesh-demo
+  labels:
+    app.kubernetes.io/name: storefront
+    platform-labs.dev/owner: commerce-team
+spec:
+  selector: {matchLabels: {app.kubernetes.io/name: latest-tag}}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: latest-tag}
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/yansigit/service-mesh-governance-platform:latest
+          resources: {limits: {cpu: 100m, memory: 64Mi}}

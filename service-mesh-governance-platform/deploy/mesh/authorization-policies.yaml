@@ -1,0 +1,53 @@
+# Zero-trust authorization for mesh-demo: deny by default, then allow
+# exactly the call graph by workload identity (SPIFFE principal), method
+# and path.
+#
+#   any caller in mesh-demo --GET /, /checkout--> storefront
+#   storefront (sa/storefront) --GET /items--> inventory
+#
+# Everything else, e.g. sa/intruder calling inventory directly, gets
+# "403 RBAC: access denied" from the inventory sidecar.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-nothing
+  namespace: mesh-demo
+spec: {}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: storefront-from-namespace
+  namespace: mesh-demo
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: storefront
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            namespaces: ["mesh-demo"]
+      to:
+        - operation:
+            methods: ["GET"]
+            paths: ["/", "/checkout"]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: inventory-from-storefront
+  namespace: mesh-demo
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: inventory
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/mesh-demo/sa/storefront"]
+      to:
+        - operation:
+            methods: ["GET"]
+            paths: ["/items"]

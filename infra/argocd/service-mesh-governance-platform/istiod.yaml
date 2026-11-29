@@ -1,0 +1,52 @@
+# istiod: control plane, CA (SPIFFE identities) and sidecar injector.
+# Sized small for a single-node cluster. nativeNftables: the sidecar's
+# traffic redirect is programmed with nftables instead of iptables, which
+# works on hosts whose kernel lacks xt_owner/xt_mark (docs/README.md).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: smgp-istiod
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+spec:
+  project: service-mesh-governance-platform
+  source:
+    repoURL: https://blob.istio.io/istio-release/charts
+    chart: istiod
+    targetRevision: 1.32.0
+    helm:
+      valuesObject:
+        global:
+          nativeNftables: true
+          proxy:
+            resources:
+              requests: {cpu: 10m, memory: 48Mi}
+              limits: {cpu: 200m, memory: 128Mi}
+          proxy_init:
+            resources:
+              requests: {cpu: 10m, memory: 16Mi}
+              limits: {cpu: 100m, memory: 64Mi}
+        pilot:
+          autoscaleEnabled: false
+          replicaCount: 1
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+        meshConfig:
+          accessLogFile: /dev/stdout
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: istio-system
+  ignoreDifferences:
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+      jqPathExpressions: [".webhooks[]?.failurePolicy", ".webhooks[]?.clientConfig.caBundle"]
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+      jqPathExpressions: [".webhooks[]?.clientConfig.caBundle"]
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true, ServerSideApply=true, RespectIgnoreDifferences=true]
+    retry: {limit: 10, backoff: {duration: 10s, factor: 2, maxDuration: 3m}}

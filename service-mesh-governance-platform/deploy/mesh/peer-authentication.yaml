@@ -1,0 +1,11 @@
+# Mesh-wide STRICT mTLS: in the root namespace (istio-system) this applies
+# to every sidecar in the mesh. Plaintext connections to meshed workloads
+# are refused; only peers with an Istio-issued SPIFFE certificate get in.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: istio-system
+spec:
+  mtls:
+    mode: STRICT

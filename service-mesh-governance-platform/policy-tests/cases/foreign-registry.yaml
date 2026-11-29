@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: foreign-registry
+  namespace: mesh-demo
+  labels:
+    app.kubernetes.io/name: storefront
+    platform-labs.dev/owner: commerce-team
+spec:
+  selector: {matchLabels: {app.kubernetes.io/name: foreign-registry}}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: foreign-registry}
+    spec:
+      containers:
+        - name: app
+          image: docker.io/library/nginx:1.29
+          resources: {limits: {cpu: 100m, memory: 64Mi}}

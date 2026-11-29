@@ -7,7 +7,8 @@
 #                                    the named roots (infra/argocd/<root>-root.yaml)
 #   ./cluster.sh apply <root>...     apply roots to a running cluster, e.g.
 #                                    observability, progressive-delivery-platform,
-#                                    agentic-retrieval-platform, real-time-decisioning-platform
+#                                    agentic-retrieval-platform, real-time-decisioning-platform,
+#                                    service-mesh-governance-platform
 #   ./cluster.sh import <image>      load a locally built image into the cluster
 #   ./cluster.sh down                delete the cluster container (and its volumes)
 #

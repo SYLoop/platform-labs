@@ -1,0 +1,22 @@
+# Gatekeeper ConstraintTemplates and Constraints (enforced + audit). Constraint kinds exist only after Gatekeeper has compiled the templates, hence SkipDryRunOnMissingResource on each constraint and the retry.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: smgp-policy-library
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+spec:
+  project: service-mesh-governance-platform
+  source:
+    repoURL: https://github.com/yansigit/platform-labs.git
+    targetRevision: main
+    path: service-mesh-governance-platform/deploy/gatekeeper
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gatekeeper-system
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [ServerSideApply=true]
+    retry: {limit: 10, backoff: {duration: 10s, factor: 2, maxDuration: 3m}}

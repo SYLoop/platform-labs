@@ -1,0 +1,56 @@
+# Images must be pinned: an explicit tag or digest, and never a floating tag such as :latest.
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8sdisallowedtags
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+    metadata.gatekeeper.sh/title: "No floating image tags"
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sDisallowedTags
+      validation:
+        openAPIV3Schema:
+          type: object
+          properties:
+            tags:
+              type: array
+              items: {type: string}
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8sdisallowedtags
+
+        # Containers of a Pod or of a workload's pod template, init and
+        # ephemeral containers included.
+        pod_spec := input.review.object.spec { input.review.object.kind == "Pod" }
+        pod_spec := input.review.object.spec.template.spec { input.review.object.kind != "Pod" }
+        containers[c] { c := pod_spec.containers[_] }
+        containers[c] { c := pod_spec.initContainers[_] }
+        containers[c] { c := pod_spec.ephemeralContainers[_] }
+
+        # The tag is whatever follows the last ":" after the last "/".
+        tag(image) := t {
+          not contains(image, "@")
+          parts := split(image, "/")
+          name := parts[count(parts) - 1]
+          contains(name, ":")
+          s := split(name, ":")
+          t := s[count(s) - 1]
+        }
+
+        violation[{"msg": msg}] {
+          c := containers[_]
+          not contains(c.image, "@")
+          not tag(c.image)
+          msg := sprintf("container %q image %q has no tag (implicit :latest); pin a version or digest", [c.name, c.image])
+        }
+
+        violation[{"msg": msg}] {
+          c := containers[_]
+          t := tag(c.image)
+          t == input.parameters.tags[_]
+          msg := sprintf("container %q image %q uses disallowed tag %q; pin a version or digest", [c.name, c.image, t])
+        }

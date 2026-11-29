@@ -1,0 +1,42 @@
+# Every governed object must carry the listed labels (owner, app name), each matching its regex.
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8srequiredlabels
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+    metadata.gatekeeper.sh/title: "Required labels"
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sRequiredLabels
+      validation:
+        openAPIV3Schema:
+          type: object
+          properties:
+            labels:
+              type: array
+              items:
+                type: object
+                properties:
+                  key: {type: string}
+                  allowedRegex: {type: string}
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8srequiredlabels
+
+        violation[{"msg": msg, "details": {"missing": key}}] {
+          key := input.parameters.labels[_].key
+          not input.review.object.metadata.labels[key]
+          msg := sprintf("%v %v is missing required label %q", [input.review.object.kind, input.review.object.metadata.name, key])
+        }
+
+        violation[{"msg": msg}] {
+          l := input.parameters.labels[_]
+          value := input.review.object.metadata.labels[l.key]
+          l.allowedRegex != ""
+          not regex.match(l.allowedRegex, value)
+          msg := sprintf("%v %v label %q=%q does not match %q", [input.review.object.kind, input.review.object.metadata.name, l.key, value, l.allowedRegex])
+        }

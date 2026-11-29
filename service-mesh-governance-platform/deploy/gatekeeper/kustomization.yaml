@@ -1,0 +1,12 @@
+# Gatekeeper policy library: ConstraintTemplates (wave 0) and their
+# Constraints (wave 1), once enforced and once audit-only.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - templates/required-labels.yaml
+  - templates/disallowed-tags.yaml
+  - templates/container-limits.yaml
+  - templates/no-privileged.yaml
+  - templates/allowed-repos.yaml
+  - constraints/enforce.yaml
+  - constraints/audit.yaml
