@@ -17,6 +17,7 @@ came from git through Argo CD, at image
 | `03-verdict-samples.txt` | 6000 committed verdicts: APPROVE / REVIEW / DECLINE with reason codes and details; one verdict per event_id despite re-sends |
 | `04-prometheus-slo.txt` | rules loaded, throughput, latency p50/p99, SLIs, burn rates, error budget remaining |
 | `05-grafana-dashboards.txt` | Grafana API: provisioned datasource, dashboard `rtdp-slo` (provisioned from the ConfigMap) and its 17 panels |
+| `07-recovery-fresh-cluster.txt` | full drill on a new cluster (01:29–01:43): inject → fast burn firing → revert → SLI back to 1.0, 5m burn 0, fast-burn alert inactive; what a fresh Prometheus can and cannot show about the budget |
 | `06-fault-drill.txt` | 50% injected errors via a git commit: SLI drops, burn rates 30-80x, budget goes negative, `DecisioningAvailabilityBudgetFastBurn` firing |
 
 Reading notes:
@@ -31,6 +32,7 @@ Reading notes:
 - With only minutes of data in Prometheus, the 30m/1h/6h windows cover
   the same samples, so their burn rates are equal; the fast-burn alert
   waits for both the 1h and 5m windows to exceed 14.4x, then `for: 2m`.
-- The drill was ended by commit `bf70289` (faults back to 0). The
+- The first drill was ended by commit `bf70289` (faults back to 0). The
   verification host was recycled shortly after that commit was pushed,
-  so the rollback rollout and the alerts resolving are not captured here.
+  so the recovery was proven by repeating the drill on a fresh cluster
+  (`07-recovery-fresh-cluster.txt`, commits `3e5e53f` / `d17cbe1`).

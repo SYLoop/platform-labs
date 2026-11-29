@@ -1,0 +1,121 @@
+# Recovery proof on a fresh cluster: inject -> fire -> revert -> resolve
+# captured 2026-11-29 01:43 CST (America/Resolute)
+
+## What a fresh cluster can and cannot prove
+
+The box that ran 06-fault-drill.txt was replaced before the revert was
+observed, so this file repeats the whole drill on a new cluster
+(infra/local/shared-services.sh up; infra/local/cluster.sh up
+observability real-time-decisioning-platform; Argo CD at main, faults=0).
+Can prove: the SLI returns to 1.0 after the revert, burn rates fall, and
+the fast-burn alert goes firing -> inactive, all driven by git commits.
+Cannot prove: anything about a 30-day budget. Prometheus here is new
+(6h retention, ~15 minutes of data), so "error budget remaining" is
+computed over those minutes only: one 5-minute burst at 50% errors makes
+it deeply negative and it only recovers as clean data dilutes the burst
+(or ages out). The slow-burn alert (6h/30m windows) likewise stays
+pending/firing well after the incident; that is the intended behaviour
+of a slow-burn page, not a failure to recover.
+
+## Timeline (America/Resolute; monitor sampled Prometheus every 20s)
+  01:29       cluster up, Argo CD synced main (faults=0); baseline SLI 1.0
+  01:32:37    commit 3e5e53f pushed: FAULT_ERROR_PERCENT 0 -> 50 (Argo refresh requested)
+  01:33:16    decision-gate rolled with fault_error_percent=50 (gate log)
+  01:34:35    AvailabilityBudgetSlowBurn pending
+  01:34:55    AvailabilityBudgetFastBurn pending
+  01:36:55    AvailabilityBudgetFastBurn FIRING
+  01:37:02    commit d17cbe1 pushed: FAULT_ERROR_PERCENT 50 -> 0
+  01:37:43    decision-gate rolled with fault_error_percent=0 (gate log)
+  01:42:57    AvailabilityBudgetFastBurn resolved (inactive: absent from /api/v1/alerts); SLI(5m) 1.0
+
+## raw monitor samples (sli5m = 1 - error ratio over 5m; burn = error ratio / 0.005)
+01:32:34 sli5m=1.0000 burn5m=0.0000 burn1h=0.0000 fault=0.0000 alerts=none
+01:32:54 sli5m=1.0000 burn5m=0.0000 burn1h=0.0000 fault=0.0000 alerts=none
+01:33:14 sli5m=1.0000 burn5m=0.0000 burn1h=0.0000 fault=0.0000 alerts=none
+01:33:34 sli5m=1.0000 burn5m=0.0000 burn1h=0.0000 fault=50.0000 alerts=none
+01:33:55 sli5m=0.9497 burn5m=10.0519 burn1h=10.0519 fault=50.0000 alerts=none
+01:34:15 sli5m=0.9497 burn5m=10.0519 burn1h=10.0519 fault=50.0000 alerts=none
+01:34:35 sli5m=0.8963 burn5m=20.7355 burn1h=19.5049 fault=50.0000 alerts=AvailabilityBudgetSlowBurn=pending
+01:34:55 sli5m=0.8396 burn5m=32.0728 burn1h=27.3227 fault=50.0000 alerts=AvailabilityBudgetFastBurn=pending,AvailabilityBudgetSlowBurn=pending
+01:35:15 sli5m=0.8396 burn5m=32.0728 burn1h=27.3227 fault=50.0000 alerts=AvailabilityBudgetFastBurn=pending,AvailabilityBudgetSlowBurn=pending
+01:35:35 sli5m=0.7827 burn5m=43.4659 burn1h=33.8245 fault=50.0000 alerts=AvailabilityBudgetFastBurn=pending,AvailabilityBudgetSlowBurn=pending
+01:35:55 sli5m=0.7284 burn5m=54.3180 burn1h=38.8854 fault=50.0000 alerts=AvailabilityBudgetFastBurn=pending,AvailabilityBudgetSlowBurn=pending
+01:36:15 sli5m=0.7284 burn5m=54.3180 burn1h=38.8854 fault=50.0000 alerts=AvailabilityBudgetFastBurn=pending,AvailabilityBudgetSlowBurn=pending
+01:36:35 sli5m=0.6726 burn5m=65.4706 burn1h=43.3602 fault=50.0000 alerts=AvailabilityBudgetFastBurn=pending,AvailabilityBudgetSlowBurn=pending
+01:36:55 sli5m=0.6167 burn5m=76.6640 burn1h=47.1553 fault=50.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:37:15 sli5m=0.6167 burn5m=76.6640 burn1h=47.1553 fault=50.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:37:36 sli5m=0.5898 burn5m=82.0429 burn1h=50.4446 fault=50.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:37:56 sli5m=0.5381 burn5m=92.3806 burn1h=53.3884 fault=50.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:38:16 sli5m=0.5381 burn5m=92.3806 burn1h=53.3884 fault=0.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:38:36 sli5m=0.5523 burn5m=89.5460 burn1h=49.6133 fault=0.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:38:56 sli5m=0.6034 burn5m=79.3149 burn1h=46.9333 fault=0.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:39:16 sli5m=0.6034 burn5m=79.3149 burn1h=46.9333 fault=0.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:39:36 sli5m=0.6550 burn5m=68.9902 burn1h=44.5307 fault=0.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:39:56 sli5m=0.7080 burn5m=58.4055 burn1h=42.3625 fault=0.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:40:16 sli5m=0.7080 burn5m=58.4055 burn1h=42.3625 fault=0.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:40:36 sli5m=0.7589 burn5m=48.2154 burn1h=40.3958 fault=0.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:40:56 sli5m=0.8084 burn5m=38.3252 burn1h=38.6035 fault=0.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:41:16 sli5m=0.8084 burn5m=38.3252 burn1h=38.6035 fault=0.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:41:37 sli5m=0.8588 burn5m=28.2455 burn1h=36.9636 fault=0.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:41:57 sli5m=0.9090 burn5m=18.2033 burn1h=35.4573 fault=0.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:42:17 sli5m=0.9090 burn5m=18.2033 burn1h=35.4573 fault=0.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:42:37 sli5m=0.9588 burn5m=8.2331 burn1h=34.0690 fault=0.0000 alerts=AvailabilityBudgetFastBurn=firing,AvailabilityBudgetSlowBurn=pending
+01:42:57 sli5m=1.0000 burn5m=0.0000 burn1h=32.7853 fault=0.0000 alerts=AvailabilityBudgetSlowBurn=pending
+01:43:17 sli5m=1.0000 burn5m=0.0000 burn1h=32.7853 fault=0.0000 alerts=AvailabilityBudgetSlowBurn=pending
+
+$ git log --format='%h %ad %s' --date=format:'%H:%M:%S' -2 -- real-time-decisioning-platform/deploy/k8s/faults.env
+d17cbe1 01:37:01 Real-Time Decisioning Platform: end fresh-cluster SLO drill, faults back to 0
+3e5e53f 01:32:36 Real-Time Decisioning Platform: SLO drill on a fresh cluster, inject 50% decision errors
+
+$ kubectl -n argocd get application real-time-decisioning-platform -o jsonpath='{.status.sync.status} {.status.health.status} {.status.sync.revision}{"\n"}'
+Synced Healthy d17cbe1d39e8ed1f92eba00781aa2d35d0bbd7e9
+
+$ kubectl -n real-time-decisioning-platform logs deploy/decision-gate | grep -m1 deciding
+{"time":"2026-11-29T07:37:42.989204416Z","level":"INFO","msg":"deciding","rules_version":"2026.11.1","fault_error_percent":0,"fault_delay_ms":0}
+
+## Prometheus now
+$ GET /api/v1/alerts
+
+   {"alertname": "DecisioningAvailabilityBudgetSlowBurn", "state": "pending", "activeAt": "2026-11-29T07:34:16.645573192Z", "value": "3.278531567835667e+01"}
+
+PromQL> 1 - decisioning:sli_error_ratio:rate5m
+   {} => 1
+
+PromQL> {__name__=~"decisioning:availability_burn_rate:rate.*"}
+   {"__name__": "decisioning:availability_burn_rate:rate5m"} => 0
+   {"__name__": "decisioning:availability_burn_rate:rate30m"} => 31.594859753582956
+   {"__name__": "decisioning:availability_burn_rate:rate1h"} => 31.594859753582956
+   {"__name__": "decisioning:availability_burn_rate:rate6h"} => 31.59485975358296
+
+PromQL> decisioning:availability_error_budget_remaining:ratio30d
+   {"__name__": "decisioning:availability_error_budget_remaining:ratio30d"} => -30.594859753582966
+
+PromQL> sum by (outcome) (rate(decision_gate_events_total[1m]))
+   {"outcome": "approve"} => 17.240000000000002
+   {"outcome": "decline"} => 1.58
+   {"outcome": "duplicate"} => 0.2
+   {"outcome": "review"} => 1.1800000000000002
+
+## history across the drill (1-minute steps)
+PromQL range> ALERTS{alertname="DecisioningAvailabilityBudgetFastBurn"}   [01:30 .. now, step 60s]
+   {"__name__": "ALERTS", "alertname": "DecisioningAvailabilityBudgetFastBurn", "alertstate": "firing", "severity": "page", "slo": "decision-availability", "window": "1h/5m"}
+     01:37=1  01:38=1  01:39=1  01:40=1  01:41=1  01:42=1
+   {"__name__": "ALERTS", "alertname": "DecisioningAvailabilityBudgetFastBurn", "alertstate": "pending", "severity": "page", "slo": "decision-availability", "window": "1h/5m"}
+     01:35=1  01:36=1
+
+PromQL range> 1 - decisioning:sli_error_ratio:rate5m   [01:30 .. now, step 60s]
+   {}
+     01:30=1  01:31=1  01:32=1  01:33=1  01:34=0.95  01:35=0.84  01:36=0.728  01:37=0.617  01:38=0.538  01:39=0.603  01:40=0.708  01:41=0.808  01:42=0.909  01:43=1
+
+PromQL range> decisioning:availability_burn_rate:rate5m   [01:30 .. now, step 60s]
+   {"__name__": "decisioning:availability_burn_rate:rate5m"}
+     01:30=0  01:31=0  01:32=0  01:33=0  01:34=10.1  01:35=32.1  01:36=54.3  01:37=76.7  01:38=92.4  01:39=79.3  01:40=58.4  01:41=38.3  01:42=18.2  01:43=0
+
+PromQL range> decisioning:availability_burn_rate:rate1h   [01:30 .. now, step 60s]
+   {"__name__": "decisioning:availability_burn_rate:rate1h"}
+     01:30=0  01:31=0  01:32=0  01:33=0  01:34=10.1  01:35=27.3  01:36=38.9  01:37=47.2  01:38=53.4  01:39=46.9  01:40=42.4  01:41=38.6  01:42=35.5  01:43=32.8
+
+PromQL range> decisioning:availability_error_budget_remaining:ratio30d   [01:30 .. now, step 60s]
+   {"__name__": "decisioning:availability_error_budget_remaining:ratio30d"}
+     01:30=1  01:31=1  01:32=1  01:33=1  01:34=-9.05  01:35=-26.3  01:36=-37.9  01:37=-46.2  01:38=-52.4  01:39=-45.9  01:40=-41.4  01:41=-37.6  01:42=-34.5  01:43=-31.8
+
