@@ -1,0 +1,175 @@
+# Real-Time Decisioning Platform SLOs, merged into the shared Prometheus
+# (infra/argocd/observability/prometheus.yaml) as a Helm values file.
+# Hand-written recording rules and alerts in the Sloth / Google SRE
+# workbook multi-window, multi-burn-rate style; validated with
+# promtool in CI (.github/workflows/real-time-decisioning-platform.yml).
+#
+# SLOs (30-day window):
+#   decision-availability  99.5% of non-duplicate events get a verdict
+#                          (outcome != "error"; errors go to decisions.dlq)
+#   decision-latency       99% of verdicts within 250ms of event creation
+#                          (histogram bucket le="0.25")
+# Burn rate = SLI error ratio / (1 - objective). Alerts:
+#   fast burn  1h AND 5m  > 14.4x  for 2m   severity=page   (2% budget / 1h)
+#   slow burn  6h AND 30m > 6x     for 15m  severity=ticket (5% budget / 6h)
+# Error budget remaining uses increase(...[30d]); with the lab
+# Prometheus' 6h retention that is "budget remaining over the data
+# retained", which is stated on the dashboard.
+serverFiles:
+  real-time-decisioning-platform.rules.yml:
+    groups:
+    - name: decisioning-slo-recording
+      interval: 30s
+      rules:
+      - record: decisioning:sli_error_ratio:rate5m
+        expr: |-
+          (sum(rate(decision_gate_events_total{namespace="real-time-decisioning-platform",outcome="error"}[5m])) or vector(0))
+          /
+          sum(rate(decision_gate_events_total{namespace="real-time-decisioning-platform",outcome!="duplicate"}[5m]))
+      - record: decisioning:sli_slow_ratio:rate5m
+        expr: |-
+          1 - (
+            sum(rate(decision_gate_decision_latency_seconds_bucket{namespace="real-time-decisioning-platform",le="0.25"}[5m]))
+            /
+            sum(rate(decision_gate_decision_latency_seconds_count{namespace="real-time-decisioning-platform"}[5m]))
+          )
+      - record: decisioning:sli_error_ratio:rate30m
+        expr: |-
+          (sum(rate(decision_gate_events_total{namespace="real-time-decisioning-platform",outcome="error"}[30m])) or vector(0))
+          /
+          sum(rate(decision_gate_events_total{namespace="real-time-decisioning-platform",outcome!="duplicate"}[30m]))
+      - record: decisioning:sli_slow_ratio:rate30m
+        expr: |-
+          1 - (
+            sum(rate(decision_gate_decision_latency_seconds_bucket{namespace="real-time-decisioning-platform",le="0.25"}[30m]))
+            /
+            sum(rate(decision_gate_decision_latency_seconds_count{namespace="real-time-decisioning-platform"}[30m]))
+          )
+      - record: decisioning:sli_error_ratio:rate1h
+        expr: |-
+          (sum(rate(decision_gate_events_total{namespace="real-time-decisioning-platform",outcome="error"}[1h])) or vector(0))
+          /
+          sum(rate(decision_gate_events_total{namespace="real-time-decisioning-platform",outcome!="duplicate"}[1h]))
+      - record: decisioning:sli_slow_ratio:rate1h
+        expr: |-
+          1 - (
+            sum(rate(decision_gate_decision_latency_seconds_bucket{namespace="real-time-decisioning-platform",le="0.25"}[1h]))
+            /
+            sum(rate(decision_gate_decision_latency_seconds_count{namespace="real-time-decisioning-platform"}[1h]))
+          )
+      - record: decisioning:sli_error_ratio:rate6h
+        expr: |-
+          (sum(rate(decision_gate_events_total{namespace="real-time-decisioning-platform",outcome="error"}[6h])) or vector(0))
+          /
+          sum(rate(decision_gate_events_total{namespace="real-time-decisioning-platform",outcome!="duplicate"}[6h]))
+      - record: decisioning:sli_slow_ratio:rate6h
+        expr: |-
+          1 - (
+            sum(rate(decision_gate_decision_latency_seconds_bucket{namespace="real-time-decisioning-platform",le="0.25"}[6h]))
+            /
+            sum(rate(decision_gate_decision_latency_seconds_count{namespace="real-time-decisioning-platform"}[6h]))
+          )
+      - record: decisioning:availability_burn_rate:rate5m
+        expr: decisioning:sli_error_ratio:rate5m / (1 - 0.995)
+      - record: decisioning:latency_burn_rate:rate5m
+        expr: decisioning:sli_slow_ratio:rate5m / (1 - 0.99)
+      - record: decisioning:availability_burn_rate:rate30m
+        expr: decisioning:sli_error_ratio:rate30m / (1 - 0.995)
+      - record: decisioning:latency_burn_rate:rate30m
+        expr: decisioning:sli_slow_ratio:rate30m / (1 - 0.99)
+      - record: decisioning:availability_burn_rate:rate1h
+        expr: decisioning:sli_error_ratio:rate1h / (1 - 0.995)
+      - record: decisioning:latency_burn_rate:rate1h
+        expr: decisioning:sli_slow_ratio:rate1h / (1 - 0.99)
+      - record: decisioning:availability_burn_rate:rate6h
+        expr: decisioning:sli_error_ratio:rate6h / (1 - 0.995)
+      - record: decisioning:latency_burn_rate:rate6h
+        expr: decisioning:sli_slow_ratio:rate6h / (1 - 0.99)
+      - record: decisioning:events:rate1m
+        expr: sum by (type, outcome) (rate(decision_gate_events_total{namespace="real-time-decisioning-platform"}[1m]))
+      - record: decisioning:decision_latency_seconds:p99_5m
+        expr: histogram_quantile(0.99, sum by (le) (rate(decision_gate_decision_latency_seconds_bucket{namespace="real-time-decisioning-platform"}[5m])))
+      - record: decisioning:availability_error_budget_remaining:ratio30d
+        expr: |-
+          1 - (
+            ((sum(increase(decision_gate_events_total{namespace="real-time-decisioning-platform",outcome="error"}[30d])) or vector(0))
+             / sum(increase(decision_gate_events_total{namespace="real-time-decisioning-platform",outcome!="duplicate"}[30d])))
+            / (1 - 0.995)
+          )
+      - record: decisioning:latency_error_budget_remaining:ratio30d
+        expr: |-
+          1 - (
+            (1 - sum(increase(decision_gate_decision_latency_seconds_bucket{namespace="real-time-decisioning-platform",le="0.25"}[30d]))
+                 / sum(increase(decision_gate_decision_latency_seconds_count{namespace="real-time-decisioning-platform"}[30d])))
+            / (1 - 0.99)
+          )
+    - name: decisioning-slo-alerts
+      interval: 30s
+      rules:
+      - alert: DecisioningAvailabilityBudgetFastBurn
+        expr: |-
+          decisioning:availability_burn_rate:rate1h > (14.4 * 1)
+          and
+          decisioning:availability_burn_rate:rate5m > (14.4 * 1)
+        for: 2m
+        labels:
+          severity: page
+          slo: decision-availability
+          window: 1h/5m
+        annotations:
+          summary: Decision availability (99.5%) SLO error budget burning fast (>14.4x)
+          description: 'Burn rate {{ $value | printf "%.1f" }}x over 5m (and >14.4x over 1h): at this rate 2% of the 30-day budget is spent in 1h.'
+      - alert: DecisioningAvailabilityBudgetSlowBurn
+        expr: |-
+          decisioning:availability_burn_rate:rate6h > 6
+          and
+          decisioning:availability_burn_rate:rate30m > 6
+        for: 15m
+        labels:
+          severity: ticket
+          slo: decision-availability
+          window: 6h/30m
+        annotations:
+          summary: Decision availability (99.5%) SLO error budget burning (>6x)
+          description: 'Burn rate {{ $value | printf "%.1f" }}x over 30m (and >6x over 6h): 5% of the 30-day budget spent in 6h.'
+      - alert: DecisioningLatencyBudgetFastBurn
+        expr: |-
+          decisioning:latency_burn_rate:rate1h > (14.4 * 1)
+          and
+          decisioning:latency_burn_rate:rate5m > (14.4 * 1)
+        for: 2m
+        labels:
+          severity: page
+          slo: decision-latency
+          window: 1h/5m
+        annotations:
+          summary: Decision latency (99% < 250ms) SLO error budget burning fast (>14.4x)
+          description: 'Burn rate {{ $value | printf "%.1f" }}x over 5m (and >14.4x over 1h): at this rate 2% of the 30-day budget is spent in 1h.'
+      - alert: DecisioningLatencyBudgetSlowBurn
+        expr: |-
+          decisioning:latency_burn_rate:rate6h > 6
+          and
+          decisioning:latency_burn_rate:rate30m > 6
+        for: 15m
+        labels:
+          severity: ticket
+          slo: decision-latency
+          window: 6h/30m
+        annotations:
+          summary: Decision latency (99% < 250ms) SLO error budget burning (>6x)
+          description: 'Burn rate {{ $value | printf "%.1f" }}x over 30m (and >6x over 6h): 5% of the 30-day budget spent in 6h.'
+      - alert: DecisioningConsumerLagHigh
+        expr: sum(kafka_consumergroup_lag{namespace="real-time-decisioning-platform",consumergroup="decision-gate"}) > 1000
+        for: 5m
+        labels:
+          severity: ticket
+        annotations:
+          summary: decision-gate consumer group is falling behind
+          description: '{{ $value }} records of lag across payments.events and orders.events.'
+      - alert: DecisionGateDown
+        expr: absent(up{namespace="real-time-decisioning-platform",app_kubernetes_io_name="decision-gate"} == 1)
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: No healthy decision-gate target is being scraped

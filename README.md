@@ -79,9 +79,30 @@ Prometheus metrics, with server-side feature flags.
   update on failure, automatically rolling back to the stable version.
 - **Feature flags** — OpenFeature Go SDK with the flagd provider; flags
   live in git and a flip changes behavior without a redeploy.
-- **Add-ons by GitOps** — Argo Rollouts and a lean Prometheus are Argo CD
-  Applications (`infra/argocd/progressive-delivery-platform/`). Verified end to end on a
+- **Add-ons by GitOps** — Argo Rollouts is an Argo CD Application
+  (`infra/argocd/progressive-delivery-platform/`); canary analysis uses
+  the shared Prometheus (`infra/argocd/observability/`). Verified end to end on a
   throwaway local k3s; raw output in `progressive-delivery-platform/docs/`.
+
+### Real-Time Decisioning Platform (`real-time-decisioning-platform/`)
+
+A streaming decision service: a synthetic card-payment and equity-order
+feed flows through Apache Kafka (KRaft, no ZooKeeper) into a Go decision
+gate that returns `APPROVE` / `REVIEW` / `DECLINE` with reason codes.
+
+- **Explainable rules** — amount limits, blocklists, event-time
+  velocity, cross-border/high-risk MCC, price-band / fat-finger and
+  quantity checks; deterministic (replay gives identical verdicts) and
+  unit-tested.
+- **Exactly-once** — verdicts and consumer offsets commit in one Kafka
+  transaction; duplicate events are suppressed with claims on the shared
+  Redis.
+- **Operated against SLOs** — 99.5% availability and 99% of decisions
+  under 250ms, with multi-window burn-rate alerts (Prometheus rules) and
+  a Grafana dashboard, all as code on the shared observability stack.
+  A git-driven fault drill demonstrates the error budget burning and the
+  fast-burn alert firing; raw output in
+  `real-time-decisioning-platform/docs/`.
 
 ## Infrastructure layers
 
@@ -113,6 +134,12 @@ deployment is Argo CD's job.
 ├── progressive-delivery-platform/    Rollouts + flagd progressive delivery
 │   ├── app/                          Go service (OpenFeature, Prometheus metrics)
 │   ├── deploy/k8s/                   Rollout, AnalysisTemplate, flagd (Argo CD syncs)
+│   └── docs/                         Raw verification output
+├── real-time-decisioning-platform/   Kafka (KRaft) decision pipeline with SLOs
+│   ├── app/                          Go feed producer + decision gate (rules engine)
+│   ├── deploy/k8s/                   Kafka, topics, gate, producer, dashboard
+│   ├── deploy/monitoring/            SLO recording rules + burn-rate alerts
+│   ├── deploy/targets/               Per-target overlays (shared Redis bridge)
 │   └── docs/                         Raw verification output
 ├── shared-services/                  Postgres+pgvector, Redis, MinIO, Traefik
 │                                     (one shared Docker stack for all projects)

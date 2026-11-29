@@ -1,0 +1,150 @@
+# Real-Time Decisioning Platform: tests, manifest/rule validation, image
+# build and GitOps tag bump.
+#
+# Flow: push to main (real-time-decisioning-platform/**) ->
+#   verify: go vet + unit tests (rules engine, feed, gate), promtool check
+#           of the SLO/burn-rate rules, kustomize render of every target
+#   image (only when app code or the Dockerfile changed): build -> smoke
+#           test -> push to GHCR with the commit SHA as tag -> bump
+#           deploy/k8s/kustomization.yaml newTag and commit it back
+#           ([skip ci], so no loop) -> Argo CD pulls the repo and syncs.
+# No server credentials live in GitHub: GHCR push uses the built-in
+# GITHUB_TOKEN, Argo CD pulls.
+name: real-time-decisioning-platform
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "real-time-decisioning-platform/**"
+      - "!real-time-decisioning-platform/docs/**"
+      - "!real-time-decisioning-platform/**/*.md"
+      - ".github/workflows/real-time-decisioning-platform.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: real-time-decisioning-platform
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/yansigit/real-time-decisioning-platform
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.changes.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: real-time-decisioning-platform/app/go.mod
+          cache-dependency-path: real-time-decisioning-platform/app/go.sum
+
+      - name: Vet and unit tests
+        working-directory: real-time-decisioning-platform/app
+        run: |
+          test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+          go vet ./...
+          go test -count=1 -v ./...
+
+      - name: Check SLO recording rules and burn-rate alerts (promtool)
+        run: |
+          python3 -c 'import sys,yaml; d=yaml.safe_load(open(sys.argv[1])); yaml.safe_dump(d["serverFiles"]["real-time-decisioning-platform.rules.yml"], open("/tmp/rules.yml","w"))' \
+            real-time-decisioning-platform/deploy/monitoring/prometheus-rules.values.yaml
+          docker run --rm -v /tmp/rules.yml:/rules.yml:ro --entrypoint promtool \
+            prom/prometheus:v3.16.0 check rules /rules.yml
+
+      - name: Render every deploy target (kustomize)
+        run: |
+          for t in real-time-decisioning-platform/deploy/targets/*/; do
+            echo "::group::$t"; kubectl kustomize "$t" > /dev/null && echo ok; echo "::endgroup::"
+          done
+          python3 -m json.tool real-time-decisioning-platform/deploy/k8s/dashboards/decisioning-slo.json > /dev/null
+
+      - name: Did the image inputs change?
+        id: changes
+        run: |
+          before="${{ github.event.before }}"
+          if [ "${{ github.event_name }}" != push ] || ! git cat-file -e "${before}^{commit}" 2>/dev/null; then
+            echo "image=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git diff --name-only "$before" "$GITHUB_SHA" | grep -qE '^real-time-decisioning-platform/(app/|Dockerfile|\.dockerignore)|^\.github/workflows/real-time-decisioning-platform\.yml'; then
+            echo "image=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "image=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  image:
+    needs: verify
+    if: needs.verify.outputs.image == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: real-time-decisioning-platform
+          file: real-time-decisioning-platform/Dockerfile
+          build-args: VERSION=${{ github.sha }}
+          load: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+
+      - name: Smoke test (both binaries start, read-only rootfs, non-root)
+        run: |
+          for bin in decision-gate feed-producer; do
+            docker run -d --name "$bin" --read-only -e KAFKA_BROKERS=127.0.0.1:1 -e REDIS_ADDR=127.0.0.1:1 \
+              --entrypoint "/$bin" "$IMAGE:$GITHUB_SHA"
+          done
+          sleep 5
+          for bin in decision-gate feed-producer; do
+            test "$(docker inspect -f '{{.State.Running}}' "$bin")" = true
+            docker logs "$bin" 2>&1 | grep -q "waiting for"
+            docker rm -f "$bin" >/dev/null
+          done
+
+      - name: Push
+        uses: docker/build-push-action@v6
+        with:
+          context: real-time-decisioning-platform
+          file: real-time-decisioning-platform/Dockerfile
+          build-args: VERSION=${{ github.sha }}
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+
+      - name: Bump image tag in kustomization
+        run: |
+          f=real-time-decisioning-platform/deploy/k8s/kustomization.yaml
+          sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" "$f"
+          if git diff --quiet -- "$f"; then
+            echo "Image tag already at ${GITHUB_SHA}; nothing to bump."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "$f"
+          git commit -m "ci: bump real-time-decisioning-platform image to ${GITHUB_SHA} [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1

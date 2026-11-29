@@ -1,0 +1,101 @@
+# Real-time decision gate: consumes payments.events + orders.events and
+# writes one verdict per event to decisions.verdicts (failures to
+# decisions.dlq) inside a Kafka transaction that also commits the
+# consumer offsets (exactly-once consume -> produce). Duplicates are
+# suppressed with Redis claims on the shared Redis.
+#
+# One replica, Recreate: velocity windows are in-process state keyed by
+# card, and a single owner keeps them complete (see README, "Known
+# limitations").
+apiVersion: v1
+kind: Service
+metadata:
+  name: decision-gate
+  labels:
+    app.kubernetes.io/name: decision-gate
+    app.kubernetes.io/part-of: real-time-decisioning-platform
+spec:
+  selector:
+    app.kubernetes.io/name: decision-gate
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: decision-gate
+  labels:
+    app.kubernetes.io/name: decision-gate
+    app.kubernetes.io/part-of: real-time-decisioning-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: decision-gate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: decision-gate
+        app.kubernetes.io/part-of: real-time-decisioning-platform
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metrics
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: decision-gate
+          image: ghcr.io/yansigit/real-time-decisioning-platform:placeholder
+          command: ["/decision-gate"]
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: KAFKA_BROKERS
+              value: kafka:9092
+            - name: REDIS_ADDR
+              value: redis:6379
+          envFrom:
+            - configMapRef:
+                name: decision-gate-faults
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 48Mi
+            limits:
+              cpu: 500m
+              memory: 192Mi

@@ -35,3 +35,14 @@ platform_labs_repo_dir: "{{ playbook_dir }}/../.."
 # never in git. Defaults read the environment of the control node.
 agentic_retrieval_database_url: "{{ lookup('ansible.builtin.env', 'AGENTIC_RETRIEVAL_DATABASE_URL') }}"
 agentic_retrieval_opencode_api_key: "{{ lookup('ansible.builtin.env', 'OPENCODE_API_KEY') }}"
+
+# GitOps roots applied after agentic-retrieval-platform-root
+# (infra/argocd/<name>-root.yaml). observability first: it provides the
+# shared Prometheus/Grafana the others report into.
+platform_gitops_roots:
+  - observability
+  - real-time-decisioning-platform
+
+# Optional fixed Grafana admin password (Vault / environment). Empty =
+# generate one when the grafana-admin Secret is first created.
+grafana_admin_password: "{{ lookup('ansible.builtin.env', 'GRAFANA_ADMIN_PASSWORD') }}"

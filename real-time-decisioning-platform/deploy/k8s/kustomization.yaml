@@ -1,0 +1,41 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Target-agnostic base. It is not deployed on its own: Argo CD syncs
+# real-time-decisioning-platform/deploy/targets/<target>/, which supplies
+# the shared-services address for that kind of host (ConfigMap
+# shared-services-bridge, key REDIS_HOST).
+#
+# Sync order: Redis bridge (-1) -> Kafka (0) -> topics Job (1) ->
+# producer, gate and exporter (2).
+resources:
+  - redis-bridge.yaml
+  - kafka.yaml
+  - kafka-topics-job.yaml
+  - kafka-exporter.yaml
+  - feed-producer.yaml
+  - decision-gate.yaml
+
+configMapGenerator:
+  # Fault-injection switches (see faults.env). Hashed name: an edit
+  # rolls the gate.
+  - name: decision-gate-faults
+    envs:
+      - faults.env
+  # Grafana dashboards as code, picked up by the shared Grafana's
+  # sidecar (label grafana_dashboard=1, any namespace).
+  - name: decisioning-dashboards
+    files:
+      - dashboards/decisioning-slo.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: Real-Time Decisioning Platform
+
+# Image tag updates are applied here (by the CI pipeline or by hand).
+# CI's sed targets this file, so it stays at this path.
+images:
+  - name: ghcr.io/yansigit/real-time-decisioning-platform
+    newTag: placeholder

@@ -1,0 +1,32 @@
+# Scope for the Real-Time Decisioning Platform workload: one source repo,
+# one namespace, and the only cluster-scoped object it may create is that
+# Namespace. Kafka's PersistentVolumeClaim is created by the StatefulSet
+# controller, not by Argo CD, so it needs no entry here.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: real-time-decisioning-platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Real-Time Decisioning Platform (Kafka KRaft feed, explainable decision gate, SLOs)
+  sourceRepos:
+    - https://github.com/yansigit/platform-labs.git
+  destinations:
+    - server: "*"
+      namespace: real-time-decisioning-platform
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ConfigMap
+    - group: apps
+      kind: Deployment
+    - group: apps
+      kind: StatefulSet
+    - group: batch
+      kind: Job

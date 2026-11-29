@@ -119,7 +119,9 @@ a V2 database directly).
 |---|---|---|
 | `clusters/<target>.yaml` | bootstrap | in-cluster registration labelled `platform-labs.dev/target` (no credentials) |
 | `agentic-retrieval-platform-root.yaml` | bootstrap | app-of-apps -> `agentic-retrieval-platform/` (AppProject + ApplicationSet) |
-| `progressive-delivery-platform-root.yaml` | bootstrap | app-of-apps -> `progressive-delivery-platform/` (Argo Rollouts, Prometheus, workload) |
+| `observability-root.yaml` | bootstrap (+ Secret `monitoring/grafana-admin`) | app-of-apps -> `observability/`: the ONE shared Prometheus (projects add rule files as values) and Grafana (dashboards from labelled ConfigMaps in any namespace) |
+| `progressive-delivery-platform-root.yaml` | bootstrap | app-of-apps -> `progressive-delivery-platform/` (Argo Rollouts, workload; analysis uses the shared Prometheus) |
+| `real-time-decisioning-platform-root.yaml` | bootstrap | app-of-apps -> `real-time-decisioning-platform/` (AppProject + ApplicationSet) |
 
 Deploy targets: `k3s-host` (k3s on the host running the shared-services
 stack) and `k3s-in-docker` (local). New servers pick a target in
@@ -132,8 +134,13 @@ the Ansible version); `local/shared-services.sh` runs the one shared
 stack with generated passwords kept outside the repo;
 `local/agentic-retrieval-platform.sh` is the Agentic Retrieval Platform
 bootstrap (shared services, cluster, Secret, root);
-`local/cluster.sh up progressive-delivery-platform` brings up the
-Progressive Delivery Platform.
+`local/cluster.sh up observability progressive-delivery-platform` brings up the
+Progressive Delivery Platform and
+`local/cluster.sh up observability real-time-decisioning-platform` the
+Real-Time Decisioning Platform (with `local/shared-services.sh up` first
+for its Redis). `cluster.sh` creates the Grafana admin Secret with a
+generated password when it applies the observability root; Ansible does
+the same on servers.
 
 OpenTofu is unchanged by the GitOps wiring: it has no provider-backed
 resource to add (the GHCR package's public visibility is a GitHub

@@ -1,0 +1,90 @@
+# Bridge from the cluster to the ONE shared-services Redis that runs
+# outside it (shared-services/, Docker). The decision gate uses it for
+# idempotency claims (SETNX, key prefix decisioning:dedup:, 24h TTL).
+# The upstream address comes from the deploy target
+# (deploy/targets/<target>/: ConfigMap shared-services-bridge,
+# key REDIS_HOST). Same forwarder pattern as the Agentic Retrieval
+# Platform's Postgres bridge: Argo CD excludes Endpoints/EndpointSlice
+# by default, so a selectorless Service cannot be managed from git.
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  labels:
+    app.kubernetes.io/name: shared-services-bridge
+    app.kubernetes.io/part-of: real-time-decisioning-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: shared-services-bridge
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shared-services-bridge
+  labels:
+    app.kubernetes.io/name: shared-services-bridge
+    app.kubernetes.io/part-of: real-time-decisioning-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: shared-services-bridge
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: shared-services-bridge
+        app.kubernetes.io/part-of: real-time-decisioning-platform
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: socat
+          image: alpine/socat:1.8.1.3
+          args:
+            - TCP-LISTEN:6379,fork,reuseaddr
+            - TCP:$(REDIS_HOST):6379,connect-timeout=5
+          env:
+            - name: REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: shared-services-bridge
+                  key: REDIS_HOST
+          ports:
+            - name: redis
+              containerPort: 6379
+          readinessProbe:
+            tcpSocket:
+              port: redis
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: redis
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi

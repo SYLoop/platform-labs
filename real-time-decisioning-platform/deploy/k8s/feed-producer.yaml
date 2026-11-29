@@ -1,0 +1,74 @@
+# Synthetic card-payment and equity-order feed (seeded, reproducible),
+# with bursts, amount tails, cross-border/high-risk-MCC traffic, price
+# fat-fingers and a small share of re-sent duplicates.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: feed-producer
+  labels:
+    app.kubernetes.io/name: feed-producer
+    app.kubernetes.io/part-of: real-time-decisioning-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: feed-producer
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: feed-producer
+        app.kubernetes.io/part-of: real-time-decisioning-platform
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metrics
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: feed-producer
+          image: ghcr.io/yansigit/real-time-decisioning-platform:placeholder
+          command: ["/feed-producer"]
+          env:
+            - name: KAFKA_BROKERS
+              value: kafka:9092
+            - name: EVENTS_PER_SECOND
+              value: "20"
+            - name: DUPLICATE_PERCENT
+              value: "1"
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi

@@ -143,3 +143,53 @@
     stdin: "{{ lookup('ansible.builtin.file', platform_labs_repo_dir ~ '/infra/argocd/agentic-retrieval-platform-root.yaml') }}"
   register: arp_root
   changed_when: "'unchanged' not in arp_root.stdout"
+
+# --- Shared observability (one Prometheus + one Grafana per cluster) -------
+# Grafana's admin Secret is generated here once and never stored in git;
+# the observability root (infra/argocd/observability/) does the rest.
+
+- name: Monitoring namespace exists
+  ansible.builtin.shell: |
+    set -o pipefail
+    kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+  args:
+    executable: /bin/bash
+  register: monitoring_ns
+  changed_when: "'unchanged' not in monitoring_ns.stdout"
+
+- name: Check for the Grafana admin Secret
+  ansible.builtin.command: kubectl -n monitoring get secret grafana-admin
+  register: grafana_admin_secret
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Secret grafana-admin (generated once; value never leaves the cluster)
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ grafana_secret_manifest | to_json }}"
+  vars:
+    grafana_secret_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: grafana-admin
+        namespace: monitoring
+      type: Opaque
+      stringData:
+        admin-user: admin
+        admin-password: "{{ grafana_admin_password | default(lookup('ansible.builtin.password', '/dev/null', length=40, chars=['ascii_letters', 'digits']), true) }}"
+  when: grafana_admin_secret.rc != 0
+  changed_when: true
+  no_log: true
+
+# --- GitOps roots ----------------------------------------------------------
+# Each root is an app-of-apps; Argo CD reconciles everything below it.
+
+- name: Apply the GitOps root app-of-apps ({{ item }})
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ lookup('ansible.builtin.file', platform_labs_repo_dir ~ '/infra/argocd/' ~ item ~ '-root.yaml') }}"
+  loop: "{{ platform_gitops_roots }}"
+  register: gitops_roots
+  changed_when: "'unchanged' not in gitops_roots.stdout"

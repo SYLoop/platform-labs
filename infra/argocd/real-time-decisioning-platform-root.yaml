@@ -1,0 +1,26 @@
+# App-of-apps for Real-Time Decisioning Platform. Applied once per cluster by the bootstrap
+# (Ansible on a server, infra/local/cluster.sh locally) after Argo CD
+# itself, the cluster registration (clusters/<target>.yaml) and the
+# observability root (its SLO rules and dashboards land in the shared
+# Prometheus/Grafana). No Secret is needed: Kafka is in-namespace and the
+# shared Redis has no credentials on the host-internal bridge. Everything below it — the AppProject and the
+# ApplicationSet that renders the real-time-decisioning-platform workload for the registered
+# target — is created and reconciled by Argo CD from infra/argocd/real-time-decisioning-platform/.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: real-time-decisioning-platform-root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/yansigit/platform-labs.git
+    targetRevision: main
+    path: infra/argocd/real-time-decisioning-platform
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
