@@ -49,6 +49,7 @@ jobs:
         with:
           context: agentic-retrieval-platform
           file: agentic-retrieval-platform/Dockerfile
+          pull: true
           load: true
           tags: ghcr.io/yansigit/agentic-retrieval-platform:${{ github.sha }}
 
@@ -63,6 +64,7 @@ jobs:
         with:
           context: agentic-retrieval-platform
           file: agentic-retrieval-platform/Dockerfile
+          pull: true
           push: true
           tags: |
             ghcr.io/yansigit/agentic-retrieval-platform:latest
