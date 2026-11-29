@@ -61,11 +61,19 @@ state graph (with a conditional retry loop), served by FastAPI.
   relevance and completeness scores, is reproducible from
   `poc-a/eval/`.
 
-### POC-B — Progressive delivery (planned)
+### POC-B — Progressive delivery (`poc-b/`)
 
-Canary releases with Argo Rollouts, feature flags with OpenFeature,
-and automated rollback on bad metrics, layered on the same GitOps
-base as POC-A.
+A small Go service released with Argo Rollouts canaries and gated by
+Prometheus metrics, with server-side feature flags.
+
+- **Canary** — 20% -> 50% -> 100% with pauses; a background analysis
+  queries Prometheus for the canary pods' success rate and aborts the
+  update on failure, automatically rolling back to the stable version.
+- **Feature flags** — OpenFeature Go SDK with the flagd provider; flags
+  live in git and a flip changes behavior without a redeploy.
+- **Add-ons by GitOps** — Argo Rollouts and a lean Prometheus are Argo CD
+  Applications (`infra/argocd/poc-b/`). Verified end to end on a
+  throwaway local k3s; raw output in `poc-b/docs/`.
 
 ## Infrastructure layers
 
@@ -92,9 +100,15 @@ deployment is Argo CD's job.
 │   ├── app/             Retrieval, graph, API, seeding
 │   ├── eval/            Two-layer eval harness (metrics + Jev claims)
 │   └── deploy/k8s/      Kustomize manifests Argo CD syncs
+├── poc-b/               Progressive delivery POC (Rollouts + flagd)
+│   ├── app/             Go service (OpenFeature, Prometheus metrics)
+│   ├── deploy/k8s/      Rollout, AnalysisTemplate, flagd (Argo CD syncs)
+│   └── docs/            Raw verification output
 ├── shared-services/     Postgres+pgvector, Redis, MinIO, Traefik
 │                        (one shared Docker stack for all projects)
 └── infra/               OpenTofu (provider APIs) + Ansible (servers)
+    ├── argocd/          Argo CD Applications (POC-B app-of-apps)
+    └── local/           Throwaway local k3s for verification
 ```
 
 ## Running POC-A locally

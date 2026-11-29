@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - rollout.yaml
+  - services.yaml
+  - analysis-template.yaml
+  - flagd.yaml
+  - loadgen.yaml
+
+# Feature flags live in git. The generated ConfigMap name carries a
+# content hash, so a flag change rolls the flagd Deployment (and only
+# flagd: the poc-b Rollout does not mount it, so a flag flip never
+# starts a canary).
+configMapGenerator:
+  - name: flagd-flags
+    files:
+      - flags/flags.json
+
+# The GitOps repo points Argo CD at this path. Image tag updates are
+# applied here (by the CI pipeline or by hand) so the Rollout's
+# placeholder tag is replaced at sync time.
+images:
+  - name: ghcr.io/yansigit/poc-b
+    newTag: latest

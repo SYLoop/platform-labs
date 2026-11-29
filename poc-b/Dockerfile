@@ -1,0 +1,14 @@
+# Two-stage build: static Go binary on a distroless, non-root base.
+FROM golang:1.27-alpine AS build
+WORKDIR /src
+COPY app/go.mod app/go.sum ./
+RUN go mod download
+COPY app/ ./
+ARG VERSION=dev
+RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /out/poc-b .
+
+FROM gcr.io/distroless/static-debian13:nonroot
+COPY --from=build /out/poc-b /poc-b
+EXPOSE 8080
+USER nonroot:nonroot
+ENTRYPOINT ["/poc-b"]

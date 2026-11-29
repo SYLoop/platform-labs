@@ -1,0 +1,79 @@
+# flagd: the OpenFeature flag evaluation daemon. poc-b evaluates flags
+# through the OpenFeature Go SDK's flagd provider (gRPC, port 8013).
+# Flags come from the generated flagd-flags ConfigMap (flags/flags.json).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flagd
+  labels:
+    app: flagd
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: flagd
+  template:
+    metadata:
+      labels:
+        app: flagd
+    spec:
+      # Service-link env vars (FLAGD_PORT=tcp://...) collide with the
+      # FLAGD_* settings that flagd and its provider read.
+      enableServiceLinks: false
+      containers:
+        - name: flagd
+          image: ghcr.io/open-feature/flagd:v0.19.0
+          args: ["start", "--uri", "file:/etc/flagd/flags.json"]
+          ports:
+            - name: grpc
+              containerPort: 8013
+            - name: ofrep
+              containerPort: 8016
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8014
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8014
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: flags
+              mountPath: /etc/flagd
+              readOnly: true
+      volumes:
+        - name: flags
+          configMap:
+            name: flagd-flags
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flagd
+  labels:
+    app: flagd
+spec:
+  selector:
+    app: flagd
+  ports:
+    - name: grpc
+      port: 8013
+      targetPort: grpc
+    - name: ofrep
+      port: 8016
+      targetPort: ofrep

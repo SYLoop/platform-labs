@@ -1,0 +1,84 @@
+# NOT YET ACTIVE: move to .github/workflows/ to enable. The pushing
+# token lacked the GitHub `workflow` scope when this POC was committed,
+# so the image tag bumps in this POC were done by hand (local build +
+# commit to deploy/k8s/kustomization.yaml), exactly as the bot would.
+#
+# POC-B image build + GitOps tag bump (same flow as build.yml / poc-a).
+#
+# Flow: push to main (poc-b app code) -> build image -> push to GHCR
+# with the commit SHA as tag -> bump poc-b/deploy/k8s/kustomization.yaml
+# newTag to that SHA and commit it back ([skip ci], so no loop) ->
+# Argo CD pulls the repo and the Rollout runs a canary.
+# Changes under poc-b/deploy/ (flags, manifests) do not rebuild: a
+# flag flip must not start a canary.
+name: build-poc-b
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "poc-b/**"
+      - "!poc-b/deploy/**"
+      - "!poc-b/docs/**"
+      - "!poc-b/**/*.md"
+      - "!poc-b/ci/**"
+      - ".github/workflows/build-poc-b.yml"
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: build-poc-b
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: poc-b/app/go.mod
+          cache-dependency-path: poc-b/app/go.sum
+
+      - name: Vet
+        working-directory: poc-b/app
+        run: go vet ./...
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: poc-b
+          file: poc-b/Dockerfile
+          push: true
+          build-args: |
+            VERSION=${{ github.sha }}
+          tags: |
+            ghcr.io/yansigit/poc-b:latest
+            ghcr.io/yansigit/poc-b:${{ github.sha }}
+
+      - name: Bump image tag in kustomization
+        run: |
+          sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" poc-b/deploy/k8s/kustomization.yaml
+          if git diff --quiet -- poc-b/deploy/k8s/kustomization.yaml; then
+            echo "Image tag already at ${GITHUB_SHA}; nothing to bump."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add poc-b/deploy/k8s/kustomization.yaml
+          git commit -m "ci: bump poc-b image to ${GITHUB_SHA} [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1
