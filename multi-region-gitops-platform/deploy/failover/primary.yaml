@@ -4,4 +4,4 @@
 # and its backup Schedule move to the named region, and the old region's
 # copy is deleted by Argo CD as soon as that cluster is reachable again,
 # so a recovered region cannot come back as a second writer.
-primaryRegion: region-west
+primaryRegion: region-east
