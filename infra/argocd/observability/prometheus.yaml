@@ -1,0 +1,74 @@
+# Shared Prometheus (one per cluster): server only (no Alertmanager,
+# node-exporter, kube-state-metrics or Pushgateway), 10s scrapes of
+# pods annotated prometheus.io/scrape=true, 6h retention.
+#
+# Consumers:
+#  - Progressive Delivery Platform: canary AnalysisTemplate queries
+#    http://prometheus-server.monitoring.svc.cluster.local (name and
+#    namespace are unchanged from when this app lived under that root).
+#  - Real-Time Decisioning Platform: SLO recording rules and burn-rate
+#    alerts, kept next to the project and merged in as a Helm values file
+#    (multi-source `$values`). Each project adds its own
+#    serverFiles."<project>.rules.yml"; the rule_files glob below picks
+#    them all up, so adding a project never edits another project's rules.
+#
+# Alerts are evaluated and visible in the Prometheus API/UI; there is no
+# Alertmanager/notifier in this lab (add one here when it is needed).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: prometheus
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/yansigit/platform-labs.git
+      targetRevision: main
+      ref: values
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: prometheus
+      targetRevision: 31.0.0
+      helm:
+        valueFiles:
+          - $values/real-time-decisioning-platform/deploy/monitoring/prometheus-rules.values.yaml
+        valuesObject:
+          alertmanager:
+            enabled: false
+          kube-state-metrics:
+            enabled: false
+          prometheus-node-exporter:
+            enabled: false
+          prometheus-pushgateway:
+            enabled: false
+          server:
+            global:
+              scrape_interval: 10s
+              evaluation_interval: 30s
+            retention: 6h
+            persistentVolume:
+              enabled: false
+            resources:
+              requests:
+                cpu: 100m
+                memory: 256Mi
+              limits:
+                cpu: "1"
+                memory: 768Mi
+          serverFiles:
+            prometheus.yml:
+              rule_files:
+                - /etc/config/recording_rules.yml
+                - /etc/config/alerting_rules.yml
+                - /etc/config/*.rules.yml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

@@ -1,0 +1,80 @@
+# Shared Grafana (one per cluster). Everything is provisioned as code:
+#  - datasource "Prometheus" (uid prometheus) -> the shared Prometheus;
+#  - dashboards: the k8s-sidecar loads every ConfigMap labelled
+#    grafana_dashboard=1 from any namespace, so each project ships its
+#    dashboards with its own workload (e.g.
+#    real-time-decisioning-platform/deploy/k8s/dashboards/).
+# The admin credentials come from the Secret monitoring/grafana-admin,
+# created by the bootstrap (Ansible / infra/local/cluster.sh) with a
+# generated password. The chart's own generated secret is not used: it
+# relies on Helm `lookup`, which Argo CD does not run, so it would
+# rotate on every render.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: grafana
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://grafana-community.github.io/helm-charts
+    chart: grafana
+    targetRevision: 14.6.1
+    helm:
+      valuesObject:
+        testFramework:
+          enabled: false
+        admin:
+          existingSecret: grafana-admin
+        persistence:
+          enabled: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 384Mi
+        grafana.ini:
+          analytics:
+            check_for_updates: false
+            reporting_enabled: false
+          users:
+            allow_sign_up: false
+        datasources:
+          datasources.yaml:
+            apiVersion: 1
+            datasources:
+              - name: Prometheus
+                uid: prometheus
+                type: prometheus
+                url: http://prometheus-server.monitoring.svc.cluster.local
+                access: proxy
+                isDefault: true
+                editable: false
+        sidecar:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          dashboards:
+            enabled: true
+            label: grafana_dashboard
+            labelValue: "1"
+            searchNamespace: ALL
+            folderAnnotation: grafana_folder
+            provider:
+              foldersFromFilesStructure: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

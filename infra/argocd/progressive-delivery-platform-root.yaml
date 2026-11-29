@@ -1,7 +1,9 @@
 # App-of-apps for Progressive Delivery Platform. This is the only object applied by hand (once,
 # after Argo CD itself is installed); everything below it — the Argo
-# Rollouts controller, Prometheus and the progressive-delivery-platform workload — is created
+# Rollouts controller and the progressive-delivery-platform workload — is created
 # and reconciled by Argo CD from infra/argocd/progressive-delivery-platform/ in this repo.
+# Canary analysis queries the shared Prometheus, which comes from the
+# observability root (infra/argocd/observability-root.yaml); apply both.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

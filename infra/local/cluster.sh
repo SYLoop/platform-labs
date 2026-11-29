@@ -6,7 +6,8 @@
 #                                    the cluster as target k3s-in-docker, then apply
 #                                    the named roots (infra/argocd/<root>-root.yaml)
 #   ./cluster.sh apply <root>...     apply roots to a running cluster, e.g.
-#                                    progressive-delivery-platform, agentic-retrieval-platform
+#                                    observability, progressive-delivery-platform,
+#                                    agentic-retrieval-platform, real-time-decisioning-platform
 #   ./cluster.sh import <image>      load a locally built image into the cluster
 #   ./cluster.sh down                delete the cluster container (and its volumes)
 #
@@ -33,6 +34,20 @@ KUBECONFIG_OUT=${KUBECONFIG_OUT:-$HOME/.kube/platform-labs.yaml}
 HERE=$(cd "$(dirname "$0")" && pwd)
 ARGOCD_DIR="$HERE/../argocd"
 
+# Root-specific prerequisites that must not live in git, then the root.
+apply_root() {
+  if [ "$1" = observability ]; then
+    # Grafana admin credentials: generated once per cluster, never printed.
+    kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+    if ! kubectl -n monitoring get secret grafana-admin >/dev/null 2>&1; then
+      # Through an fd: the value never appears in an argument list.
+      kubectl -n monitoring create secret generic grafana-admin \
+        --from-env-file=<(printf 'admin-user=admin\nadmin-password=%s\n' "$(openssl rand -hex 24)") >/dev/null
+    fi
+  fi
+  kubectl apply -f "$ARGOCD_DIR/${1}-root.yaml"
+}
+
 case "${1:-}" in
   up)
     docker run -d --privileged --name "$NAME" \
@@ -58,7 +73,7 @@ case "${1:-}" in
     kubectl apply -f "$ARGOCD_DIR/clusters/k3s-in-docker.yaml"
     shift
     for root in "$@"; do
-      kubectl apply -f "$ARGOCD_DIR/${root}-root.yaml"
+      apply_root "$root"
     done
     echo "KUBECONFIG=$KUBECONFIG_OUT"
     ;;
@@ -66,7 +81,7 @@ case "${1:-}" in
     shift
     export KUBECONFIG=$KUBECONFIG_OUT
     for root in "$@"; do
-      kubectl apply -f "$ARGOCD_DIR/${root}-root.yaml"
+      apply_root "$root"
     done
     ;;
   import)

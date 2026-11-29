@@ -25,11 +25,12 @@ progressive-delivery-platform/
 └── docs/             raw proof output from the local verification
 ```
 
-Cluster add-ons are Argo CD Applications in `infra/argocd/progressive-delivery-platform/`
-(app-of-apps root: `infra/argocd/progressive-delivery-platform-root.yaml`): the Argo Rollouts
-controller and a lean Prometheus (server only, 10s scrapes, 6h
-in-memory retention, resource limits set), both from pinned upstream
-Helm charts.
+Cluster add-ons are Argo CD Applications from pinned upstream Helm
+charts: the Argo Rollouts controller in `infra/argocd/progressive-delivery-platform/`
+(app-of-apps root: `infra/argocd/progressive-delivery-platform-root.yaml`),
+and the lean shared Prometheus (server only, 10s scrapes, 6h
+in-memory retention, resource limits set) in `infra/argocd/observability/`
+(root: `infra/argocd/observability-root.yaml`), which every project uses.
 
 ## Service
 
@@ -75,7 +76,7 @@ is in [`docs/`](docs/README.md).
 ## Run it locally
 
 ```sh
-infra/local/cluster.sh up progressive-delivery-platform   # k3s in Docker + Argo CD + its root app
+infra/local/cluster.sh up observability progressive-delivery-platform   # k3s + Argo CD + shared Prometheus + its root app
 docker build --build-arg VERSION=$(git rev-parse HEAD) \
   -t ghcr.io/yansigit/progressive-delivery-platform:$(git rev-parse HEAD) progressive-delivery-platform
 infra/local/cluster.sh import ghcr.io/yansigit/progressive-delivery-platform:$(git rev-parse HEAD)
