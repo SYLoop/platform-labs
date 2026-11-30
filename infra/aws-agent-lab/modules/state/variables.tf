@@ -3,6 +3,12 @@ variable "environment" {
   description = "Environment label for names/tags."
 }
 
+variable "pitr_enabled" {
+  type        = bool
+  description = "DynamoDB point-in-time recovery on both state tables. Design default is ON (35-day rolling window); drill stacks may set false for cost. PITR is priced per GB of table data, negligible at lab scale."
+  default     = true
+}
+
 variable "work_queue_visibility_timeout_seconds" {
   type        = number
   description = "SQS visibility timeout for the work queue. Must exceed the longest single agent step: on Spot interruption the worker exits, the timeout expires, and the item is requeued with its step cursor intact (see design doc, interruption design)."
