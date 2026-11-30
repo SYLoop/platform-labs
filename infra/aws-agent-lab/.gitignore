@@ -1,4 +1,5 @@
 modules/compute/lambda/dist/
+modules/guardrails/lambda/dist/
 backend.tf
 terraform.tfvars
 *.tfstate*

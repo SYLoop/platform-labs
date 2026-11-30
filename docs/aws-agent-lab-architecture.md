@@ -1,8 +1,12 @@
 # AWS Agent Lab — Architecture
 
-Status: design, agreed 2026-11-29. Implementation skeleton lives in
-`infra/aws-agent-lab/` (root module + six submodules, interfaces real,
-resources stubbed with TODOs). Nothing in this design is deployed yet.
+Status: design, agreed 2026-11-29. Implementation lives in
+`infra/aws-agent-lab/` (root module + six submodules): state,
+network, events, ai, compute (minus the EKS section, which waits on
+the module-import decision under "Open questions") and guardrails
+are implemented and `tofu validate`-clean as of 2026-11-29. Nothing
+in this design is deployed yet — first apply waits on CLI
+credentials for the lab account.
 
 ## Context and goals
 

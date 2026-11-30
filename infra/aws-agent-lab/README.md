@@ -1,14 +1,18 @@
 # aws-agent-lab/ — AWS agent lab (OpenTofu)
 
-OpenTofu skeleton for the 12-month, credit-funded AWS agent lab.
+OpenTofu for the 12-month, credit-funded AWS agent lab.
 Design, cost model, and migration plan:
 [`docs/aws-agent-lab-architecture.md`](../../docs/aws-agent-lab-architecture.md).
 
-**Status: skeleton only.** Module interfaces (variables/outputs) are
-real; resource blocks are commented outlines with TODO markers. This
-matches the repo rule — resource blocks land as each service is
-actually deployed; do not add fake resources. Nothing here has been
-applied, and no AWS account exists for it yet.
+**Status: implemented, not yet applied.** All six modules carry real
+resources and the root configuration is `tofu validate`-clean
+(2026-11-29). Two deliberate exceptions: the EKS drill section of
+modules/compute waits on the module-import decision (see the design
+doc's "Open questions"), and a few guardrails follow-ups are wired
+only once their inputs exist (budget-action target roles, the log
+alarm's auto-responder). The lab account (682420200839) exists;
+first apply waits on CLI credentials, then
+`scripts/bootstrap-state.sh` + `tofu init`.
 
 ## Layout
 

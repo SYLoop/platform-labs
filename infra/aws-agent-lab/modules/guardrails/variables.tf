@@ -33,6 +33,42 @@ variable "enable_kill_switch" {
   default     = true
 }
 
+variable "budget_action_role_arns" {
+  type        = list(string)
+  description = "Operator/workload role ARNs the deny-launches budget action applies its policy to at the deny threshold. Empty disables the action (roles are wired in once they exist — compute/EKS follow-up)."
+  default     = []
+}
+
+variable "stop_target_instance_ids" {
+  type        = list(string)
+  description = "Pre-listed EC2 instance ids for the SSM stop-fleet budget action. Instance-stop actions only cover instances listed at configuration time and do not reset monthly — the SNS -> Lambda kill switch is the real mechanism; this is the belt to its braces."
+  default     = []
+}
+
+variable "credit_horizon_usd" {
+  type        = number
+  description = "Total credit envelope the burndown budget tracks over its annual window (~$200 Free Tier + $1,000 Activate Founders at design time)."
+  default     = 1200
+}
+
+variable "doorkeeper_api_id" {
+  type        = string
+  description = "Doorkeeper HTTP API id from modules/compute. The kill switch Lambda uses it to drive stage throttling to ~0 when it fires. Empty = the throttling step is skipped."
+  default     = ""
+}
+
+variable "egress_alarm_threshold_bytes" {
+  type        = number
+  description = "Hourly EC2 data-transfer-out (summed across lab instances, via metric SEARCH) that trips the egress alarm into the kill switch topic. Egress has no per-service ceiling; this alarm is the mitigation."
+  default     = 21474836480 # 20 GiB
+}
+
+variable "log_ingestion_alarm_threshold_bytes" {
+  type        = number
+  description = "CloudWatch Logs IncomingBytes (summed across lab log groups per 5-minute period, via metric SEARCH) that trips the log-ingestion alarm. Retention caps bound storage, not ingestion ($0.50/GB)."
+  default     = 1000000000 # 1 GB per 5 min
+}
+
 variable "log_retention_days_drill" {
   type        = number
   description = "CloudWatch Logs retention for drill resources. Short on purpose: drill logs are evidence for the weekend, not an archive."
