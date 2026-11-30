@@ -38,9 +38,13 @@ module "events" {
   source = "./modules/events"
 
   environment = var.environment
-  # Targets are wired once the compute module exposes real ARNs.
-  # TODO: pass doorkeeper / Step Functions / Batch ARNs in here when
-  # modules/compute lands them.
+  schedules   = var.schedules
+  # Logical target keys resolved from modules/compute. The Batch
+  # key exists only when Batch is enabled in this stack.
+  target_arns = merge(
+    { doorkeeper = module.compute.doorkeeper_lambda_arn },
+    var.enable_batch ? { batch_fanout = module.compute.batch_job_queue_arn } : {},
+  )
 }
 
 module "compute" {
@@ -55,7 +59,9 @@ module "compute" {
   vpc_id             = module.network.vpc_id
   public_subnet_ids  = module.network.public_subnet_ids
   session_table_name = module.state.session_table_name
+  session_table_arn  = module.state.session_table_arn
   work_queue_url     = module.state.work_queue_url
+  work_queue_arn     = module.state.work_queue_arn
   artifact_bucket    = module.state.artifact_bucket_name
 }
 

@@ -3,6 +3,11 @@ output "session_table_name" {
   value       = aws_dynamodb_table.sessions.name
 }
 
+output "session_table_arn" {
+  description = "DynamoDB session-state table ARN (for IAM policies in compute)."
+  value       = aws_dynamodb_table.sessions.arn
+}
+
 output "work_items_table_name" {
   description = "DynamoDB work-item checkpoint table name."
   value       = aws_dynamodb_table.work_items.name

@@ -31,6 +31,17 @@ variable "enable_batch" {
   default     = false
 }
 
+variable "schedules" {
+  type = list(object({
+    name   = string
+    cron   = string
+    target = string
+    input  = optional(string, "{}")
+  }))
+  description = "Cron schedules for modules/events. Target is a logical key: 'doorkeeper' (always available) or 'batch_fanout' (only when enable_batch is true)."
+  default     = []
+}
+
 variable "budget_alert_email" {
   type        = string
   description = "Email address for AWS Budgets alarms from modules/guardrails. Env: TF_VAR_budget_alert_email."

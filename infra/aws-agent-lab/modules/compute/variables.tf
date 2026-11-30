@@ -104,3 +104,33 @@ variable "artifact_bucket" {
   description = "S3 artifact bucket from modules/state."
   default     = null
 }
+
+variable "session_table_arn" {
+  type        = string
+  description = "DynamoDB session table ARN from modules/state (doorkeeper IAM policy)."
+  default     = null
+}
+
+variable "work_queue_arn" {
+  type        = string
+  description = "SQS work queue ARN from modules/state (doorkeeper IAM policy)."
+  default     = null
+}
+
+variable "doorkeeper_package_path" {
+  type        = string
+  description = "Path to the built doorkeeper Lambda zip. Empty = the module default (lambda/dist/doorkeeper.zip under this module, produced by scripts/build-doorkeeper.sh)."
+  default     = ""
+}
+
+variable "ecr_repositories" {
+  type        = list(string)
+  description = "ECR repositories to create, one per lab image (the agent runtimes today). Each gets the shared lifecycle policy so the registry cannot grow unboundedly."
+  default     = ["zephyr", "opencode"]
+}
+
+variable "batch_image_repository" {
+  type        = string
+  description = "Which var.ecr_repositories entry the Batch job definition template runs."
+  default     = "zephyr"
+}
