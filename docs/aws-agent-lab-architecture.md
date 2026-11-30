@@ -34,7 +34,11 @@ The lab has two jobs:
    name of the model subscription both runtimes call (Layer 4). The
    lab doubles as production-shaped practice for the event-driven
    agent architecture described below, with the agents' real traffic
-   as the drill workload.
+   as the drill workload. **Packaging (user decision, 2026-11-30):
+   ONE combined worker image carries both runtimes** — a single
+   `agent-worker` image (one ECR repository); the job class selects
+   which runtime the container starts, per the Layer 4 routing map.
+   There are no per-runtime images.
 
 **Exit is part of the design.** When the credits expire, the validated
 setup migrates to the user's ServaRICA VPS boxes (V3 agent box, V2

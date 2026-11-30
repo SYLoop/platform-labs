@@ -125,12 +125,12 @@ variable "doorkeeper_package_path" {
 
 variable "ecr_repositories" {
   type        = list(string)
-  description = "ECR repositories to create, one per lab image (the agent runtimes today). Each gets the shared lifecycle policy so the registry cannot grow unboundedly."
-  default     = ["zephyr", "opencode"]
+  description = "ECR repositories to create. One combined worker image (user decision 2026-11-30): a single 'agent-worker' image carries BOTH agent runtimes (Zephyr and OpenCode); the job class picks which runtime the container starts. Each repo gets the shared lifecycle policy so the registry cannot grow unboundedly."
+  default     = ["agent-worker"]
 }
 
 variable "batch_image_repository" {
   type        = string
   description = "Which var.ecr_repositories entry the Batch job definition template runs."
-  default     = "zephyr"
+  default     = "agent-worker"
 }
