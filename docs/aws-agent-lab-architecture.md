@@ -20,12 +20,17 @@ The lab has two jobs:
    workload with Argo CD, exercise IRSA / VPC CNI / EBS CSI / AWS Load
    Balancer Controller, run a DR drill, tear everything down. Budget
    per weekend: US$15–40.
-2. **A real workload: the Zephyr agent runtime.** Instead of drilling
-   on empty clusters, the drills carry the user's own Rust agent
-   runtime (per-person containers, sandbox, permissions, subagents) as
-   the payload — so the lab doubles as production-shaped practice for
-   the event-driven agent architecture described below, with the
-   agent's real traffic as the drill workload.
+2. **A real workload: the agent suite — Zephyr and OpenCode.**
+   Instead of drilling on empty clusters, the drills carry the user's
+   own agents as the payload. Two agent runtimes run side by side
+   (user decision, 2026-11-29): **Zephyr**, the user's Rust always-on
+   agent runtime (per-person containers, sandbox, permissions,
+   subagents), and **OpenCode**, the agent framework, run as a
+   first-class agent workload in its own right — not merely as the
+   name of the model subscription both runtimes call (Layer 4). The
+   lab doubles as production-shaped practice for the event-driven
+   agent architecture described below, with the agents' real traffic
+   as the drill workload.
 
 **Exit is part of the design.** When the credits expire, the validated
 setup migrates to the user's ServaRICA VPS boxes (V3 agent box, V2
@@ -128,6 +133,35 @@ sells.
 artifacts in S3, work in SQS. A worker is a disposable executor of
 one step of one work item — the same contract the agent runtime
 already assumes for its own sandboxed subagents.
+
+### Storage durability — persistence defaults
+
+State being off the workers is necessary but not sufficient: the
+state services themselves carry explicit durability settings, all
+cheap at this lab's scale, all pinned in the `state` module rather
+than left at account defaults.
+
+- **DynamoDB session table: point-in-time recovery (PITR) ON** —
+  a 35-day rolling backup window. On-demand PITR is priced per GB
+  restored/stored and is pennies at session-table size; an
+  accidental delete or a bad write becomes a restore, not a loss.
+- **S3 buckets: versioning ON** — the artifact bucket and the
+  OpenTofu remote-state bucket alike. Overwrites and deletes are
+  recoverable; lifecycle rules (Intelligent-Tiering, expiry of old
+  noncurrent versions) keep versioning from becoming a slow leak.
+- **Aurora Serverless v2 (baseline DB): automated backups with
+  7-day retention**, plus a manual final snapshot before any
+  destroy of the baseline stack. Backup storage up to the cluster's
+  storage size is included, so this is ~free at prototype scale.
+- **EBS stays deliberately ephemeral in drills** — snapshot-and-
+  delete, per the cost table. Drill volumes hold no suite state
+  (state is in DynamoDB/S3 by the rule above), so ephemerality
+  there costs nothing in durability.
+
+ServaRICA counterparts keep the 1:1 migration mapping: DynamoDB
+PITR ↔ PostgreSQL WAL archiving / scheduled base backups, S3
+versioning ↔ MinIO bucket versioning, Aurora automated backups ↔
+the shared-services Postgres backup job.
 
 **Operational note — multi-arch images are now a hard requirement.**
 ARM-first compute means every container image the lab runs must have
