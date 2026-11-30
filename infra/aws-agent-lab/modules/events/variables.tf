@@ -9,6 +9,12 @@ variable "timezone" {
   default     = "America/Edmonton"
 }
 
+variable "target_arns" {
+  type        = map(string)
+  description = "Map of logical target key -> ARN, passed by the root module once modules/compute exposes real resources (doorkeeper Lambda, Step Functions state machines, Batch job queues). Every key referenced by var.schedules must exist here; a missing key fails the plan, by design."
+  default     = {}
+}
+
 variable "schedules" {
   type = list(object({
     name   = string

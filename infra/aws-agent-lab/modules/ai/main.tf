@@ -35,16 +35,35 @@
 # workers into private subnets, egress is that drill's problem to
 # solve explicitly; do not grow a NAT gateway here by default.
 #
-# STATUS: SKELETON — resource outlines only, all TODO.
+# NOTE on the skeleton's original TODO (data.aws_ssm_parameter
+# lookups for fail-fast existence checks): deliberately NOT done
+# that way. A data read pulls the SecureString VALUE into the
+# OpenTofu state, which breaks this module's first rule (values
+# never in state). References are therefore constructed from the
+# parameter name + region + account id, sight unseen; a missing
+# parameter then fails at workload runtime instead of at plan time.
+# That is the accepted trade for keeping secrets out of state.
 
-# TODO: aws_ssm_parameter resources are intentionally NOT created
-#   here — a SecureString value set from OpenTofu would land the
-#   plaintext key in state. Parameters are created out of band; this
-#   module consumes their names via var.provider_key_parameters and
-#   re-exports references as outputs.
-# TODO: data.aws_ssm_parameter lookups (one per provider key) so a
-#   plan fails fast when a referenced parameter does not exist.
-#   Names only — values are resolved by the workloads at runtime and
-#   are never surfaced as outputs.
-# TODO: locals building the provider_env map (base URLs + routes)
-#   consumed by modules/compute for Lambda/ECS/EKS injection.
+data "aws_caller_identity" "current" {}
+
+data "aws_region" "current" {}
+
+locals {
+  # Non-secret env for workloads: PROVIDER_<NAME>_BASE_URL entries
+  # plus ROUTE_<JOB_CLASS> entries naming the provider each job
+  # class resolves to.
+  provider_env = merge(
+    { for name, url in var.provider_base_urls :
+    "PROVIDER_${upper(name)}_BASE_URL" => url },
+    { for class, provider in var.provider_routes :
+    "ROUTE_${upper(class)}" => provider },
+  )
+
+  # References only — never values (see the header note).
+  provider_secret_refs = { for name, param in var.provider_key_parameters :
+    name => {
+      name = param
+      arn  = "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:parameter${param}"
+    }
+  }
+}
