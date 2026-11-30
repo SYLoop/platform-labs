@@ -223,7 +223,7 @@ resource "aws_iam_role_policy_attachment" "budget_actions" {
   count = var.enable_kill_switch ? 1 : 0
 
   role       = aws_iam_role.budget_actions[0].name
-  policy_arn = "arn:aws:iam::aws:policy/AWSBudgetsActionsWithAWSResourceControlAccessPolicy"
+  policy_arn = "arn:aws:iam::aws:policy/AWSBudgetsActionsWithAWSResourceControlAccess"
 }
 
 # IAM-policy actions reset at the start of each budget period.
@@ -370,7 +370,7 @@ resource "aws_iam_role_policy" "kill_switch" {
       {
         Effect   = "Allow"
         Action   = ["ssm:PutParameter"]
-        Resource = "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:parameter/aws-agent-lab/${var.environment}/kill-switch-tripped"
+        Resource = "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:parameter/agent-lab/${var.environment}/kill-switch-tripped"
       },
     ]
   })
@@ -403,7 +403,8 @@ resource "aws_lambda_function" "kill_switch" {
   source_code_hash = try(filebase64sha256(local.kill_switch_package), null)
 
   timeout                        = 300
-  reserved_concurrent_executions = 1
+  # No reserved concurrency: the account Lambda quota is 10 total, and
+  # any reservation would push unreserved below its minimum of 10.
 
   environment {
     variables = {
@@ -440,7 +441,7 @@ resource "aws_sns_topic_subscription" "kill_switch" {
 resource "aws_ssm_parameter" "kill_switch_tripped" {
   count = var.enable_kill_switch ? 1 : 0
 
-  name  = "/aws-agent-lab/${var.environment}/kill-switch-tripped"
+  name  = "/agent-lab/${var.environment}/kill-switch-tripped"
   type  = "String"
   value = "false"
 
@@ -632,45 +633,34 @@ resource "aws_scheduler_schedule" "sweeper" {
 # ---------------------------------------------------------------------
 # Alarms for the two lines no ceiling can cap
 #
-# Both use metric SEARCH to aggregate across resources (per-instance
-# / per-log-group metrics have no account-level stream). The egress
-# alarm feeds the kill switch topic, per the design. The log alarm
-# notifies via the alerts topic: the outline's auto-responder
-# (set the offending group's retention to 1 day, stop the task)
-# needs per-group attribution that a SEARCH aggregate does not
-# carry, so it stays a documented follow-up rather than a guess.
+# Egress: the outline's fleet-wide EC2 DataTransfer-Out alarm is NOT
+# buildable — CloudWatch rejects SEARCH expressions in metric alarms
+# ("SEARCH is not supported on Metric Alarms", verified at first
+# apply 2026-11-29), and per-instance metrics have no account-level
+# stream to alarm on. Egress cost is instead bounded by the monthly
+# budget notifications + budget actions above; a traffic-shape alarm
+# returns when VPC flow logs + a metric filter exist. The
+# egress_alarm_threshold_bytes variable stays for that follow-up.
+#
+# Log ingestion uses the account-wide AWS/Logs IncomingBytes stream
+# (no dimensions), which alarms support directly. The outline's
+# auto-responder (set the offending group's retention to 1 day, stop
+# the task) needs per-group attribution an aggregate does not carry,
+# so it stays a documented follow-up rather than a guess.
 # ---------------------------------------------------------------------
-
-resource "aws_cloudwatch_metric_alarm" "egress_growth" {
-  alarm_name          = "${local.name_prefix}-egress-growth"
-  alarm_description   = "EC2 data-transfer-out across lab instances exceeded the hourly threshold; feeds the kill switch."
-  comparison_operator = "GreaterThanThreshold"
-  evaluation_periods  = 1
-  threshold           = var.egress_alarm_threshold_bytes
-  alarm_actions       = var.enable_kill_switch ? [aws_sns_topic.kill_switch[0].arn] : [aws_sns_topic.alerts.arn]
-  treat_missing_data  = "notBreaching"
-
-  metric_query {
-    id          = "egress"
-    expression  = "SEARCH('{AWS/EC2,InstanceId} MetricName=\"DataTransfer-Out-Bytes\" \"tag:project\"=\"aws-agent-lab\"', 'Sum', 3600)"
-    return_data = true
-  }
-}
 
 resource "aws_cloudwatch_metric_alarm" "log_ingestion" {
   alarm_name          = "${local.name_prefix}-log-ingestion"
-  alarm_description   = "CloudWatch Logs ingestion across lab log groups spiked; retention caps bound storage, not ingestion."
+  alarm_description   = "CloudWatch Logs ingestion (account-wide AWS/Logs total) spiked; retention caps bound storage, not ingestion."
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 1
+  metric_name         = "IncomingBytes"
+  namespace           = "AWS/Logs"
+  period              = 300
+  statistic           = "Sum"
   threshold           = var.log_ingestion_alarm_threshold_bytes
   alarm_actions       = [aws_sns_topic.alerts.arn]
   treat_missing_data  = "notBreaching"
-
-  metric_query {
-    id          = "ingest"
-    expression  = "SEARCH('{AWS/Logs,LogGroupName} MetricName=\"IncomingBytes\"', 'Sum', 300)"
-    return_data = true
-  }
 }
 
 # ---------------------------------------------------------------------

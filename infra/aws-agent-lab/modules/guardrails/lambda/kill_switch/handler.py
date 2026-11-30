@@ -97,7 +97,7 @@ def handler(_event, _context):
 
     # 5. Fail-closed flag (cleared manually only).
     ssm.put_parameter(
-        Name=f"/aws-agent-lab/{ENV}/kill-switch-tripped",
+        Name=f"/agent-lab/{ENV}/kill-switch-tripped",
         Value="true",
         Type="String",
         Overwrite=True,

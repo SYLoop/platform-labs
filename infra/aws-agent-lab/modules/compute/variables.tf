@@ -59,8 +59,8 @@ variable "batch_max_vcpus" {
 
 variable "doorkeeper_reserved_concurrency" {
   type        = number
-  description = "Reserved concurrency for the doorkeeper Lambda. Reserved concurrency is a floor AND a ceiling: at 20 concurrent x 512 MB (arm64) the function's worst-case duration burn is ~$0.48/h, and a recursive-invoke loop hits this wall instead of the account limit. Provisioned concurrency is banned lab-wide (guardrails boundary)."
-  default     = 20
+  description = "Reserved concurrency for the doorkeeper Lambda. Reserved concurrency is a floor AND a ceiling: at 20 concurrent x 512 MB (arm64) the function's worst-case duration burn is ~$0.48/h, and a recursive-invoke loop hits this wall instead of the account limit. Provisioned concurrency is banned lab-wide (guardrails boundary). Default null (no reservation): the account Lambda quota starts at 10 total and any reservation breaks the minimum-unreserved rule; set this once the quota is raised."
+  default     = null
 }
 
 variable "apigw_throttle_rate_limit" {
