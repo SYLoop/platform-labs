@@ -5,7 +5,7 @@ variable "environment" {
 
 variable "pitr_enabled" {
   type        = bool
-  description = "DynamoDB point-in-time recovery on both state tables. Design default is ON (35-day rolling window); drill stacks may set false for cost. PITR is priced per GB of table data, negligible at lab scale."
+  description = "DynamoDB point-in-time recovery on the sessions, messages, and work-items tables. Design default is ON (35-day rolling window); drill stacks may set false for cost. PITR is priced per GB of table data, negligible at lab scale."
   default     = true
 }
 
@@ -23,7 +23,7 @@ variable "artifact_retention_days" {
 
 variable "dynamodb_max_read_request_units" {
   type        = number
-  description = "Per-table on-demand maximum read throughput (OnDemandThroughput.MaxReadRequestUnits) applied to both state tables. A rate ceiling for runaway readers: at 100 RRU/s a table's read burn is capped near $0.09/h. NOTE: AWS applies on-demand max throughput on a best-effort basis ('targets, not guaranteed ceilings') — it is a rate limiter in front of the budget ladder, not a guarantee."
+  description = "Per-table on-demand maximum read throughput (OnDemandThroughput.MaxReadRequestUnits) applied to the sessions, messages, and work-items tables. A rate ceiling for runaway readers: at 100 RRU/s a table's read burn is capped near $0.09/h. NOTE: AWS applies on-demand max throughput on a best-effort basis ('targets, not guaranteed ceilings') — it is a rate limiter in front of the budget ladder, not a guarantee."
   default     = 100
 }
 

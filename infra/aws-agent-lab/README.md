@@ -29,10 +29,68 @@ aws-agent-lab/
 └── modules/
     ├── network/       # NAT-free VPC (public subnets, optional VPC endpoints)
     ├── events/        # EventBridge Scheduler — all cron lives here
-    ├── state/         # DynamoDB sessions, S3 artifacts, SQS work queue + DLQ
+    ├── state/         # DynamoDB sessions + messages, S3 artifacts, SQS work queue + DLQ
     ├── compute/       # EKS + Karpenter (Spot Graviton), Batch, doorkeeper Lambda/API GW
     ├── ai/            # External AI provider wiring: SSM key references, routing (no Bedrock)
     └── guardrails/    # Budgets alarms, tag defaults, log retention
+```
+
+
+## Doorkeeper HTTP API
+
+The doorkeeper Lambda is the lab's only always-on ingress. It never
+runs the agent loop: it writes session/message rows and enqueues SQS
+work items. Until a queue consumer exists, sessions stay in status
+`queued`.
+
+All routes require `Authorization: Bearer <token>`. A missing or
+wrong token returns `401 {"error":"unauthorized"}`. The token lives
+in SSM; the Lambda environment variable `DOORKEEPER_TOKEN_PARAM`
+holds the **parameter name** (not the secret). The function fetches
+the value with decryption and caches it for the life of the
+container.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| `POST` | `/sessions` | Body `{owner_id, input:{text}}`. Creates a session, optionally persists `input.text` as the first user message (and sets `title` to the first 40 characters), enqueues SQS, returns `202 {session_id, status:"queued"}`. |
+| `GET` | `/sessions?owner_id=<id>` | Lists that owner's sessions (id, title, status, timestamps, last-message preview), newest first, via the `owner-index` GSI. |
+| `GET` | `/sessions/{session_id}` | Session plus messages (oldest first). `404` if unknown. |
+| `POST` | `/sessions/{session_id}/messages` | Body `{text}`. Appends a user message, sets status to `queued`, enqueues SQS `{session_id, message_id, input:{text}}`, returns `202 {message_id, status:"queued"}`. `404` if unknown. |
+
+Both POST routes honour an `Idempotency-Key` header the same way the
+original handler did: the key is generated if omitted and forwarded
+on the SQS work item. The doorkeeper itself does not de-duplicate
+retries.
+
+### Before apply
+
+The root variable `doorkeeper_token_param` has no default.
+
+1. Create the SSM parameter (SecureString, AWS-managed SSM key is
+   enough — the Lambda role may `kms:Decrypt` only via
+   `ssm.<region>.amazonaws.com`):
+
+   ```sh
+   aws ssm put-parameter \
+     --name /agent-lab/baseline/app/doorkeeper-token \
+     --type SecureString \
+     --value '<generate a long random token>'
+   ```
+
+2. Export the **name** (never the value) for OpenTofu:
+
+   ```sh
+   export TF_VAR_doorkeeper_token_param=/agent-lab/baseline/app/doorkeeper-token
+   ```
+
+3. Rebuild the doorkeeper zip after handler changes:
+   `./scripts/build-doorkeeper.sh`.
+
+Handler tests (moto, no AWS credentials):
+
+```sh
+pip install -r modules/compute/lambda/doorkeeper/requirements-dev.txt
+python -m pytest -q modules/compute/lambda/doorkeeper/tests
 ```
 
 ## State

@@ -70,3 +70,8 @@ variable "eks_kubernetes_version" {
   description = "EKS Kubernetes version for drills. MUST track the current version: clusters past standard support bill $0.60/hr instead of $0.10/hr for the control plane. TODO: pin at first drill."
   default     = ""
 }
+
+variable "doorkeeper_token_param" {
+  type        = string
+  description = "SSM parameter NAME holding the doorkeeper API bearer token (for example /agent-lab/baseline/app/doorkeeper-token). No default — set TF_VAR_doorkeeper_token_param and create the SecureString parameter before apply. The name is passed to the doorkeeper Lambda as DOORKEEPER_TOKEN_PARAM; the value never enters OpenTofu state."
+}

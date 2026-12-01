@@ -56,13 +56,16 @@ module "compute" {
   eks_kubernetes_version = var.eks_kubernetes_version
   cpu_architecture       = var.cpu_architecture
 
-  vpc_id             = module.network.vpc_id
-  public_subnet_ids  = module.network.public_subnet_ids
-  session_table_name = module.state.session_table_name
-  session_table_arn  = module.state.session_table_arn
-  work_queue_url     = module.state.work_queue_url
-  work_queue_arn     = module.state.work_queue_arn
-  artifact_bucket    = module.state.artifact_bucket_name
+  vpc_id                 = module.network.vpc_id
+  public_subnet_ids      = module.network.public_subnet_ids
+  session_table_name     = module.state.session_table_name
+  session_table_arn      = module.state.session_table_arn
+  message_table_name     = module.state.message_table_name
+  message_table_arn      = module.state.message_table_arn
+  work_queue_url         = module.state.work_queue_url
+  work_queue_arn         = module.state.work_queue_arn
+  artifact_bucket        = module.state.artifact_bucket_name
+  doorkeeper_token_param = var.doorkeeper_token_param
 
   # Provider wiring from modules/ai: non-secret env stamped into the
   # worker container, key references injected via ECS valueFrom.

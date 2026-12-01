@@ -36,8 +36,12 @@ resource "aws_iam_role" "doorkeeper" {
   })
 }
 
-# Least privilege: write/read the session row, enqueue work. Nothing
-# else — the doorkeeper never runs the agent loop.
+data "aws_caller_identity" "current" {}
+data "aws_region" "current" {}
+
+# Least privilege: read/write sessions and messages, enqueue work,
+# and read the bearer token from SSM. The doorkeeper never runs the
+# agent loop.
 resource "aws_iam_role_policy" "doorkeeper" {
   name = "doorkeeper-access"
   role = aws_iam_role.doorkeeper.id
@@ -46,14 +50,51 @@ resource "aws_iam_role_policy" "doorkeeper" {
     Version = "2012-10-17"
     Statement = [
       {
-        Effect   = "Allow"
-        Action   = ["dynamodb:PutItem", "dynamodb:GetItem"]
-        Resource = var.session_table_arn
+        Effect = "Allow"
+        Action = [
+          "dynamodb:PutItem",
+          "dynamodb:GetItem",
+          "dynamodb:UpdateItem",
+          "dynamodb:Query",
+        ]
+        Resource = [
+          var.session_table_arn,
+          "${var.session_table_arn}/index/*",
+        ]
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "dynamodb:PutItem",
+          "dynamodb:GetItem",
+          "dynamodb:Query",
+        ]
+        Resource = var.message_table_arn
       },
       {
         Effect   = "Allow"
         Action   = ["sqs:SendMessage"]
         Resource = var.work_queue_arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["ssm:GetParameter"]
+        Resource = "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:parameter/agent-lab/baseline/app/*"
+      },
+      # kms:Decrypt is required when the token parameter is a
+      # SecureString encrypted with the AWS-managed SSM key
+      # (alias/aws/ssm). Scoped to SSM via kms:ViaService so this
+      # does not grant general KMS use. A customer-managed key would
+      # need its ARN added here instead.
+      {
+        Effect   = "Allow"
+        Action   = ["kms:Decrypt"]
+        Resource = "*"
+        Condition = {
+          StringEquals = {
+            "kms:ViaService" = "ssm.${data.aws_region.current.name}.amazonaws.com"
+          }
+        }
       },
     ]
   })
@@ -88,8 +129,10 @@ resource "aws_lambda_function" "doorkeeper" {
 
   environment {
     variables = {
-      SESSION_TABLE  = var.session_table_name
-      WORK_QUEUE_URL = var.work_queue_url
+      SESSION_TABLE          = var.session_table_name
+      MESSAGE_TABLE          = var.message_table_name
+      WORK_QUEUE_URL         = var.work_queue_url
+      DOORKEEPER_TOKEN_PARAM = var.doorkeeper_token_param
     }
   }
 
@@ -99,6 +142,14 @@ resource "aws_lambda_function" "doorkeeper" {
 resource "aws_apigatewayv2_api" "doorkeeper" {
   name          = "${local.name_prefix}-doorkeeper"
   protocol_type = "HTTP"
+
+  # Browser and Expo web clients call this API with a bearer token.
+  cors_configuration {
+    allow_origins = ["*"]
+    allow_methods = ["GET", "POST", "OPTIONS"]
+    allow_headers = ["authorization", "content-type", "idempotency-key"]
+    max_age       = 3600
+  }
 }
 
 resource "aws_apigatewayv2_stage" "doorkeeper" {
@@ -124,6 +175,24 @@ resource "aws_apigatewayv2_integration" "doorkeeper" {
 resource "aws_apigatewayv2_route" "create_session" {
   api_id    = aws_apigatewayv2_api.doorkeeper.id
   route_key = "POST /sessions"
+  target    = "integrations/${aws_apigatewayv2_integration.doorkeeper.id}"
+}
+
+resource "aws_apigatewayv2_route" "list_sessions" {
+  api_id    = aws_apigatewayv2_api.doorkeeper.id
+  route_key = "GET /sessions"
+  target    = "integrations/${aws_apigatewayv2_integration.doorkeeper.id}"
+}
+
+resource "aws_apigatewayv2_route" "get_session" {
+  api_id    = aws_apigatewayv2_api.doorkeeper.id
+  route_key = "GET /sessions/{session_id}"
+  target    = "integrations/${aws_apigatewayv2_integration.doorkeeper.id}"
+}
+
+resource "aws_apigatewayv2_route" "post_message" {
+  api_id    = aws_apigatewayv2_api.doorkeeper.id
+  route_key = "POST /sessions/{session_id}/messages"
   target    = "integrations/${aws_apigatewayv2_integration.doorkeeper.id}"
 }
 
