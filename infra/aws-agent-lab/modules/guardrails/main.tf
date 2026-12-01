@@ -402,7 +402,7 @@ resource "aws_lambda_function" "kill_switch" {
   filename         = local.kill_switch_package
   source_code_hash = try(filebase64sha256(local.kill_switch_package), null)
 
-  timeout                        = 300
+  timeout = 300
   # No reserved concurrency: the account Lambda quota is 10 total, and
   # any reservation would push unreserved below its minimum of 10.
 

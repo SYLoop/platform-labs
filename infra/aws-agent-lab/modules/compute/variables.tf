@@ -134,3 +134,42 @@ variable "batch_image_repository" {
   description = "Which var.ecr_repositories entry the Batch job definition template runs."
   default     = "agent-worker"
 }
+
+variable "worker_image_tag" {
+  type        = string
+  description = "Tag of the combined agent-worker image the ECS worker service runs (one image, both runtimes; AGENT_RUNTIME selects)."
+  default     = "0.1.8"
+}
+
+variable "worker_desired_count" {
+  type        = number
+  description = "Desired task count for the agent-worker ECS service. 1 = one always-on agent executor; the kill switch drives this to 0."
+  default     = 1
+}
+
+variable "worker_cpu" {
+  type        = number
+  description = "Fargate CPU units for the agent-worker task (1024 = 1 vCPU)."
+  default     = 1024
+}
+
+variable "worker_memory" {
+  type        = number
+  description = "Fargate memory (MiB) for the agent-worker task."
+  default     = 2048
+}
+
+variable "provider_env" {
+  type        = map(string)
+  description = "Non-secret provider environment (base URLs + job-class routing) from modules/ai, stamped into the worker container."
+  default     = {}
+}
+
+variable "provider_secret_refs" {
+  type = map(object({
+    name = string
+    arn  = string
+  }))
+  description = "Provider key references (SSM parameter name/ARN) from modules/ai. References only — values are fetched by ECS at task start (valueFrom), never by OpenTofu. Empty until the root wires provider_key_parameters in modules/ai (the parameters are created out of band)."
+  default     = {}
+}

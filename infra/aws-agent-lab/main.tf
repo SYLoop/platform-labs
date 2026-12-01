@@ -63,6 +63,13 @@ module "compute" {
   work_queue_url     = module.state.work_queue_url
   work_queue_arn     = module.state.work_queue_arn
   artifact_bucket    = module.state.artifact_bucket_name
+
+  # Provider wiring from modules/ai: non-secret env stamped into the
+  # worker container, key references injected via ECS valueFrom.
+  # provider_secret_refs stays empty until provider_key_parameters
+  # is set on modules/ai (parameters are created out of band).
+  provider_env         = module.ai.provider_env
+  provider_secret_refs = module.ai.provider_secret_refs
 }
 
 module "ai" {
@@ -73,6 +80,17 @@ module "ai" {
   # TODO: pass workload identities from modules/compute once they
   # exist, so provider secret references can be scoped to the real
   # consumers.
+
+  # Parameter NAMES only — the SecureString itself was created out of
+  # band (2026-11-30, value delivered via the GPG vault); its value
+  # never appears in code, variables, or state.
+  provider_key_parameters = {
+    opencode_go = "/agent-lab/baseline/ai/opencode-go-key"
+  }
+
+  provider_base_urls = {
+    opencode_go = "https://opencode.ai/zen/go/v1"
+  }
 }
 
 module "guardrails" {

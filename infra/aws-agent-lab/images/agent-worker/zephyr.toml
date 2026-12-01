@@ -1,0 +1,23 @@
+# agent-lab worker config (minimal): the daemon's pinned child and home.
+# The daemon (root) reads this file via ZEPHYR_CONFIG=/root/agent/zephyr.toml;
+# HOME is /zephyr in the task definition, so the desktop cookie and the
+# agent's files live in the agent-owned home, as in the published
+# image's layout (NPM_CONFIG_PREFIX=/zephyr/.local). Model/account
+# wiring lands in the agent dir once the provider key exists as an
+# SSM parameter (created out of band).
+#
+# Baked into agent-worker images as appended layers (0.1.1: config at
+# /root/agent; 0.1.2: home moved to /srv/agent; 0.1.3: /usr perms fix;
+# 0.1.4: this file with home=/zephyr + /zephyr owned 1000:1000).
+# Layer push scripts: ~/apps/tmp/aw/push01{1,2,3,4}.py.
+rpi = "/usr/local/bin/rpi"
+home = "/zephyr"
+model = "opencode-go/glm-5.3"
+state = "/var/lib/zephyr"
+timezone = "America/Edmonton"
+
+# Heavy work (tasks/subagents that name no model) runs on the stronger
+# reasoning model; the interactive/default child stays on GLM 5.3
+# (user decision 2026-11-30).
+[tasks]
+model = "opencode-go/kimi-k3.1-pro"

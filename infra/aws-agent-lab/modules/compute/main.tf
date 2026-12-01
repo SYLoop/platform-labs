@@ -419,3 +419,227 @@ resource "aws_batch_job_definition" "fanout" {
     attempts = 2
   }
 }
+
+# ---------------------------------------------------------------------
+# Agent worker (ECS service) — the first real service on the cluster.
+#
+# Runs the combined agent-worker image (Zephyr + OpenCode; the job
+# class selects the runtime via AGENT_RUNTIME, default zephyr
+# supervise). One always-on executor on FARGATE_SPOT; session state
+# stays in DynamoDB/S3/SQS per the design (the worker is disposable).
+#
+# ARCHITECTURE NOTE: the task definition pins X86_64 on purpose. The
+# combined image is amd64-only today (its Zephyr base image publishes
+# no arm64 variant yet — see images/agent-worker/Dockerfile), so this
+# service takes the design doc's documented x86 fallback. Flip to
+# local.fargate_arch when the multi-arch image lands; nothing else
+# in this section changes.
+# ---------------------------------------------------------------------
+
+data "aws_region" "current" {}
+
+locals {
+  worker_secret_env_names = {
+    opencode_go = "OPENCODE_API_KEY"
+  }
+
+  worker_secrets = [
+    for provider, ref in var.provider_secret_refs : {
+      name      = lookup(local.worker_secret_env_names, provider, "${upper(provider)}_API_KEY")
+      valueFrom = ref.arn
+    }
+  ]
+
+  worker_environment = concat(
+    [
+      { name = "AGENT_RUNTIME", value = "zephyr" },
+      # The zephyr daemon runs as root and drops to this uid/gid for the
+      # agent child; /srv/agent in the image is owned by it.
+      { name = "ZEPHYR_AGENT_UID", value = "1000" },
+      { name = "ZEPHYR_AGENT_GID", value = "1000" },
+      # The published image's layout puts the agent home at /zephyr (its
+      # env already points NPM_CONFIG_PREFIX and the browser profile
+      # there); the daemon resolves the desktop cookie as $HOME/... and
+      # the config as $ZEPHYR_CONFIG or ~/agent/zephyr.toml.
+      { name = "HOME", value = "/zephyr" },
+      { name = "ZEPHYR_CONFIG", value = "/root/agent/zephyr.toml" },
+      { name = "SESSION_TABLE", value = var.session_table_name },
+      { name = "WORK_QUEUE_URL", value = var.work_queue_url },
+      { name = "ARTIFACT_BUCKET", value = var.artifact_bucket },
+    ],
+    [for k, v in var.provider_env : { name = k, value = v }],
+  )
+}
+
+resource "aws_cloudwatch_log_group" "worker" {
+  name              = "/ecs/${local.name_prefix}/agent-worker"
+  retention_in_days = 14
+}
+
+resource "aws_iam_role" "worker_execution" {
+  name = "${local.name_prefix}-worker-execution"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Action    = "sts:AssumeRole"
+      Principal = { Service = "ecs-tasks.amazonaws.com" }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "worker_execution" {
+  role       = aws_iam_role.worker_execution.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+}
+
+# The execution role fetches provider keys for valueFrom injection;
+# scoped to exactly the parameters modules/ai references.
+resource "aws_iam_role_policy" "worker_execution_secrets" {
+  count = length(var.provider_secret_refs) > 0 ? 1 : 0
+
+  name = "provider-key-access"
+  role = aws_iam_role.worker_execution.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["ssm:GetParameters"]
+      Resource = [for ref in values(var.provider_secret_refs) : ref.arn]
+    }]
+  })
+}
+
+resource "aws_iam_role" "worker_task" {
+  name = "${local.name_prefix}-worker-task"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Action    = "sts:AssumeRole"
+      Principal = { Service = "ecs-tasks.amazonaws.com" }
+    }]
+  })
+}
+
+# The executor contract: consume work items, read/write session
+# state, read/write artifacts. Nothing else.
+resource "aws_iam_role_policy" "worker_task" {
+  name = "worker-access"
+  role = aws_iam_role.worker_task.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "sqs:ReceiveMessage",
+          "sqs:DeleteMessage",
+          "sqs:ChangeMessageVisibility",
+          "sqs:GetQueueAttributes",
+          "sqs:GetQueueUrl",
+        ]
+        Resource = var.work_queue_arn
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "dynamodb:GetItem",
+          "dynamodb:PutItem",
+          "dynamodb:UpdateItem",
+          "dynamodb:Query",
+        ]
+        Resource = var.session_table_arn
+      },
+      {
+        Effect = "Allow"
+        Action = ["s3:GetObject", "s3:PutObject", "s3:ListBucket"]
+        Resource = [
+          "arn:aws:s3:::${var.artifact_bucket}",
+          "arn:aws:s3:::${var.artifact_bucket}/*",
+        ]
+      },
+    ]
+  })
+}
+
+resource "aws_security_group" "worker" {
+  name        = "${local.name_prefix}-worker"
+  description = "Agent worker tasks: no ingress, egress via public subnets (LLM providers are off-AWS)"
+  vpc_id      = var.vpc_id
+
+  egress {
+    description = "All egress (public subnets + IGW, no NAT)"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_ecs_task_definition" "agent_worker" {
+  family                   = "${local.name_prefix}-agent-worker"
+  network_mode             = "awsvpc"
+  requires_compatibilities = ["FARGATE"]
+  cpu                      = var.worker_cpu
+  memory                   = var.worker_memory
+  execution_role_arn       = aws_iam_role.worker_execution.arn
+  task_role_arn            = aws_iam_role.worker_task.arn
+
+  runtime_platform {
+    cpu_architecture        = "X86_64" # see the section header: amd64-only image, documented fallback
+    operating_system_family = "LINUX"
+  }
+
+  container_definitions = jsonencode([
+    {
+      name      = "agent-worker"
+      image     = "${aws_ecr_repository.lab["agent-worker"].repository_url}:${var.worker_image_tag}"
+      essential = true
+
+      environment = local.worker_environment
+      secrets     = local.worker_secrets
+
+      logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+          "awslogs-group"         = aws_cloudwatch_log_group.worker.name
+          "awslogs-region"        = data.aws_region.current.name
+          "awslogs-stream-prefix" = "worker"
+        }
+      }
+    },
+  ])
+}
+
+resource "aws_ecs_service" "agent_worker" {
+  name            = "agent-worker"
+  cluster         = aws_ecs_cluster.lab.id
+  task_definition = aws_ecs_task_definition.agent_worker.arn
+  desired_count   = var.worker_desired_count
+
+  capacity_provider_strategy {
+    capacity_provider = "FARGATE_SPOT"
+    weight            = 1
+  }
+
+  network_configuration {
+    subnets          = var.public_subnet_ids
+    security_groups  = [aws_security_group.worker.id]
+    assign_public_ip = true # public subnets + IGW; there is no NAT in this lab
+  }
+
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
+  depends_on = [
+    aws_iam_role_policy.worker_task,
+    aws_iam_role_policy_attachment.worker_execution,
+  ]
+}
