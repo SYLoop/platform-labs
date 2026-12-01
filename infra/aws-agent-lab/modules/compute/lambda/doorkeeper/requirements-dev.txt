@@ -1,0 +1,3 @@
+pytest>=8.0
+moto[dynamodb,sqs,ssm]>=5.0
+boto3>=1.34

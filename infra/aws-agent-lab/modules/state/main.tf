@@ -1,6 +1,6 @@
 # state — all durable state for the agent lab. Workers hold nothing.
 #
-#   DynamoDB  session state + per-work-item step cursors
+#   DynamoDB  session state, per-session messages, and per-work-item step cursors
 #   SQS       work queue (+ DLQ); items carry idempotency keys
 #   S3        artifacts (eval outputs, drill logs, build products)
 #
@@ -45,6 +45,40 @@ resource "aws_dynamodb_table" "sessions" {
     projection_type = "ALL"
   }
 
+  ttl {
+    attribute_name = "expires_at"
+    enabled        = true
+  }
+
+  point_in_time_recovery {
+    enabled = var.pitr_enabled
+  }
+
+  on_demand_throughput {
+    max_read_request_units  = var.dynamodb_max_read_request_units
+    max_write_request_units = var.dynamodb_max_write_request_units
+  }
+}
+
+resource "aws_dynamodb_table" "messages" {
+  name         = "${local.name_prefix}-messages"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "session_id"
+  range_key    = "sort_key"
+
+  attribute {
+    name = "session_id"
+    type = "S"
+  }
+
+  attribute {
+    name = "sort_key"
+    type = "S"
+  }
+
+  # sort_key is "<created_at>#<message_id>" so a query on session_id
+  # returns messages in chronological order. TTL matches the sessions
+  # table: items expire via the expires_at attribute.
   ttl {
     attribute_name = "expires_at"
     enabled        = true

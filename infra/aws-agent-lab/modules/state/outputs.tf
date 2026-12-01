@@ -8,6 +8,17 @@ output "session_table_arn" {
   value       = aws_dynamodb_table.sessions.arn
 }
 
+
+output "message_table_name" {
+  description = "DynamoDB per-session messages table name."
+  value       = aws_dynamodb_table.messages.name
+}
+
+output "message_table_arn" {
+  description = "DynamoDB per-session messages table ARN (for IAM policies in compute)."
+  value       = aws_dynamodb_table.messages.arn
+}
+
 output "work_items_table_name" {
   description = "DynamoDB work-item checkpoint table name."
   value       = aws_dynamodb_table.work_items.name

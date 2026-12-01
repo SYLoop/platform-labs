@@ -117,6 +117,24 @@ variable "work_queue_arn" {
   default     = null
 }
 
+
+variable "message_table_name" {
+  type        = string
+  description = "DynamoDB messages table from modules/state (doorkeeper env MESSAGE_TABLE)."
+  default     = null
+}
+
+variable "message_table_arn" {
+  type        = string
+  description = "DynamoDB messages table ARN from modules/state (doorkeeper IAM policy)."
+  default     = null
+}
+
+variable "doorkeeper_token_param" {
+  type        = string
+  description = "SSM parameter NAME that holds the doorkeeper bearer token (Lambda env DOORKEEPER_TOKEN_PARAM). No default — the root module passes var.doorkeeper_token_param."
+}
+
 variable "doorkeeper_package_path" {
   type        = string
   description = "Path to the built doorkeeper Lambda zip. Empty = the module default (lambda/dist/doorkeeper.zip under this module, produced by scripts/build-doorkeeper.sh)."

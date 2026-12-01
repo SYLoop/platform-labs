@@ -27,3 +27,8 @@ output "doorkeeper_api_endpoint" {
   description = "API Gateway endpoint for the doorkeeper, when deployed (from modules/compute)."
   value       = module.compute.doorkeeper_api_endpoint
 }
+
+output "message_table_name" {
+  description = "DynamoDB per-session messages table (from modules/state)."
+  value       = module.state.message_table_name
+}
