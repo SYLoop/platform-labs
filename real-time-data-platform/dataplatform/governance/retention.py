@@ -70,7 +70,7 @@ def run(dry_run: bool = False) -> dict:
                 cur.execute(f"UPDATE shop.customers SET {anonymize_set_clause(cat, 'customers')} "
                             "WHERE customer_id = ANY(%s)", (customer_ids,))
             else:
-                conn.rollback()
+                raise psycopg.Rollback()
     keys = {"payments": payment_ids, "orders": order_ids, "customers": customer_ids}
     for name in ("payments", "orders", "customers"):
         r = t[name]["retention"]
