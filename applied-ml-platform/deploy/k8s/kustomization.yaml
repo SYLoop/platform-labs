@@ -25,4 +25,4 @@ labels:
 # Image tag updates are applied here (by the CI pipeline or by hand).
 images:
   - name: ghcr.io/yansigit/applied-ml-platform
-    newTag: latest
+    newTag: f48c8caada488d8bac92e2088876de5cb6927c90
