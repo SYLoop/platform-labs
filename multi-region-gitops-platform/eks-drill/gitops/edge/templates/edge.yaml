@@ -1,0 +1,93 @@
+# Surface 4: an ALB in front of the existing tenant-web Service.
+# target-type ip: the ALB targets pod IPs directly (VPC CNI gives pods VPC
+# addresses), so the NodePort on the Service is not used.
+# The ALB only accepts the operator's address (inbound-cidrs): the drill
+# endpoint is not open to the internet.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+  namespace: tenant-alpha
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
+    alb.ingress.kubernetes.io/group.name: eks-drill
+    alb.ingress.kubernetes.io/group.order: "20"
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: "5"
+    alb.ingress.kubernetes.io/healthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/unhealthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/target-group-attributes: deregistration_delay.timeout_seconds=15
+    alb.ingress.kubernetes.io/inbound-cidrs: {{ required "operatorCidr" .Values.operatorCidr | quote }}
+    alb.ingress.kubernetes.io/tags: drill=eks-operations-drill,expires-at={{ .Values.expiresAt }}
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 8080
+---
+# The stateful ledger behind the same ALB (one load balancer for the drill,
+# `group.name`), so the DR step can probe it from outside the cluster.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ledger
+  namespace: tenant-alpha
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
+    alb.ingress.kubernetes.io/group.name: eks-drill
+    alb.ingress.kubernetes.io/group.order: "10"
+    alb.ingress.kubernetes.io/healthcheck-path: /ledger.txt
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: "5"
+    alb.ingress.kubernetes.io/healthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/unhealthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/target-group-attributes: deregistration_delay.timeout_seconds=15
+    alb.ingress.kubernetes.io/inbound-cidrs: {{ required "operatorCidr" .Values.operatorCidr | quote }}
+    alb.ingress.kubernetes.io/tags: drill=eks-operations-drill,expires-at={{ .Values.expiresAt }}
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /ledger.txt
+            pathType: Exact
+            backend:
+              service:
+                name: ledger
+                port:
+                  number: 8080
+---
+# The tenant foundation excludes the whole VPC from "allow-external-ingress"
+# (on EKS the pod CIDR is the VPC CIDR). The ALB's ENIs are VPC addresses,
+# so without this policy the default-deny drops the ALB's traffic and the
+# targets fail their health checks. It admits only the ALB subnets, only
+# the exposed pods, only TCP 8080.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-alb-ingress
+  namespace: tenant-alpha
+spec:
+  podSelector:
+    matchExpressions:
+      - {key: app.kubernetes.io/name, operator: In, values: [web, ledger]}
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        {{- range .Values.albSubnetCidrs }}
+        - ipBlock:
+            cidr: {{ . }}
+        {{- end }}
+      ports:
+        - protocol: TCP
+          port: 8080

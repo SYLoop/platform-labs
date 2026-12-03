@@ -1,0 +1,18 @@
+# EKS ships a default `gp2` StorageClass on the legacy in-tree provisioner
+# (kubernetes.io/aws-ebs). The EBS CSI add-on does not replace it, so a PVC
+# on `gp2` is not served by the CSI driver. scripts/bootstrap.sh removes the
+# default flag from gp2; this class is the default from then on.
+# WaitForFirstConsumer: the volume is created in the AZ the pod lands in.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: gp3
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+provisioner: ebs.csi.aws.com
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Delete
+allowVolumeExpansion: true
+parameters:
+  type: gp3
+  encrypted: "true"

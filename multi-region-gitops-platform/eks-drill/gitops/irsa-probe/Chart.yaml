@@ -1,0 +1,5 @@
+apiVersion: v2
+name: eks-drill-irsa-probe
+description: One workload whose ServiceAccount is bound (IRSA) to a role that can read exactly one S3 bucket.
+type: application
+version: 0.1.0

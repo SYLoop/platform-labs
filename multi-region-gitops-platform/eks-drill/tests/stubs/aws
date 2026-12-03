@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Stub `aws` for the mocked tests: no network, no credentials. Logs every
+# call to $STUB_LOG and answers from environment variables.
+echo "$*" >> "${STUB_LOG:-/dev/null}"
+args=" $* "
+has() { case "$args" in *" $1 "*|*"$1"*) return 0;; esac; return 1; }
+case "$1 $2" in
+  "sts get-caller-identity")
+    if has "--query Account"; then echo "${STUB_ACCOUNT:-682420200839}"; else
+      echo "{\"Account\":\"${STUB_ACCOUNT:-682420200839}\",\"Arn\":\"arn:aws:sts::${STUB_ACCOUNT:-682420200839}:assumed-role/stub/test\"}"; fi ;;
+  "budgets describe-budgets")
+    echo "{\"Budgets\":[{\"BudgetName\":\"monthly\",\"BudgetLimit\":{\"Amount\":\"100\",\"Unit\":\"USD\"},\"CalculatedSpend\":{\"ActualSpend\":{\"Amount\":\"${STUB_SPEND:-12.5}\"},\"ForecastedSpend\":{\"Amount\":\"30\"}}}]}" ;;
+  "eks describe-cluster") exit 254 ;;
+  "eks describe-nodegroup") exit 254 ;;
+  "resourcegroupstaggingapi get-resources")
+    if has "length("; then echo "${STUB_TAGGED:-0}"; elif [ "${STUB_TAGGED:-0}" != 0 ]; then echo "arn:aws:ec2:us-west-2:1:volume/vol-stub"; fi ;;
+  "ec2 describe-volumes") [ -n "${STUB_EBS:-}" ] && echo "vol-0stub" ;;
+  "elbv2 describe-load-balancers") [ -n "${STUB_ALB:-}" ] && echo "arn:aws:elasticloadbalancing:us-west-2:1:loadbalancer/app/k8s-stub/1" ;;
+  *) : ;;
+esac
+exit 0

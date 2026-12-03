@@ -1,0 +1,5 @@
+# scripts/apply.sh writes the real tfvars (kept out of git) from the live
+# session. Shown here for reference only.
+operator_cidr = "203.0.113.7/32"
+expires_at    = "2026-12-04T18:00:00Z"
+bucket_suffix = "123456789012"

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: eks-drill-apps
+description: App-of-apps for the EKS Operations Drill. One Argo CD Application per drill workload, all pointing at charts already in this repo (plus the AWS Load Balancer Controller).
+type: application
+version: 0.1.0

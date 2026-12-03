@@ -1,0 +1,25 @@
+# Everything below the first block is injected by scripts/bootstrap.sh from
+# the tofu outputs when it creates the root Application; nothing here is a
+# credential. Required values have no default on purpose.
+repoURL: https://github.com/yansigit/platform-labs.git
+targetRevision: main
+region: us-west-2
+clusterName: eks-drill
+# Fleet region label the existing charts stamp on their objects.
+fleetRegion: eks-drill
+
+# From tofu outputs (scripts/bootstrap.sh):
+vpcId: ""
+vpcCidr: 10.20.0.0/16
+# ALB ENIs live in the public subnets, inside the VPC range: the tenant
+# NetworkPolicy "allow-external-ingress" excludes the whole VPC (pod
+# CIDR), so the edge chart adds an explicit allow for these.
+albSubnetCidrs: ["10.20.48.0/24", "10.20.49.0/24"]
+serviceCidr: 172.20.0.0/16
+irsaRoleArn: ""
+lbcRoleArn: ""
+drillBucket: ""
+operatorCidr: ""
+expiresAt: ""
+
+lbcChartVersion: 3.7.0

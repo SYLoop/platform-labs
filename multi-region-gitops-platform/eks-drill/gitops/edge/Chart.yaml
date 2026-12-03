@@ -1,0 +1,5 @@
+apiVersion: v2
+name: eks-drill-edge
+description: ALB Ingress (AWS Load Balancer Controller) for the tenant-web Service, plus the NetworkPolicy that admits the ALB's ENIs.
+type: application
+version: 0.1.0

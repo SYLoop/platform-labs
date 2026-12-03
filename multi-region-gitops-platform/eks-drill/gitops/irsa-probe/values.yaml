@@ -1,0 +1,4 @@
+roleArn: ""
+bucket: ""
+region: us-west-2
+image: public.ecr.aws/aws-cli/aws-cli:2.31.8

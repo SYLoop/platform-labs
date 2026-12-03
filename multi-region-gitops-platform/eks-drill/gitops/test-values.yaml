@@ -1,0 +1,7 @@
+# Dummy values for rendering and schema checks only (no real account).
+vpcId: vpc-0123456789abcdef0
+irsaRoleArn: arn:aws:iam::123456789012:role/eks-drill-irsa-s3-reader
+lbcRoleArn: arn:aws:iam::123456789012:role/eks-drill-aws-load-balancer-controller
+drillBucket: eks-drill-irsa-123456789012
+operatorCidr: 203.0.113.7/32
+expiresAt: "2026-12-04T18:00:00Z"

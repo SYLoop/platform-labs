@@ -1,0 +1,214 @@
+{{- $v := .Values }}
+{{- $repo := required "repoURL" $v.repoURL }}
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: eks-drill
+  namespace: argocd
+spec:
+  description: EKS Operations Drill (platform-owned, short-lived)
+  sourceRepos:
+    - {{ $repo }}
+    - https://aws.github.io/eks-charts
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
+---
+# wave -3: StorageClass (gp3, EBS CSI) and the IRSA probe workload.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: drill-platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
+spec:
+  project: eks-drill
+  source:
+    repoURL: {{ $repo }}
+    targetRevision: {{ $v.targetRevision }}
+    path: multi-region-gitops-platform/eks-drill/gitops/platform
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    retry: {limit: 10, backoff: {duration: 10s, factor: 2, maxDuration: 3m}}
+---
+# wave -2: surface 1 (IRSA).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: drill-irsa-probe
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  project: eks-drill
+  source:
+    repoURL: {{ $repo }}
+    targetRevision: {{ $v.targetRevision }}
+    path: multi-region-gitops-platform/eks-drill/gitops/irsa-probe
+    helm:
+      parameters:
+        - {name: roleArn, value: {{ required "irsaRoleArn" $v.irsaRoleArn | quote }}}
+        - {name: bucket, value: {{ required "drillBucket" $v.drillBucket | quote }}}
+        - {name: region, value: {{ $v.region | quote }}}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: irsa-probe
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    retry: {limit: 10, backoff: {duration: 10s, factor: 2, maxDuration: 3m}}
+---
+# wave -2: surface 4 (AWS Load Balancer Controller, IRSA).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: drill-aws-load-balancer-controller
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  project: eks-drill
+  source:
+    repoURL: https://aws.github.io/eks-charts
+    chart: aws-load-balancer-controller
+    targetRevision: {{ $v.lbcChartVersion | quote }}
+    helm:
+      valuesObject:
+        clusterName: {{ $v.clusterName }}
+        region: {{ $v.region }}
+        vpcId: {{ required "vpcId" $v.vpcId | quote }}
+        replicaCount: 1
+        serviceAccount:
+          create: true
+          name: aws-load-balancer-controller
+          annotations:
+            eks.amazonaws.com/role-arn: {{ required "lbcRoleArn" $v.lbcRoleArn | quote }}
+        defaultTags:
+          drill: eks-operations-drill
+          expires-at: {{ required "expiresAt" $v.expiresAt | quote }}
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {memory: 256Mi}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    retry: {limit: 10, backoff: {duration: 10s, factor: 2, maxDuration: 3m}}
+---
+# wave -1: the EXISTING tenant-foundation chart (namespace with Pod
+# Security restricted, quota, limits, default-deny NetworkPolicies, RBAC).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: drill-tenant-alpha-foundation
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  project: eks-drill
+  source:
+    repoURL: {{ $repo }}
+    targetRevision: {{ $v.targetRevision }}
+    path: multi-region-gitops-platform/deploy/charts/tenant-foundation
+    helm:
+      valueFiles:
+        - ../../tenants/alpha/tenant.yaml
+      parameters:
+        - {name: region, value: {{ $v.fleetRegion | quote }}}
+        - {name: clusterPodCidr, value: {{ $v.vpcCidr | quote }}}
+        - {name: clusterServiceCidr, value: {{ $v.serviceCidr | quote }}}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tenant-alpha
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: ["CreateNamespace=false"]
+    retry: {limit: 10, backoff: {duration: 10s, factor: 2, maxDuration: 3m}}
+---
+# wave 0: the EXISTING stateless tenant-web chart (same one the AKS/fleet
+# ApplicationSet renders) and the EXISTING stateful ledger chart, whose PVC
+# is surface 3 (EBS CSI, gp3).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: drill-tenant-alpha-web
+  namespace: argocd
+spec:
+  project: eks-drill
+  source:
+    repoURL: {{ $repo }}
+    targetRevision: {{ $v.targetRevision }}
+    path: multi-region-gitops-platform/deploy/charts/tenant-web
+    helm:
+      valueFiles:
+        - ../../tenants/alpha/tenant.yaml
+      parameters:
+        - {name: region, value: {{ $v.fleetRegion | quote }}}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tenant-alpha
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    retry: {limit: 10, backoff: {duration: 10s, factor: 2, maxDuration: 3m}}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: drill-tenant-alpha-ledger
+  namespace: argocd
+spec:
+  project: eks-drill
+  source:
+    repoURL: {{ $repo }}
+    targetRevision: {{ $v.targetRevision }}
+    path: multi-region-gitops-platform/deploy/charts/ledger
+    helm:
+      valueFiles:
+        - ../../tenants/alpha/tenant.yaml
+      parameters:
+        - {name: region, value: {{ $v.fleetRegion | quote }}}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tenant-alpha
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    retry: {limit: 10, backoff: {duration: 10s, factor: 2, maxDuration: 3m}}
+---
+# wave 1: ALB Ingress for tenant-web + the NetworkPolicy that admits the
+# ALB's ENIs. Needs the Load Balancer Controller webhook (retry covers it).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: drill-edge
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: eks-drill
+  source:
+    repoURL: {{ $repo }}
+    targetRevision: {{ $v.targetRevision }}
+    path: multi-region-gitops-platform/eks-drill/gitops/edge
+    helm:
+      parameters:
+        - {name: operatorCidr, value: {{ required "operatorCidr" $v.operatorCidr | quote }}}
+        - {name: expiresAt, value: {{ $v.expiresAt | quote }}}
+        {{- range $i, $c := $v.albSubnetCidrs }}
+        - {name: {{ printf "albSubnetCidrs[%d]" $i | quote }}, value: {{ $c | quote }}}
+        {{- end }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tenant-alpha
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    retry: {limit: 15, backoff: {duration: 10s, factor: 2, maxDuration: 3m}}
