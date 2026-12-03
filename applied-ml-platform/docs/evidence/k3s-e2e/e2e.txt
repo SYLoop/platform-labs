@@ -1,0 +1,42 @@
+# 2026-12-03T19:09:19Z k3s v1.37.2 in Docker + Argo CD v3.6.3; image tag from kustomization:
+    newTag: f48c8caada488d8bac92e2088876de5cb6927c90
+## argocd applications
+NAME                       SYNC STATUS   HEALTH STATUS
+applied-ml-platform        Synced        Healthy
+applied-ml-platform-root   Synced        Healthy
+## workloads
+NAME                                          READY   STATUS      RESTARTS   AGE
+pod/api-849c947cb-s9kq7                       1/1     Running     0          5m24s
+pod/bootstrap-z7kx4                           0/1     Completed   0          6m58s
+pod/ingest-bbm9w                              0/1     Completed   0          6m28s
+pod/initial-training-kw2cj                    0/1     Completed   0          6m5s
+pod/mlflow-666859b55-ngxjm                    1/1     Running     0          6m17s
+pod/retrain-29938744-ddzrt                    0/1     Completed   0          5m19s
+pod/retrain-29938748-f4c5x                    0/1     Completed   0          79s
+pod/shared-services-bridge-756f667d79-wl89b   2/2     Running     0          7m
+
+NAME                         STATUS     COMPLETIONS   DURATION   AGE
+job.batch/bootstrap          Complete   1/1           25s        6m58s
+job.batch/ingest             Complete   1/1           6s         6m28s
+job.batch/initial-training   Complete   1/1           35s        6m5s
+job.batch/retrain-29938744   Complete   1/1           29s        5m19s
+job.batch/retrain-29938748   Complete   1/1           27s        79s
+
+NAME                    SCHEDULE      TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+cronjob.batch/retrain   */4 * * * *   <none>     False     0        79s             5m24s
+## live POST /v1/predict through the cluster Service
+{"model":{"name":"bank-marketing-propensity","version":"3","family":"xgboost"},"threshold":0.049627,"inference_ms":46.772,"predictions":[{"probability":0.118214,"label":"yes"}]}
+[http 200]
+## served model
+{"name":"bank-marketing-propensity","alias":"champion","version":"3","family":"xgboost","feature_set":"v1","train_through_slice":"6","threshold":0.049627,"run_id":"4b613312724f4cfe8b8f50c08b38b29d","decision":"promoted","holdout":{"roc_auc":0.5776175334998864,"pr_auc":0.1480550107603823,"precision":0.1743119266055046,"recall":0.30831643002028397,"f1":0.22271062271062272,"brier":0.11030373722314835
+## CronJob-created runs (schedule */4 on this target; no manual trigger)
+NAME               STATUS     COMPLETIONS   DURATION   AGE
+retrain-29938744   Complete   1/1           29s        5m19s
+retrain-29938748   Complete   1/1           27s        79s
+### pod/retrain-29938744-ddzrt
+{"decision": "kept_champion", "eval_slice": 6, "challenger_version": "2", "champion_version": "1", "delta_auc": -0.0006, "ci90_low": -0.014, "elapsed_seconds": 22.82}
+### pod/retrain-29938748-f4c5x
+{"decision": "promoted", "eval_slice": 7, "challenger_version": "3", "champion_version": "3", "delta_auc": 0.1053, "ci90_low": 0.0732, "elapsed_seconds": 21.23}
+*/4 * * * * lastSchedule=2026-12-03T19:08:00Z
+## pod security
+{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}
