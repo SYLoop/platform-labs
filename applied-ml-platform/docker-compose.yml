@@ -45,7 +45,7 @@ services:
       retries: 18
     deploy:
       resources:
-        limits: {cpus: "1.0", memory: 1g}
+        limits: {cpus: "1.0", memory: 1536m}
 
   api:
     <<: *app

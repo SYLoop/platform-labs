@@ -1,0 +1,54 @@
+# 2026-12-03T18:11:01Z initial training (baseline + XGBoost, register champion)
+ Container applied-ml-platform-jobs-run-b4dedda07c0d Creating 
+ Container applied-ml-platform-jobs-run-b4dedda07c0d Created 
+2026/12/03 18:11:20 INFO mlflow.tracking.fluent: Experiment with name 'bank-marketing-propensity' does not exist. Creating a new experiment.
+/usr/local/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+🏃 View run initial-logreg at: http://mlflow:5050/#/experiments/1/runs/6c42b0a941064cafa9679d4ac9eee217
+🧪 View experiment at: http://mlflow:5050/#/experiments/1
+/usr/local/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+🏃 View run initial-xgboost at: http://mlflow:5050/#/experiments/1/runs/2d76e67ba37347e289fa9eaf933fa989
+🧪 View experiment at: http://mlflow:5050/#/experiments/1
+🏃 View run initial-training at: http://mlflow:5050/#/experiments/1/runs/f78e05683c024032a1d93594acd12736
+🧪 View experiment at: http://mlflow:5050/#/experiments/1
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/app/mlplatform/train.py", line 222, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/app/mlplatform/train.py", line 218, in main
+    return initial(a.force)
+           ^^^^^^^^^^^^^^^^
+  File "/app/mlplatform/train.py", line 192, in initial
+    version = register(client, chosen, ctx)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/mlplatform/train.py", line 124, in register
+    mv = client.create_model_version(s.model_name, source=c.model_uri, run_id=c.run_id)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mlflow/tracking/client.py", line 4792, in create_model_version
+    return self._create_model_version(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mlflow/tracking/client.py", line 4699, in _create_model_version
+    return self._get_registry_client().create_model_version(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mlflow/telemetry/track.py", line 32, in wrapper
+    result = func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mlflow/tracking/_model_registry/client.py", line 268, in create_model_version
+    mv = self.store.create_model_version(
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mlflow/store/model_registry/rest_store.py", line 311, in create_model_version
+    response_proto = self._call_endpoint(CreateModelVersion, req_body)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mlflow/store/model_registry/rest_store.py", line 68, in _call_endpoint
+    return super()._call_endpoint(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mlflow/store/model_registry/base_rest_store.py", line 42, in _call_endpoint
+    return call_endpoint(
+           ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mlflow/utils/rest_utils.py", line 758, in call_endpoint
+    response = verify_rest_response(
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mlflow/utils/rest_utils.py", line 460, in verify_rest_response
+    raise RestException(json.loads(response.text))
+mlflow.exceptions.RestException: INVALID_PARAMETER_VALUE: Invalid model version source: 'models:/m-e2c879f15aad48549080a079649f050a'. The model_id request parameter must identify the resource that contains the source.

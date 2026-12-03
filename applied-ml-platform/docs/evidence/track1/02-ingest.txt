@@ -1,0 +1,85 @@
+# 2026-12-03T18:10:55Z ingest (UCI download, sha256 pin, shared MinIO)
+ Container applied-ml-platform-jobs-run-2869439625e0 Creating 
+ Container applied-ml-platform-jobs-run-2869439625e0 Created 
+{"status": "uploaded", "object": "s3://aml-data/raw/bank-marketing/bank-additional-full.csv", "sha256": "74adfc578bf77a7ff4bb1ba4a9f8709d9e3c6907342959c2c8416847e0afb4d8", "bytes": 5834924, "rows": 41188}
+[elapsed 2.219225307 s]
+# second run is idempotent
+ Container applied-ml-platform-jobs-run-843e583c5fd9 Creating 
+ Container applied-ml-platform-jobs-run-843e583c5fd9 Created 
+{"status": "present", "object": "s3://aml-data/raw/bank-marketing/bank-additional-full.csv", "sha256": "74adfc578bf77a7ff4bb1ba4a9f8709d9e3c6907342959c2c8416847e0afb4d8", "bytes": 5834924}
+[elapsed 1.528112058 s]
+# slices
+ Container applied-ml-platform-jobs-run-ad5e2410a8db Creating 
+ Container applied-ml-platform-jobs-run-ad5e2410a8db Created 
+[
+ {
+  "slice": 0,
+  "rows": 4119,
+  "positive_rate": 0.0277,
+  "period_from": "2008-05",
+  "period_to": "2008-05"
+ },
+ {
+  "slice": 1,
+  "rows": 4119,
+  "positive_rate": 0.0352,
+  "period_from": "2008-05",
+  "period_to": "2008-06"
+ },
+ {
+  "slice": 2,
+  "rows": 4119,
+  "positive_rate": 0.0422,
+  "period_from": "2008-06",
+  "period_to": "2008-07"
+ },
+ {
+  "slice": 3,
+  "rows": 4119,
+  "positive_rate": 0.0663,
+  "period_from": "2008-07",
+  "period_to": "2008-07"
+ },
+ {
+  "slice": 4,
+  "rows": 4118,
+  "positive_rate": 0.0624,
+  "period_from": "2008-07",
+  "period_to": "2008-08"
+ },
+ {
+  "slice": 5,
+  "rows": 4119,
+  "positive_rate": 0.0546,
+  "period_from": "2008-08",
+  "period_to": "2008-11"
+ },
+ {
+  "slice": 6,
+  "rows": 4119,
+  "positive_rate": 0.1017,
+  "period_from": "2008-11",
+  "period_to": "2009-04"
+ },
+ {
+  "slice": 7,
+  "rows": 4119,
+  "positive_rate": 0.1197,
+  "period_from": "2009-04",
+  "period_to": "2009-05"
+ },
+ {
+  "slice": 8,
+  "rows": 4119,
+  "positive_rate": 0.1573,
+  "period_from": "2009-05",
+  "period_to": "2009-07"
+ },
+ {
+  "slice": 9,
+  "rows": 4118,
+  "positive_rate": 0.4594,
+  "period_from": "2009-07",
+  "period_to": "2010-11"
+ }
+]

@@ -115,13 +115,11 @@ def log_candidate(c: Candidate, ctx: dict, holdout_df: pd.DataFrame) -> None:
 
 def register(client: MlflowClient, c: Candidate, ctx: dict) -> str:
     s = settings()
-    try:
-        client.get_registered_model(s.model_name)
-    except Exception:  # noqa: BLE001
-        client.create_registered_model(s.model_name, description=(
+    mv = mlflow.register_model(c.model_uri, s.model_name)  # creates the registered model on first use
+    if int(mv.version) == 1:
+        client.update_registered_model(s.model_name, description=(
             "Bank-marketing term-deposit propensity (UCI Bank Marketing, CC BY 4.0). Aliases: champion = "
             "served by the API; challenger = the latest retrained candidate."))
-    mv = client.create_model_version(s.model_name, source=c.model_uri, run_id=c.run_id)
     for k, v in {"family": c.family, "feature_set": features.load_spec()["version"],
                  "train_through": ctx["train_through"], "eval_slice": ctx["eval_slice"],
                  "threshold": round(c.threshold, 6), "holdout_roc_auc": round(c.holdout["roc_auc"], 6)}.items():
