@@ -1,0 +1,206 @@
+# The DuckDB warehouse file lives on this volume and is written only by
+# these CronJobs (one at a time: same PVC, concurrencyPolicy Forbid and
+# non-overlapping schedules). The API never mounts it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: warehouse
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: warehouse-build
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: warehouse-build
+            app.kubernetes.io/part-of: real-time-data-platform
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: warehouse-build
+              image: ghcr.io/yansigit/real-time-data-platform:latest
+              command: ["sh", "-c", "python -m dataplatform.warehouse.duck init && cd /app/dbt && dbt-ol build && python -m dataplatform.governance.enforce publish"]
+              env:
+                - name: COMMERCE_DB_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: real-time-data-platform-secrets
+                      key: commerce-db-password
+                - name: SOURCE_DSN
+                  value: postgresql://commerce_app:$(COMMERCE_DB_PASSWORD)@postgres:5432/commerce
+                - name: KAFKA_BOOTSTRAP
+                  value: kafka:9092
+                - name: REGISTRY_URL
+                  value: http://apicurio:8080
+                - name: S3_ENDPOINT
+                  value: http://minio:9000
+                - name: S3_ACCESS_KEY
+                  value: rtdp-pipeline
+                - name: S3_SECRET_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: real-time-data-platform-secrets
+                      key: pipeline-s3-secret
+                - name: OPENLINEAGE_URL
+                  value: http://marquez:5000
+                - name: WAREHOUSE_PATH
+                  value: /data/warehouse.duckdb
+                - name: GOVERNANCE_HASH_SALT
+                  valueFrom:
+                    secretKeyRef:
+                      name: real-time-data-platform-secrets
+                      key: governance-hash-salt
+                - name: SERVING_ADMIN_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: real-time-data-platform-secrets
+                      key: serving-admin-secret
+                - name: SERVING_ANALYST_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: real-time-data-platform-secrets
+                      key: serving-analyst-secret
+                - name: SERVING_READER_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: real-time-data-platform-secrets
+                      key: serving-reader-secret
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - {name: tmp, mountPath: /tmp}
+                - {name: warehouse, mountPath: /data}
+              resources:
+                requests: {cpu: 100m, memory: 256Mi}
+                limits: {cpu: "1", memory: 1Gi}
+          volumes:
+            - name: tmp
+              emptyDir: {}
+            - name: warehouse
+              persistentVolumeClaim:
+                claimName: warehouse
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: retention
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  schedule: "37 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: retention
+            app.kubernetes.io/part-of: real-time-data-platform
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: retention
+              image: ghcr.io/yansigit/real-time-data-platform:latest
+              command: ["sh", "-c", "python -m dataplatform.governance.retention"]
+              env:
+                - name: COMMERCE_DB_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: real-time-data-platform-secrets
+                      key: commerce-db-password
+                - name: SOURCE_DSN
+                  value: postgresql://commerce_app:$(COMMERCE_DB_PASSWORD)@postgres:5432/commerce
+                - name: KAFKA_BOOTSTRAP
+                  value: kafka:9092
+                - name: REGISTRY_URL
+                  value: http://apicurio:8080
+                - name: S3_ENDPOINT
+                  value: http://minio:9000
+                - name: S3_ACCESS_KEY
+                  value: rtdp-pipeline
+                - name: S3_SECRET_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: real-time-data-platform-secrets
+                      key: pipeline-s3-secret
+                - name: OPENLINEAGE_URL
+                  value: http://marquez:5000
+                - name: WAREHOUSE_PATH
+                  value: /data/warehouse.duckdb
+                - name: GOVERNANCE_HASH_SALT
+                  valueFrom:
+                    secretKeyRef:
+                      name: real-time-data-platform-secrets
+                      key: governance-hash-salt
+                - name: SERVING_ADMIN_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: real-time-data-platform-secrets
+                      key: serving-admin-secret
+                - name: SERVING_ANALYST_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: real-time-data-platform-secrets
+                      key: serving-analyst-secret
+                - name: SERVING_READER_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: real-time-data-platform-secrets
+                      key: serving-reader-secret
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - {name: tmp, mountPath: /tmp}
+                - {name: warehouse, mountPath: /data}
+              resources:
+                requests: {cpu: 100m, memory: 256Mi}
+                limits: {cpu: "1", memory: 1Gi}
+          volumes:
+            - name: tmp
+              emptyDir: {}
+            - name: warehouse
+              persistentVolumeClaim:
+                claimName: warehouse

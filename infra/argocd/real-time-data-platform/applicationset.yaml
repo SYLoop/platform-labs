@@ -1,0 +1,50 @@
+# Target-agnostic deployment of the real-time-data-platform workload.
+#
+# The deploy target is a property of the cluster, not of this repo:
+# the bootstrap registers each cluster with an Argo CD cluster Secret
+# labelled platform-labs.dev/target=<target> (infra/argocd/clusters/),
+# and this ApplicationSet renders one Application per such cluster,
+# syncing real-time-data-platform/deploy/targets/<target>/ (shared base + the bridge to
+# that host's shared services). The in-cluster registration keeps the
+# plain name `real-time-data-platform`; any other cluster gets `real-time-data-platform-<cluster name>`.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: real-time-data-platform
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - clusters:
+        selector:
+          matchExpressions:
+            - key: platform-labs.dev/target
+              operator: Exists
+  template:
+    metadata:
+      name: '{{ if eq .name "in-cluster" }}real-time-data-platform{{ else }}real-time-data-platform-{{ .name }}{{ end }}'
+      labels:
+        app.kubernetes.io/part-of: real-time-data-platform
+        platform-labs.dev/target: '{{ index .metadata.labels "platform-labs.dev/target" }}'
+    spec:
+      project: real-time-data-platform
+      source:
+        repoURL: https://github.com/yansigit/platform-labs.git
+        targetRevision: main
+        path: 'real-time-data-platform/deploy/targets/{{ index .metadata.labels "platform-labs.dev/target" }}'
+      destination:
+        server: '{{ .server }}'
+        namespace: real-time-data-platform
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m

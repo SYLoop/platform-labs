@@ -1,0 +1,36 @@
+# Scope for the Real-Time Data Platform workload: one source repo, one
+# namespace, and the only cluster-scoped object it may create is that
+# Namespace. Kafka's PVC comes from the StatefulSet controller; the
+# warehouse PVC is declared in git and listed below.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: real-time-data-platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Real-Time Data Platform (Debezium CDC, parquet lake + DuckDB/dbt warehouse, lineage, governance)
+  sourceRepos:
+    - https://github.com/yansigit/platform-labs.git
+  destinations:
+    - server: "*"
+      namespace: real-time-data-platform
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: PersistentVolumeClaim
+    - group: apps
+      kind: Deployment
+    - group: apps
+      kind: StatefulSet
+    - group: batch
+      kind: Job
+    - group: batch
+      kind: CronJob

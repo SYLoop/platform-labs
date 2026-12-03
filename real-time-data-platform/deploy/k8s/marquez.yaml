@@ -1,0 +1,112 @@
+# Marquez (OpenLineage backend) + web UI; metadata in the shared Postgres.
+apiVersion: v1
+kind: Service
+metadata:
+  name: marquez
+spec:
+  selector:
+    app.kubernetes.io/name: marquez
+  ports:
+    - {name: http, port: 5000, targetPort: http}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: marquez
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: marquez
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: marquez
+        app.kubernetes.io/part-of: real-time-data-platform
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: marquez
+          image: marquezproject/marquez:0.51.1
+          env:
+            - {name: MARQUEZ_CONFIG, value: /etc/marquez/marquez.yml}
+            - {name: POSTGRES_HOST, value: postgres}
+            - {name: POSTGRES_DB, value: marquez}
+            - {name: POSTGRES_USER, value: marquez}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: real-time-data-platform-secrets
+                  key: marquez-db-password
+          ports:
+            - {name: http, containerPort: 5000}
+          readinessProbe:
+            tcpSocket: {port: http}
+            periodSeconds: 10
+          volumeMounts:
+            - {name: config, mountPath: /etc/marquez}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 100m, memory: 768Mi}
+            limits: {cpu: "1", memory: 768Mi}
+      volumes:
+        - name: config
+          configMap:
+            name: marquez-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: marquez-web
+spec:
+  selector:
+    app.kubernetes.io/name: marquez-web
+  ports:
+    - {name: http, port: 3000, targetPort: http}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: marquez-web
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: marquez-web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: marquez-web
+        app.kubernetes.io/part-of: real-time-data-platform
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: marquez-web
+          image: marquezproject/marquez-web:0.51.1
+          env:
+            - {name: MARQUEZ_HOST, value: marquez}
+            - {name: MARQUEZ_PORT, value: "5000"}
+            - {name: WEB_PORT, value: "3000"}
+          ports:
+            - {name: http, containerPort: 3000}
+          readinessProbe:
+            tcpSocket: {port: http}
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 256Mi}

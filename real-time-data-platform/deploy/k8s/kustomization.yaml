@@ -1,0 +1,40 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Target-agnostic base. Argo CD syncs deploy/targets/<target>/, which adds
+# the shared-services address for that kind of host (ConfigMap
+# shared-services-bridge, key SHARED_HOST).
+#
+# Out of band (never in git): Secret real-time-data-platform-secrets,
+# created by the bootstrap (infra/local/cluster.sh, Ansible); keys listed in
+# README.md.
+#
+# Sync order: bridge (-1) -> bootstrap Job + Kafka (0) -> registry, Connect,
+# Marquez (1-2) -> connector registration (3) -> lake sink (4) -> API and
+# CronJobs (5).
+resources:
+  - shared-services-bridge.yaml
+  - kafka.yaml
+  - jobs.yaml
+  - apicurio.yaml
+  - connect.yaml
+  - marquez.yaml
+  - lake-sink.yaml
+  - api.yaml
+  - warehouse.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: real-time-data-platform
+
+configMapGenerator:
+  - name: marquez-config
+    files:
+      - marquez.yml
+
+# Image tag updates are applied here (by the CI pipeline or by hand).
+images:
+  - name: ghcr.io/yansigit/real-time-data-platform
+    newTag: latest
+  - name: ghcr.io/yansigit/real-time-data-platform-connect
+    newTag: latest

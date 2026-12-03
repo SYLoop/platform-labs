@@ -8,6 +8,7 @@
 #   ./cluster.sh apply <root>...     apply roots to a running cluster, e.g.
 #                                    observability, progressive-delivery-platform,
 #                                    agentic-retrieval-platform, real-time-decisioning-platform,
+#                                    real-time-data-platform,
 #                                    service-mesh-governance-platform
 #   ./cluster.sh import <image>      load a locally built image into the cluster
 #   ./cluster.sh down                delete the cluster container (and its volumes)
@@ -53,6 +54,25 @@ apply_root() {
       # Through an fd: the value never appears in an argument list.
       kubectl -n monitoring create secret generic grafana-admin \
         --from-env-file=<(printf 'admin-user=admin\nadmin-password=%s\n' "$(openssl rand -hex 24)") >/dev/null
+    fi
+  fi
+  if [ "$1" = real-time-data-platform ]; then
+    # Project credentials on the shared services: generated once per
+    # cluster, never printed. The shared-services admin credentials come
+    # from the env file infra/local/shared-services.sh wrote.
+    kubectl create namespace real-time-data-platform --dry-run=client -o yaml | kubectl apply -f -
+    if ! kubectl -n real-time-data-platform get secret real-time-data-platform-secrets >/dev/null 2>&1; then
+      # shellcheck disable=SC1090
+      ( set -a; . "${SHARED_ENV:-$HOME/.config/platform-labs/shared-services.env}"
+        r() { openssl rand -hex 24; }
+        kubectl -n real-time-data-platform create secret generic real-time-data-platform-secrets \
+          --from-env-file=<(printf '%s\n' \
+            "admin-pg-dsn=postgresql://${POSTGRES_USER:-platform}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agentic_retrieval}" \
+            "minio-root-user=${MINIO_ROOT_USER:-minioadmin}" "minio-root-password=${MINIO_ROOT_PASSWORD}" \
+            "commerce-db-password=$(r)" "debezium-db-password=$(r)" "marquez-db-password=$(r)" \
+            "registry-db-password=$(r)" "pipeline-s3-secret=$(r)" "governance-hash-salt=$(r)" \
+            "serving-admin-secret=$(r)" "serving-analyst-secret=$(r)" "serving-reader-secret=$(r)" \
+            "api-keys=admin:$(r),analyst:$(r),reader:$(r)") >/dev/null )
     fi
   fi
   kubectl apply -f "$ARGOCD_DIR/${1}-root.yaml"

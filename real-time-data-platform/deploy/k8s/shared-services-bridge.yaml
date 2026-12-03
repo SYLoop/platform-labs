@@ -1,0 +1,97 @@
+# Bridge from the cluster to the ONE shared-services Postgres and MinIO
+# that run outside it (shared-services/, Docker): Services `postgres` and
+# `minio` in this namespace forward to the host-internal address set per
+# deploy target (ConfigMap shared-services-bridge, key SHARED_HOST). Same
+# forwarder pattern as the other platforms (Argo CD excludes Endpoints, so
+# a selectorless Service cannot be managed from git).
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  selector:
+    app.kubernetes.io/name: shared-services-bridge
+  ports:
+    - {name: postgres, port: 5432, targetPort: postgres}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  selector:
+    app.kubernetes.io/name: shared-services-bridge
+  ports:
+    - {name: s3, port: 9000, targetPort: s3}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shared-services-bridge
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: shared-services-bridge
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: shared-services-bridge
+        app.kubernetes.io/part-of: real-time-data-platform
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: alpine/socat:1.8.1.3
+          args: ["TCP-LISTEN:5432,fork,reuseaddr", "TCP:$(SHARED_HOST):5432,connect-timeout=5"]
+          env:
+            - name: SHARED_HOST
+              valueFrom:
+                configMapKeyRef: {name: shared-services-bridge, key: SHARED_HOST}
+          ports:
+            - {name: postgres, containerPort: 5432}
+          readinessProbe:
+            tcpSocket: {port: postgres}
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 200m, memory: 64Mi}
+        - name: s3
+          image: alpine/socat:1.8.1.3
+          args: ["TCP-LISTEN:9000,fork,reuseaddr", "TCP:$(SHARED_HOST):9000,connect-timeout=5"]
+          env:
+            - name: SHARED_HOST
+              valueFrom:
+                configMapKeyRef: {name: shared-services-bridge, key: SHARED_HOST}
+          ports:
+            - {name: s3, containerPort: 9000}
+          readinessProbe:
+            tcpSocket: {port: s3}
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 200m, memory: 64Mi}

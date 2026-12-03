@@ -42,6 +42,13 @@ agentic_retrieval_opencode_api_key: "{{ lookup('ansible.builtin.env', 'OPENCODE_
 platform_gitops_roots:
   - observability
   - real-time-decisioning-platform
+  - real-time-data-platform
+
+# real-time-data-platform-secrets: path (on the control node) of a KEY=value
+# file with the keys listed in real-time-data-platform/README.md. Supply
+# via Vault-decrypted file or the environment, never in git. Empty = skip
+# (the workload then waits for the Secret).
+real_time_data_platform_secrets_file: "{{ lookup('ansible.builtin.env', 'RTDP_SECRETS_ENV_FILE') }}"
 
 # Optional fixed Grafana admin password (Vault / environment). Empty =
 # generate one when the grafana-admin Secret is first created.

@@ -149,7 +149,7 @@ services:
       POSTGRES_PASSWORD: ${MARQUEZ_DB_PASSWORD:?}
       MARQUEZ_CONFIG: /etc/marquez/marquez.yml
     volumes:
-      - ./marquez/marquez.yml:/etc/marquez/marquez.yml:ro
+      - ./deploy/k8s/marquez.yml:/etc/marquez/marquez.yml:ro
     ports:
       - "127.0.0.1:${MARQUEZ_PORT:-15000}:5000"
     deploy:
