@@ -7,6 +7,11 @@
 #              the azurerm/aws rulesets, trivy config (HIGH/CRITICAL).
 #              Nothing is planned or applied: there are no cloud
 #              credentials in this repository or in GitHub.
+#   eks-drill: the EKS Operations Drill package (multi-region-gitops-platform/
+#              eks-drill): scripts/validate.sh = tofu fmt/validate, tflint,
+#              trivy, helm lint + render, kubeconform, shellcheck, mocked
+#              script tests, and an offline `tofu plan` against a local
+#              moto mock with dummy keys. Nothing touches AWS.
 #   manifests: render tenant x region exactly as the ApplicationSets do,
 #              guard-rail assertions, kubeconform (core + CRD schemas),
 #              Kyverno policies (must pass on renders, must fail on the
@@ -148,3 +153,41 @@ jobs:
 
       - name: Shell scripts
         run: bash -n scripts/*.sh ../infra/local/multi-region.sh ../infra/local/cluster.sh
+
+  eks-drill:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: multi-region-gitops-platform/eks-drill
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+
+      - uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: ${{ env.TFLINT_VERSION }}
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - name: Install kubeconform, trivy and moto
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p "$HOME/bin"
+          curl -sfL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" | tar -xz -C "$HOME/bin" kubeconform
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
+            | sh -s -- -b "$HOME/bin" "v${TRIVY_VERSION}"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          python3 -m pip install --quiet 'moto[server]' boto3
+
+      - name: Offline validation (no AWS account, no credentials)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/validate.sh

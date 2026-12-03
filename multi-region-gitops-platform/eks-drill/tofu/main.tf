@@ -86,6 +86,10 @@ module "eks" {
       })
     }
     aws-ebs-csi-driver = {
+      # Volumes the driver creates carry the drill tag (teardown check).
+      configuration_values = jsonencode({
+        controller = { extraVolumeTags = { drill = "eks-operations-drill" } }
+      })
       pod_identity_association = [{
         role_arn        = aws_iam_role.ebs_csi.arn
         service_account = "ebs-csi-controller-sa"

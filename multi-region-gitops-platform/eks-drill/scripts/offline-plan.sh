@@ -56,5 +56,13 @@ export HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 NO_PROXY=127
 tofu plan -input=false -no-color -refresh=false -out="$WORK/plan.bin" \
   -var operator_cidr=203.0.113.7/32 \
   -var expires_at=2026-12-04T18:00:00Z \
-  -var bucket_suffix=123456789012 | tee "$WORK/plan.txt" | tail -n 25
+  -var bucket_suffix=123456789012 | tee "$WORK/plan.txt" >/dev/null
 tofu show -no-color "$WORK/plan.bin" | grep -E '^Plan:' || true
+echo "--- planned resources by type ---"
+tofu show -json "$WORK/plan.bin" | python3 -c '
+import json, sys, collections
+p = json.load(sys.stdin)
+c = collections.Counter(r["type"] for r in p["resource_changes"] if "create" in r["change"]["actions"])
+for k, v in sorted(c.items(), key=lambda kv: (-kv[1], kv[0])): print(f"{v:3d}  {k}")
+print(f"{sum(c.values()):3d}  TOTAL")'
+

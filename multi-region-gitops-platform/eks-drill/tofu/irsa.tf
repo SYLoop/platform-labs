@@ -3,7 +3,6 @@
 # Plus the roles the cluster add-ons need (EBS CSI via Pod Identity,
 # AWS Load Balancer Controller via IRSA).
 
-data "aws_caller_identity" "current" {}
 data "aws_partition" "current" {}
 
 locals {

@@ -139,6 +139,12 @@ Argo CD fleet.
   stateful RTO at 12 min 40 s on the first run, then 40 s with the fixed
   runbook. RPO was 26–30 s, and stateless traffic lost ≤ 1 sample.
   Runbook and raw evidence are in `multi-region-gitops-platform/docs/`.
+- **EKS Operations Drill package** (`multi-region-gitops-platform/eks-drill/`):
+  a scripted, short-lived EKS cluster (2 nodes, TTL-tagged) with IRSA, VPC
+  CNI network policy, EBS CSI and ALB checks, a timed node-loss drill,
+  scripted teardown with a residual-resource checklist, and a cost estimate.
+  **Gated:** it has not been applied (needs an AWS login session); it is
+  validated offline, including a `tofu plan` against a local mock.
 
 ### Service Mesh Governance Platform (`service-mesh-governance-platform/`)
 

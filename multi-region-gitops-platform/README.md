@@ -33,6 +33,15 @@ with documented and drilled disaster recovery.
 | Backup / restore | Velero with native plugins and a geo-redundant bucket (design only) | **exercised**: Velero 1.18 + kopia FS backup to the shared MinIO, cross-region restore | drill proofs |
 | DR drill (RTO/RPO) | not executed | **executed twice** | [docs/dr-drill-results.md](docs/dr-drill-results.md) |
 
+### EKS Operations Drill package (live run gated on an AWS login session)
+
+[eks-drill/](eks-drill/README.md) turns "EKS module validated" into a
+ready-to-run, short-lived live drill (OpenTofu cluster, Argo CD app-of-apps
+reusing this platform's charts, four EKS surface checks, a timed node-loss
+drill, scripted teardown and verification, cost estimate). Nothing in it has
+been applied; the offline evidence is in
+[eks-drill/docs/evidence/](eks-drill/docs/evidence/).
+
 ### Known local gap: NetworkPolicy enforcement
 
 The box kernel (6.12, `CONFIG_IP_SET`, `CONFIG_NETFILTER_NETLINK_QUEUE`
@@ -63,6 +72,7 @@ infra/tofu/                 layer 1: clusters (OpenTofu, cloud)
   live/region-east-aks      eastus2 root, azurerm backend
   live/region-west-eks      us-west-2 root, S3 backend
   examples/                 minimal module usage
+eks-drill/                  live EKS drill package (not applied; see eks-drill/README.md)
 ../infra/local/multi-region.sh   layer 1 locally: mgmt + 2 regions + global entry
 ../infra/argocd/multi-region-gitops-platform/   layer 2: fleet GitOps (AppProject, ApplicationSets, Velero)
 deploy/                     layer 3: what runs on the regions

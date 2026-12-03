@@ -1,0 +1,24 @@
+# Accepted findings for `trivy config` (reviewed 2026-11-29).
+
+# AWS-0104: unrestricted egress on the EKS node security group (upstream
+# terraform-aws-modules/eks default). Nodes pull images from public
+# registries and reach AWS APIs; egress is constrained per pod by tenant
+# NetworkPolicies (VPC CNI enforcement enabled) instead.
+AWS-0104
+
+# AWS-0040: the drill's API endpoint is public so the operator's laptop
+# (kubectl, Argo CD bootstrap) can reach it. It is restricted to the
+# operator's /32 (variable operator_cidr, validated to reject 0.0.0.0/0)
+# and the cluster lives under four hours.
+AWS-0040
+
+# AWS-0039: no KMS envelope encryption of Secrets in the drill. A customer
+# key outlives `tofu destroy` (7-30 day pending deletion, still listed and
+# billed $1/month pro rata) and would break the "no residual resources"
+# check. The drill holds no sensitive data. The fleet module
+# (modules/eks-cluster) keeps encryption on for real regions.
+AWS-0039
+
+# AWS-0132: the drill bucket uses SSE-S3 (AES256), not a customer-managed
+# key, for the same no-residual-key reason. It holds one marker object.
+AWS-0132

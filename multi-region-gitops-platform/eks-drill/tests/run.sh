@@ -2,7 +2,7 @@
 # Mocked tests for the drill scripts: `aws` is a stub (tests/stubs/aws),
 # nothing touches a network or an account. Prints one line per test.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 export PATH="$PWD/tests/stubs:$PATH"
 export EVIDENCE_DIR; EVIDENCE_DIR=$(mktemp -d); export STUB_LOG="$EVIDENCE_DIR/aws-calls.log"
 pass=0; fail=0
@@ -30,13 +30,13 @@ STUB_TAGGED=3 t "preflight refuses when drill resources already exist" 1 scripts
 t "apply.sh --dry-run prints the steps and applies nothing" 0 scripts/apply.sh --dry-run
 has "dry-run lists tofu plan" 'tofu plan -out drill.plan'
 t "teardown.sh without --yes deletes nothing" 0 scripts/teardown.sh
-[ ! -s "$STUB_LOG" ] && { pass=$((pass+1)); echo "ok   - teardown without --yes made no aws call"; } || { fail=$((fail+1)); echo "FAIL - teardown without --yes called aws"; }
+if [ ! -s "$STUB_LOG" ]; then pass=$((pass+1)); echo "ok   - teardown without --yes made no aws call"; else fail=$((fail+1)); echo "FAIL - teardown without --yes called aws"; fi
 t "drill-node-failure.sh without --yes only describes" 0 scripts/drill-node-failure.sh
 
 t "verify-teardown: clean account -> CLEAN, rc 0" 0 scripts/verify-teardown.sh
 has "all classes reported clean" 'RESULT teardown-verification: CLEAN'
 n=$(grep -c ' CLEAN  ' "$EVIDENCE_DIR/run.log"); echo "info - $n residual classes checked"
-[ "$n" -ge 18 ] && { pass=$((pass+1)); echo "ok   - at least 18 residual classes checked"; } || { fail=$((fail+1)); echo "FAIL - only $n classes"; }
+if [ "$n" -ge 18 ]; then pass=$((pass+1)); echo "ok   - at least 18 residual classes checked"; else fail=$((fail+1)); echo "FAIL - only $n classes"; fi
 STUB_EBS=1 t "verify-teardown: leftover EBS volume -> rc 1" 1 scripts/verify-teardown.sh
 has "names the EBS residual" 'RESIDUAL EBS volumes'
 STUB_ALB=1 STUB_TAGGED=1 t "verify-teardown: leftover ALB + tagged resource -> rc 1" 1 scripts/verify-teardown.sh
@@ -44,7 +44,7 @@ has "names the ALB residual" 'RESIDUAL load balancers'
 has "names the catch-all residual" 'RESIDUAL tagged resources'
 # read-only guarantee
 mut=$(grep -Ec '^(ec2 (terminate|delete|create|modify|run|release|detach)|eks (delete|create)|elbv2 (delete|create)|iam (delete|create|put|attach)|s3 (rm|rb)|s3api (delete|put))' "$STUB_LOG" || true)
-[ "$mut" -eq 0 ] && { pass=$((pass+1)); echo "ok   - verify-teardown made 0 mutating aws calls"; } || { fail=$((fail+1)); echo "FAIL - $mut mutating calls"; }
+if [ "$mut" -eq 0 ]; then pass=$((pass+1)); echo "ok   - verify-teardown made 0 mutating aws calls"; else fail=$((fail+1)); echo "FAIL - $mut mutating calls"; fi
 
 echo "----"; echo "passed=$pass failed=$fail"
 rm -rf "$EVIDENCE_DIR"
