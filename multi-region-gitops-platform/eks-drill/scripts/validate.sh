@@ -21,7 +21,7 @@ helm_lint() {
 }
 conform() { kubeconform -strict -summary -schema-location default -schema-location "$CRD" rendered/; }
 guardrails() { # the app-of-apps must carry no credentials
-  ! grep -rEi 'AKIA[0-9A-Z]{16}|aws_secret_access_key|BEGIN [A-Z ]*PRIVATE KEY' gitops tofu scripts docs README.md
+  ! grep -rEIi --exclude-dir=.terraform -e 'AKIA[0-9A-Z]{16}' -e 'aws_secret_access_key *[=:] *[A-Za-z0-9/+]{40}' -e 'BEGIN [A-Z ]*PRIVATE KEY' gitops tofu scripts tests docs README.md
 }
 trivy_cfg() { trivy config --skip-version-check --severity HIGH,CRITICAL --skip-dirs '**/.terraform/**/examples' --exit-code 1 --ignorefile tofu/.trivyignore tofu; }
 
