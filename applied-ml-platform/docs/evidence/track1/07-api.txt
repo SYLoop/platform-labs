@@ -1,0 +1,20 @@
+# 2026-12-03T18:24:42Z API checks against http://172.17.0.1:8090
+## GET /health
+{"status":"ok"}
+## GET /v1/model (viewer)
+{"name":"bank-marketing-propensity","alias":"champion","version":"5","family":"logreg","feature_set":"v1","train_through_slice":"8","threshold":0.177058,"run_id":"35e0214ed6bb4dc9a8ff579c63e84390","decision":"promoted","holdout":{"roc_auc":0.6160886429644656,"pr_auc":0.5531769125529019,"precision":0.5014511447920026,"recall":0.8218816067653277,"f1":0.6228720208291608,"brier":0.26745001178375183,"log_loss":0.7541825256740007,"ece":0.17250067994171928,"threshold":0.1770581465729844,"positive_rate":0.45944633317144246},"loaded_at":"2026-12-03T18:24:38Z"}
+## POST /v1/predict (scorer), 2 records
+{"model":{"name":"bank-marketing-propensity","version":"5","family":"logreg"},"threshold":0.177058,"inference_ms":31.717,"predictions":[{"probability":0.906479,"label":"yes"},{"probability":0.019534,"label":"no"}]}
+[http 200, 0.067140 s]
+## RBAC: no key / viewer predicting / scorer reloading / admin reloading
+no key -> 401
+viewer predict -> 403
+scorer reload -> 403
+{"reloaded":true,"version":"5"}  admin reload -> 200
+## input validation (expect 422 each)
+"job":"astronaut" -> 422
+"age":5 -> 422
+"duration":120 -> 422
+"euribor3m":"high" -> 422
+## latency: 200 sequential single-record predictions
+n=200 p50=8.5 ms p95=11.0 ms max=29.7 ms

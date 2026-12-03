@@ -1,0 +1,22 @@
+# 2026-12-03T18:24:40Z registry + retraining history from the MLflow server
+ Container applied-ml-platform-jobs-run-ef4ffb2ace55 Creating 
+ Container applied-ml-platform-jobs-run-ef4ffb2ace55 Created 
+registered model: bank-marketing-propensity
+aliases: {"challenger": "5", "champion": "5"}
+
+version | family | train_through | eval_slice | holdout_auc | decision | retired_by | run_id
+v1 | xgboost | 4 | 5 | 0.387393 | initial champion | 3 | 5e8f6e96d0f1488ea687048b44c244e7
+v2 | xgboost | 5 | 6 | 0.53851 | kept_champion | - | 102d984e92a244cc830234c1efb523ed
+v3 | xgboost | 6 | 7 | 0.577618 | promoted | 4 | 25fad3b9905f4af0b4ae21ccf8a87a0c
+v4 | logreg | 7 | 8 | 0.707257 | promoted | 5 | c748f807b34f42f6ae580f43afb1fa0e
+v5 | logreg | 8 | 9 | 0.616089 | promoted | - | 35e0214ed6bb4dc9a8ff579c63e84390
+
+retraining runs (oldest first):
+start (UTC) | run | decision | champion before -> after | delta AUC | CI90 low | champ AUC | chall AUC | s
+2026-12-03 18:23:18 | retrain-slice-6 | kept_champion | v1 -> v1 | -0.0006 | -0.0140 | 0.5391 | 0.5385 | 16.3
+2026-12-03 18:23:38 | retrain-slice-7 | promoted | v1 -> v3 | +0.1053 | +0.0732 | 0.4723 | 0.5776 | 16.1
+2026-12-03 18:23:58 | retrain-slice-8 | promoted | v3 -> v4 | +0.1119 | +0.0937 | 0.5953 | 0.7073 | 17.2
+2026-12-03 18:24:18 | retrain-slice-9 | promoted | v4 -> v5 | +0.0795 | +0.0680 | 0.5366 | 0.6161 | 17.5
+2026-12-03 18:24:39 | retrain-no-new-data | no_new_data | v5 -> v5 | +nan | +nan | nan | nan | 0.0
+
+MLflow runs in experiment 'bank-marketing-propensity': 16 (parents + one child per model family)

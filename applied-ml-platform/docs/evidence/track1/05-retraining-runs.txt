@@ -1,0 +1,71 @@
+# 2026-12-03T18:23:15Z scheduled retraining run 1
+ Container applied-ml-platform-jobs-run-7263420f639e Creating 
+ Container applied-ml-platform-jobs-run-7263420f639e Created 
+/usr/local/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+🏃 View run retrain-s6-logreg at: http://mlflow:5050/#/experiments/1/runs/4d5572b943c444caa764a9b887d62c8b
+🧪 View experiment at: http://mlflow:5050/#/experiments/1
+/usr/local/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+🏃 View run retrain-s6-xgboost at: http://mlflow:5050/#/experiments/1/runs/102d984e92a244cc830234c1efb523ed
+🧪 View experiment at: http://mlflow:5050/#/experiments/1
+Registered model 'bank-marketing-propensity' already exists. Creating a new version of this model...
+2026/12/03 18:23:30 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: bank-marketing-propensity, version 2
+Created version '2' of model 'bank-marketing-propensity'.
+🏃 View run retrain-slice-6 at: http://mlflow:5050/#/experiments/1/runs/cb9ae5559c864df9aaaef9a455fa8caf
+🧪 View experiment at: http://mlflow:5050/#/experiments/1
+{"decision": "kept_champion", "eval_slice": 6, "challenger_version": "2", "champion_version": "1", "delta_auc": -0.0006, "ci90_low": -0.014, "elapsed_seconds": 16.32}
+[elapsed 19.849892550 s]
+# 2026-12-03T18:23:35Z scheduled retraining run 2
+ Container applied-ml-platform-jobs-run-cc4c7187efa2 Creating 
+ Container applied-ml-platform-jobs-run-cc4c7187efa2 Created 
+/usr/local/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+🏃 View run retrain-s7-logreg at: http://mlflow:5050/#/experiments/1/runs/0e634408326d456ca567d196f15dbcd2
+🧪 View experiment at: http://mlflow:5050/#/experiments/1
+/usr/local/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+🏃 View run retrain-s7-xgboost at: http://mlflow:5050/#/experiments/1/runs/25fad3b9905f4af0b4ae21ccf8a87a0c
+🧪 View experiment at: http://mlflow:5050/#/experiments/1
+Registered model 'bank-marketing-propensity' already exists. Creating a new version of this model...
+2026/12/03 18:23:49 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: bank-marketing-propensity, version 3
+Created version '3' of model 'bank-marketing-propensity'.
+🏃 View run retrain-slice-7 at: http://mlflow:5050/#/experiments/1/runs/39a859382937424aa70a1df5457486a2
+🧪 View experiment at: http://mlflow:5050/#/experiments/1
+{"decision": "promoted", "eval_slice": 7, "challenger_version": "3", "champion_version": "3", "delta_auc": 0.1053, "ci90_low": 0.0732, "elapsed_seconds": 16.1}
+[elapsed 19.660157532 s]
+# 2026-12-03T18:23:55Z scheduled retraining run 3
+ Container applied-ml-platform-jobs-run-bb01ac3de7af Creating 
+ Container applied-ml-platform-jobs-run-bb01ac3de7af Created 
+/usr/local/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+🏃 View run retrain-s8-logreg at: http://mlflow:5050/#/experiments/1/runs/c748f807b34f42f6ae580f43afb1fa0e
+🧪 View experiment at: http://mlflow:5050/#/experiments/1
+/usr/local/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+🏃 View run retrain-s8-xgboost at: http://mlflow:5050/#/experiments/1/runs/03b09245424241ffa31d49ee60dc7fa1
+🧪 View experiment at: http://mlflow:5050/#/experiments/1
+Registered model 'bank-marketing-propensity' already exists. Creating a new version of this model...
+2026/12/03 18:24:10 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: bank-marketing-propensity, version 4
+Created version '4' of model 'bank-marketing-propensity'.
+🏃 View run retrain-slice-8 at: http://mlflow:5050/#/experiments/1/runs/0da926a128134b739a36025d46010453
+🧪 View experiment at: http://mlflow:5050/#/experiments/1
+{"decision": "promoted", "eval_slice": 8, "challenger_version": "4", "champion_version": "4", "delta_auc": 0.1119, "ci90_low": 0.0937, "elapsed_seconds": 17.23}
+[elapsed 20.644096934 s]
+# 2026-12-03T18:24:15Z scheduled retraining run 4
+ Container applied-ml-platform-jobs-run-f31bd9e5da52 Creating 
+ Container applied-ml-platform-jobs-run-f31bd9e5da52 Created 
+/usr/local/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+🏃 View run retrain-s9-logreg at: http://mlflow:5050/#/experiments/1/runs/35e0214ed6bb4dc9a8ff579c63e84390
+🧪 View experiment at: http://mlflow:5050/#/experiments/1
+/usr/local/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+🏃 View run retrain-s9-xgboost at: http://mlflow:5050/#/experiments/1/runs/7ad555b3083f4961a25ae65461ca67ff
+🧪 View experiment at: http://mlflow:5050/#/experiments/1
+Registered model 'bank-marketing-propensity' already exists. Creating a new version of this model...
+2026/12/03 18:24:31 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: bank-marketing-propensity, version 5
+Created version '5' of model 'bank-marketing-propensity'.
+🏃 View run retrain-slice-9 at: http://mlflow:5050/#/experiments/1/runs/8042bbfbf9264f09a73d1a6db6a8ae1a
+🧪 View experiment at: http://mlflow:5050/#/experiments/1
+{"decision": "promoted", "eval_slice": 9, "challenger_version": "5", "champion_version": "5", "delta_auc": 0.0795, "ci90_low": 0.068, "elapsed_seconds": 17.51}
+[elapsed 20.914651775 s]
+# 2026-12-03T18:24:36Z scheduled retraining run 5
+ Container applied-ml-platform-jobs-run-c1e93f1da1a8 Creating 
+ Container applied-ml-platform-jobs-run-c1e93f1da1a8 Created 
+🏃 View run retrain-no-new-data at: http://mlflow:5050/#/experiments/1/runs/0c67575f10b9444c80d52c961f803187
+🧪 View experiment at: http://mlflow:5050/#/experiments/1
+{"decision": "no_new_data", "champion_version": "5", "elapsed_seconds": 0.11}
+[elapsed 3.302350200 s]

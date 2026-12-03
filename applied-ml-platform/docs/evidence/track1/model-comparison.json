@@ -1,0 +1,220 @@
+{
+ "kind": "model-comparison",
+ "parent_run_id": "7c5c6c44c420498e812904ca013ce107",
+ "context": {
+  "run_kind": "initial",
+  "train_through": 4,
+  "eval_slice": 5,
+  "train_rows": 20594,
+  "holdout_rows": 4119
+ },
+ "slices": [
+  {
+   "slice": 0,
+   "rows": 4119,
+   "positive_rate": 0.0277,
+   "period_from": "2008-05",
+   "period_to": "2008-05"
+  },
+  {
+   "slice": 1,
+   "rows": 4119,
+   "positive_rate": 0.0352,
+   "period_from": "2008-05",
+   "period_to": "2008-06"
+  },
+  {
+   "slice": 2,
+   "rows": 4119,
+   "positive_rate": 0.0422,
+   "period_from": "2008-06",
+   "period_to": "2008-07"
+  },
+  {
+   "slice": 3,
+   "rows": 4119,
+   "positive_rate": 0.0663,
+   "period_from": "2008-07",
+   "period_to": "2008-07"
+  },
+  {
+   "slice": 4,
+   "rows": 4118,
+   "positive_rate": 0.0624,
+   "period_from": "2008-07",
+   "period_to": "2008-08"
+  },
+  {
+   "slice": 5,
+   "rows": 4119,
+   "positive_rate": 0.0546,
+   "period_from": "2008-08",
+   "period_to": "2008-11"
+  },
+  {
+   "slice": 6,
+   "rows": 4119,
+   "positive_rate": 0.1017,
+   "period_from": "2008-11",
+   "period_to": "2009-04"
+  },
+  {
+   "slice": 7,
+   "rows": 4119,
+   "positive_rate": 0.1197,
+   "period_from": "2009-04",
+   "period_to": "2009-05"
+  },
+  {
+   "slice": 8,
+   "rows": 4119,
+   "positive_rate": 0.1573,
+   "period_from": "2009-05",
+   "period_to": "2009-07"
+  },
+  {
+   "slice": 9,
+   "rows": 4118,
+   "positive_rate": 0.4594,
+   "period_from": "2009-07",
+   "period_to": "2010-11"
+  }
+ ],
+ "selected": "xgboost",
+ "registered_version": "1",
+ "candidates": [
+  {
+   "family": "logreg",
+   "run_id": "55ecb680b5d74f7ba1982a8c002c1280",
+   "params": {
+    "C": 0.5,
+    "max_iter": 2000,
+    "solver": "lbfgs"
+   },
+   "fit_seconds": 1.57,
+   "validation": {
+    "roc_auc": 0.5174127894188895,
+    "pr_auc": 0.06312820844558169,
+    "precision": 0.06840077071290944,
+    "recall": 0.3776595744680851,
+    "f1": 0.11582381729200653,
+    "brier": 0.05729938568913143,
+    "log_loss": 0.23081443557591577,
+    "ece": 0.002483818770226532,
+    "threshold": 0.06992132236517974,
+    "rows": 3090,
+    "positive_rate": 0.060841423948220064
+   },
+   "holdout": {
+    "roc_auc": 0.36621354790846317,
+    "pr_auc": 0.043126022445363246,
+    "precision": 0.03747203579418344,
+    "recall": 0.29777777777777775,
+    "f1": 0.06656731246895181,
+    "brier": 0.0539225914849421,
+    "log_loss": 0.23028288318999227,
+    "ece": 0.017883078417091525,
+    "threshold": 0.06992132236517974,
+    "rows": 4119,
+    "positive_rate": 0.05462490895848507
+   },
+   "holdout_calibration": [
+    {
+     "bin": "0.0-0.1",
+     "n": 3617,
+     "mean_predicted": 0.0644,
+     "observed_rate": 0.0567
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 485,
+     "mean_predicted": 0.128,
+     "observed_rate": 0.0392
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 16,
+     "mean_predicted": 0.2149,
+     "observed_rate": 0.0625
+    },
+    {
+     "bin": "0.3-0.4",
+     "n": 1,
+     "mean_predicted": 0.3031,
+     "observed_rate": 0.0
+    }
+   ]
+  },
+  {
+   "family": "xgboost",
+   "run_id": "5e8f6e96d0f1488ea687048b44c244e7",
+   "params": {
+    "n_estimators": 800,
+    "learning_rate": 0.03,
+    "max_depth": 4,
+    "min_child_weight": 5,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 1.0,
+    "early_stopping_rounds": 50,
+    "eval_metric": "auc",
+    "tree_method": "hist",
+    "n_jobs": 4,
+    "best_iteration": 81
+   },
+   "fit_seconds": 0.273,
+   "validation": {
+    "roc_auc": 0.5529642066366556,
+    "pr_auc": 0.06903875642079783,
+    "precision": 0.07592891760904685,
+    "recall": 0.5,
+    "f1": 0.13183730715287517,
+    "brier": 0.05710970610380173,
+    "log_loss": 0.22899305820465088,
+    "ece": 0.0016815210355987105,
+    "threshold": 0.06407448473063546,
+    "rows": 3090,
+    "positive_rate": 0.060841423948220064
+   },
+   "holdout": {
+    "roc_auc": 0.3873925697654511,
+    "pr_auc": 0.0486863124588353,
+    "precision": 0.04139433551198257,
+    "recall": 0.3377777777777778,
+    "f1": 0.07375060650169821,
+    "brier": 0.05264085903763771,
+    "log_loss": 0.22292865812778473,
+    "ece": 0.0073382859917455676,
+    "threshold": 0.06407448473063546,
+    "rows": 4119,
+    "positive_rate": 0.05462490895848507
+   },
+   "holdout_calibration": [
+    {
+     "bin": "0.0-0.1",
+     "n": 4058,
+     "mean_predicted": 0.0612,
+     "observed_rate": 0.0545
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 61,
+     "mean_predicted": 0.1154,
+     "observed_rate": 0.0656
+    }
+   ]
+  }
+ ],
+ "random_split_reference_roc_auc": {
+  "logreg": 0.7891,
+  "xgboost": 0.8016
+ },
+ "env": {
+  "python": "3.12.16",
+  "sklearn": "1.9.1",
+  "xgboost": "3.4.1",
+  "mlflow": "3.18.0",
+  "host_cpus": 8
+ },
+ "elapsed_seconds": 17.06
+}

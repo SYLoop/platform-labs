@@ -1,4 +1,4 @@
-# 2026-12-03T18:10:52Z stack up: bootstrap on shared services + MLflow
+# 2026-12-03T18:22:23Z stack up: bootstrap on shared services + MLflow
  Image ghcr.io/yansigit/applied-ml-platform:dev Building 
 #1 [internal] load local bake definitions
 #1 reading from stdin 578B done
@@ -9,7 +9,7 @@
 #2 DONE 0.0s
 
 #3 [internal] load metadata for docker.io/library/python:3.12-slim
-#3 DONE 0.1s
+#3 DONE 0.4s
 
 #4 [internal] load .dockerignore
 #4 transferring context: 112B done
@@ -23,19 +23,19 @@
 #6 transferring context: 757B done
 #6 DONE 0.0s
 
-#7 [2/7] RUN apt-get update     && apt-get upgrade -y --no-install-recommends     && apt-get install -y --no-install-recommends libgomp1     && rm -rf /var/lib/apt/lists/*
+#7 [5/7] RUN pip install --no-cache-dir -r requirements.txt
 #7 CACHED
 
 #8 [4/7] COPY requirements.txt .
 #8 CACHED
 
-#9 [6/7] COPY mlplatform ./mlplatform
+#9 [2/7] RUN apt-get update     && apt-get upgrade -y --no-install-recommends     && apt-get install -y --no-install-recommends libgomp1     && rm -rf /var/lib/apt/lists/*
 #9 CACHED
 
-#10 [5/7] RUN pip install --no-cache-dir -r requirements.txt
+#10 [3/7] WORKDIR /app
 #10 CACHED
 
-#11 [3/7] WORKDIR /app
+#11 [6/7] COPY mlplatform ./mlplatform
 #11 CACHED
 
 #12 [7/7] RUN groupadd --system --gid 10001 app     && useradd --system --uid 10001 --gid 10001 --home-dir /tmp --no-create-home app
@@ -43,10 +43,10 @@
 
 #13 exporting to image
 #13 exporting layers done
-#13 exporting manifest sha256:4ff4233c94e55c685a914eabe607d4806038f09d0a448398ccf7bf31f20d23e9 done
-#13 exporting config sha256:2cd5d17619e58ff29143113a239db18bd93a1c919715016a24eebd4c8f7ad4d5 done
-#13 exporting attestation manifest sha256:7df6e996229c07551e44c10d2b0b8e172c857aa635e1eeb757c9f840c51715b3 done
-#13 exporting manifest list sha256:8ee77c778e3e718baec3bd7b9f98764f3dab55d7356741f3010c89b4c2da9d0a done
+#13 exporting manifest sha256:791ad3b9c16a32b42c82aa1e169d029322096c8995a4fd5ff10a69a7721559f9 done
+#13 exporting config sha256:2aefa4058df18a7c9e76002fd6ea7ff382662ddbe44963679dda18859bc457cd done
+#13 exporting attestation manifest sha256:ee61d309a4848bd31143b95784696ff15d25bbd81d152bd18f8e2410f70a0680 done
+#13 exporting manifest list sha256:fc59eda06f2414409a612775f60dce5897cd52617a939d83dde6f8dcfcd1a59d done
 #13 naming to ghcr.io/yansigit/applied-ml-platform:dev done
 #13 unpacking to ghcr.io/yansigit/applied-ml-platform:dev done
 #13 DONE 0.0s
@@ -54,13 +54,14 @@
 #14 resolving provenance for metadata file
 #14 DONE 0.0s
  Image ghcr.io/yansigit/applied-ml-platform:dev Built 
- Container applied-ml-platform-jobs-run-2f35795419db Creating 
- Container applied-ml-platform-jobs-run-2f35795419db Created 
+ Container applied-ml-platform-jobs-run-0e7307b0d462 Creating 
+ Container applied-ml-platform-jobs-run-0e7307b0d462 Created 
 postgres: role + database mlflow ready
 minio: buckets aml-data, aml-mlflow; users aml-pipeline, aml-mlflow ready
- Container applied-ml-platform-mlflow-1 Running 
+ Container applied-ml-platform-mlflow-1 Starting 
+ Container applied-ml-platform-mlflow-1 Started 
  Container applied-ml-platform-mlflow-1 Waiting 
  Container applied-ml-platform-mlflow-1 Healthy 
-NAME                           IMAGE                                                                     COMMAND                  SERVICE   CREATED          STATUS                    PORTS
-applied-ml-platform-mlflow-1   sha256:81f2c3b12226eb0cd0416c5613142014a957d75749c31a8c23c4dd5b022eb6f8   "/app/mlplatform/mlf…"   mlflow    31 seconds ago   Up 21 seconds (healthy)   5000/tcp, 8000/tcp, 172.17.0.1:5050->5050/tcp
-[elapsed 3.014519924 s]
+NAME                           IMAGE                                                                     COMMAND                  SERVICE   CREATED              STATUS                    PORTS
+applied-ml-platform-mlflow-1   sha256:18d10d64ea9c43e58102da6af018e3b21d7033488b034887868496ebbf9f77e3   "/app/mlplatform/mlf…"   mlflow    About a minute ago   Up 10 seconds (healthy)   5000/tcp, 8000/tcp, 172.17.0.1:5050->5050/tcp
+[elapsed 13.704316870 s]

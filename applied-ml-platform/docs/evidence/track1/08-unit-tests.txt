@@ -1,0 +1,23 @@
+# 2026-12-03T18:25:11Z python -m pytest -v tests
+rootdir: /workspace/platform-labs/applied-ml-platform
+plugins: anyio-4.16.0
+collecting ... collected 16 items
+
+tests/test_api.py::test_health_needs_no_key PASSED                       [  6%]
+tests/test_api.py::test_rbac PASSED                                      [ 12%]
+tests/test_api.py::test_predict_shape PASSED                             [ 18%]
+tests/test_api.py::test_input_validation[bad0] PASSED                    [ 25%]
+tests/test_api.py::test_input_validation[bad1] PASSED                    [ 31%]
+tests/test_api.py::test_input_validation[bad2] PASSED                    [ 37%]
+tests/test_api.py::test_input_validation[bad3] PASSED                    [ 43%]
+tests/test_api.py::test_input_validation[bad4] PASSED                    [ 50%]
+tests/test_api.py::test_batch_limits PASSED                              [ 56%]
+tests/test_pipeline.py::test_feature_spec_versioned_and_drops_leakage PASSED [ 62%]
+tests/test_pipeline.py::test_time_axis_slices_are_contiguous_and_periods_advance PASSED [ 68%]
+tests/test_pipeline.py::test_both_families_learn_signal PASSED           [ 75%]
+tests/test_pipeline.py::test_model_ignores_duration PASSED               [ 81%]
+tests/test_pipeline.py::test_metrics_and_bootstrap PASSED                [ 87%]
+tests/test_pipeline.py::test_promotion_rule PASSED                       [ 93%]
+tests/test_pipeline.py::test_reports_render PASSED                       [100%]
+
+============================== 16 passed in 5.20s ==============================

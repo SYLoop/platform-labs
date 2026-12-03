@@ -1,0 +1,151 @@
+# Applied ML Platform: verify, then build the app image (MLflow server,
+# jobs, prediction API) and the LoRA fine-tune image -> GHCR -> bump the
+# kustomize tag ([skip ci]) -> Argo CD syncs. No server credentials in
+# CI: GHCR push uses the built-in GITHUB_TOKEN, Argo CD pulls.
+name: applied-ml-platform
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "applied-ml-platform/**"
+      - "!applied-ml-platform/docs/**"
+      - "!applied-ml-platform/**/*.md"
+      - "infra/argocd/applied-ml-platform/**"
+      - "infra/argocd/applied-ml-platform-root.yaml"
+      - ".github/workflows/applied-ml-platform.yml"
+  pull_request:
+    paths:
+      - "applied-ml-platform/**"
+      - ".github/workflows/applied-ml-platform.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: applied-ml-platform
+  cancel-in-progress: false
+
+env:
+  APP_IMAGE: ghcr.io/yansigit/applied-ml-platform
+  FINETUNE_IMAGE: ghcr.io/yansigit/applied-ml-platform-finetune
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.changes.outputs.image }}
+    defaults:
+      run:
+        working-directory: applied-ml-platform
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -r requirements-dev.txt
+
+      - name: Unit tests (pipeline, promotion rule, API RBAC + validation)
+        run: python -m pytest -q tests
+
+      - name: Shell scripts parse
+        run: for f in scripts/*.sh finetune/run_all.sh mlplatform/mlflow_server.sh; do bash -n "$f"; done
+
+      - name: Render + schema-check every deploy target
+        run: |
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz | tar xz -C /tmp kubeconform
+          for t in deploy/targets/*/; do
+            echo "::group::$t"
+            kubectl kustomize "$t" > /tmp/render.yaml
+            /tmp/kubeconform -strict -summary /tmp/render.yaml
+            echo "::endgroup::"
+          done
+
+      - name: Did the image inputs change?
+        id: changes
+        working-directory: .
+        run: |
+          before="${{ github.event.before }}"
+          if [ "${{ github.event_name }}" != push ] || ! git cat-file -e "${before}^{commit}" 2>/dev/null; then
+            echo "image=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git diff --name-only "$before" "$GITHUB_SHA" | grep -qE '^applied-ml-platform/(mlplatform/|finetune/|Dockerfile|requirements|\.dockerignore)|^\.github/workflows/applied-ml-platform\.yml'; then
+            echo "image=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "image=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  image:
+    needs: verify
+    if: github.event_name != 'pull_request' && needs.verify.outputs.image == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build app image
+        uses: docker/build-push-action@v6
+        with:
+          context: applied-ml-platform
+          pull: true
+          load: true
+          tags: ${{ env.APP_IMAGE }}:${{ github.sha }}
+
+      - name: Build fine-tune image
+        uses: docker/build-push-action@v6
+        with:
+          context: applied-ml-platform
+          file: applied-ml-platform/Dockerfile.finetune
+          pull: true
+          load: true
+          tags: ${{ env.FINETUNE_IMAGE }}:${{ github.sha }}
+
+      - name: Smoke test (imports, MLflow CLI; read-only rootfs, non-root, no network)
+        run: |
+          docker run --rm --read-only --tmpfs /tmp --network none "$APP_IMAGE:$GITHUB_SHA" sh -c '
+            test "$(id -u)" = 10001 &&
+            python -c "import mlplatform.serving.main, mlplatform.retrain, mlplatform.bootstrap, xgboost, sklearn" &&
+            mlflow --version >/dev/null && echo smoke-ok'
+          docker run --rm --network none --entrypoint python "$FINETUNE_IMAGE:$GITHUB_SHA" \
+            -c "import torch, peft, transformers, finetune.evaluate, finetune.train_lora; assert not torch.cuda.is_available(); print('finetune-ok')"
+
+      - name: Push
+        run: |
+          for img in "$APP_IMAGE" "$FINETUNE_IMAGE"; do
+            docker tag "$img:$GITHUB_SHA" "$img:latest"
+            docker push "$img:$GITHUB_SHA"
+            docker push "$img:latest"
+          done
+
+      - name: Bump image tag in kustomization
+        run: |
+          f=applied-ml-platform/deploy/k8s/kustomization.yaml
+          sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" "$f"
+          if git diff --quiet -- "$f"; then
+            echo "Image tag already at ${GITHUB_SHA}; nothing to bump."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "$f"
+          git commit -m "ci: bump applied-ml-platform image to ${GITHUB_SHA} [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1
