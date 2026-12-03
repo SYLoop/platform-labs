@@ -17,4 +17,4 @@ resources:
 # sync time. CI's sed targets this file, so it stays at this path.
 images:
   - name: ghcr.io/yansigit/agentic-retrieval-platform
-    newTag: e186245f607b4b8957f63f4d0b7e03e781249540
+    newTag: dfbffed97a56e7620435b40d25223094d39d2160
