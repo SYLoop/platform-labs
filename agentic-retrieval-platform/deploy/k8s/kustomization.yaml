@@ -7,6 +7,7 @@ kind: Kustomization
 # shared-services-bridge).
 resources:
   - shared-services-bridge.yaml
+  - llm-config.yaml
   - deployment.yaml
   - service.yaml
   - seed-job.yaml

@@ -1,0 +1,77 @@
+$ python -m pytest -v -rs   # agentic-retrieval-platform/
+2026-12-03T13:14:29-06:00
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- /workspace/arp-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/platform-labs/agentic-retrieval-platform
+plugins: langsmith-0.16.6, anyio-4.16.0
+collecting ... collected 55 items
+
+tests/test_adapters.py::test_bedrock_uses_converse_with_expected_shape PASSED
+tests/test_adapters.py::test_vertex_url_and_body_shape PASSED           
+tests/test_adapters.py::test_vertex_global_location_host PASSED         
+tests/test_adapters.py::test_vertex_safety_block_without_candidates_is_error PASSED
+tests/test_adapters.py::test_vertex_auth_failure_is_normalised PASSED   
+tests/test_adapters.py::test_empty_model_answer_is_error PASSED         
+tests/test_adapters.py::test_missing_config_fails_with_clear_message PASSED
+tests/test_adapters.py::TestSelectionByConfig::test_default_is_extractive PASSED
+tests/test_adapters.py::TestSelectionByConfig::test_env_selects_bedrock PASSED
+tests/test_adapters.py::TestSelectionByConfig::test_env_selects_vertex PASSED
+tests/test_adapters.py::TestSelectionByConfig::test_unknown_provider_rejected PASSED
+tests/test_adapters.py::test_graph_runs_end_to_end_with_each_adapter PASSED
+tests/test_adapters.py::test_provider_outage_falls_back_to_extractive PASSED
+tests/test_parity_harness.py::test_parity_rows_identical_retrieval_and_table_format PASSED
+tests/test_parity_harness.py::test_cli_end_to_end_mock PASSED           
+tests/test_parity_harness.py::test_live_mode_refuses_without_gate_env PASSED
+tests/test_provider_contract.py::test_implements_existing_interface[extractive] PASSED
+tests/test_provider_contract.py::test_implements_existing_interface[bedrock-mock] PASSED
+tests/test_provider_contract.py::test_implements_existing_interface[vertex-mock] PASSED
+tests/test_provider_contract.py::test_implements_existing_interface[bedrock-live] SKIPPED
+tests/test_provider_contract.py::test_implements_existing_interface[vertex-live] SKIPPED
+tests/test_provider_contract.py::test_returns_nonempty_string[extractive] PASSED
+tests/test_provider_contract.py::test_returns_nonempty_string[bedrock-mock] PASSED
+tests/test_provider_contract.py::test_returns_nonempty_string[vertex-mock] PASSED
+tests/test_provider_contract.py::test_returns_nonempty_string[bedrock-live] SKIPPED
+tests/test_provider_contract.py::test_returns_nonempty_string[vertex-live] SKIPPED
+tests/test_provider_contract.py::test_no_documents_returns_guard_message[extractive] PASSED
+tests/test_provider_contract.py::test_no_documents_returns_guard_message[bedrock-mock] PASSED
+tests/test_provider_contract.py::test_no_documents_returns_guard_message[vertex-mock] PASSED
+tests/test_provider_contract.py::test_no_documents_returns_guard_message[bedrock-live] SKIPPED
+tests/test_provider_contract.py::test_no_documents_returns_guard_message[vertex-live] SKIPPED
+tests/test_provider_contract.py::test_does_not_mutate_inputs[extractive] PASSED
+tests/test_provider_contract.py::test_does_not_mutate_inputs[bedrock-mock] PASSED
+tests/test_provider_contract.py::test_does_not_mutate_inputs[vertex-mock] PASSED
+tests/test_provider_contract.py::test_does_not_mutate_inputs[bedrock-live] SKIPPED
+tests/test_provider_contract.py::test_does_not_mutate_inputs[vertex-live] SKIPPED
+tests/test_provider_contract.py::test_accepts_retrieval_output_shape[extractive] PASSED
+tests/test_provider_contract.py::test_accepts_retrieval_output_shape[bedrock-mock] PASSED
+tests/test_provider_contract.py::test_accepts_retrieval_output_shape[vertex-mock] PASSED
+tests/test_provider_contract.py::test_accepts_retrieval_output_shape[bedrock-live] SKIPPED
+tests/test_provider_contract.py::test_accepts_retrieval_output_shape[vertex-live] SKIPPED
+tests/test_provider_contract.py::TestLLMAdapters::test_prompt_carries_question_and_all_documents[bedrock] PASSED
+tests/test_provider_contract.py::TestLLMAdapters::test_prompt_carries_question_and_all_documents[vertex] PASSED
+tests/test_provider_contract.py::TestLLMAdapters::test_usage_metadata_captured[bedrock] PASSED
+tests/test_provider_contract.py::TestLLMAdapters::test_usage_metadata_captured[vertex] PASSED
+tests/test_provider_contract.py::TestLLMAdapters::test_deterministic_request_for_same_input[bedrock] PASSED
+tests/test_provider_contract.py::TestLLMAdapters::test_deterministic_request_for_same_input[vertex] PASSED
+tests/test_provider_contract.py::TestLLMAdapters::test_transient_error_retried_then_succeeds[bedrock] PASSED
+tests/test_provider_contract.py::TestLLMAdapters::test_transient_error_retried_then_succeeds[vertex] PASSED
+tests/test_provider_contract.py::TestLLMAdapters::test_retry_budget_exhausted_raises_normalised_error[bedrock] PASSED
+tests/test_provider_contract.py::TestLLMAdapters::test_retry_budget_exhausted_raises_normalised_error[vertex] PASSED
+tests/test_provider_contract.py::TestLLMAdapters::test_non_retryable_error_fails_fast[bedrock] PASSED
+tests/test_provider_contract.py::TestLLMAdapters::test_non_retryable_error_fails_fast[vertex] PASSED
+tests/test_provider_contract.py::TestLLMAdapters::test_no_secret_material_in_repr_or_error[bedrock] PASSED
+tests/test_provider_contract.py::TestLLMAdapters::test_no_secret_material_in_repr_or_error[vertex] PASSED
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_provider_contract.py:45: gated: set LLM_PROVIDER_LIVE_BEDROCK, BEDROCK_MODEL_ID, AWS_REGION
+SKIPPED [1] tests/test_provider_contract.py:45: gated: set LLM_PROVIDER_LIVE_VERTEX, VERTEX_PROJECT, VERTEX_MODEL
+SKIPPED [1] tests/test_provider_contract.py:49: gated: set LLM_PROVIDER_LIVE_BEDROCK, BEDROCK_MODEL_ID, AWS_REGION
+SKIPPED [1] tests/test_provider_contract.py:49: gated: set LLM_PROVIDER_LIVE_VERTEX, VERTEX_PROJECT, VERTEX_MODEL
+SKIPPED [1] tests/test_provider_contract.py:54: gated: set LLM_PROVIDER_LIVE_BEDROCK, BEDROCK_MODEL_ID, AWS_REGION
+SKIPPED [1] tests/test_provider_contract.py:54: gated: set LLM_PROVIDER_LIVE_VERTEX, VERTEX_PROJECT, VERTEX_MODEL
+SKIPPED [1] tests/test_provider_contract.py:62: gated: set LLM_PROVIDER_LIVE_BEDROCK, BEDROCK_MODEL_ID, AWS_REGION
+SKIPPED [1] tests/test_provider_contract.py:62: gated: set LLM_PROVIDER_LIVE_VERTEX, VERTEX_PROJECT, VERTEX_MODEL
+SKIPPED [1] tests/test_provider_contract.py:69: gated: set LLM_PROVIDER_LIVE_BEDROCK, BEDROCK_MODEL_ID, AWS_REGION
+SKIPPED [1] tests/test_provider_contract.py:69: gated: set LLM_PROVIDER_LIVE_VERTEX, VERTEX_PROJECT, VERTEX_MODEL
+======================= 45 passed, 10 skipped in 11.28s ========================

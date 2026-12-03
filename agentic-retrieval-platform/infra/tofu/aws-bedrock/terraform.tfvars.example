@@ -1,0 +1,2 @@
+region    = "us-east-1"
+model_ids = ["REPLACE_WITH_MODEL_ID_ENABLED_IN_CONSOLE"]

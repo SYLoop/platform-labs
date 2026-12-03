@@ -30,7 +30,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agentic-retrieval-platform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Provider contract + adapter + parity tests (offline, mocked providers)
+        run: python -m pytest -q -rs
+      - name: Provider parity eval (mock mode)
+        run: python eval/provider_parity.py
+      - uses: opentofu/setup-opentofu@v1
+      - name: IaC fmt + validate (offline, never applied)
+        run: |
+          for d in infra/tofu/aws-bedrock infra/tofu/gcp-vertex; do
+            (cd "$d" && tofu fmt -check && tofu init -backend=false -input=false && tofu validate)
+          done
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,6 +82,9 @@ jobs:
           docker run --rm --read-only \
             ghcr.io/yansigit/agentic-retrieval-platform:${{ github.sha }} \
             python -c "import app.main"
+          docker run --rm --read-only \
+            ghcr.io/yansigit/agentic-retrieval-platform:${{ github.sha }} \
+            python eval/provider_parity.py
 
       - name: Push
         uses: docker/build-push-action@v6

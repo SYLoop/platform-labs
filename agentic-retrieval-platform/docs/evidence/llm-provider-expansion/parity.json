@@ -1,0 +1,51 @@
+{
+  "ts": "2026-12-03T19:14:42.830440+00:00",
+  "mode": "mock",
+  "rows": [
+    {
+      "provider": "extractive",
+      "mode": "local",
+      "hit_rate": 1.0,
+      "mrr": 0.9166666666666666,
+      "cases": 6,
+      "grounded_proxy": 1.0,
+      "avg_answer_words": 60.166666666666664,
+      "latency_ms_median": 0.07994650013642968,
+      "latency_ms_p95": 0.1703870002529584,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": "$0 (no model)",
+      "jev": "skipped (OPENCODE_API_KEY unset)"
+    },
+    {
+      "provider": "bedrock",
+      "mode": "mock",
+      "hit_rate": 1.0,
+      "mrr": 0.9166666666666666,
+      "cases": 6,
+      "grounded_proxy": 1.0,
+      "avg_answer_words": 60.166666666666664,
+      "latency_ms_median": 0.3346345001773443,
+      "latency_ms_p95": 1.3010170005145483,
+      "input_tokens": 2407,
+      "output_tokens": 469,
+      "cost": "n/a (set PRICE_BEDROCK_IN/_OUT)",
+      "jev": "skipped (OPENCODE_API_KEY unset)"
+    },
+    {
+      "provider": "vertex",
+      "mode": "mock",
+      "hit_rate": 1.0,
+      "mrr": 0.9166666666666666,
+      "cases": 6,
+      "grounded_proxy": 1.0,
+      "avg_answer_words": 60.166666666666664,
+      "latency_ms_median": 0.19097750009677839,
+      "latency_ms_p95": 0.20371400023577735,
+      "input_tokens": 2407,
+      "output_tokens": 469,
+      "cost": "n/a (set PRICE_VERTEX_IN/_OUT)",
+      "jev": "skipped (OPENCODE_API_KEY unset)"
+    }
+  ]
+}

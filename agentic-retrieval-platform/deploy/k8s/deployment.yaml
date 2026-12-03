@@ -56,6 +56,29 @@ spec:
                   name: agentic-retrieval-platform-secrets
                   key: opencode-api-key
                   optional: true
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: agentic-retrieval-platform-llm-credentials
+                  key: aws-access-key-id
+                  optional: true
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: agentic-retrieval-platform-llm-credentials
+                  key: aws-secret-access-key
+                  optional: true
+            - name: AWS_SESSION_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: agentic-retrieval-platform-llm-credentials
+                  key: aws-session-token
+                  optional: true
+            - name: GOOGLE_APPLICATION_CREDENTIALS
+              value: /var/run/llm-credentials/google-credentials.json
+          envFrom:
+            - configMapRef:
+                name: agentic-retrieval-platform-llm
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -64,6 +87,9 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: llm-credentials
+              mountPath: /var/run/llm-credentials
+              readOnly: true
           readinessProbe:
             httpGet:
               path: /health
@@ -87,3 +113,7 @@ spec:
         - name: tmp
           emptyDir:
             sizeLimit: 64Mi
+        - name: llm-credentials
+          secret:
+            secretName: agentic-retrieval-platform-llm-credentials
+            optional: true

@@ -1,0 +1,12 @@
+$ python eval/run_evals.py  # existing harness, unchanged (regression check)
+Layer 1 (deterministic): hit_rate@5=1.00 MRR=0.917 over 6 cases
+  rank1=[2, 3, 1] first_relevant=1 :: How do canary rollouts reduce deployment risk?
+  rank1=[4, 5, 10] first_relevant=1 :: How does pgvector store embeddings and search them?
+  rank1=[7, 9, 8] first_relevant=1 :: What is hybrid retrieval and how are results merged?
+  rank1=[1, 2, 3] first_relevant=1 :: How does Argo CD keep cluster state in sync with Git?
+  rank1=[6, 9, 3] first_relevant=1 :: What can Redis be used for besides caching?
+  rank1=[1, 9, 3] first_relevant=2 :: How is a RAG system evaluated?
+Layer 2 (Jev): SKIPPED - OPENCODE_API_KEY not set (deterministic layer still ran).
+results appended to /workspace/platform-labs/agentic-retrieval-platform/eval/results.jsonl
+?? eval/mock_providers.py
+?? eval/provider_parity.py

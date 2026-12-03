@@ -1,0 +1,18 @@
+# LLM provider selection. THE one config change that activates a live
+# provider is LLM_PROVIDER here (extractive -> bedrock | vertex), plus
+# that provider's model/project keys; see docs/runbook-live-providers.md.
+# Credentials are NOT here: they come from the optional Secret
+# agentic-retrieval-platform-llm-credentials (created out of band).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agentic-retrieval-platform-llm
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+data:
+  LLM_PROVIDER: "extractive"
+  # BEDROCK_MODEL_ID: ""
+  # AWS_REGION: "us-east-1"
+  # VERTEX_PROJECT: ""
+  # VERTEX_LOCATION: "us-central1"
+  # VERTEX_MODEL: ""

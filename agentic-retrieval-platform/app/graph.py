@@ -10,6 +10,7 @@ generator can be dropped in behind the same method.
 """
 from __future__ import annotations
 
+import logging
 import re
 from typing import Any, TypedDict
 
@@ -18,6 +19,8 @@ from langgraph.graph import END, START, StateGraph
 from . import db, retrieval
 from .embedder import HashingEmbedder, tokenize
 from .seed import SAMPLE_DOCS
+
+log = logging.getLogger(__name__)
 
 GROUNDING_THRESHOLD = 0.15
 MAX_ATTEMPTS = 2
@@ -68,7 +71,22 @@ class ExtractiveGenerator(Generator):
 
 # ---------------------------------------------------------------- nodes
 _embedder = HashingEmbedder()
-_generator: Generator = ExtractiveGenerator()
+_generator: Generator | None = None
+
+
+def get_generator() -> Generator:
+    """Generator selected by LLM_PROVIDER (default: extractive). Built
+    lazily because app.providers imports this module."""
+    global _generator
+    if _generator is None:
+        from .providers import get_generator as _select
+        _generator = _select()
+    return _generator
+
+
+def set_generator(gen: Generator | None) -> None:
+    global _generator
+    _generator = gen
 _local_docs = [retrieval.Doc(**d) for d in SAMPLE_DOCS]
 
 
@@ -89,7 +107,14 @@ def retrieve_node(state: RagState) -> RagState:
 
 
 def generate_node(state: RagState) -> RagState:
-    answer = _generator.generate(state["question"], state.get("documents", []))
+    docs = state.get("documents", [])
+    try:
+        answer = get_generator().generate(state["question"], docs)
+    except Exception as exc:  # provider outage must not take the API down
+        if type(exc).__name__ != "ProviderError":
+            raise
+        log.warning("generator failed (%s); falling back to extractive", exc)
+        answer = ExtractiveGenerator().generate(state["question"], docs)
     return {"answer": answer}
 
 

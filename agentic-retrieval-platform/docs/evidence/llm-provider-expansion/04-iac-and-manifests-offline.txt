@@ -1,0 +1,14 @@
+$ cd infra/tofu/aws-bedrock && tofu fmt -check && tofu init -backend=false && tofu validate
+Success! The configuration is valid.
+rc=0
+$ cd infra/tofu/gcp-vertex && tofu fmt -check && tofu init -backend=false && tofu validate
+Success! The configuration is valid.
+rc=0
+
+$ kubectl kustomize deploy/targets/{k3s-host,k3s-in-docker}
+k3s-host kinds: 7
+k3s-in-docker kinds: 7
+  name: agentic-retrieval-platform-llm
+---
+apiVersion: v1
+data:

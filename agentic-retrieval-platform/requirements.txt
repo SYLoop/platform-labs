@@ -4,3 +4,6 @@ langgraph
 langchain-core
 psycopg[binary]
 pydantic
+boto3
+google-auth
+requests

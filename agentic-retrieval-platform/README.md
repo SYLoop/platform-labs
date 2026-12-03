@@ -119,6 +119,13 @@ create the `agentic-retrieval-platform-secrets` Secret (`database-url`, optional
 - Local: `infra/local/agentic-retrieval-platform.sh up` (k3s in Docker,
   target `k3s-in-docker`); `infra/local/agentic-retrieval-platform.sh down` removes it.
 
+LLM providers: `LLM_PROVIDER=extractive|bedrock|vertex` selects the
+`Generator` (default `extractive`, no model). Bedrock (Converse API) and
+Vertex AI adapters live in `app/providers/`; contract tests in `tests/`,
+provider-parity eval in `eval/provider_parity.py`, IaC in `infra/tofu/`,
+evidence in `docs/evidence/llm-provider-expansion/`. Live calls are gated
+on account setup: `docs/runbook-live-providers.md`.
+
 The service itself needs no LLM key: embeddings and generation default
 to deterministic local stubs. `OPENCODE_API_KEY` is only used by eval
 layer 2. Verification output: `docs/`. CI: `.github/workflows/agentic-retrieval-platform.yml`
