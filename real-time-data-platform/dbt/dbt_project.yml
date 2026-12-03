@@ -1,0 +1,20 @@
+name: real_time_data_platform
+version: "1.0.0"
+config-version: 2
+profile: real_time_data_platform
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+models:
+  real_time_data_platform:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+# Schema names are used as-is (staging, marts), not prefixed with the
+# target schema, so governed views and the API can reference them.

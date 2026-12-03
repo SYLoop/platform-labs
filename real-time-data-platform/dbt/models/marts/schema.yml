@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: mart_daily_revenue
+    data_tests:
+      - dbt_utils_free_unique_combination:
+          arguments:
+            columns: [order_date, currency]
+    columns:
+      - name: order_date
+        data_tests: [not_null]
+      - name: currency
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['CAD', 'USD', 'GBP', 'EUR']
+      - name: orders
+        data_tests: [not_null]
+      - name: captured_revenue
+        data_tests: [not_null]
+  - name: mart_customer_risk
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: risk_flag
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['none', 'watch', 'high']

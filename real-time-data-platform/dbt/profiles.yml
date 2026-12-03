@@ -1,0 +1,34 @@
+# One dbt codebase, two warehouses:
+#   duckdb     phase 1 (default): DuckDB file over the parquet lake on MinIO
+#   snowflake  phase 2, GATED on a Snowflake trial account (see snowflake/README.md);
+#              needs `pip install dbt-snowflake` and the SNOWFLAKE_* variables.
+real_time_data_platform:
+  target: "{{ env_var('DBT_TARGET', 'duckdb') }}"
+  outputs:
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('WAREHOUSE_PATH', '/data/warehouse.duckdb') }}"
+      schema: main
+      threads: 4
+      extensions: [httpfs]
+      # Extensions are baked into the image (no runtime download).
+      config_options:
+        extension_directory: "{{ env_var('DUCKDB_EXTENSION_DIRECTORY', '') }}"
+      secrets:
+        - type: s3
+          key_id: "{{ env_var('S3_ACCESS_KEY') }}"
+          secret: "{{ env_var('S3_SECRET_KEY') }}"
+          endpoint: "{{ env_var('S3_ENDPOINT', 'http://minio:9000') | replace('http://', '') | replace('https://', '') }}"
+          region: "{{ env_var('S3_REGION', 'us-east-1') }}"
+          url_style: path
+          use_ssl: "{{ env_var('S3_ENDPOINT', 'http://minio:9000').startswith('https') }}"
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', '') }}"
+      user: "{{ env_var('SNOWFLAKE_USER', '') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH', '') }}"
+      role: RTDP_TRANSFORMER
+      warehouse: RTDP_WH
+      database: RTDP
+      schema: main
+      threads: 4

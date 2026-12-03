@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      CDC change log landed by the lake sink (one row per Debezium change
+      event). DuckDB: views over s3://rtdp-lake/raw/<table>/ (created by
+      `python -m dataplatform.warehouse.duck init`). Snowflake (phase 2):
+      tables loaded from the same parquet files.
+    schema: raw
+    loaded_at_field: "to_timestamp(_source_ts_ms / 1000.0)"
+    freshness:
+      warn_after: {count: 30, period: minute}
+      error_after: {count: 2, period: hour}
+    tables:
+      - name: customers
+      - name: orders
+      - name: payments

@@ -4,7 +4,7 @@ Dataset naming follows the OpenLineage naming spec so the graph joins
 across producers:
   Kafka topic     namespace kafka://<bootstrap>      name <topic>      (Debezium emits these)
   lake (MinIO)    namespace s3://<lake bucket>       name raw/<table>
-  warehouse       namespace duckdb://warehouse       name warehouse.raw.<table>
+  warehouse       namespace duckdb://<warehouse path> name warehouse.raw.<table>   (dbt-ol uses the same)
 """
 from __future__ import annotations
 
@@ -49,7 +49,8 @@ def lake_ns(s) -> str:
     return f"s3://{s.lake_bucket}"
 
 
-WAREHOUSE_NS = "duckdb://warehouse"
+def warehouse_ns(s) -> str:
+    return f"duckdb://{s.warehouse_path}"
 
 
 def emit(url: str, event_type: str, job_ns: str, job: str, run_id: str, ts: float,
