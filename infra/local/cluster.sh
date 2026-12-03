@@ -8,7 +8,7 @@
 #   ./cluster.sh apply <root>...     apply roots to a running cluster, e.g.
 #                                    observability, progressive-delivery-platform,
 #                                    agentic-retrieval-platform, real-time-decisioning-platform,
-#                                    real-time-data-platform,
+#                                    real-time-data-platform, applied-ml-platform,
 #                                    service-mesh-governance-platform
 #   ./cluster.sh import <image>      load a locally built image into the cluster
 #   ./cluster.sh down                delete the cluster container (and its volumes)
@@ -73,6 +73,21 @@ apply_root() {
             "registry-db-password=$(r)" "pipeline-s3-secret=$(r)" "governance-hash-salt=$(r)" \
             "serving-admin-secret=$(r)" "serving-analyst-secret=$(r)" "serving-reader-secret=$(r)" \
             "api-keys=admin:$(r),analyst:$(r),reader:$(r)") >/dev/null )
+    fi
+  fi
+  if [ "$1" = applied-ml-platform ]; then
+    # Same pattern: generated once per cluster, never printed.
+    kubectl create namespace applied-ml-platform --dry-run=client -o yaml | kubectl apply -f -
+    if ! kubectl -n applied-ml-platform get secret applied-ml-platform-secrets >/dev/null 2>&1; then
+      # shellcheck disable=SC1090
+      ( set -a; . "${SHARED_ENV:-$HOME/.config/platform-labs/shared-services.env}"
+        r() { openssl rand -hex 24; }
+        kubectl -n applied-ml-platform create secret generic applied-ml-platform-secrets \
+          --from-env-file=<(printf '%s\n' \
+            "admin-pg-dsn=postgresql://${POSTGRES_USER:-platform}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agentic_retrieval}" \
+            "minio-root-user=${MINIO_ROOT_USER:-minioadmin}" "minio-root-password=${MINIO_ROOT_PASSWORD}" \
+            "mlflow-db-password=$(r)" "pipeline-s3-secret=$(r)" "mlflow-s3-secret=$(r)" \
+            "api-keys=admin:$(r),scorer:$(r),viewer:$(r)") >/dev/null )
     fi
   fi
   kubectl apply -f "$ARGOCD_DIR/${1}-root.yaml"

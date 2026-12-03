@@ -1,0 +1,155 @@
+# Sync hooks: footprint on the shared services (wave 0), dataset ingest
+# into the shared MinIO (wave 1), then the first champion once MLflow is
+# healthy (wave 3). All idempotent: re-syncs skip work already done.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: bootstrap
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  backoffLimit: 6
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: bootstrap}
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: bootstrap
+          image: ghcr.io/yansigit/applied-ml-platform:latest
+          command: ["python", "-m", "mlplatform.bootstrap"]
+          env:
+            - name: ADMIN_PG_DSN
+              valueFrom:
+                secretKeyRef: {name: applied-ml-platform-secrets, key: admin-pg-dsn}
+            - name: MINIO_ROOT_USER
+              valueFrom:
+                secretKeyRef: {name: applied-ml-platform-secrets, key: minio-root-user}
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: applied-ml-platform-secrets, key: minio-root-password}
+            - name: MLFLOW_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: applied-ml-platform-secrets, key: mlflow-db-password}
+            - name: PIPELINE_S3_SECRET
+              valueFrom:
+                secretKeyRef: {name: applied-ml-platform-secrets, key: pipeline-s3-secret}
+            - name: MLFLOW_S3_SECRET
+              valueFrom:
+                secretKeyRef: {name: applied-ml-platform-secrets, key: mlflow-s3-secret}
+            - {name: S3_ENDPOINT, value: "http://minio:9000"}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ingest
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  backoffLimit: 6
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: ingest}
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: ingest
+          image: ghcr.io/yansigit/applied-ml-platform:latest
+          command: ["python", "-m", "mlplatform.data", "ingest"]
+          env:
+            - {name: MLFLOW_TRACKING_URI, value: "http://mlflow:5000"}
+            - {name: S3_ENDPOINT, value: "http://minio:9000"}
+            - {name: S3_ACCESS_KEY, value: aml-pipeline}
+            - name: S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef: {name: applied-ml-platform-secrets, key: pipeline-s3-secret}
+            - {name: XGB_THREADS, value: "2"}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: initial-training
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  backoffLimit: 6
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: initial-training}
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: initial-training
+          image: ghcr.io/yansigit/applied-ml-platform:latest
+          command: ["python", "-m", "mlplatform.train", "initial"]
+          env:
+            - {name: MLFLOW_TRACKING_URI, value: "http://mlflow:5000"}
+            - {name: S3_ENDPOINT, value: "http://minio:9000"}
+            - {name: S3_ACCESS_KEY, value: aml-pipeline}
+            - name: S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef: {name: applied-ml-platform-secrets, key: pipeline-s3-secret}
+            - {name: XGB_THREADS, value: "2"}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "2", memory: 2Gi}
+      volumes:
+        - name: tmp
+          emptyDir: {}

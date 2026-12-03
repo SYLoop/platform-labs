@@ -1,0 +1,31 @@
+# Scope for the Applied ML Platform workload: one source repo, one
+# namespace, and the only cluster-scoped object it may create is that
+# Namespace. No PVCs: state lives in the shared PostgreSQL and MinIO.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: applied-ml-platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Applied ML Platform (scikit-learn/XGBoost pipeline, MLflow champion/challenger, scheduled retraining, prediction API)
+  sourceRepos:
+    - https://github.com/yansigit/platform-labs.git
+  destinations:
+    - server: "*"
+      namespace: applied-ml-platform
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ConfigMap
+    - group: apps
+      kind: Deployment
+    - group: batch
+      kind: Job
+    - group: batch
+      kind: CronJob

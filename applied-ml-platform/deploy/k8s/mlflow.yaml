@@ -1,0 +1,76 @@
+# MLflow tracking + model registry (wave 2). Backend store: shared
+# PostgreSQL (database mlflow); artifacts: shared MinIO (s3://aml-mlflow),
+# proxied by this server, so no other pod holds S3 credentials for them.
+# Cluster-internal only (no Ingress): access control sits on the API.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mlflow
+  annotations: {argocd.argoproj.io/sync-wave: "2"}
+spec:
+  selector: {app.kubernetes.io/name: mlflow}
+  ports:
+    - {name: http, port: 5000, targetPort: http}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlflow
+  annotations: {argocd.argoproj.io/sync-wave: "2"}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels: {app.kubernetes.io/name: mlflow}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: mlflow}
+    spec:
+      restartPolicy: Always
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: mlflow
+          image: ghcr.io/yansigit/applied-ml-platform:latest
+          command: ["/app/mlplatform/mlflow_server.sh"]
+          env:
+            - {name: PGHOST, value: postgres}
+            - name: MLFLOW_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: applied-ml-platform-secrets, key: mlflow-db-password}
+            - {name: MLFLOW_S3_ENDPOINT_URL, value: "http://minio:9000"}
+            - {name: AWS_ACCESS_KEY_ID, value: aml-mlflow}
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef: {name: applied-ml-platform-secrets, key: mlflow-s3-secret}
+            - {name: AWS_DEFAULT_REGION, value: us-east-1}
+          ports:
+            - {name: http, containerPort: 5000}
+          # exec probes: the server's host-header allow-list rejects the pod IP.
+          readinessProbe:
+            exec: {command: ["python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health', timeout=4)"]}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 6
+          livenessProbe:
+            exec: {command: ["python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health', timeout=4)"]}
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 6
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+          resources:
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {cpu: "1", memory: 1536Mi}
+      volumes:
+        - name: tmp
+          emptyDir: {}

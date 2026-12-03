@@ -1,0 +1,28 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Target-agnostic base. Argo CD syncs deploy/targets/<target>/, which adds
+# the shared-services address for that kind of host (ConfigMap
+# shared-services-bridge, key SHARED_HOST).
+#
+# Out of band (never in git): Secret applied-ml-platform-secrets, created
+# by the bootstrap (infra/local/cluster.sh, Ansible); keys listed in
+# README.md.
+#
+# Sync order: bridge (-1) -> bootstrap (0) -> ingest (1) -> MLflow (2) ->
+# initial training (3) -> API + retraining CronJob (4).
+resources:
+  - shared-services-bridge.yaml
+  - jobs.yaml
+  - mlflow.yaml
+  - api.yaml
+  - retrain-cronjob.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: applied-ml-platform
+
+# Image tag updates are applied here (by the CI pipeline or by hand).
+images:
+  - name: ghcr.io/yansigit/applied-ml-platform
+    newTag: latest

@@ -1,0 +1,52 @@
+# Scheduled retraining (wave 4): each run releases the next time slice,
+# registers a challenger and promotes it only on a measured win
+# (mlplatform/retrain.py). Daily here; deploy targets may override.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: retrain
+  annotations: {argocd.argoproj.io/sync-wave: "4"}
+spec:
+  schedule: "17 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 6
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels: {app.kubernetes.io/name: retrain}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: retrain
+              image: ghcr.io/yansigit/applied-ml-platform:latest
+              command: ["python", "-m", "mlplatform.retrain"]
+              env:
+                - {name: MLFLOW_TRACKING_URI, value: "http://mlflow:5000"}
+                - {name: S3_ENDPOINT, value: "http://minio:9000"}
+                - {name: S3_ACCESS_KEY, value: aml-pipeline}
+                - name: S3_SECRET_KEY
+                  valueFrom:
+                    secretKeyRef: {name: applied-ml-platform-secrets, key: pipeline-s3-secret}
+                - {name: XGB_THREADS, value: "2"}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: ["ALL"]}
+              volumeMounts:
+                - {name: tmp, mountPath: /tmp}
+              resources:
+                requests: {cpu: 200m, memory: 512Mi}
+                limits: {cpu: "2", memory: 2Gi}
+          volumes:
+            - name: tmp
+              emptyDir: {}

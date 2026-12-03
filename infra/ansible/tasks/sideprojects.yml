@@ -214,6 +214,37 @@
   changed_when: "'unchanged' not in rtdp_secret.stdout"
   no_log: true
 
+# --- Applied ML Platform credentials (before its root is applied) --------
+
+- name: Namespace applied-ml-platform exists
+  ansible.builtin.shell: |
+    set -o pipefail
+    kubectl create namespace applied-ml-platform --dry-run=client -o yaml | kubectl apply -f -
+  args:
+    executable: /bin/bash
+  register: aml_ns
+  changed_when: "'unchanged' not in aml_ns.stdout"
+
+- name: Secret applied-ml-platform-secrets (values from Vault / environment, never git)
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ aml_secret_manifest | to_json }}"
+  vars:
+    aml_secret_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: applied-ml-platform-secrets
+        namespace: applied-ml-platform
+      type: Opaque
+      stringData: >-
+        {{ dict(lookup('ansible.builtin.file', applied_ml_platform_secrets_file).splitlines()
+                | select('match', '^[a-z0-9-]+=') | map('split', '=', 1) | list) }}
+  when: applied_ml_platform_secrets_file | length > 0
+  register: aml_secret
+  changed_when: "'unchanged' not in aml_secret.stdout"
+  no_log: true
+
 # --- GitOps roots ----------------------------------------------------------
 # Each root is an app-of-apps; Argo CD reconciles everything below it.
 

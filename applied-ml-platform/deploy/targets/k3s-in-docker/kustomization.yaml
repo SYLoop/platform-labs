@@ -1,0 +1,25 @@
+# Target k3s-in-docker: the shared-services stack publishes Postgres and MinIO on
+# 172.17.0.1 (shared-services/docker-compose.cluster-bridge.yml,
+# CLUSTER_BRIDGE_ADDR=172.17.0.1). Not reachable from the public interface.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../k8s
+
+configMapGenerator:
+  - name: shared-services-bridge
+    literals:
+      - SHARED_HOST=172.17.0.1
+    options:
+      annotations:
+        argocd.argoproj.io/sync-wave: "-2"
+
+# Local verification cluster: retrain every 4 minutes so unattended
+# scheduled runs are observable within one session (the base is daily).
+patches:
+  - target: {kind: CronJob, name: retrain}
+    patch: |-
+      - op: replace
+        path: /spec/schedule
+        value: "*/4 * * * *"

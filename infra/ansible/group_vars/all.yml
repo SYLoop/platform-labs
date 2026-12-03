@@ -43,12 +43,16 @@ platform_gitops_roots:
   - observability
   - real-time-decisioning-platform
   - real-time-data-platform
+  - applied-ml-platform
 
 # real-time-data-platform-secrets: path (on the control node) of a KEY=value
 # file with the keys listed in real-time-data-platform/README.md. Supply
 # via Vault-decrypted file or the environment, never in git. Empty = skip
 # (the workload then waits for the Secret).
 real_time_data_platform_secrets_file: "{{ lookup('ansible.builtin.env', 'RTDP_SECRETS_ENV_FILE') }}"
+
+# applied-ml-platform-secrets: same format (keys in applied-ml-platform/README.md).
+applied_ml_platform_secrets_file: "{{ lookup('ansible.builtin.env', 'AML_SECRETS_ENV_FILE') }}"
 
 # Optional fixed Grafana admin password (Vault / environment). Empty =
 # generate one when the grafana-admin Secret is first created.
