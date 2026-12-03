@@ -1,0 +1,23 @@
+ok   - preflight passes: right account, budget headroom (rc=0)
+ok   - preflight prints budget line
+ok   - preflight refuses the wrong account (rc=1)
+ok   - wrong-account message names both ids
+ok   - preflight refuses when budget headroom < estimate (rc=1)
+ok   - preflight refuses when drill resources already exist (rc=1)
+ok   - apply.sh --dry-run prints the steps and applies nothing (rc=0)
+ok   - dry-run lists tofu plan
+ok   - teardown.sh without --yes deletes nothing (rc=0)
+ok   - teardown without --yes made no aws call
+ok   - drill-node-failure.sh without --yes only describes (rc=0)
+ok   - verify-teardown: clean account -> CLEAN, rc 0 (rc=0)
+ok   - all classes reported clean
+info - 19 residual classes checked
+ok   - at least 18 residual classes checked
+ok   - verify-teardown: leftover EBS volume -> rc 1 (rc=1)
+ok   - names the EBS residual
+ok   - verify-teardown: leftover ALB + tagged resource -> rc 1 (rc=1)
+ok   - names the ALB residual
+ok   - names the catch-all residual
+ok   - verify-teardown made 0 mutating aws calls
+----
+passed=20 failed=0

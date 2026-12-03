@@ -1,0 +1,12 @@
+# scripts/validate.sh on 2026-12-03T11:22:05-06:00 (box, America/Resolute), OpenTofu v1.13.10, TFLint version 0.66.0, Version: 0.76.2, v3.19.0+g3d8990f, v0.8.0, version: 0.11.0
+tofu fmt -check                                      PASS    0.0s
+tofu init -backend=false && validate                 PASS    3.4s
+tflint (terraform + aws rulesets)                    PASS    0.3s
+trivy config HIGH/CRITICAL (tofu/)                   PASS    1.2s
+helm lint (4 charts)                                 PASS    0.2s
+render all manifests (7 files)                       PASS    0.3s
+kubeconform -strict (core + CRDs)                    PASS    0.2s
+shellcheck (all scripts, warnings+)                  PASS    0.3s
+no credentials in tree                               PASS    0.8s
+mocked script tests (tests/run.sh)                   PASS    0.5s
+offline tofu plan (moto, dummy creds)                PASS   15.3s
