@@ -1,0 +1,5 @@
+# 2026-12-03 11:04:15 CST
+$ scripts/local.sh run python -m dataplatform.source.generator age --share 0.08 --days 900
+ Container real-time-data-platform-jobs-run-6ee66f0f4333 Creating 
+ Container real-time-data-platform-jobs-run-6ee66f0f4333 Created 
+{"aged_orders": 2318, "aged_payments": 2298, "aged_customers": 138, "days": 900}

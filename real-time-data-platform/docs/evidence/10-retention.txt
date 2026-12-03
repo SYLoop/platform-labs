@@ -1,0 +1,231 @@
+# 2026-12-03 11:04:16 CST
+$ scripts/local.sh run python -m dataplatform.governance.retention
+ Container real-time-data-platform-jobs-run-c96e7cfbeb7b Creating 
+ Container real-time-data-platform-jobs-run-c96e7cfbeb7b Created 
+{
+  "title": "Retention run evidence",
+  "kind": "retention",
+  "run_id": "retention-20261203T170417Z-d49462",
+  "started_at": "2026-12-03T17:04:17.330+00:00",
+  "finished_at": "2026-12-03T17:04:41.617+00:00",
+  "catalog_sha256": "966c811f1e350af4161d610afff40cb37de4d16cc49e15924b9fe80f07394905",
+  "rules": [
+    {
+      "rule": "R-PAY-DEL-2Y",
+      "table": "payments",
+      "action": "delete",
+      "days": 730,
+      "time_column": "created_at",
+      "cutoff": "2024-12-03T17:04:17.339195+00:00",
+      "basis": "Payment records kept 2 years (synthetic policy for this lab).",
+      "source_rows": 2298
+    },
+    {
+      "rule": "R-ORD-DEL-2Y",
+      "table": "orders",
+      "action": "delete",
+      "days": 730,
+      "time_column": "created_at",
+      "cutoff": "2024-12-03T17:04:17.339195+00:00",
+      "basis": "Order records kept 2 years (synthetic policy for this lab).",
+      "source_rows": 2322
+    },
+    {
+      "rule": "R-CUST-ANON-3Y",
+      "table": "customers",
+      "action": "anonymize",
+      "days": 1095,
+      "time_column": "updated_at",
+      "cutoff": "2023-12-04T17:04:17.339195+00:00",
+      "basis": "Inactive customer profile: no business need for identity after 3 years.",
+      "source_rows": 138
+    }
+  ],
+  "actions": {
+    "source (PostgreSQL commerce.shop)": {
+      "transaction_id": 23864,
+      "db_time": "2026-12-03T17:04:17.339195+00:00",
+      "deleted": {
+        "payments": 2298,
+        "orders": 2322
+      },
+      "anonymized": {
+        "customers": 138,
+        "columns": [
+          "email",
+          "full_name",
+          "phone"
+        ]
+      },
+      "key_fingerprints_sample": {
+        "payments": [
+          "f549443576998ab0",
+          "38aae76ad4fddfad",
+          "21ef2e9d8b6d093a",
+          "7b3fd1a94f6238a9",
+          "9fdcf9ff18f1b9ad"
+        ],
+        "orders": [
+          "b49ca6e3d7f7b068",
+          "c477ddaa43255935",
+          "56f42203f16324ab",
+          "842a46ae16c77169",
+          "9b363cd3ab2b7e91"
+        ],
+        "customers": [
+          "db8605249b9ef1f5",
+          "4d8a354e2add55c2",
+          "2456240410042b43",
+          "2905bc147b8004cc",
+          "7b8605dc91de84e4"
+        ]
+      }
+    },
+    "cdc (Debezium -> Kafka -> lake)": {
+      "tx_id": 23864,
+      "landed": {
+        "payments": 2298,
+        "orders": 2322,
+        "customers": 138
+      },
+      "seconds": 0.74
+    },
+    "lake (s3://rtdp-lake/raw)": {
+      "payments": {
+        "files_rewritten": 274,
+        "records_dropped": 6894,
+        "files": [
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-0-19999.parquet",
+            "rows_before": 20000,
+            "rows_dropped": 1647,
+            "rows_after": 18353,
+            "etag_before": "145702210a5dd3a1cf1fb2b88f3aa0b0",
+            "etag_after": "0c5ab661e45cb2f42c5d9ffd2c57c575"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20000-20032.parquet",
+            "rows_before": 33,
+            "rows_dropped": 5,
+            "rows_after": 28,
+            "etag_before": "53559e074975efbe34ce1c5b87b828fc",
+            "etag_after": "cb2ac72ecaa0bee34144303bd8e3f9bf"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20033-20057.parquet",
+            "rows_before": 25,
+            "rows_dropped": 4,
+            "rows_after": 21,
+            "etag_before": "a7e70ca420fa2c10581cd97b96eaeec8",
+            "etag_after": "b5f5d41c6e4cf499ecb530b4995b3e23"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20058-20087.parquet",
+            "rows_before": 30,
+            "rows_dropped": 3,
+            "rows_after": 27,
+            "etag_before": "36ce632c7fca34321e7360dc0b21f1fb",
+            "etag_after": "e1d5b3a7721e1fd9e5d4450ef52f2b7b"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20088-20107.parquet",
+            "rows_before": 20,
+            "rows_dropped": 4,
+            "rows_after": 16,
+            "etag_before": "900ed1535c1e4724fdfd01a38fbad5c0",
+            "etag_after": "20f70796871ac4442d2bb6501b3a8f68"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20108-20136.parquet",
+            "rows_before": 29,
+            "rows_dropped": 2,
+            "rows_after": 27,
+            "etag_before": "3e4dece52c19390f227943f1b043479d",
+            "etag_after": "bd357386478baf5d1900977638f992c3"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20160-20190.parquet",
+            "rows_before": 31,
+            "rows_dropped": 4,
+            "rows_after": 27,
+            "etag_before": "96a6c9ca0614a2de140e011a1eda400a",
+            "etag_after": "d58c0eb5e8f1e63d3e458d7999f54a28"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20191-20219.parquet",
+            "rows_before": 29,
+            "rows_dropped": 6,
+            "rows_after": 23,
+            "etag_before": "ce5602c806e884e32289b06c877a9d94",
+            "etag_after": "60dc8109b62a41df6e2d9d40518ddee8"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20220-20243.parquet",
+            "rows_before": 24,
+            "rows_dropped": 1,
+            "rows_after": 23,
+            "etag_before": "75c24d61f9f6dcdc1a10a17e0f0e2d9a",
+            "etag_after": "1d1b33b4e480e01cfde46a58cc4bb932"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20270-20298.parquet",
+            "rows_before": 29,
+            "rows_dropped": 2,
+            "rows_after": 27,
+            "etag_before": "4ebe428b2d69c709bdbd1d31b820fa67",
+            "etag_after": "01468ef59427a3a210ada950532da0e8"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20299-20326.parquet",
+            "rows_before": 28,
+            "rows_dropped": 3,
+            "rows_after": 25,
+            "etag_before": "6fec8c3a77f5ab10b9b5a7690e36c529",
+            "etag_after": "af42bafedf58936d47be950e8a1f5ef9"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20327-20349.parquet",
+            "rows_before": 23,
+            "rows_dropped": 3,
+            "rows_after": 20,
+            "etag_before": "e66aa24cc91a631e4f91d18585b54d27",
+            "etag_after": "4d1666a1ca5976ce188094670b526119"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20350-20376.parquet",
+            "rows_before": 27,
+            "rows_dropped": 5,
+            "rows_after": 22,
+            "etag_before": "ff1843ac75cbee0efd0d2330a0dd46a2",
+            "etag_after": "83b34f090af36574e05a50ec772c3314"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20377-20399.parquet",
+            "rows_before": 23,
+            "rows_dropped": 2,
+            "rows_after": 21,
+            "etag_before": "41b616a9e8f35a2cc06870c261fabbce",
+            "etag_after": "67f49ff7e843db1d238520210ba205e5"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20400-20419.parquet",
+            "rows_before": 20,
+            "rows_dropped": 3,
+            "rows_after": 17,
+            "etag_before": "69942367c7bc153db63d83b01c53d3ba",
+            "etag_after": "fb4875ec2e0318612e66624f2f0733eb"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20420-20449.parquet",
+            "rows_before": 30,
+            "rows_dropped": 4,
+            "rows_after": 26,
+            "etag_before": "f75d53b8f36808f001d38fa58e44fd3c",
+            "etag_after": "4acff04939c7e0d6e9e4164125156e99"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20450-20478.parquet",
+            "rows_before": 29,
+            "rows_dropped": 1,
+            "rows_after": 28,
+            "etag_before": "

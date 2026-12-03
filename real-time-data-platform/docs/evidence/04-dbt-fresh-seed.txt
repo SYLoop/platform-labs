@@ -1,0 +1,107 @@
+# 2026-12-03 11:00:37 CST
+$ scripts/local.sh run sh -c python -m dataplatform.warehouse.duck init && cd /app/dbt && dbt source freshness && dbt-ol build && cd /app && python -m dataplatform.governance.enforce check && python -m dataplatform.governance.enforce publish
+ Container real-time-data-platform-jobs-run-4c670a1443a7 Creating 
+ Container real-time-data-platform-jobs-run-4c670a1443a7 Created 
+{'views': {'raw.customers': 2000, 'raw.orders': 20000, 'raw.payments': 20000}}
+[0m17:00:41  Running with dbt=1.12.8
+[0m17:00:41  Registered adapter: duckdb=1.11.1
+[0m17:00:41  Unable to do partial parsing because saved manifest not found. Starting full parse.
+[0m17:00:43  Found 5 models, 28 data tests, 3 sources, 516 macros
+[0m17:00:43  
+[0m17:00:43  Concurrency: 4 threads (target='duckdb')
+[0m17:00:43  
+[0m17:00:43  1 of 3 START freshness of raw.customers ........................................ [RUN]
+[0m17:00:43  2 of 3 START freshness of raw.orders ........................................... [RUN]
+[0m17:00:43  3 of 3 START freshness of raw.payments ......................................... [RUN]
+[0m17:00:43  1 of 3 PASS freshness of raw.customers ......................................... [[32mPASS[0m in 0.04s]
+[0m17:00:43  3 of 3 PASS freshness of raw.payments .......................................... [[32mPASS[0m in 0.05s]
+[0m17:00:43  2 of 3 PASS freshness of raw.orders ............................................ [[32mPASS[0m in 0.05s]
+[0m17:00:43  
+[0m17:00:43  Finished running 3 sources in 0 hours 0 minutes and 0.17 seconds (0.17s).
+[0m17:00:43  Done.
+[2026-12-03 17:00:44,823] [INFO] [openlineage.dbt:160] - Running OpenLineage dbt wrapper version 1.55.0
+[2026-12-03 17:00:44,827] [INFO] [openlineage.dbt:372] - This wrapper will send OpenLineage events at the end of dbt execution.
+[2026-12-03 17:00:44,828] [INFO] [openlineage.client.client:144] - OpenLineageClient will use `http` transport
+[0m17:00:46  Running with dbt=1.12.8
+[0m17:00:46  Registered adapter: duckdb=1.11.1
+[0m17:00:47  Found 5 models, 28 data tests, 3 sources, 516 macros
+[0m17:00:47  
+[0m17:00:47  Concurrency: 4 threads (target='duckdb')
+[0m17:00:47  
+[0m17:00:47  1 of 33 START sql view model staging.stg_customers ............................. [RUN]
+[0m17:00:47  2 of 33 START sql view model staging.stg_orders ................................ [RUN]
+[0m17:00:47  3 of 33 START sql view model staging.stg_payments .............................. [RUN]
+[0m17:00:47  2 of 33 OK created sql view model staging.stg_orders ........................... [[32mOK[0m in 0.13s]
+[0m17:00:47  1 of 33 OK created sql view model staging.stg_customers ........................ [[32mOK[0m in 0.14s]
+[0m17:00:47  3 of 33 OK created sql view model staging.stg_payments ......................... [[32mOK[0m in 0.14s]
+[0m17:00:47  4 of 33 START test accepted_values_stg_customers_segment__consumer__smb__enterprise  [RUN]
+[0m17:00:47  5 of 33 START test accepted_values_stg_orders_currency__CAD__USD__GBP__EUR ..... [RUN]
+[0m17:00:47  6 of 33 START test accepted_values_stg_orders_status__placed__paid__shipped__cancelled__refunded  [RUN]
+[0m17:00:47  7 of 33 START test accepted_values_stg_payments_method__card__bank_transfer__wallet  [RUN]
+[0m17:00:47  4 of 33 PASS accepted_values_stg_customers_segment__consumer__smb__enterprise .. [[32mPASS[0m in 0.19s]
+[0m17:00:47  8 of 33 START test accepted_values_stg_payments_status__captured__failed__refunded  [RUN]
+[0m17:00:47  6 of 33 PASS accepted_values_stg_orders_status__placed__paid__shipped__cancelled__refunded  [[32mPASS[0m in 0.18s]
+[0m17:00:47  5 of 33 PASS accepted_values_stg_orders_currency__CAD__USD__GBP__EUR ........... [[32mPASS[0m in 0.19s]
+[0m17:00:47  7 of 33 PASS accepted_values_stg_payments_method__card__bank_transfer__wallet .. [[32mPASS[0m in 0.17s]
+[0m17:00:47  9 of 33 START test assert_no_deleted_keys_in_staging ........................... [RUN]
+[0m17:00:47  10 of 33 START test not_null_stg_customers_customer_id ......................... [RUN]
+[0m17:00:47  11 of 33 START test not_null_stg_customers_email ............................... [RUN]
+[0m17:00:48  8 of 33 PASS accepted_values_stg_payments_status__captured__failed__refunded ... [[32mPASS[0m in 0.09s]
+[0m17:00:48  12 of 33 START test not_null_stg_orders_customer_id ............................ [RUN]
+[0m17:00:48  10 of 33 PASS not_null_stg_customers_customer_id ............................... [[32mPASS[0m in 0.08s]
+[0m17:00:48  11 of 33 PASS not_null_stg_customers_email ..................................... [[32mPASS[0m in 0.08s]
+[0m17:00:48  9 of 33 PASS assert_no_deleted_keys_in_staging ................................. [[32mPASS[0m in 0.08s]
+[0m17:00:48  13 of 33 START test not_null_stg_orders_order_id ............................... [RUN]
+[0m17:00:48  14 of 33 START test not_null_stg_payments_order_id ............................. [RUN]
+[0m17:00:48  15 of 33 START test not_null_stg_payments_payment_id ........................... [RUN]
+[0m17:00:48  12 of 33 PASS not_null_stg_orders_customer_id .................................. [[32mPASS[0m in 0.07s]
+[0m17:00:48  16 of 33 START test relationships_stg_orders_customer_id__customer_id__ref_stg_customers_  [RUN]
+[0m17:00:48  14 of 33 PASS not_null_stg_payments_order_id ................................... [[32mPASS[0m in 0.08s]
+[0m17:00:48  13 of 33 PASS not_null_stg_orders_order_id ..................................... [[32mPASS[0m in 0.08s]
+[0m17:00:48  15 of 33 PASS not_null_stg_payments_payment_id ................................. [[32mPASS[0m in 0.08s]
+[0m17:00:48  17 of 33 START test relationships_stg_payments_order_id__order_id__ref_stg_orders_  [RUN]
+[0m17:00:48  18 of 33 START test unique_stg_customers_customer_id ........................... [RUN]
+[0m17:00:48  19 of 33 START test unique_stg_orders_order_id ................................. [RUN]
+[0m17:00:48  16 of 33 PASS relationships_stg_orders_customer_id__customer_id__ref_stg_customers_  [[32mPASS[0m in 0.08s]
+[0m17:00:48  20 of 33 START test unique_stg_payments_payment_id ............................. [RUN]
+[0m17:00:48  17 of 33 PASS relationships_stg_payments_order_id__order_id__ref_stg_orders_ ... [[32mPASS[0m in 0.07s]
+[0m17:00:48  19 of 33 PASS unique_stg_orders_order_id ....................................... [[32mPASS[0m in 0.08s]
+[0m17:00:48  18 of 33 PASS unique_stg_customers_customer_id ................................. [[32mPASS[0m in 0.08s]
+[0m17:00:48  20 of 33 PASS unique_stg_payments_payment_id ................................... [[32mPASS[0m in 0.03s]
+[0m17:00:48  21 of 33 START sql table model marts.mart_customer_risk ........................ [RUN]
+[0m17:00:48  22 of 33 START sql table model marts.mart_daily_revenue ........................ [RUN]
+[0m17:00:48  22 of 33 OK created sql table model marts.mart_daily_revenue ................... [[32mOK[0m in 0.14s]
+[0m17:00:48  21 of 33 OK created sql table model marts.mart_customer_risk ................... [[32mOK[0m in 0.14s]
+[0m17:00:48  23 of 33 START test accepted_values_mart_daily_revenue_currency__CAD__USD__GBP__EUR  [RUN]
+[0m17:00:48  24 of 33 START test assert_revenue_reconciles_with_payments .................... [RUN]
+[0m17:00:48  25 of 33 START test dbt_utils_free_unique_combination_mart_daily_revenue_order_date__currency  [RUN]
+[0m17:00:48  26 of 33 START test not_null_mart_daily_revenue_captured_revenue ............... [RUN]
+[0m17:00:48  25 of 33 PASS dbt_utils_free_unique_combination_mart_daily_revenue_order_date__currency  [[32mPASS[0m in 0.07s]
+[0m17:00:48  26 of 33 PASS not_null_mart_daily_revenue_captured_revenue ..................... [[32mPASS[0m in 0.06s]
+[0m17:00:48  27 of 33 START test not_null_mart_daily_revenue_currency ....................... [RUN]
+[0m17:00:48  28 of 33 START test not_null_mart_daily_revenue_order_date ..................... [RUN]
+[0m17:00:48  23 of 33 PASS accepted_values_mart_daily_revenue_currency__CAD__USD__GBP__EUR .. [[32mPASS[0m in 0.08s]
+[0m17:00:48  24 of 33 PASS assert_revenue_reconciles_with_payments .......................... [[32mPASS[0m in 0.08s]
+[0m17:00:48  29 of 33 START test not_null_mart_daily_revenue_orders ......................... [RUN]
+[0m17:00:48  30 of 33 START test accepted_values_mart_customer_risk_risk_flag__none__watch__high  [RUN]
+[0m17:00:48  27 of 33 PASS not_null_mart_daily_revenue_currency ............................. [[32mPASS[0m in 0.07s]
+[0m17:00:48  31 of 33 START test not_null_mart_customer_risk_customer_id .................... [RUN]
+[0m17:00:48  28 of 33 PASS not_null_mart_daily_revenue_order_date ........................... [[32mPASS[0m in 0.07s]
+[0m17:00:48  29 of 33 PASS not_null_mart_daily_revenue_orders ............................... [[32mPASS[0m in 0.06s]
+[0m17:00:48  30 of 33 PASS accepted_values_mart_customer_risk_risk_flag__none__watch__high .. [[32mPASS[0m in 0.06s]
+[0m17:00:48  32 of 33 START test not_null_mart_customer_risk_risk_flag ...................... [RUN]
+[0m17:00:48  33 of 33 START test unique_mart_customer_risk_customer_id ...................... [RUN]
+[0m17:00:48  31 of 33 PASS not_null_mart_customer_risk_customer_id .......................... [[32mPASS[0m in 0.05s]
+[0m17:00:48  32 of 33 PASS not_null_mart_customer_risk_risk_flag ............................ [[32mPASS[0m in 0.04s]
+[0m17:00:48  33 of 33 PASS unique_mart_customer_risk_customer_id ............................ [[32mPASS[0m in 0.04s]
+[0m17:00:48  
+[0m17:00:48  Finished running 2 table models, 28 data tests, 3 view models in 0 hours 0 minutes and 1.15 seconds (1.15s).
+[0m17:00:48  
+[0m17:00:48  [32mCompleted successfully[0m
+[0m17:00:48  
+[0m17:00:48  Done. PASS=33 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=33
+Emitting OpenLineage events:   0%|          | 0/28 [00:00<?, ?it/s]Emitting OpenLineage events:   7%|▋         | 2/28 [00:00<00:01, 17.13it/s]Emitting OpenLineage events:  14%|█▍        | 4/28 [00:00<00:02,  9.38it/s]Emitting OpenLineage events:  21%|██▏       | 6/28 [00:00<00:03,  5.93it/s]Emitting OpenLineage events:  25%|██▌       | 7/28 [00:01<00:03,  6.37it/s]Emitting OpenLineage events:  29%|██▊       | 8/28 [00:01<00:02,  6.92it/s]Emitting OpenLineage events:  36%|███▌      | 10/28 [00:01<00:02,  8.04it/s]Emitting OpenLineage events:  46%|████▋     | 13/28 [00:01<00:01, 10.38it/s]Emitting OpenLineage events:  54%|█████▎    | 15/28 [00:01<00:01, 10.15it/s]Emitting OpenLineage events:  61%|██████    | 17/28 [00:01<00:01,  9.80it/s]Emitting OpenLineage events:  68%|██████▊   | 19/28 [00:02<00:01,  7.96it/s]Emitting OpenLineage events:  71%|███████▏  | 20/28 [00:02<00:00,  8.19it/s]Emitting OpenLineage events:  75%|███████▌  | 21/28 [00:02<00:00,  7.42it/s]Emitting OpenLineage events:  79%|███████▊  | 22/28 [00:02<00:00,  7.76it/s]Emitting OpenLineage events:  82%|████████▏ | 23/28 [00:02<00:00,  8.00it/s]Emitting OpenLineage events:  89%|████████▉ | 25/28 [00:02<00:00,  8.76it/s]Emitting OpenLineage events:  93%|█████████▎| 26/28 [00:03<00:00,  7.53it/s]Emitting OpenLineage events:  96%|█████████▋| 27/28 [00:03<00:00,  7.68it/s]Emitting OpenLineage events: 100%|██████████| 28/28 [00:03<00:00,  8.24it/s]
+[2026-12-03 17:00:52,433] [INFO] [openlineage.dbt:518] - Emitted 28 OpenLineage events
+[2026-12-03 17:00:52,433] [INFO] [openlineage.dbt:519] - Underlying dbt execution returned 0
+{'unclassified': []}
+{'admin': {'key': 'serving/admin/warehouse.duckdb', 'bytes': 798720, 'tables': ['mart_customer_risk', 'mart_daily_revenue']}, 'analyst': {'key': 'serving/analyst/warehouse.duckdb', 'bytes': 798720, 'tables': ['mart_customer_risk', 'mart_daily_revenue']}, 'reader': {'key': 'serving/reader/warehouse.duckdb', 'bytes': 798720, 'tables': ['mart_customer_risk', 'mart_daily_revenue']}}

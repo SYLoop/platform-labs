@@ -109,6 +109,9 @@ class LakeSink:
             "enable.auto.commit": False,
             "auto.offset.reset": "earliest",
             "fetch.wait.max.ms": 50,
+            # Debezium creates the topics after the sink may have subscribed:
+            # pick them up within seconds instead of the 5 min default.
+            "topic.metadata.refresh.interval.ms": 5000,
             "session.timeout.ms": 30000,
         })
         self.running = True

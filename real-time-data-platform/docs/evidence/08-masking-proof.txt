@@ -1,0 +1,141 @@
+# 2026-12-03 11:04:14 CST
+$ scripts/local.sh run python -m dataplatform.governance.masking_proof --limit 3
+ Container real-time-data-platform-jobs-run-ca9a09d1515d Creating 
+ Container real-time-data-platform-jobs-run-ca9a09d1515d Created 
+{
+  "catalog_sha256": "966c811f1e350af4161d610afff40cb37de4d16cc49e15924b9fe80f07394905",
+  "warehouse_views": {
+    "admin": [
+      [
+        1,
+        "morgan.nguyen1@example.com",
+        "Morgan Nguyen",
+        "+1-604-555-0101"
+      ],
+      [
+        2,
+        "morgan.park2@example.com",
+        "Morgan Park",
+        "+1-604-555-0102"
+      ],
+      [
+        3,
+        "avery.silva3@example.com",
+        "Avery Silva",
+        "+1-604-555-0103"
+      ]
+    ],
+    "analyst": [
+      [
+        1,
+        "h_49033ef3c535d76e",
+        "h_4b3dba5340af5110",
+        "h_109ad98fc9760ecf"
+      ],
+      [
+        2,
+        "h_7492b0e954287ada",
+        "h_121f3924b0d0159f",
+        "h_bc46910753c80122"
+      ],
+      [
+        3,
+        "h_df0432aae8fb71b2",
+        "h_e0e6eb056b930b04",
+        "h_33dc3cb7927f8cb0"
+      ]
+    ],
+    "reader": [
+      [
+        1,
+        "m***@example.com",
+        "M*** N***",
+        "***-***-0101"
+      ],
+      [
+        2,
+        "m***@example.com",
+        "M*** P***",
+        "***-***-0102"
+      ],
+      [
+        3,
+        "a***@example.com",
+        "A*** S***",
+        "***-***-0103"
+      ]
+    ]
+  },
+  "serving_files": {
+    "admin": [
+      [
+        1,
+        "morgan.nguyen1@example.com",
+        "Morgan Nguyen",
+        "+1-604-555-0101"
+      ],
+      [
+        2,
+        "morgan.park2@example.com",
+        "Morgan Park",
+        "+1-604-555-0102"
+      ],
+      [
+        3,
+        "avery.silva3@example.com",
+        "Avery Silva",
+        "+1-604-555-0103"
+      ]
+    ],
+    "analyst": [
+      [
+        1,
+        "h_49033ef3c535d76e",
+        "h_4b3dba5340af5110",
+        "h_109ad98fc9760ecf"
+      ],
+      [
+        2,
+        "h_7492b0e954287ada",
+        "h_121f3924b0d0159f",
+        "h_bc46910753c80122"
+      ],
+      [
+        3,
+        "h_df0432aae8fb71b2",
+        "h_e0e6eb056b930b04",
+        "h_33dc3cb7927f8cb0"
+      ]
+    ],
+    "reader": [
+      [
+        1,
+        "m***@example.com",
+        "M*** N***",
+        "***-***-0101"
+      ],
+      [
+        2,
+        "m***@example.com",
+        "M*** P***",
+        "***-***-0102"
+      ],
+      [
+        3,
+        "a***@example.com",
+        "A*** S***",
+        "***-***-0103"
+      ]
+    ]
+  },
+  "cross_role": {
+    "reader credential -> serving/admin": "DENIED: HTTP Error: HTTP GET error reading 's3://rtdp-warehouse/serving/admin/warehouse.duckdb' (HTTP 403 Forbidden)"
+  },
+  "checks": {
+    "admin_sees_raw_email": true,
+    "reader_sees_masked_email": true,
+    "reader_sees_masked_name": true,
+    "analyst_sees_pseudonyms": true,
+    "cross_role_denied": true
+  }
+}

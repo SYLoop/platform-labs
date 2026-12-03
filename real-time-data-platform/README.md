@@ -1,0 +1,134 @@
+# Real-Time Data Platform
+
+Side project in [platform-labs](../README.md). It captures changes from a
+transactional PostgreSQL database with Debezium, streams them through
+Kafka into a parquet lake on MinIO, and models them with dbt in a DuckDB
+warehouse. OpenLineage reports every hop to Marquez. Governance is driven
+by classification: one catalog file generates the masking, access,
+retention and erasure enforcement, and every retention or erasure run
+emits evidence an auditor can check. A FastAPI service serves warehouse
+marts back to a product surface, with the caller's role applied.
+
+Phase 1 runs end to end on open-source components and the shared
+services. Phase 2 (Snowflake) is code-complete but **gated on a Snowflake
+account**; see [`snowflake/README.md`](snowflake/README.md).
+
+```
+shared Postgres (commerce.shop.*)            shared MinIO
+   │ WAL (pgoutput, publication rtdp_cdc)       ▲  s3://rtdp-lake/raw/<table>/date=…/*.parquet
+   ▼                                            │  (change log: row + _op/_lsn/_tx_id/_source_ts_ms)
+Debezium (Kafka Connect) ──► Kafka (KRaft) ──► lake sink (micro-batch 500 ms, commit after upload)
+   │  Avro, schemas in Apicurio                 │
+   └──────────── OpenLineage ───► Marquez ◄─────┤
+                                                ▼
+                     DuckDB warehouse: raw.* views over the lake ─► dbt staging (current state) ─► marts
+                                                │      governed views gov_<role>.* generated from
+                                                │      catalog/classification.yaml
+                                                ▼
+                     serving/<role>/warehouse.duckdb on MinIO (per-role credential) ─► read API
+```
+
+## Layout
+
+```
+real-time-data-platform/
+├── dataplatform/               one Python package, one image
+│   ├── bootstrap.py            project footprint on the shared services (dbs, roles, publication, buckets, MinIO users)
+│   ├── source/                 commerce schema + seeded generator (seed / stream / age / fingerprint)
+│   ├── cdc/register.py         Debezium connector registration (connectors/*.json)
+│   ├── sink/                   Kafka -> parquet lake sink, Apicurio Avro decoding
+│   ├── warehouse/duck.py       DuckDB over the lake (raw.* views)
+│   ├── governance/             catalog, enforce (views, serving files, Snowflake SQL), retention, erasure, masking proof
+│   ├── api/main.py             read API
+│   ├── bench/cdc_lag.py        commit -> warehouse-visible lag benchmark
+│   ├── lineage.py              OpenLineage events for this project's jobs
+│   └── lineage_export.py       column lineage export from Marquez
+├── catalog/classification.yaml the governance source of truth
+├── dbt/                        staging + marts + tests; targets duckdb (default) and snowflake
+├── connect/                    Kafka Connect image: Debezium 3.7 + OpenLineage integration
+├── connectors/                 connector config (secrets via ${env:...} config provider)
+├── deploy/k8s, deploy/targets  Argo CD-synced manifests (CI bumps image tags in deploy/k8s)
+├── infra/tofu/snowflake        phase 2 account objects (validated, not applied)
+├── snowflake/                  phase 2 gate: sink config, generated masking policies, unblock steps
+├── scripts/local.sh            local stack on top of shared-services
+├── scripts/evidence.sh         fresh-seed evidence run -> docs/evidence/
+├── tests/                      unit tests (no services needed)
+└── docs/                       results + raw evidence
+```
+
+## Design decisions
+
+- **Shared services, not copies.** The source database, the Marquez
+  metadata store and the Apicurio registry storage are databases in the
+  shared PostgreSQL. The lake, the serving files and the evidence are
+  buckets in the shared MinIO. Kafka is the only stateful service the
+  project runs itself, following the Real-Time Decisioning Platform. The
+  shared Postgres now starts with `wal_level=logical`, which is a superset
+  of the previous `replica` level.
+- **Lake = change log, warehouse = current state.** The sink appends every
+  change event; dbt staging rebuilds current state with the latest change
+  per key, ordered by LSN and then Kafka offset, and drops deletes. Sink
+  delivery is at least once (offsets are committed after the upload), and
+  that ordering makes replays harmless.
+- **Access control is physical.** DuckDB has no users or grants. Governed
+  views are generated per role, then materialized into one DuckDB file per
+  role under `serving/<role>/`. MinIO policies let each role's credential
+  read only its own prefix, and the API reads each role's file with that
+  role's credential. A reader request therefore cannot reach unmasked
+  data, even through a query bug. In phase 2, Snowflake enforces the same
+  rules natively with roles and masking policies generated from the same
+  catalog.
+- **Retention and erasure cover every store.** The source transaction
+  comes first. The job then waits until CDC has landed exactly that
+  transaction (`_tx_id`) in the lake and rewrites the affected lake files.
+  For deleted keys it drops every change record; for anonymized keys it
+  drops the records older than the anonymizing change. It then rebuilds
+  the warehouse and serving files, verifies each store, and writes a
+  JSON + markdown report (S3 and `docs/evidence/`). Kafka keeps change
+  records for 7 days (`retention.ms`); the reports state that limit
+  instead of hiding it.
+- **Lineage joins across producers.** Debezium reports
+  postgres table → topic. The sink reports topic → lake with column
+  lineage. Warehouse registration reports lake → `raw.*`, and dbt-ol
+  reports `raw.*` → staging → marts. All four use the same OpenLineage
+  dataset names, so Marquez shows one graph.
+
+## Run locally
+
+```sh
+infra/local/shared-services.sh up                     # once: the shared stack
+cd real-time-data-platform
+HOST_GATEWAY=1 scripts/evidence.sh                    # fresh seed -> every acceptance criterion -> docs/evidence/
+# or step by step:
+scripts/local.sh up                                   # kafka, apicurio, connect, marquez, sink
+scripts/local.sh run python -m dataplatform.source.generator seed
+scripts/local.sh run sh -c "python -m dataplatform.warehouse.duck init && cd /app/dbt && dbt-ol build"
+scripts/local.sh run python -m dataplatform.governance.enforce publish
+scripts/local.sh api && curl -H "X-API-Key: <reader key>" localhost:18010/v1/daily-revenue
+```
+
+`HOST_GATEWAY=1` is for hosts where containers on user-defined Docker
+networks cannot reach each other; see `docker-compose.host-gateway.yml`.
+Secrets are generated into `~/.config/platform-labs/real-time-data-platform.env`
+(mode 600, outside the repo).
+
+## Deploy (GitOps)
+
+On a push to `main`, CI runs unit tests, `dbt parse`, a drift check of the
+generated Snowflake SQL against the catalog, `tofu validate`, and a
+render + kubeconform of every target. It then builds the app and Connect
+images, pushes them to GHCR and bumps the tags in `deploy/k8s`. Argo CD
+syncs `deploy/targets/<target>` through
+`infra/argocd/real-time-data-platform-root.yaml`. The Secret
+`real-time-data-platform-secrets` is created out of band: by
+`infra/local/cluster.sh apply real-time-data-platform` locally, or by
+Ansible from `RTDP_SECRETS_ENV_FILE` on a server. Its keys are
+`admin-pg-dsn`, `minio-root-user`, `minio-root-password`,
+`commerce-db-password`, `debezium-db-password`, `marquez-db-password`,
+`registry-db-password`, `pipeline-s3-secret`, `governance-hash-salt`,
+`serving-{admin,analyst,reader}-secret` and `api-keys`.
+
+## Results
+
+Measured on the verification host; see [`docs/README.md`](docs/README.md)
+for the numbers and the raw evidence.

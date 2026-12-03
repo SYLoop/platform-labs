@@ -1,0 +1,281 @@
+{
+  "title": "Erasure (right to be forgotten) run evidence",
+  "kind": "erasure",
+  "run_id": "erasure-20261203T170443Z-3bae16",
+  "started_at": "2026-12-03T17:04:43.058+00:00",
+  "finished_at": "2026-12-03T17:04:58.810+00:00",
+  "catalog_sha256": "966c811f1e350af4161d610afff40cb37de4d16cc49e15924b9fe80f07394905",
+  "request": {
+    "request_id": "REQ-EVIDENCE-001",
+    "subject_table": "customers",
+    "subject_fingerprint": "ef5e24cbdf19c1c1",
+    "scope": "customers (subject_key), orders (subject_key), payments (subject_via orders)"
+  },
+  "actions": {
+    "source (PostgreSQL commerce.shop)": {
+      "transaction_id": 24730,
+      "db_time": "2026-12-03T17:04:43.070778+00:00",
+      "deleted": {
+        "customers": 1,
+        "orders": 16,
+        "payments": 16
+      }
+    },
+    "cdc (Debezium -> Kafka -> lake)": {
+      "tx_id": 24730,
+      "landed": {
+        "customers": 1,
+        "orders": 16,
+        "payments": 16
+      },
+      "seconds": 0.73
+    },
+    "lake (s3://rtdp-lake/raw)": {
+      "customers": {
+        "files_rewritten": 2,
+        "records_dropped": 2,
+        "files": [
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-0-1999.parquet",
+            "rows_before": 2000,
+            "rows_dropped": 1,
+            "rows_after": 1999,
+            "etag_before": "6621d68bc871f497fdedf288b59af165",
+            "etag_after": "11a08a2c4f82447995c1e8ba3f1826ee"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2703-2703.parquet",
+            "rows_before": 1,
+            "rows_dropped": 1,
+            "rows_after": 0,
+            "etag_before": "1185962e125e3200454f9ea381da3a5b",
+            "etag_after": "ee71ba408acef17a49332829439f8449"
+          }
+        ]
+      },
+      "orders": {
+        "files_rewritten": 6,
+        "records_dropped": 32,
+        "files": [
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-0-7213.parquet",
+            "rows_before": 6625,
+            "rows_dropped": 5,
+            "rows_after": 6620,
+            "etag_before": "b6090a7afe5a36b10e560058c3a3eb17",
+            "etag_after": "d1a90528dd0a82967828981ea633d4cb"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-14814-19487.parquet",
+            "rows_before": 4302,
+            "rows_dropped": 6,
+            "rows_after": 4296,
+            "etag_before": "f86230e9462b1773b6bbee7545a4edd3",
+            "etag_after": "35df6388c1f729e8e5ce1e55a682b84e"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-21964-21993.parquet",
+            "rows_before": 30,
+            "rows_dropped": 1,
+            "rows_after": 29,
+            "etag_before": "3b86ab503a189f98edff4bba95556e73",
+            "etag_after": "0d17cd235ab3e7ae75bfa90b4d24a49c"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-23811-23841.parquet",
+            "rows_before": 25,
+            "rows_dropped": 1,
+            "rows_after": 24,
+            "etag_before": "3d971f459b84a2b4eb6f2e73dd9dc61f",
+            "etag_after": "5c51267f90129cef275ab1eda4dea893"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-33404-33419.parquet",
+            "rows_before": 16,
+            "rows_dropped": 16,
+            "rows_after": 0,
+            "etag_before": "c9ec227f4d912f86200135b1b4578670",
+            "etag_after": "2f5254b3d2c74d7deda0dd7dcf8625a5"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-7214-14813.parquet",
+            "rows_before": 6961,
+            "rows_dropped": 3,
+            "rows_after": 6958,
+            "etag_before": "d67b314de26d8ceb8414e3ca0ffb0c3a",
+            "etag_after": "42bb6552dc1648649813ee9b852a7560"
+          }
+        ]
+      },
+      "payments": {
+        "files_rewritten": 4,
+        "records_dropped": 32,
+        "files": [
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-0-19999.parquet",
+            "rows_before": 18353,
+            "rows_dropped": 14,
+            "rows_after": 18339,
+            "etag_before": "0c5ab661e45cb2f42c5d9ffd2c57c575",
+            "etag_after": "f098c293d9d8ca1ba4b018eb85ded8a5"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-21792-21819.parquet",
+            "rows_before": 28,
+            "rows_dropped": 1,
+            "rows_after": 27,
+            "etag_before": "02d85d1a6b2990439f6b15a329ef6684",
+            "etag_after": "238ea8e2872c118cf06fb32040629831"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-23456-23483.parquet",
+            "rows_before": 23,
+            "rows_dropped": 1,
+            "rows_after": 22,
+            "etag_before": "f072690e756e35f30cdabcb35327d83e",
+            "etag_after": "f70fa86d74769ad7d09e2359229643b4"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-32546-32561.parquet",
+            "rows_before": 16,
+            "rows_dropped": 16,
+            "rows_after": 0,
+            "etag_before": "ab8ae50650490065bbe247a2983c5b62",
+            "etag_after": "17abebcfe29f8960bcaf2cfa2a3f2012"
+          }
+        ]
+      }
+    },
+    "warehouse (DuckDB + serving files)": {
+      "dbt": "Done. PASS=33 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=33",
+      "serving": {
+        "admin": "serving/admin/warehouse.duckdb",
+        "analyst": "serving/analyst/warehouse.duckdb",
+        "reader": "serving/reader/warehouse.duckdb"
+      },
+      "seconds": 9.98
+    }
+  },
+  "verification": [
+    {
+      "store": "source",
+      "check": "shop.customers rows of subject",
+      "remaining": 0
+    },
+    {
+      "store": "source",
+      "check": "shop.orders rows of subject",
+      "remaining": 0
+    },
+    {
+      "store": "source",
+      "check": "shop.payments rows of subject",
+      "remaining": 0
+    },
+    {
+      "store": "lake",
+      "check": "raw.customers change records of subject",
+      "remaining": 0
+    },
+    {
+      "store": "lake",
+      "check": "raw.orders change records of subject",
+      "remaining": 0
+    },
+    {
+      "store": "lake",
+      "check": "raw.payments change records of subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_admin.mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_admin.stg_customers WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_admin.stg_orders WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_analyst.mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_analyst.stg_customers WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_analyst.stg_orders WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_reader.mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_reader.stg_customers WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_reader.stg_orders WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "marts.mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "staging.stg_customers WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "staging.stg_orders WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "staging.stg_payments of subject's orders",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_admin.stg_payments of subject's orders",
+      "remaining": 0
+    },
+    {
+      "store": "serving (admin file)",
+      "check": "mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "serving (analyst file)",
+      "check": "mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "serving (reader file)",
+      "check": "mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    }
+  ],
+  "verified": true,
+  "notes": [
+    "Kafka topics are transport only, retention.ms = 7 days: the subject's change records age out of Kafka within 7 days of this run; they are not rewritten in place.",
+    "The report identifies the subject only by a salted SHA-256 fingerprint."
+  ]
+}

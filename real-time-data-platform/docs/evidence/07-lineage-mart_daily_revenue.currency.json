@@ -1,0 +1,60 @@
+{
+  "exported_at": "2026-12-03T17:04:13.931394+00:00",
+  "marquez": "http://marquez:5000",
+  "start": {
+    "dataset": "duckdb:///data/warehouse.duckdb:warehouse.marts.mart_daily_revenue",
+    "field": "currency"
+  },
+  "hops": [
+    {
+      "dataset": "duckdb:///data/warehouse.duckdb:warehouse.marts.mart_daily_revenue",
+      "field": "currency",
+      "via": "columnLineage facet",
+      "inputs": [
+        {
+          "dataset": "duckdb:///data/warehouse.duckdb:warehouse.staging.stg_orders",
+          "field": "currency"
+        }
+      ]
+    },
+    {
+      "dataset": "duckdb:///data/warehouse.duckdb:warehouse.staging.stg_orders",
+      "field": "currency",
+      "via": "job dbt:dbt-run-real_time_data_platform.warehouse.staging.real_time_data_platform.stg_orders.build.run (column passed through by name)",
+      "inputs": [
+        {
+          "dataset": "duckdb:///data/warehouse.duckdb:warehouse.raw.orders",
+          "field": "currency"
+        }
+      ]
+    },
+    {
+      "dataset": "duckdb:///data/warehouse.duckdb:warehouse.raw.orders",
+      "field": "currency",
+      "via": "job real-time-data-platform:warehouse.register_raw.orders (column passed through by name)",
+      "inputs": [
+        {
+          "dataset": "s3://rtdp-lake:raw/orders",
+          "field": "currency"
+        }
+      ]
+    },
+    {
+      "dataset": "s3://rtdp-lake:raw/orders",
+      "field": "currency",
+      "via": "columnLineage facet",
+      "inputs": [
+        {
+          "dataset": "kafka://kafka:9092:commerce.shop.orders",
+          "field": "currency"
+        }
+      ]
+    },
+    {
+      "dataset": "kafka://kafka:9092:commerce.shop.orders",
+      "field": "currency",
+      "via": "source (no upstream job)",
+      "inputs": []
+    }
+  ]
+}

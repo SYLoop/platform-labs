@@ -1,0 +1,10 @@
+# 2026-12-03 11:04:01 CST
+$ scripts/local.sh run sh -c cd /app/dbt && dbt-ol build | tail -4 && cd /app && python -m dataplatform.governance.enforce publish
+ Container real-time-data-platform-jobs-run-ea134c8211fa Creating 
+ Container real-time-data-platform-jobs-run-ea134c8211fa Created 
+Emitting OpenLineage events:   0%|          | 0/28 [00:00<?, ?it/s]Emitting OpenLineage events:  11%|█         | 3/28 [00:00<00:01, 24.81it/s]Emitting OpenLineage events:  21%|██▏       | 6/28 [00:00<00:01, 15.50it/s]Emitting OpenLineage events:  29%|██▊       | 8/28 [00:00<00:01, 15.59it/s]Emitting OpenLineage events:  36%|███▌      | 10/28 [00:00<00:01, 13.37it/s]Emitting OpenLineage events:  50%|█████     | 14/28 [00:00<00:00, 19.41it/s]Emitting OpenLineage events:  61%|██████    | 17/28 [00:00<00:00, 18.32it/s]Emitting OpenLineage events:  71%|███████▏  | 20/28 [00:01<00:00, 14.37it/s]Emitting OpenLineage events:  79%|███████▊  | 22/28 [00:01<00:00, 15.00it/s]Emitting OpenLineage events:  86%|████████▌ | 24/28 [00:01<00:00, 13.55it/s]Emitting OpenLineage events:  93%|█████████▎| 26/28 [00:01<00:00, 12.34it/s]Emitting OpenLineage events: 100%|██████████| 28/28 [00:01<00:00, 11.67it/s]Emitting OpenLineage events: 100%|██████████| 28/28 [00:01<00:00, 14.17it/s]
+[0m17:04:08  
+[0m17:04:08  Done. PASS=33 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=33
+[2026-12-03 17:04:10,443] [INFO] [openlineage.dbt:518] - Emitted 28 OpenLineage events
+[2026-12-03 17:04:10,443] [INFO] [openlineage.dbt:519] - Underlying dbt execution returned 0
+{'admin': {'key': 'serving/admin/warehouse.duckdb', 'bytes': 798720, 'tables': ['mart_customer_risk', 'mart_daily_revenue']}, 'analyst': {'key': 'serving/analyst/warehouse.duckdb', 'bytes': 798720, 'tables': ['mart_customer_risk', 'mart_daily_revenue']}, 'reader': {'key': 'serving/reader/warehouse.duckdb', 'bytes': 798720, 'tables': ['mart_customer_risk', 'mart_daily_revenue']}}

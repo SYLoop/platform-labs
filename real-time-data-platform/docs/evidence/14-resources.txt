@@ -1,0 +1,14 @@
+# 2026-12-03 11:05:05 CST
+$ docker stats --no-stream --format table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}
+NAME                                    CPU %     MEM USAGE / LIMIT
+real-time-data-platform-api-1           0.19%     73.71MiB / 15.63GiB
+real-time-data-platform-sink-1          0.84%     57.51MiB / 15.63GiB
+real-time-data-platform-marquez-web-1   0.00%     16.78MiB / 15.63GiB
+real-time-data-platform-connect-1       1.92%     690.8MiB / 1.172GiB
+real-time-data-platform-apicurio-1      0.32%     250.5MiB / 640MiB
+real-time-data-platform-marquez-1       0.10%     377MiB / 768MiB
+real-time-data-platform-kafka-1         3.00%     386.5MiB / 1GiB
+shared-services-redis-1                 0.41%     3.398MiB / 256MiB
+shared-services-postgres-1              6.16%     217.5MiB / 1GiB
+shared-services-traefik-1               0.08%     26.06MiB / 128MiB
+shared-services-minio-1                 0.00%     313.7MiB / 512MiB

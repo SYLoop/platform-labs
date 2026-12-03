@@ -1,0 +1,656 @@
+{
+  "title": "Retention run evidence",
+  "kind": "retention",
+  "run_id": "retention-20261203T170417Z-d49462",
+  "started_at": "2026-12-03T17:04:17.330+00:00",
+  "finished_at": "2026-12-03T17:04:41.617+00:00",
+  "catalog_sha256": "966c811f1e350af4161d610afff40cb37de4d16cc49e15924b9fe80f07394905",
+  "rules": [
+    {
+      "rule": "R-PAY-DEL-2Y",
+      "table": "payments",
+      "action": "delete",
+      "days": 730,
+      "time_column": "created_at",
+      "cutoff": "2024-12-03T17:04:17.339195+00:00",
+      "basis": "Payment records kept 2 years (synthetic policy for this lab).",
+      "source_rows": 2298
+    },
+    {
+      "rule": "R-ORD-DEL-2Y",
+      "table": "orders",
+      "action": "delete",
+      "days": 730,
+      "time_column": "created_at",
+      "cutoff": "2024-12-03T17:04:17.339195+00:00",
+      "basis": "Order records kept 2 years (synthetic policy for this lab).",
+      "source_rows": 2322
+    },
+    {
+      "rule": "R-CUST-ANON-3Y",
+      "table": "customers",
+      "action": "anonymize",
+      "days": 1095,
+      "time_column": "updated_at",
+      "cutoff": "2023-12-04T17:04:17.339195+00:00",
+      "basis": "Inactive customer profile: no business need for identity after 3 years.",
+      "source_rows": 138
+    }
+  ],
+  "actions": {
+    "source (PostgreSQL commerce.shop)": {
+      "transaction_id": 23864,
+      "db_time": "2026-12-03T17:04:17.339195+00:00",
+      "deleted": {
+        "payments": 2298,
+        "orders": 2322
+      },
+      "anonymized": {
+        "customers": 138,
+        "columns": [
+          "email",
+          "full_name",
+          "phone"
+        ]
+      },
+      "key_fingerprints_sample": {
+        "payments": [
+          "f549443576998ab0",
+          "38aae76ad4fddfad",
+          "21ef2e9d8b6d093a",
+          "7b3fd1a94f6238a9",
+          "9fdcf9ff18f1b9ad"
+        ],
+        "orders": [
+          "b49ca6e3d7f7b068",
+          "c477ddaa43255935",
+          "56f42203f16324ab",
+          "842a46ae16c77169",
+          "9b363cd3ab2b7e91"
+        ],
+        "customers": [
+          "db8605249b9ef1f5",
+          "4d8a354e2add55c2",
+          "2456240410042b43",
+          "2905bc147b8004cc",
+          "7b8605dc91de84e4"
+        ]
+      }
+    },
+    "cdc (Debezium -> Kafka -> lake)": {
+      "tx_id": 23864,
+      "landed": {
+        "payments": 2298,
+        "orders": 2322,
+        "customers": 138
+      },
+      "seconds": 0.74
+    },
+    "lake (s3://rtdp-lake/raw)": {
+      "payments": {
+        "files_rewritten": 274,
+        "records_dropped": 6894,
+        "files": [
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-0-19999.parquet",
+            "rows_before": 20000,
+            "rows_dropped": 1647,
+            "rows_after": 18353,
+            "etag_before": "145702210a5dd3a1cf1fb2b88f3aa0b0",
+            "etag_after": "0c5ab661e45cb2f42c5d9ffd2c57c575"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20000-20032.parquet",
+            "rows_before": 33,
+            "rows_dropped": 5,
+            "rows_after": 28,
+            "etag_before": "53559e074975efbe34ce1c5b87b828fc",
+            "etag_after": "cb2ac72ecaa0bee34144303bd8e3f9bf"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20033-20057.parquet",
+            "rows_before": 25,
+            "rows_dropped": 4,
+            "rows_after": 21,
+            "etag_before": "a7e70ca420fa2c10581cd97b96eaeec8",
+            "etag_after": "b5f5d41c6e4cf499ecb530b4995b3e23"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20058-20087.parquet",
+            "rows_before": 30,
+            "rows_dropped": 3,
+            "rows_after": 27,
+            "etag_before": "36ce632c7fca34321e7360dc0b21f1fb",
+            "etag_after": "e1d5b3a7721e1fd9e5d4450ef52f2b7b"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20088-20107.parquet",
+            "rows_before": 20,
+            "rows_dropped": 4,
+            "rows_after": 16,
+            "etag_before": "900ed1535c1e4724fdfd01a38fbad5c0",
+            "etag_after": "20f70796871ac4442d2bb6501b3a8f68"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20108-20136.parquet",
+            "rows_before": 29,
+            "rows_dropped": 2,
+            "rows_after": 27,
+            "etag_before": "3e4dece52c19390f227943f1b043479d",
+            "etag_after": "bd357386478baf5d1900977638f992c3"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20160-20190.parquet",
+            "rows_before": 31,
+            "rows_dropped": 4,
+            "rows_after": 27,
+            "etag_before": "96a6c9ca0614a2de140e011a1eda400a",
+            "etag_after": "d58c0eb5e8f1e63d3e458d7999f54a28"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20191-20219.parquet",
+            "rows_before": 29,
+            "rows_dropped": 6,
+            "rows_after": 23,
+            "etag_before": "ce5602c806e884e32289b06c877a9d94",
+            "etag_after": "60dc8109b62a41df6e2d9d40518ddee8"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20220-20243.parquet",
+            "rows_before": 24,
+            "rows_dropped": 1,
+            "rows_after": 23,
+            "etag_before": "75c24d61f9f6dcdc1a10a17e0f0e2d9a",
+            "etag_after": "1d1b33b4e480e01cfde46a58cc4bb932"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20270-20298.parquet",
+            "rows_before": 29,
+            "rows_dropped": 2,
+            "rows_after": 27,
+            "etag_before": "4ebe428b2d69c709bdbd1d31b820fa67",
+            "etag_after": "01468ef59427a3a210ada950532da0e8"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20299-20326.parquet",
+            "rows_before": 28,
+            "rows_dropped": 3,
+            "rows_after": 25,
+            "etag_before": "6fec8c3a77f5ab10b9b5a7690e36c529",
+            "etag_after": "af42bafedf58936d47be950e8a1f5ef9"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20327-20349.parquet",
+            "rows_before": 23,
+            "rows_dropped": 3,
+            "rows_after": 20,
+            "etag_before": "e66aa24cc91a631e4f91d18585b54d27",
+            "etag_after": "4d1666a1ca5976ce188094670b526119"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20350-20376.parquet",
+            "rows_before": 27,
+            "rows_dropped": 5,
+            "rows_after": 22,
+            "etag_before": "ff1843ac75cbee0efd0d2330a0dd46a2",
+            "etag_after": "83b34f090af36574e05a50ec772c3314"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20377-20399.parquet",
+            "rows_before": 23,
+            "rows_dropped": 2,
+            "rows_after": 21,
+            "etag_before": "41b616a9e8f35a2cc06870c261fabbce",
+            "etag_after": "67f49ff7e843db1d238520210ba205e5"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20400-20419.parquet",
+            "rows_before": 20,
+            "rows_dropped": 3,
+            "rows_after": 17,
+            "etag_before": "69942367c7bc153db63d83b01c53d3ba",
+            "etag_after": "fb4875ec2e0318612e66624f2f0733eb"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20420-20449.parquet",
+            "rows_before": 30,
+            "rows_dropped": 4,
+            "rows_after": 26,
+            "etag_before": "f75d53b8f36808f001d38fa58e44fd3c",
+            "etag_after": "4acff04939c7e0d6e9e4164125156e99"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20450-20478.parquet",
+            "rows_before": 29,
+            "rows_dropped": 1,
+            "rows_after": 28,
+            "etag_before": "94452f2c5b6b633f3eda600b2cbe627a",
+            "etag_after": "db3576cd2bfc71c271d556260f4c4d3c"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20479-20510.parquet",
+            "rows_before": 32,
+            "rows_dropped": 1,
+            "rows_after": 31,
+            "etag_before": "233eb1970ad377ab410e2595581b0958",
+            "etag_after": "7ee60f1df3e1d804be9acd9bfdb192cd"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20511-20541.parquet",
+            "rows_before": 31,
+            "rows_dropped": 4,
+            "rows_after": 27,
+            "etag_before": "3f67c449c09dd511d52eb66d91f84df2",
+            "etag_after": "6cac8977c5f663a9abdf6e4aa3f80cc4"
+          },
+          {
+            "object": "raw/payments/date=2026-12-03/payments-p0-20542-20569.parquet",
+            "rows_before": 28,
+            "rows_dropped": 1,
+            "rows_after": 27,
+            "etag_before": "a1e2276eefd1310814194dbe60b0dde8",
+            "etag_after": "8e74ef62e57332ca25ffa5a41f750493"
+          }
+        ]
+      },
+      "orders": {
+        "files_rewritten": 286,
+        "records_dropped": 7012,
+        "files": [
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-0-7213.parquet",
+            "rows_before": 7214,
+            "rows_dropped": 589,
+            "rows_after": 6625,
+            "etag_before": "330097a5a303f682065e0feb3cd3c750",
+            "etag_after": "b6090a7afe5a36b10e560058c3a3eb17"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-14814-19487.parquet",
+            "rows_before": 4674,
+            "rows_dropped": 372,
+            "rows_after": 4302,
+            "etag_before": "72d996b9a2046595b859335c7799b7d8",
+            "etag_after": "f86230e9462b1773b6bbee7545a4edd3"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-19488-19999.parquet",
+            "rows_before": 512,
+            "rows_dropped": 47,
+            "rows_after": 465,
+            "etag_before": "a782ec8826aa33d601cf6eed447f9c2d",
+            "etag_after": "30b0168f13f399651a49215565aa811e"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20000-20034.parquet",
+            "rows_before": 35,
+            "rows_dropped": 5,
+            "rows_after": 30,
+            "etag_before": "9ed6b8d7a43738aa97be3ec3f4af720a",
+            "etag_after": "bf26bf934e4aae5131f75ef1ea4d06c2"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20035-20060.parquet",
+            "rows_before": 26,
+            "rows_dropped": 4,
+            "rows_after": 22,
+            "etag_before": "d639d68861c07a75bafd451eae24a82d",
+            "etag_after": "db0e724a89b709c2a53bae8062327670"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20061-20091.parquet",
+            "rows_before": 31,
+            "rows_dropped": 3,
+            "rows_after": 28,
+            "etag_before": "a986ebcb3ad1ce55a0c2fed2a6fb104b",
+            "etag_after": "ce73932eee4246a75c25ca4b94a4c550"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20092-20117.parquet",
+            "rows_before": 26,
+            "rows_dropped": 5,
+            "rows_after": 21,
+            "etag_before": "6b679cbc9b805dcd6eb430f0d8a42ced",
+            "etag_after": "0d796071988a0506c7917e1e0816df3e"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20118-20149.parquet",
+            "rows_before": 32,
+            "rows_dropped": 2,
+            "rows_after": 30,
+            "etag_before": "5e38da1daa3c8fbae51da6d8dd5fc3dc",
+            "etag_after": "d42781b7c6f783aa68da80d473529fad"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20175-20207.parquet",
+            "rows_before": 33,
+            "rows_dropped": 4,
+            "rows_after": 29,
+            "etag_before": "93c36e986b58e9a579c1610492e5fbfe",
+            "etag_after": "d6d44265d2e15459f26caca007b28646"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20208-20238.parquet",
+            "rows_before": 31,
+            "rows_dropped": 6,
+            "rows_after": 25,
+            "etag_before": "7facc2ee745ac4d2b7070aae0280c1d7",
+            "etag_after": "91437749ddaec5aac9fad4d715f59631"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20239-20263.parquet",
+            "rows_before": 25,
+            "rows_dropped": 1,
+            "rows_after": 24,
+            "etag_before": "56ae5202ee3a38b1906c61c2ce50b76e",
+            "etag_after": "8c896598c183dcd56893bbf2d6ca21d4"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20264-20293.parquet",
+            "rows_before": 30,
+            "rows_dropped": 1,
+            "rows_after": 29,
+            "etag_before": "d7b2aad33c9ceaf52f6d7e41d80bd694",
+            "etag_after": "9be204e1036a4047bdab07c6071e0baa"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20294-20325.parquet",
+            "rows_before": 32,
+            "rows_dropped": 2,
+            "rows_after": 30,
+            "etag_before": "7afd11d378b4cdbe45477c77820b0bdb",
+            "etag_after": "87d9baf828d4ce0e39b254318ecb7909"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20326-20357.parquet",
+            "rows_before": 32,
+            "rows_dropped": 4,
+            "rows_after": 28,
+            "etag_before": "e86ed69aafd2abd41bdc5636ff2b9ffb",
+            "etag_after": "a853790c6a592b48549c8a5f51381dc6"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20358-20383.parquet",
+            "rows_before": 26,
+            "rows_dropped": 3,
+            "rows_after": 23,
+            "etag_before": "e98880ee03bb2689c0f35ba00e11315c",
+            "etag_after": "d676b9e13aad0a27ec15dd8e5ed25708"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20384-20413.parquet",
+            "rows_before": 30,
+            "rows_dropped": 5,
+            "rows_after": 25,
+            "etag_before": "47d91d586e961da8146256a3355150db",
+            "etag_after": "e8311aa21bd30652c21f5a688a778eae"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20414-20438.parquet",
+            "rows_before": 25,
+            "rows_dropped": 2,
+            "rows_after": 23,
+            "etag_before": "3afbf669135ff10a6af341c5bfcb80c4",
+            "etag_after": "baf5040b4b6f51dde8306ec6d27b8845"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20439-20463.parquet",
+            "rows_before": 25,
+            "rows_dropped": 3,
+            "rows_after": 22,
+            "etag_before": "9e3bdf30708d59896a8d0aa8991262fb",
+            "etag_after": "a19421c7ccec6f466d08f6c9797aac15"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20464-20494.parquet",
+            "rows_before": 31,
+            "rows_dropped": 4,
+            "rows_after": 27,
+            "etag_before": "cc406d8ef4f957ec8d8e1f84c91564f4",
+            "etag_after": "630a291dd58e119f9fd7cf769b259e5e"
+          },
+          {
+            "object": "raw/orders/date=2026-12-03/orders-p0-20495-20525.parquet",
+            "rows_before": 31,
+            "rows_dropped": 1,
+            "rows_after": 30,
+            "etag_before": "7a91f21398f41cc18111ff83e21d8232",
+            "etag_after": "9e1829f18f460fd3045c115ac0f3811a"
+          }
+        ]
+      },
+      "customers": {
+        "files_rewritten": 89,
+        "records_dropped": 276,
+        "files": [
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2006-2006.parquet",
+            "rows_before": 1,
+            "rows_dropped": 1,
+            "rows_after": 0,
+            "etag_before": "44c1a9808ff65e66b6e6482cc4d2c0e1",
+            "etag_after": "692bc7e4925eac938adca9c9b3e27bad"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2008-2008.parquet",
+            "rows_before": 1,
+            "rows_dropped": 1,
+            "rows_after": 0,
+            "etag_before": "98c0cffc74040016e0ec9f113d75963c",
+            "etag_after": "692bc7e4925eac938adca9c9b3e27bad"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2033-2035.parquet",
+            "rows_before": 3,
+            "rows_dropped": 1,
+            "rows_after": 2,
+            "etag_before": "2ea26bb4f3085a5e2e6cd27de369cafc",
+            "etag_after": "8788a620fa36e750599d34b5c09c064a"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2039-2040.parquet",
+            "rows_before": 2,
+            "rows_dropped": 1,
+            "rows_after": 1,
+            "etag_before": "501c3f39f295317cf68a5090aa595c2a",
+            "etag_after": "1958d2a2bd83042fdaa07016d811e51c"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2050-2051.parquet",
+            "rows_before": 2,
+            "rows_dropped": 1,
+            "rows_after": 1,
+            "etag_before": "da9a293d18eb988908963186867ec419",
+            "etag_after": "3cf7797a722d6b3a877a6977bffb153f"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2054-2057.parquet",
+            "rows_before": 4,
+            "rows_dropped": 1,
+            "rows_after": 3,
+            "etag_before": "f9b0c84525164dae75703edc9fa5d5d1",
+            "etag_after": "1239b20fdb45a324ff143da3a94aa424"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2058-2060.parquet",
+            "rows_before": 3,
+            "rows_dropped": 1,
+            "rows_after": 2,
+            "etag_before": "6b91043ed068e94a068bdf078a0921c6",
+            "etag_after": "7c7a0eb95ac7a46549dd85c0e57fc885"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2065-2065.parquet",
+            "rows_before": 1,
+            "rows_dropped": 1,
+            "rows_after": 0,
+            "etag_before": "bb2503ddb6cb307ebfad3b9798c3db22",
+            "etag_after": "692bc7e4925eac938adca9c9b3e27bad"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2125-2126.parquet",
+            "rows_before": 2,
+            "rows_dropped": 1,
+            "rows_after": 1,
+            "etag_before": "68ed66108ba11a2d07607393b4864e8f",
+            "etag_after": "7ef9a872450dfcb33ee6f3edffa29b38"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2134-2135.parquet",
+            "rows_before": 2,
+            "rows_dropped": 2,
+            "rows_after": 0,
+            "etag_before": "52f9870237a7411dd427182028544867",
+            "etag_after": "692bc7e4925eac938adca9c9b3e27bad"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2138-2139.parquet",
+            "rows_before": 2,
+            "rows_dropped": 1,
+            "rows_after": 1,
+            "etag_before": "d422600cb70ba066609238214aae91a3",
+            "etag_after": "c6ad4a635b46bfd5a2ee95fa73a74abf"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2147-2149.parquet",
+            "rows_before": 3,
+            "rows_dropped": 1,
+            "rows_after": 2,
+            "etag_before": "f1e762a93d5019e6d505ec87791c0397",
+            "etag_after": "c569569840ffcfed8fce702eb0428872"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2150-2153.parquet",
+            "rows_before": 4,
+            "rows_dropped": 1,
+            "rows_after": 3,
+            "etag_before": "cab2565d5541868dd9701a16ba406763",
+            "etag_after": "2cd32432525d9fd3cb3e37fb18402b47"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2154-2156.parquet",
+            "rows_before": 3,
+            "rows_dropped": 1,
+            "rows_after": 2,
+            "etag_before": "460de5ee036698cdcca970c1f8840aab",
+            "etag_after": "d04f227e55446d3c10c2185d45a71535"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2163-2165.parquet",
+            "rows_before": 3,
+            "rows_dropped": 1,
+            "rows_after": 2,
+            "etag_before": "21942fa0697ab2f97d0d44a50e36a5a6",
+            "etag_after": "7750ea173f3aa89e4f3a87c32b195a30"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2169-2170.parquet",
+            "rows_before": 2,
+            "rows_dropped": 1,
+            "rows_after": 1,
+            "etag_before": "a30963cb7e86f549973f00781d13eb69",
+            "etag_after": "8be0fa207e25d7ada5f0283a1c4ef0f8"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2172-2175.parquet",
+            "rows_before": 4,
+            "rows_dropped": 1,
+            "rows_after": 3,
+            "etag_before": "2b3423783d17fd2fbd6c31b1ab84acd9",
+            "etag_after": "7c21caa9dab3b03b5f3e7d91eacff8b5"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2176-2178.parquet",
+            "rows_before": 3,
+            "rows_dropped": 1,
+            "rows_after": 2,
+            "etag_before": "e29d767b7416856324fc6e7f046635da",
+            "etag_after": "3622acdbb281855c89d2b44d097de9fc"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2185-2187.parquet",
+            "rows_before": 3,
+            "rows_dropped": 1,
+            "rows_after": 2,
+            "etag_before": "8a32df2f75b8803f616dbf7c44a11edd",
+            "etag_after": "677efb8f6876603e2d90f370e6298589"
+          },
+          {
+            "object": "raw/customers/date=2026-12-03/customers-p0-2188-2189.parquet",
+            "rows_before": 2,
+            "rows_dropped": 1,
+            "rows_after": 1,
+            "etag_before": "f6cf4fc27e214a96d665a839b77563dd",
+            "etag_after": "25aec1f9ffd6614ef7b33c847caf70df"
+          }
+        ]
+      }
+    },
+    "warehouse (DuckDB + serving files)": {
+      "dbt": "Done. PASS=33 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=33",
+      "serving": {
+        "admin": "serving/admin/warehouse.duckdb",
+        "analyst": "serving/analyst/warehouse.duckdb",
+        "reader": "serving/reader/warehouse.duckdb"
+      },
+      "seconds": 9.95
+    }
+  },
+  "verification": [
+    {
+      "store": "source",
+      "check": "payments with created_at < cutoff",
+      "remaining": 0
+    },
+    {
+      "store": "source",
+      "check": "orders with created_at < cutoff",
+      "remaining": 0
+    },
+    {
+      "store": "source",
+      "check": "customers past window with raw email",
+      "remaining": 0
+    },
+    {
+      "store": "lake",
+      "check": "raw.payments change records for expired keys",
+      "remaining": 0
+    },
+    {
+      "store": "lake",
+      "check": "raw.orders change records for expired keys",
+      "remaining": 0
+    },
+    {
+      "store": "lake",
+      "check": "raw.customers records with raw email for anonymized keys",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "staging.stg_payments expired keys",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "staging.stg_orders expired keys",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "marts.mart_customer_risk raw email for anonymized keys",
+      "remaining": 0
+    },
+    {
+      "store": "serving (admin file)",
+      "check": "mart_customer_risk raw email for anonymized keys",
+      "remaining": 0
+    }
+  ],
+  "verified": true,
+  "notes": [
+    "Kafka topics are transport only, retention.ms = 7 days: change records for these keys age out of Kafka within 7 days of this run; they are not rewritten in place.",
+    "Key fingerprints are salted SHA-256 prefixes, so the report itself carries no raw identifiers."
+  ]
+}

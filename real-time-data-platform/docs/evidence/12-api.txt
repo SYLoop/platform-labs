@@ -1,0 +1,35 @@
+# 2026-12-03 11:05:02 CST
+$ sh -c 
+echo '--- reader /v1/customers/1'; curl -s -H 'X-API-Key: 3b9e1d27ddd9b5aa4f17c9814d5a6add' localhost:18010/v1/customers/1; echo
+echo '--- analyst /v1/customers/1'; curl -s -H 'X-API-Key: 77edaced0ae9259cdec7d94343da5f33' localhost:18010/v1/customers/1; echo
+echo '--- admin /v1/customers/1'; curl -s -H 'X-API-Key: 0473f570edf722312d8ad3bdf2c97b85' localhost:18010/v1/customers/1; echo
+echo '--- reader /v1/customers/1234 (erased subject)'; curl -s -w ' HTTP %{http_code}' -H 'X-API-Key: 3b9e1d27ddd9b5aa4f17c9814d5a6add' localhost:18010/v1/customers/1234; echo
+echo '--- reader /v1/daily-revenue?days=1'; curl -s -H 'X-API-Key: 3b9e1d27ddd9b5aa4f17c9814d5a6add' 'localhost:18010/v1/daily-revenue?days=1'; echo
+echo '--- reader /v1/customers/risk?flag=high&limit=2'; curl -s -H 'X-API-Key: 3b9e1d27ddd9b5aa4f17c9814d5a6add' 'localhost:18010/v1/customers/risk?flag=high&limit=2'; echo
+echo '--- no key'; curl -s -w ' HTTP %{http_code}' localhost:18010/v1/daily-revenue; echo
+echo '--- latency: 200 x GET /v1/daily-revenue (reader)'
+python3 - <<'PY'
+import time, urllib.request, statistics
+req = urllib.request.Request('http://localhost:18010/v1/daily-revenue?days=30', headers={'X-API-Key': '3b9e1d27ddd9b5aa4f17c9814d5a6add'})
+xs = []
+for _ in range(200):
+    t = time.perf_counter(); urllib.request.urlopen(req).read(); xs.append((time.perf_counter() - t) * 1000)
+xs.sort(); print(f'n=200 p50={xs[99]:.1f}ms p95={xs[189]:.1f}ms p99={xs[197]:.1f}ms max={xs[-1]:.1f}ms')
+PY
+
+--- reader /v1/customers/1
+{"role":"reader","row":{"customer_id":1,"email":"m***@example.com","full_name":"M*** N***","phone":"***-***-0101","country":"GB","segment":"consumer","lifetime_orders":13,"lifetime_captured":670.14,"failed_payments":1,"max_risk_score":51,"risk_flag":"watch"}}
+--- analyst /v1/customers/1
+{"role":"analyst","row":{"customer_id":1,"email":"h_49033ef3c535d76e","full_name":"h_4b3dba5340af5110","phone":"h_109ad98fc9760ecf","country":"GB","segment":"consumer","lifetime_orders":13,"lifetime_captured":670.14,"failed_payments":1,"max_risk_score":51,"risk_flag":"watch"}}
+--- admin /v1/customers/1
+{"role":"admin","row":{"customer_id":1,"email":"morgan.nguyen1@example.com","full_name":"Morgan Nguyen","phone":"+1-604-555-0101","country":"GB","segment":"consumer","lifetime_orders":13,"lifetime_captured":670.14,"failed_payments":1,"max_risk_score":51,"risk_flag":"watch"}}
+--- reader /v1/customers/1234 (erased subject)
+{"detail":"not found"} HTTP 404
+--- reader /v1/daily-revenue?days=1
+{"role":"reader","rows":[{"order_date":"2026-12-03","currency":"CAD","orders":1457,"captured_revenue":171973.47,"refunded_amount":3642.73,"failed_payments":129,"high_risk_payments":1,"avg_order_value":134.39},{"order_date":"2026-12-03","currency":"EUR","orders":3195,"captured_revenue":358211.07,"refunded_amount":7527.3,"failed_payments":265,"high_risk_payments":1,"avg_order_value":127.67},{"order_date":"2026-12-03","currency":"GBP","orders":1623,"captured_revenue":149052.04,"refunded_amount":2693.84,"failed_payments":127,"high_risk_payments":1,"avg_order_value":106.78},{"order_date":"2026-12-03","currency":"USD","orders":1662,"captured_revenue":164528.15,"refunded_amount":5839.72,"failed_payments":151,"high_risk_payments":0,"avg_order_value":117.85},{"order_date":"2026-12-02","currency":"CAD","orders":85,"captured_revenue":12434.42,"refunded_amount":0.0,"failed_payments":8,"high_risk_payments":1,"avg_order_value":223.21},{"order_date":"2026-12-02","currency":"EUR","orders":200,"captured_revenue":20331.32,"refunded_amount":385.64,"failed_payments":20,"high_risk_payments":1,"avg_order_value":111.04},{"order_date":"2026-12-02","currency":"GBP","orders":64,"captured_revenue":4919.85,"refunded_amount":0.0,"failed_payments":6,"high_risk_payments":0,"avg_order_value":81.98},{"order_date":"2026-12-02","currency":"USD","orders":76,"captured_revenue":5642.66,"refunded_amount":0.0,"failed_payments":5,"high_risk_payments":0,"avg_order_value":76.44}]}
+--- reader /v1/customers/risk?flag=high&limit=2
+{"role":"reader","rows":[{"customer_id":434,"email":"s***@example.com","full_name":"S*** F***","phone":"***-***-0134","country":"CA","segment":"enterprise","lifetime_orders":13,"lifetime_captured":5828.54,"failed_payments":2,"max_risk_score":99,"risk_flag":"high"},{"customer_id":1232,"email":"j***@example.com","full_name":"J*** N***","phone":"***-***-0132","country":"CA","segment":"consumer","lifetime_orders":12,"lifetime_captured":707.32,"failed_payments":3,"max_risk_score":73,"risk_flag":"high"}]}
+--- no key
+{"detail":"invalid or missing X-API-Key"} HTTP 401
+--- latency: 200 x GET /v1/daily-revenue (reader)
+n=200 p50=5.3ms p95=7.1ms p99=7.9ms max=17.9ms

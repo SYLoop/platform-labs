@@ -1,0 +1,48 @@
+# 2026-12-03 11:00:54 CST
+$ scripts/local.sh run python -m dataplatform.bench.cdc_lag --probes 300 --load-rate 50 --out /evidence/05-cdc-lag
+ Container real-time-data-platform-jobs-run-6370368f687e Creating 
+ Container real-time-data-platform-jobs-run-6370368f687e Created 
+{
+  "measured_at": "2026-12-03T17:00:55.135309+00:00",
+  "duration_s": 185.3,
+  "config": {
+    "probes": 300,
+    "load_rate_tx_per_s": 50.0,
+    "poll_ms": 50,
+    "sink_flush_ms": "FLUSH_MS (default 500)",
+    "debezium_poll_interval_ms": 100
+  },
+  "background_load": {
+    "orders": 7950,
+    "customers": 427,
+    "updates": 889
+  },
+  "commit_to_warehouse_visible_s": {
+    "n": 300,
+    "min": 0.507,
+    "p50": 0.606,
+    "p95": 0.695,
+    "p99": 0.776,
+    "max": 1.333,
+    "mean": 0.616
+  },
+  "warehouse_poll_query_ms": {
+    "n": 2944,
+    "min": 2.919,
+    "p50": 16.093,
+    "p95": 34.246,
+    "p99": 47.465,
+    "max": 63.691,
+    "mean": 17.723
+  },
+  "sink_commit_to_landed_s (all change rows in window)": {
+    "n": 16688,
+    "min": 0.021,
+    "p50": 0.417,
+    "p95": 0.697,
+    "p99": 0.788,
+    "max": 1.411,
+    "mean": 0.416
+  },
+  "lake_files_orders_at_end": 304
+}

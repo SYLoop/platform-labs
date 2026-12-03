@@ -1,0 +1,5 @@
+# 2026-12-03 10:59:40 CST
+$ scripts/local.sh run python -m dataplatform.source.generator seed --seed 42 --customers 2000 --orders 20000
+ Container real-time-data-platform-jobs-run-f28ba016881e Creating 
+ Container real-time-data-platform-jobs-run-f28ba016881e Created 
+{"customers": 2000, "orders": 20000, "payments": 20000, "seed": 42, "fingerprint": "cacb2a78c6b6a9bfe9201a2172de87bdaf678caaee072f24a5e3e2a05c3d9015", "seconds": 0.68}

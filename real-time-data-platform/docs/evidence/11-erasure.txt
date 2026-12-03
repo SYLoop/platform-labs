@@ -1,0 +1,130 @@
+# 2026-12-03 11:04:41 CST
+$ scripts/local.sh run python -m dataplatform.governance.erasure --subject 1234 --request-id REQ-EVIDENCE-001
+ Container real-time-data-platform-jobs-run-174685054285 Creating 
+ Container real-time-data-platform-jobs-run-174685054285 Created 
+{
+  "run_id": "erasure-20261203T170443Z-3bae16",
+  "verified": true,
+  "verification": [
+    {
+      "store": "source",
+      "check": "shop.customers rows of subject",
+      "remaining": 0
+    },
+    {
+      "store": "source",
+      "check": "shop.orders rows of subject",
+      "remaining": 0
+    },
+    {
+      "store": "source",
+      "check": "shop.payments rows of subject",
+      "remaining": 0
+    },
+    {
+      "store": "lake",
+      "check": "raw.customers change records of subject",
+      "remaining": 0
+    },
+    {
+      "store": "lake",
+      "check": "raw.orders change records of subject",
+      "remaining": 0
+    },
+    {
+      "store": "lake",
+      "check": "raw.payments change records of subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_admin.mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_admin.stg_customers WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_admin.stg_orders WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_analyst.mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_analyst.stg_customers WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_analyst.stg_orders WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_reader.mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_reader.stg_customers WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_reader.stg_orders WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "marts.mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "staging.stg_customers WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "staging.stg_orders WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "staging.stg_payments of subject's orders",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "gov_admin.stg_payments of subject's orders",
+      "remaining": 0
+    },
+    {
+      "store": "serving (admin file)",
+      "check": "mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "serving (analyst file)",
+      "check": "mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "serving (reader file)",
+      "check": "mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    }
+  ],
+  "evidence": {
+    "report_sha256": "8e873a382470ba466f8fbc58199494925f565ca4488d0cf896b2eac5b49854e2",
+    "json": "s3://rtdp-evidence/erasure/erasure-20261203T170443Z-3bae16.json",
+    "md": "s3://rtdp-evidence/erasure/erasure-20261203T170443Z-3bae16.md"
+  }
+}

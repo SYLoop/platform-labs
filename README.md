@@ -104,6 +104,23 @@ gate that returns `APPROVE` / `REVIEW` / `DECLINE` with reason codes.
   fast-burn alert firing; raw output in
   `real-time-decisioning-platform/docs/`.
 
+### Real-Time Data Platform (`real-time-data-platform/`)
+
+Change data capture into a lakehouse with classification-driven
+governance (side project). Debezium streams PostgreSQL changes through
+Kafka into a parquet lake on the shared MinIO; dbt models them in DuckDB.
+
+- **Lineage** — OpenLineage events from Debezium, the sink and dbt land
+  in Marquez, so a mart column traces back to its source table.
+- **Governance** — one classification catalog generates role-based
+  masking views and per-role serving files; retention and erasure jobs
+  verify zero remaining rows in source, lake and warehouse and emit
+  JSON + markdown evidence.
+- **Read API** — FastAPI serves a mart with the caller's role applied.
+- **Gated** — the Snowflake phase is code-complete but not connected
+  (needs an account; see `real-time-data-platform/snowflake/README.md`).
+  Measured results: `real-time-data-platform/docs/`.
+
 ### Multi-Region GitOps Platform (`multi-region-gitops-platform/`)
 
 A multi-tenant platform across two regions (AKS and EKS) driven by one
@@ -188,6 +205,7 @@ deployment is Argo CD's job.
 │   ├── deploy/monitoring/            SLO recording rules + burn-rate alerts
 │   ├── deploy/targets/               Per-target overlays (shared Redis bridge)
 │   └── docs/                         Raw verification output
+├── real-time-data-platform/          CDC -> Kafka -> parquet lake -> dbt/DuckDB, lineage, governance
 ├── shared-services/                  Postgres+pgvector, Redis, MinIO, Traefik
 │                                     (one shared Docker stack for all projects)
 └── infra/                            OpenTofu (provider APIs) + Ansible (servers)
