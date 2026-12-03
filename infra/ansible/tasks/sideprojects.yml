@@ -208,7 +208,7 @@
       type: Opaque
       stringData: >-
         {{ dict(lookup('ansible.builtin.file', real_time_data_platform_secrets_file).splitlines()
-                | select('match', '^[a-z0-9-]+=') | map('split', '=', 1) | list) }}
+                | select('match', '^[a-z0-9-]+=') | map('split', '=') | list) }}
   when: real_time_data_platform_secrets_file | length > 0
   register: rtdp_secret
   changed_when: "'unchanged' not in rtdp_secret.stdout"
