@@ -121,6 +121,25 @@ Kafka into a parquet lake on the shared MinIO; dbt models them in DuckDB.
   (needs an account; see `real-time-data-platform/snowflake/README.md`).
   Measured results: `real-time-data-platform/docs/`.
 
+### Applied ML Platform (`applied-ml-platform/`)
+
+Classical ML with scheduled retraining and MLflow champion/challenger
+promotion, plus LoRA fine-tuning of a small open model (side project).
+
+- **Pipeline** — versioned features, scikit-learn baseline vs XGBoost on
+  UCI Bank Marketing, split by real calendar time; ROC/PR AUC,
+  precision/recall, Brier and calibration in a model-comparison report.
+- **Retraining** — a CronJob releases the next time slice, registers a
+  challenger and moves the `champion` alias only when a paired bootstrap
+  shows a significant AUC win; every decision is an MLflow run. MLflow
+  uses the shared PostgreSQL and MinIO.
+- **Serving** — FastAPI prediction API with API-key RBAC and strict input
+  validation, following the registry alias without redeploys.
+- **LoRA** — PEFT fine-tune of Qwen2.5-0.5B-Instruct on CPU (no GPU on the
+  verification box) for BANKING77 intent routing, with a before/after
+  table and documented negative results.
+  Measured results: `applied-ml-platform/docs/`.
+
 ### Multi-Region GitOps Platform (`multi-region-gitops-platform/`)
 
 A multi-tenant platform across two regions (AKS and EKS) driven by one
@@ -212,6 +231,7 @@ deployment is Argo CD's job.
 │   ├── deploy/targets/               Per-target overlays (shared Redis bridge)
 │   └── docs/                         Raw verification output
 ├── real-time-data-platform/          CDC -> Kafka -> parquet lake -> dbt/DuckDB, lineage, governance
+├── applied-ml-platform/              sklearn/XGBoost + MLflow champion/challenger retraining; LoRA track
 ├── shared-services/                  Postgres+pgvector, Redis, MinIO, Traefik
 │                                     (one shared Docker stack for all projects)
 └── infra/                            OpenTofu (provider APIs) + Ansible (servers)
