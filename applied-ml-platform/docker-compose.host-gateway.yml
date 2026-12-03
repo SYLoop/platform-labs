@@ -1,0 +1,34 @@
+# Override for hosts where containers on user-defined Docker bridges
+# cannot reach each other (seen on the verification host, see
+# infra/local/cluster.sh). Every container moves to Docker's default
+# bridge, service names resolve to the default-bridge gateway, and each
+# service publishes its native port on that host-internal address
+# (never on a public interface), exactly like
+# shared-services/docker-compose.cluster-bridge.yml does for Postgres and
+# MinIO. No configuration changes: "mlflow:5050", "postgres:5432" etc.
+# keep working.
+#
+#   scripts/local.sh picks this file up when HOST_GATEWAY=1.
+x-gateway-hosts: &gw
+  - postgres:host-gateway
+  - minio:host-gateway
+  - redis:host-gateway
+  - mlflow:host-gateway
+  - api:host-gateway
+services:
+  mlflow:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw
+    ports:
+      - "${CLUSTER_BRIDGE_ADDR:-172.17.0.1}:5050:5050"
+  api:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw
+    ports:
+      - "${CLUSTER_BRIDGE_ADDR:-172.17.0.1}:8090:8090"
+  jobs:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw

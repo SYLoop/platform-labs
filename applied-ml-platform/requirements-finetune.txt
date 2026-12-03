@@ -1,0 +1,8 @@
+# Track 2 (LoRA fine-tuning). torch comes from the CPU wheel index
+# (Dockerfile.finetune); no GPU is assumed.
+transformers==5.25.1
+peft==0.22.0
+accelerate==1.16.0
+safetensors==0.8.0
+pandas==3.1.2
+mlflow==3.18.0

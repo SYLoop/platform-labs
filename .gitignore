@@ -35,3 +35,7 @@ real-time-data-platform/dbt/logs/
 real-time-data-platform/dbt/dbt_packages/
 *.duckdb
 *.duckdb.wal
+
+# Applied ML Platform local artifacts
+applied-ml-platform/finetune/runs/
+applied-ml-platform/mlruns/

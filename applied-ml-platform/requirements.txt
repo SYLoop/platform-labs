@@ -1,0 +1,14 @@
+# Runtime: MLflow server, ingest/bootstrap/training/retraining jobs, prediction API.
+mlflow==3.18.0
+scikit-learn==1.9.1
+xgboost-cpu==3.4.1
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+PyYAML==6.0.4
+fastapi==0.165.1
+uvicorn==0.55.0
+pydantic==2.14.4
+psycopg[binary]==3.3.9
+minio==7.2.20
+boto3==1.44.18

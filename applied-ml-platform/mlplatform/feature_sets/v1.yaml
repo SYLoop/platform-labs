@@ -1,0 +1,43 @@
+# Feature set v1 for the bank-marketing propensity model (UCI Bank
+# Marketing, bank-additional-full.csv). Versioned: any change to this
+# file must bump `version`; the version and the file's sha256 are logged
+# with every MLflow run and stored on every registered model version.
+version: v1
+target:
+  column: y
+  positive: "yes"
+drop:
+  # The dataset documentation: "duration ... highly affects the output
+  # target ... this input should only be included for benchmark purposes
+  # and should be discarded if the intention is to have a realistic
+  # predictive model." It is only known after the call ends (leakage).
+  - duration
+categorical:
+  - job
+  - marital
+  - education
+  - default
+  - housing
+  - loan
+  - contact
+  - month
+  - day_of_week
+  - poutcome
+numeric:
+  - age
+  - campaign
+  - previous
+  - emp.var.rate
+  - cons.price.idx
+  - cons.conf.idx
+  - euribor3m
+  - nr.employed
+derived:
+  # pdays = 999 means "never contacted before"; split it into a flag and
+  # a capped day count so linear models do not read 999 as a magnitude.
+  - name: prev_contacted
+    from: pdays
+    rule: "pdays != 999"
+  - name: pdays_capped
+    from: pdays
+    rule: "min(pdays, 30)"
