@@ -1,0 +1,170 @@
+# Real-Time Data Platform: verify, then build both images -> GHCR -> bump
+# the kustomize tags ([skip ci]) -> Argo CD syncs. No server credentials
+# in CI: GHCR push uses the built-in GITHUB_TOKEN, Argo CD pulls.
+name: real-time-data-platform
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "real-time-data-platform/**"
+      - "!real-time-data-platform/docs/**"
+      - "!real-time-data-platform/**/*.md"
+      - "infra/argocd/real-time-data-platform/**"
+      - "infra/argocd/real-time-data-platform-root.yaml"
+      - ".github/workflows/real-time-data-platform.yml"
+  pull_request:
+    paths:
+      - "real-time-data-platform/**"
+      - ".github/workflows/real-time-data-platform.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: real-time-data-platform
+  cancel-in-progress: false
+
+env:
+  APP_IMAGE: ghcr.io/yansigit/real-time-data-platform
+  CONNECT_IMAGE: ghcr.io/yansigit/real-time-data-platform-connect
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.changes.outputs.image }}
+    defaults:
+      run:
+        working-directory: real-time-data-platform
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -r requirements-dev.txt
+
+      - name: Unit tests
+        run: python -m pytest -q tests
+
+      - name: dbt parse (both targets' profile resolves; models compile)
+        env:
+          S3_ACCESS_KEY: ci
+          S3_SECRET_KEY: ci
+          WAREHOUSE_PATH: /tmp/ci.duckdb
+        run: dbt parse --project-dir dbt --profiles-dir dbt
+
+      - name: Generated Snowflake governance SQL matches the catalog
+        env:
+          CATALOG_PATH: catalog/classification.yaml
+        run: |
+          python -m dataplatform.governance.enforce snowflake /tmp/governance.sql
+          diff -u snowflake/generated/governance.sql /tmp/governance.sql
+
+      - name: OpenTofu (Snowflake, phase 2) fmt + validate, offline
+        run: |
+          curl -fsSL https://get.opentofu.org/install-opentofu.sh -o /tmp/install-opentofu.sh
+          sh /tmp/install-opentofu.sh --install-method standalone --skip-verify >/dev/null
+          cd infra/tofu/snowflake
+          tofu fmt -check -recursive
+          tofu init -backend=false -input=false >/dev/null
+          tofu validate
+
+      - name: Render + schema-check every deploy target
+        run: |
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz | tar xz -C /tmp kubeconform
+          for t in deploy/targets/*/; do
+            echo "::group::$t"
+            kubectl kustomize "$t" > /tmp/render.yaml
+            /tmp/kubeconform -strict -summary /tmp/render.yaml
+            echo "::endgroup::"
+          done
+
+      - name: Did the image inputs change?
+        id: changes
+        working-directory: .
+        run: |
+          before="${{ github.event.before }}"
+          if [ "${{ github.event_name }}" != push ] || ! git cat-file -e "${before}^{commit}" 2>/dev/null; then
+            echo "image=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git diff --name-only "$before" "$GITHUB_SHA" | grep -qE '^real-time-data-platform/(dataplatform/|dbt/|catalog/|connectors/|connect/|Dockerfile|requirements\.txt|\.dockerignore)|^\.github/workflows/real-time-data-platform\.yml'; then
+            echo "image=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "image=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  image:
+    needs: verify
+    if: github.event_name != 'pull_request' && needs.verify.outputs.image == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build app image
+        uses: docker/build-push-action@v6
+        with:
+          context: real-time-data-platform
+          pull: true
+          load: true
+          tags: ${{ env.APP_IMAGE }}:${{ github.sha }}
+
+      - name: Build Connect image
+        uses: docker/build-push-action@v6
+        with:
+          context: real-time-data-platform/connect
+          pull: true
+          load: true
+          tags: ${{ env.CONNECT_IMAGE }}:${{ github.sha }}
+
+      - name: Smoke test (imports, dbt, DuckDB httpfs offline; read-only rootfs, non-root)
+        run: |
+          docker run --rm --read-only --tmpfs /tmp --network none "$APP_IMAGE:$GITHUB_SHA" sh -c '
+            test "$(id -u)" = 10001 &&
+            python -c "import dataplatform.api.main, dataplatform.sink.lake_sink, dataplatform.governance.erasure" &&
+            python -c "import duckdb,os; c=duckdb.connect(config={\"extension_directory\": os.environ[\"DUCKDB_EXTENSION_DIRECTORY\"]}); c.execute(\"LOAD httpfs\")" &&
+            dbt --version >/dev/null && echo smoke-ok'
+          docker run --rm --entrypoint sh "$CONNECT_IMAGE:$GITHUB_SHA" -c \
+            'ls /kafka/connect/debezium-connector-postgres | grep -q debezium-openlineage-core && echo connect-ok'
+
+      - name: Push
+        run: |
+          for img in "$APP_IMAGE" "$CONNECT_IMAGE"; do
+            docker tag "$img:$GITHUB_SHA" "$img:latest"
+            docker push "$img:$GITHUB_SHA"
+            docker push "$img:latest"
+          done
+
+      - name: Bump image tags in kustomization
+        run: |
+          f=real-time-data-platform/deploy/k8s/kustomization.yaml
+          sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" "$f"
+          if git diff --quiet -- "$f"; then
+            echo "Image tags already at ${GITHUB_SHA}; nothing to bump."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "$f"
+          git commit -m "ci: bump real-time-data-platform images to ${GITHUB_SHA} [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1
