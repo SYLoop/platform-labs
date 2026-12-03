@@ -53,7 +53,8 @@ def main(argv=None) -> int:
     ap.add_argument("--dropout", type=float, default=0.05)
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--epochs", type=int, default=2)
-    ap.add_argument("--batch", type=int, default=8)
+    ap.add_argument("--batch", type=int, default=4, help="micro-batch")
+    ap.add_argument("--grad-accum", type=int, default=2, help="effective batch = batch x grad-accum")
     ap.add_argument("--n-per-intent", type=int, default=40)
     ap.add_argument("--targets", default="q_proj,k_proj,v_proj,o_proj")
     ap.add_argument("--seed", type=int, default=13)
@@ -72,7 +73,7 @@ def main(argv=None) -> int:
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     total = sum(p.numel() for p in model.parameters())
     enc = [encode(tok, r) for r in train_rows]
-    total_steps = math.ceil(len(enc) / a.batch) * a.epochs
+    total_steps = math.ceil(len(enc) / (a.batch * a.grad_accum)) * a.epochs
     warmup = max(1, int(0.06 * total_steps))
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=a.lr, weight_decay=0.0)
     sched = torch.optim.lr_scheduler.LambdaLR(
@@ -81,16 +82,20 @@ def main(argv=None) -> int:
     model.train()
     log, step, t0, tokens = [], 0, time.perf_counter(), 0
     for epoch in range(a.epochs):
-        for ids, lab, att in batches(enc, a.batch, tok.pad_token_id, rng):
-            loss = model(input_ids=ids, attention_mask=att, labels=lab).loss
-            loss.backward()
+        micro = list(batches(enc, a.batch, tok.pad_token_id, rng))
+        for g in range(0, len(micro), a.grad_accum):
+            group, loss_sum = micro[g:g + a.grad_accum], 0.0
+            for ids, lab, att in group:
+                loss = model(input_ids=ids, attention_mask=att, labels=lab).loss / len(group)
+                loss.backward()
+                loss_sum += float(loss.detach())
+                tokens += int(att.sum())
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
             sched.step()
             opt.zero_grad(set_to_none=True)
             step += 1
-            tokens += int(att.sum())
-            log.append({"step": step, "epoch": epoch, "loss": round(float(loss), 5),
+            log.append({"step": step, "epoch": epoch, "loss": round(loss_sum, 5),
                         "lr": sched.get_last_lr()[0], "elapsed_s": round(time.perf_counter() - t0, 2)})
             if step % 10 == 0 or step == total_steps:
                 print(json.dumps(log[-1]), flush=True)
@@ -99,7 +104,7 @@ def main(argv=None) -> int:
     summary = {
         "base_model": common.BASE_MODEL, "base_revision": common.resolved_revision(),
         "config": {"rank": a.rank, "alpha": a.alpha, "dropout": a.dropout, "lr": a.lr, "epochs": a.epochs,
-                   "batch": a.batch, "n_per_intent": a.n_per_intent, "targets": a.targets, "seed": a.seed,
+                   "batch": a.batch * a.grad_accum, "micro_batch": a.batch, "grad_accum": a.grad_accum, "n_per_intent": a.n_per_intent, "targets": a.targets, "seed": a.seed,
                    "schedule": "linear warmup 6% then linear decay", "optimizer": "AdamW", "dtype": "float32"},
         "train_examples": len(enc), "steps": step, "train_tokens": tokens,
         "trainable_params": trainable, "total_params": total,

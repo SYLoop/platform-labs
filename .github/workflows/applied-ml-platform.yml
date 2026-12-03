@@ -1,5 +1,6 @@
 # Applied ML Platform: verify, then build the app image (MLflow server,
-# jobs, prediction API) and the LoRA fine-tune image -> GHCR -> bump the
+# jobs, prediction API) -> GHCR (the LoRA fine-tune image is built and
+# smoke-tested only) -> bump the
 # kustomize tag ([skip ci]) -> Argo CD syncs. No server credentials in
 # CI: GHCR push uses the built-in GITHUB_TOKEN, Argo CD pulls.
 name: applied-ml-platform
@@ -126,7 +127,9 @@ jobs:
 
       - name: Push
         run: |
-          for img in "$APP_IMAGE" "$FINETUNE_IMAGE"; do
+          # The fine-tune image is a local batch image (built + smoke-tested
+          # above, not deployed); only the app image is published.
+          for img in "$APP_IMAGE"; do
             docker tag "$img:$GITHUB_SHA" "$img:latest"
             docker push "$img:$GITHUB_SHA"
             docker push "$img:latest"
