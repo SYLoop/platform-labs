@@ -1,0 +1,67 @@
+# 2026-12-03T18:05:39Z stack up: bootstrap on shared services + MLflow
+ Image ghcr.io/yansigit/applied-ml-platform:dev Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 578B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.06kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.3s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 112B done
+#4 DONE 0.0s
+
+#5 [1/7] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 3.18kB done
+#6 DONE 0.0s
+
+#7 [3/7] WORKDIR /app
+#7 CACHED
+
+#8 [4/7] COPY requirements.txt .
+#8 CACHED
+
+#9 [2/7] RUN apt-get update     && apt-get upgrade -y --no-install-recommends     && apt-get install -y --no-install-recommends libgomp1     && rm -rf /var/lib/apt/lists/*
+#9 CACHED
+
+#10 [5/7] RUN pip install --no-cache-dir -r requirements.txt
+#10 CACHED
+
+#11 [6/7] COPY mlplatform ./mlplatform
+#11 DONE 0.0s
+
+#12 [7/7] RUN groupadd --system --gid 10001 app     && useradd --system --uid 10001 --gid 10001 --home-dir /tmp --no-create-home app
+#12 0.190 useradd warning: app's uid 10001 is greater than SYS_UID_MAX 999
+#12 DONE 0.2s
+
+#13 exporting to image
+#13 exporting layers 0.0s done
+#13 exporting manifest sha256:64d4ba51aae6cceac16f0d7141029c82986a0f21757181f0015a901a949a292a done
+#13 exporting config sha256:35575bd5b30c7cbe382f5aa715828b9c19981e2ff844831d7d67d2e9441d95a8 done
+#13 exporting attestation manifest sha256:ebd7505f236ccf50a9975a78502ce162b80863301c26cced08f4b9ad7e8a384e done
+#13 exporting manifest list sha256:b04eb3654774c272ed22f57f06a8ecdb0250fad7718c32986400266be1d87a5c done
+#13 naming to ghcr.io/yansigit/applied-ml-platform:dev done
+#13 unpacking to ghcr.io/yansigit/applied-ml-platform:dev 0.0s done
+#13 DONE 0.1s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image ghcr.io/yansigit/applied-ml-platform:dev Built 
+ Container applied-ml-platform-jobs-run-069ef176c704 Creating 
+ Container applied-ml-platform-jobs-run-069ef176c704 Created 
+postgres: role + database mlflow ready
+minio: buckets aml-data, aml-mlflow; users aml-pipeline, aml-mlflow ready
+ Container applied-ml-platform-mlflow-1 Creating 
+ Container applied-ml-platform-mlflow-1 Created 
+ Container applied-ml-platform-mlflow-1 Starting 
+ Container applied-ml-platform-mlflow-1 Started 
+ Container applied-ml-platform-mlflow-1 Waiting 
+container applied-ml-platform-mlflow-1 is unhealthy

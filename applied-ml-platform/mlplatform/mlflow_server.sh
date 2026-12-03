@@ -10,4 +10,4 @@ exec mlflow server \
   --serve-artifacts \
   --host 0.0.0.0 --port "${MLFLOW_PORT:-5000}" \
   --workers "${MLFLOW_WORKERS:-2}" \
-  --allowed-hosts "${MLFLOW_ALLOWED_HOSTS:-mlflow,mlflow:5000,mlflow:5050,localhost,localhost:5000,127.0.0.1,127.0.0.1:5000}"
+  --allowed-hosts "${MLFLOW_ALLOWED_HOSTS:-mlflow,mlflow:5000,mlflow:5050,localhost,localhost:5000,localhost:5050,127.0.0.1,127.0.0.1:5000,127.0.0.1:5050}"
