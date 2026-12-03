@@ -1,0 +1,119 @@
+"""LoRA instruction tuning on CPU (plain PyTorch loop over a PEFT model).
+
+  python -m finetune.train_lora --out runs/r16 [--rank 16 --alpha 32 --lr 2e-4 --epochs 2 --n-per-intent 40]
+
+Loss is computed on the assistant answer tokens only (prompt masked with
+-100). Writes the adapter, a per-step loss log and train_summary.json.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import platform
+import random
+import time
+from pathlib import Path
+
+import torch
+
+from finetune import common, prompts
+from finetune.data import task_split
+
+
+def encode(tok, row: dict) -> tuple[list[int], list[int]]:
+    msgs = prompts.router_messages(row["text"])
+    prompt = tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False)
+    full = tok.apply_chat_template(msgs + [{"role": "assistant", "content": row["label"]}], tokenize=False)
+    assert full.startswith(prompt)
+    p_ids = tok(prompt, add_special_tokens=False).input_ids
+    f_ids = tok(full.rstrip("\n"), add_special_tokens=False).input_ids
+    return f_ids, [-100] * len(p_ids) + f_ids[len(p_ids):]
+
+
+def batches(enc: list, bs: int, pad: int, rng: random.Random):
+    idx = list(range(len(enc)))
+    rng.shuffle(idx)
+    for i in range(0, len(idx), bs):
+        chunk = [enc[j] for j in idx[i:i + bs]]
+        n = max(len(c[0]) for c in chunk)
+        ids = torch.full((len(chunk), n), pad, dtype=torch.long)
+        lab = torch.full((len(chunk), n), -100, dtype=torch.long)
+        att = torch.zeros((len(chunk), n), dtype=torch.long)
+        for k, (x, y) in enumerate(chunk):
+            ids[k, :len(x)], lab[k, :len(y)], att[k, :len(x)] = torch.tensor(x), torch.tensor(y), 1
+        yield ids, lab, att
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--rank", type=int, default=16)
+    ap.add_argument("--alpha", type=int, default=32)
+    ap.add_argument("--dropout", type=float, default=0.05)
+    ap.add_argument("--lr", type=float, default=2e-4)
+    ap.add_argument("--epochs", type=int, default=2)
+    ap.add_argument("--batch", type=int, default=8)
+    ap.add_argument("--n-per-intent", type=int, default=40)
+    ap.add_argument("--targets", default="q_proj,k_proj,v_proj,o_proj")
+    ap.add_argument("--seed", type=int, default=13)
+    a = ap.parse_args(argv)
+
+    from peft import LoraConfig, get_peft_model
+
+    torch.manual_seed(a.seed)
+    threads = common.setup_threads()
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    train_rows, _ = task_split(a.n_per_intent, a.seed)
+    tok, model = common.load()
+    model = get_peft_model(model, LoraConfig(r=a.rank, lora_alpha=a.alpha, lora_dropout=a.dropout,
+                                             target_modules=a.targets.split(","), task_type="CAUSAL_LM"))
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    total = sum(p.numel() for p in model.parameters())
+    enc = [encode(tok, r) for r in train_rows]
+    total_steps = math.ceil(len(enc) / a.batch) * a.epochs
+    warmup = max(1, int(0.06 * total_steps))
+    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=a.lr, weight_decay=0.0)
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        opt, lambda s: min(1.0, (s + 1) / warmup) * max(0.0, (total_steps - s) / max(1, total_steps - warmup)))
+    rng = random.Random(a.seed)
+    model.train()
+    log, step, t0, tokens = [], 0, time.perf_counter(), 0
+    for epoch in range(a.epochs):
+        for ids, lab, att in batches(enc, a.batch, tok.pad_token_id, rng):
+            loss = model(input_ids=ids, attention_mask=att, labels=lab).loss
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt.step()
+            sched.step()
+            opt.zero_grad(set_to_none=True)
+            step += 1
+            tokens += int(att.sum())
+            log.append({"step": step, "epoch": epoch, "loss": round(float(loss), 5),
+                        "lr": sched.get_last_lr()[0], "elapsed_s": round(time.perf_counter() - t0, 2)})
+            if step % 10 == 0 or step == total_steps:
+                print(json.dumps(log[-1]), flush=True)
+    train_s = time.perf_counter() - t0
+    model.save_pretrained(out / "adapter")
+    summary = {
+        "base_model": common.BASE_MODEL, "base_revision": common.resolved_revision(),
+        "config": {"rank": a.rank, "alpha": a.alpha, "dropout": a.dropout, "lr": a.lr, "epochs": a.epochs,
+                   "batch": a.batch, "n_per_intent": a.n_per_intent, "targets": a.targets, "seed": a.seed,
+                   "schedule": "linear warmup 6% then linear decay", "optimizer": "AdamW", "dtype": "float32"},
+        "train_examples": len(enc), "steps": step, "train_tokens": tokens,
+        "trainable_params": trainable, "total_params": total,
+        "train_seconds": round(train_s, 1), "tokens_per_second": round(tokens / train_s, 1),
+        "first_loss": log[0]["loss"], "final_loss_mean_last10": round(sum(x["loss"] for x in log[-10:]) / 10, 5),
+        "hardware": {"device": "cpu", "torch_threads": threads, "cpu": platform.processor() or platform.machine(),
+                     "torch": torch.__version__},
+        "peak_rss_mb": round(common.peak_rss_mb(), 0),
+    }
+    (out / "loss_log.jsonl").write_text("\n".join(json.dumps(x) for x in log) + "\n")
+    (out / "train_summary.json").write_text(json.dumps(summary, indent=1))
+    print(json.dumps(summary))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
