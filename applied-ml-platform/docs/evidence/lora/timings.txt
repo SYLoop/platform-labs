@@ -1,0 +1,7 @@
+[timing] python -m finetune.evaluate --out finetune/runs/eval-base : 103 s
+[timing] python -m finetune.train_lora --out finetune/runs/r16 --rank 16 --alpha 32 : 557 s
+[timing] python -m finetune.evaluate --adapter finetune/runs/r16/adapter --out finetune/runs/eval-r16 : 102 s
+[timing] python -m finetune.train_lora --out finetune/runs/r4 --rank 4 --alpha 8 : 541 s
+[timing] python -m finetune.evaluate --adapter finetune/runs/r4/adapter --out finetune/runs/eval-r4 : 112 s
+[timing] python -m finetune.train_lora --out finetune/runs/r16-n10 --rank 16 --alpha 32 --n-per-intent 10 : 141 s
+[timing] python -m finetune.evaluate --adapter finetune/runs/r16-n10/adapter --out finetune/runs/eval-r16-n10 : 100 s

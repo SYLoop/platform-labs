@@ -1,0 +1,86 @@
+{
+ "model": "Qwen/Qwen2.5-0.5B-Instruct + LoRA finetune/runs/r4/adapter",
+ "adapter": "finetune/runs/r4/adapter",
+ "test_items": 480,
+ "probe_items": 60,
+ "strict_accuracy": 0.8333,
+ "lenient_accuracy": 0.8333,
+ "invalid_rate": 0.0063,
+ "macro_f1": 0.8365,
+ "per_intent_accuracy": {
+  "card_arrival": 0.75,
+  "card_delivery_estimate": 0.725,
+  "lost_or_stolen_card": 0.9,
+  "compromised_card": 0.85,
+  "declined_card_payment": 0.925,
+  "declined_transfer": 0.675,
+  "pending_transfer": 0.75,
+  "transfer_not_received_by_recipient": 0.825,
+  "exchange_rate": 0.975,
+  "wrong_exchange_rate_for_cash_withdrawal": 0.9,
+  "top_up_failed": 0.8,
+  "top_up_reverted": 0.925
+ },
+ "top_confusions": [
+  {
+   "gold": "card_delivery_estimate",
+   "predicted": "card_arrival",
+   "count": 10
+  },
+  {
+   "gold": "pending_transfer",
+   "predicted": "transfer_not_received_by_recipient",
+   "count": 10
+  },
+  {
+   "gold": "declined_transfer",
+   "predicted": "declined_card_payment",
+   "count": 9
+  },
+  {
+   "gold": "top_up_failed",
+   "predicted": "top_up_reverted",
+   "count": 7
+  },
+  {
+   "gold": "card_arrival",
+   "predicted": "card_delivery_estimate",
+   "count": 6
+  },
+  {
+   "gold": "transfer_not_received_by_recipient",
+   "predicted": "pending_transfer",
+   "count": 4
+  },
+  {
+   "gold": "card_arrival",
+   "predicted": "lost_or_stolen_card",
+   "count": 3
+  },
+  {
+   "gold": "declined_transfer",
+   "predicted": "transfer_not_received_by_recipient",
+   "count": 3
+  },
+  {
+   "gold": "lost_or_stolen_card",
+   "predicted": "card_arrival",
+   "count": 3
+  },
+  {
+   "gold": "wrong_exchange_rate_for_cash_withdrawal",
+   "predicted": "exchange_rate",
+   "count": 3
+  }
+ ],
+ "probe_accuracy": 0.8333,
+ "probe_accuracy_by_kind": {
+  "add": 0.9,
+  "copy_last_word": 0.6,
+  "multiply": 1.0
+ },
+ "task_seconds": 98.9,
+ "probe_seconds": 5.2,
+ "torch_threads": 6,
+ "decoding": "greedy, max_new_tokens 16 (task) / 12 (probe)"
+}

@@ -1,0 +1,36 @@
+{
+ "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "base_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+ "config": {
+  "rank": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "lr": 0.0002,
+  "epochs": 2,
+  "batch": 8,
+  "micro_batch": 4,
+  "grad_accum": 2,
+  "n_per_intent": 40,
+  "targets": "q_proj,k_proj,v_proj,o_proj",
+  "seed": 13,
+  "schedule": "linear warmup 6% then linear decay",
+  "optimizer": "AdamW",
+  "dtype": "float32"
+ },
+ "train_examples": 480,
+ "steps": 120,
+ "train_tokens": 106584,
+ "trainable_params": 2162688,
+ "total_params": 496195456,
+ "train_seconds": 548.5,
+ "tokens_per_second": 194.3,
+ "first_loss": 0.35529,
+ "final_loss_mean_last10": 0.07369,
+ "hardware": {
+  "device": "cpu",
+  "torch_threads": 6,
+  "cpu": "x86_64",
+  "torch": "2.15.0+cpu"
+ },
+ "peak_rss_mb": 6144.0
+}
