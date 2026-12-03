@@ -27,12 +27,15 @@ ensure_env() {
     umask 077
     {
       for v in COMMERCE_DB_PASSWORD DEBEZIUM_DB_PASSWORD MARQUEZ_DB_PASSWORD REGISTRY_DB_PASSWORD \
-               PIPELINE_S3_SECRET SERVING_ADMIN_SECRET SERVING_ANALYST_SECRET SERVING_READER_SECRET; do
+               PIPELINE_S3_SECRET SERVING_ADMIN_SECRET SERVING_ANALYST_SECRET SERVING_READER_SECRET \
+               GOVERNANCE_HASH_SALT; do
         echo "$v=$(openssl rand -hex 24)"
       done
       echo "API_KEYS=admin:$(openssl rand -hex 16),analyst:$(openssl rand -hex 16),reader:$(openssl rand -hex 16)"
     } > "$ENV_FILE"
   fi
+  # Variables added after the file was first written.
+  grep -q '^GOVERNANCE_HASH_SALT=' "$ENV_FILE" || echo "GOVERNANCE_HASH_SALT=$(openssl rand -hex 24)" >> "$ENV_FILE"
 }
 
 compose() {

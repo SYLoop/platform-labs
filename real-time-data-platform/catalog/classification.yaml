@@ -1,0 +1,111 @@
+# Data classification catalog: the SINGLE source of truth for governance.
+# Everything enforced is generated from this file:
+#   - DuckDB governed views per role (dataplatform.governance.enforce)
+#   - Snowflake tags + masking policies (snowflake/generated/, phase 2)
+#   - retention rules (dataplatform.governance.retention)
+#   - erasure scope   (dataplatform.governance.erasure)
+# CI fails if a warehouse column is not classified here
+# (tests/test_catalog.py + `python -m dataplatform.governance.enforce check`).
+version: 1
+
+classes:
+  pii:
+    description: Identifies a natural person (GDPR personal data / PIPEDA personal information).
+  financial:
+    description: Monetary values and payment instrument details.
+  public:
+    description: Non-sensitive operational values.
+
+# How each role sees each class. raw = unchanged; hash = salted SHA-256
+# pseudonym (joinable, not reversible); mask = column-specific redaction
+# (the column's `mask:`); deny = column not exposed at all.
+roles:
+  admin:   {pii: raw,  financial: raw, public: raw}
+  analyst: {pii: hash, financial: raw, public: raw}
+  reader:  {pii: mask, financial: raw, public: raw}
+
+# Data subject = a customer. Erasure follows these keys.
+subject:
+  table: customers
+  key: customer_id
+
+tables:
+  customers:
+    primary_key: customer_id
+    subject_key: customer_id
+    retention:
+      rule: R-CUST-ANON-3Y
+      days: 1095
+      time_column: updated_at
+      action: anonymize          # PII columns replaced; row kept for referential integrity
+      basis: "Inactive customer profile: no business need for identity after 3 years."
+    columns:
+      customer_id: {class: public}
+      email:       {class: pii, mask: email}
+      full_name:   {class: pii, mask: name}
+      phone:       {class: pii, mask: phone}
+      country:     {class: public}
+      segment:     {class: public}
+      created_at:  {class: public}
+      updated_at:  {class: public}
+  orders:
+    primary_key: order_id
+    subject_key: customer_id
+    retention:
+      rule: R-ORD-DEL-2Y
+      days: 730
+      time_column: created_at
+      action: delete
+      basis: "Order records kept 2 years (synthetic policy for this lab)."
+    columns:
+      order_id:     {class: public}
+      customer_id:  {class: public}
+      status:       {class: public}
+      currency:     {class: public}
+      total_amount: {class: financial}
+      created_at:   {class: public}
+      updated_at:   {class: public}
+  payments:
+    primary_key: payment_id
+    subject_via: {table: orders, key: order_id}
+    retention:
+      rule: R-PAY-DEL-2Y
+      days: 730
+      time_column: created_at
+      action: delete
+      basis: "Payment records kept 2 years (synthetic policy for this lab)."
+    columns:
+      payment_id: {class: public}
+      order_id:   {class: public}
+      method:     {class: public}
+      card_last4: {class: pii, mask: last4}
+      amount:     {class: financial}
+      status:     {class: public}
+      risk_score: {class: public}
+      created_at: {class: public}
+      updated_at: {class: public}
+
+# Warehouse models: columns inherit from the source column of the same
+# name unless listed; derived columns are classified explicitly.
+models:
+  stg_customers: {from: customers}
+  stg_orders:    {from: orders}
+  stg_payments:  {from: payments}
+  mart_daily_revenue:
+    columns:
+      order_date:         {class: public}
+      currency:           {class: public}
+      orders:             {class: public}
+      captured_revenue:   {class: financial}
+      refunded_amount:    {class: financial}
+      failed_payments:    {class: public}
+      high_risk_payments: {class: public}
+      avg_order_value:    {class: financial}
+  mart_customer_risk:
+    from: customers
+    columns:
+      lifetime_orders:   {class: public}
+      lifetime_captured: {class: financial}
+      failed_payments:   {class: public}
+      max_risk_score:    {class: public}
+      risk_flag:         {class: public}

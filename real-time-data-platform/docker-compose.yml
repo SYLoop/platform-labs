@@ -23,8 +23,12 @@ x-app: &app
     S3_SECRET_KEY: ${PIPELINE_S3_SECRET:?}
     OPENLINEAGE_URL: http://marquez:5000
     WAREHOUSE_PATH: /data/warehouse.duckdb
+    GOVERNANCE_HASH_SALT: ${GOVERNANCE_HASH_SALT:?}
+    EVIDENCE_DIR: /evidence
   volumes:
     - warehouse:/data
+    # Evidence reports are also copied here (docs/evidence in the repo).
+    - ./docs/evidence:/evidence
   networks: [shared-net, data-net]
 
 services:
@@ -195,6 +199,11 @@ services:
     <<: *app
     restart: "no"
     profiles: [jobs]
+    environment:
+      <<: *app-env
+      SERVING_ADMIN_SECRET: ${SERVING_ADMIN_SECRET:?}
+      SERVING_ANALYST_SECRET: ${SERVING_ANALYST_SECRET:?}
+      SERVING_READER_SECRET: ${SERVING_READER_SECRET:?}
     command: ["python", "-c", "print('usage: scripts/local.sh run python -m dataplatform.<module> ...')"]
 
 volumes:
