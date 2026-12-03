@@ -28,3 +28,10 @@ agentic-retrieval-platform/eval/results.jsonl
 # OS / editor
 .DS_Store
 *.swp
+
+# Real-Time Data Platform local artifacts
+real-time-data-platform/dbt/target/
+real-time-data-platform/dbt/logs/
+real-time-data-platform/dbt/dbt_packages/
+*.duckdb
+*.duckdb.wal

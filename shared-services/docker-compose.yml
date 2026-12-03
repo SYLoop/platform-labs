@@ -15,6 +15,18 @@ services:
   postgres:
     image: pgvector/pgvector:pg16
     restart: unless-stopped
+    # Logical decoding for change data capture (Real-Time Data Platform:
+    # Debezium reads the WAL through the built-in pgoutput plugin).
+    # wal_level=logical is a superset of the default (replica); the
+    # slot/sender limits cover one slot per CDC connector plus headroom.
+    command:
+      - postgres
+      - -c
+      - wal_level=logical
+      - -c
+      - max_replication_slots=10
+      - -c
+      - max_wal_senders=10
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-platform}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-platform_dev_password}

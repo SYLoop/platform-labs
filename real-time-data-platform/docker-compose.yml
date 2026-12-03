@@ -1,0 +1,207 @@
+# Real-Time Data Platform: local stack for development and the measured
+# evidence runs (docs/). PostgreSQL and MinIO come from the shared-services
+# stack over the external shared-net network; this file deliberately
+# defines NO database or object store of its own. Start shared-services
+# first (infra/local/shared-services.sh up), then scripts/local.sh up.
+# On a server this file is NOT used: deployment is GitOps (Argo CD syncs
+# deploy/targets/<target>/ onto k3s). See README.md.
+#
+# Secrets come from the env file scripts/local.sh writes outside the
+# repo (~/.config/platform-labs/real-time-data-platform.env); there are
+# no secret defaults here.
+name: real-time-data-platform
+
+x-app: &app
+  image: ${APP_IMAGE:-ghcr.io/yansigit/real-time-data-platform:dev}
+  build: .
+  environment: &app-env
+    SOURCE_DSN: postgresql://commerce_app:${COMMERCE_DB_PASSWORD:?}@postgres:5432/commerce
+    KAFKA_BOOTSTRAP: kafka:9092
+    REGISTRY_URL: http://apicurio:8080
+    S3_ENDPOINT: http://minio:9000
+    S3_ACCESS_KEY: rtdp-pipeline
+    S3_SECRET_KEY: ${PIPELINE_S3_SECRET:?}
+    OPENLINEAGE_URL: http://marquez:5000
+    WAREHOUSE_PATH: /data/warehouse.duckdb
+  volumes:
+    - warehouse:/data
+  networks: [shared-net, data-net]
+
+services:
+  kafka:
+    image: apache/kafka:4.4.0
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes:
+      - kafkadata:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 1g}
+    networks: [data-net]
+
+  bootstrap:
+    <<: *app
+    restart: "no"
+    command: ["python", "-m", "dataplatform.bootstrap"]
+    environment:
+      <<: *app-env
+      ADMIN_PG_DSN: postgresql://${POSTGRES_USER:-platform}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:-agentic_retrieval}
+      COMMERCE_DB_PASSWORD: ${COMMERCE_DB_PASSWORD:?}
+      DEBEZIUM_DB_PASSWORD: ${DEBEZIUM_DB_PASSWORD:?}
+      MARQUEZ_DB_PASSWORD: ${MARQUEZ_DB_PASSWORD:?}
+      REGISTRY_DB_PASSWORD: ${REGISTRY_DB_PASSWORD:?}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?}
+      SERVING_ADMIN_SECRET: ${SERVING_ADMIN_SECRET:?}
+      SERVING_ANALYST_SECRET: ${SERVING_ANALYST_SECRET:?}
+      SERVING_READER_SECRET: ${SERVING_READER_SECRET:?}
+
+  apicurio:
+    image: apicurio/apicurio-registry:3.3.6
+    restart: unless-stopped
+    depends_on:
+      bootstrap: {condition: service_completed_successfully}
+    environment:
+      APICURIO_STORAGE_KIND: sql
+      APICURIO_STORAGE_SQL_KIND: postgresql
+      APICURIO_DATASOURCE_URL: jdbc:postgresql://postgres:5432/schema_registry
+      APICURIO_DATASOURCE_USERNAME: registry
+      APICURIO_DATASOURCE_PASSWORD: ${REGISTRY_DB_PASSWORD:?}
+      JAVA_OPTS_APPEND: -Xms128m -Xmx384m
+    ports:
+      - "127.0.0.1:${REGISTRY_PORT:-18080}:8080"
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 640m}
+    networks: [shared-net, data-net]
+
+  connect:
+    image: ${CONNECT_IMAGE:-ghcr.io/yansigit/real-time-data-platform-connect:dev}
+    build: connect
+    restart: unless-stopped
+    depends_on:
+      kafka: {condition: service_healthy}
+      bootstrap: {condition: service_completed_successfully}
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: rtdp-connect
+      CONFIG_STORAGE_TOPIC: rtdp-connect-configs
+      OFFSET_STORAGE_TOPIC: rtdp-connect-offsets
+      STATUS_STORAGE_TOPIC: rtdp-connect-status
+      ENABLE_APICURIO_CONVERTERS: "true"
+      HEAP_OPTS: -Xms256m -Xmx768m
+      # Connector configs reference ${env:...}; secrets never live in them.
+      CONNECT_CONFIG_PROVIDERS: env
+      CONNECT_CONFIG_PROVIDERS_ENV_CLASS: org.apache.kafka.common.config.provider.EnvVarConfigProvider
+      CDC_DB_HOST: postgres
+      DEBEZIUM_DB_PASSWORD: ${DEBEZIUM_DB_PASSWORD:?}
+      APICURIO_URL: http://apicurio:8080/apis/registry/v3
+    ports:
+      - "127.0.0.1:${CONNECT_PORT:-18083}:8083"
+    deploy:
+      resources:
+        limits: {cpus: "1.5", memory: 1200m}
+    networks: [shared-net, data-net]
+
+  connect-init:
+    <<: *app
+    restart: "no"
+    depends_on:
+      connect: {condition: service_started}
+    command: ["python", "-m", "dataplatform.cdc.register"]
+    environment:
+      CONNECT_URL: http://connect:8083
+
+  marquez:
+    image: marquezproject/marquez:0.51.1
+    restart: unless-stopped
+    depends_on:
+      bootstrap: {condition: service_completed_successfully}
+    environment:
+      MARQUEZ_PORT: 5000
+      MARQUEZ_ADMIN_PORT: 5001
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: marquez
+      POSTGRES_USER: marquez
+      POSTGRES_PASSWORD: ${MARQUEZ_DB_PASSWORD:?}
+      MARQUEZ_CONFIG: /etc/marquez/marquez.yml
+    volumes:
+      - ./marquez/marquez.yml:/etc/marquez/marquez.yml:ro
+    ports:
+      - "127.0.0.1:${MARQUEZ_PORT:-15000}:5000"
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 768m}
+    networks: [shared-net, data-net]
+
+  marquez-web:
+    image: marquezproject/marquez-web:0.51.1
+    restart: unless-stopped
+    depends_on: [marquez]
+    environment:
+      MARQUEZ_HOST: marquez
+      MARQUEZ_PORT: 5000
+      WEB_PORT: 3000
+    ports:
+      - "127.0.0.1:${MARQUEZ_WEB_PORT:-13000}:3000"
+    networks: [data-net]
+
+  sink:
+    <<: *app
+    restart: unless-stopped
+    depends_on:
+      connect-init: {condition: service_completed_successfully}
+    command: ["python", "-m", "dataplatform.sink.lake_sink"]
+
+  api:
+    <<: *app
+    restart: unless-stopped
+    command: ["uvicorn", "dataplatform.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *app-env
+      SERVING_ADMIN_SECRET: ${SERVING_ADMIN_SECRET:?}
+      SERVING_ANALYST_SECRET: ${SERVING_ANALYST_SECRET:?}
+      SERVING_READER_SECRET: ${SERVING_READER_SECRET:?}
+      API_KEYS: ${API_KEYS:?}
+    ports:
+      - "127.0.0.1:${API_PORT:-18010}:8000"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.real-time-data-platform.rule=Host(`real-time-data-platform.localhost`)
+      - traefik.http.services.real-time-data-platform.loadbalancer.server.port=8000
+    profiles: [api]
+
+  # One-off jobs: docker compose run --rm jobs <command>
+  jobs:
+    <<: *app
+    restart: "no"
+    profiles: [jobs]
+    command: ["python", "-c", "print('usage: scripts/local.sh run python -m dataplatform.<module> ...')"]
+
+volumes:
+  kafkadata:
+  warehouse:
+
+networks:
+  shared-net:
+    external: true
+  data-net:

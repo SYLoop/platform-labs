@@ -1,0 +1,6 @@
+# OpenLineage client config read by the Debezium connector
+# (openlineage.integration.config.file.path). Marquez is the lineage
+# backend; "marquez" resolves in both compose and the k8s namespace.
+transport:
+  type: http
+  url: http://marquez:5000

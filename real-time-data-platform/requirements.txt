@@ -1,0 +1,16 @@
+# Pinned runtime dependencies (one image: generator, CDC registration,
+# lake sink, dbt + OpenLineage, governance jobs, read API).
+confluent-kafka==2.16.2
+fastavro==1.14.0
+pyarrow==26.0.1
+duckdb==2.0.1
+dbt-core==1.12.8
+dbt-duckdb==1.11.1
+openlineage-dbt==1.55.0
+openlineage-python==1.55.0
+psycopg[binary]==3.3.9
+minio==7.2.20
+requests==2.34.2
+pyyaml==6.0.4
+fastapi==0.165.1
+uvicorn==0.55.0

@@ -1,0 +1,73 @@
+# Override for hosts where containers on user-defined Docker bridges
+# cannot reach each other (seen on the verification host, see
+# infra/local/cluster.sh). Every container moves to Docker's default
+# bridge, service names resolve to the default-bridge gateway, and each
+# service publishes its native port on that host-internal address
+# (never on a public interface), exactly like
+# shared-services/docker-compose.cluster-bridge.yml does for Postgres and
+# MinIO. No configuration changes: "kafka:9092", "postgres:5432" etc.
+# keep working.
+#
+#   scripts/local.sh picks this file up when HOST_GATEWAY=1.
+x-gateway-hosts: &gw
+  - postgres:host-gateway
+  - minio:host-gateway
+  - redis:host-gateway
+  - kafka:host-gateway
+  - apicurio:host-gateway
+  - connect:host-gateway
+  - marquez:host-gateway
+  - marquez-web:host-gateway
+services:
+  kafka:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw
+    ports:
+      - "${CLUSTER_BRIDGE_ADDR:-172.17.0.1}:9092:9092"
+  bootstrap:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw
+  apicurio:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw
+    ports:
+      - "${CLUSTER_BRIDGE_ADDR:-172.17.0.1}:8080:8080"
+  connect:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw
+    ports:
+      - "${CLUSTER_BRIDGE_ADDR:-172.17.0.1}:8083:8083"
+  connect-init:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw
+  marquez:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw
+    ports:
+      - "${CLUSTER_BRIDGE_ADDR:-172.17.0.1}:5000:5000"
+  marquez-web:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw
+    ports:
+      - "${CLUSTER_BRIDGE_ADDR:-172.17.0.1}:3000:3000"
+  sink:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw
+  api:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw
+    ports:
+      - "${CLUSTER_BRIDGE_ADDR:-172.17.0.1}:8000:8000"
+  jobs:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw
