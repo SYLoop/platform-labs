@@ -1,0 +1,37 @@
+File: control-plane
+Build ID: ee626e185629f533989c424f9ad78173b60350f1
+Type: inuse_space
+Time: 2026-12-04 19:32:02 CST
+Showing nodes accounting for 42484.27kB, 96.51% of 44020.32kB total
+Showing top 30 nodes out of 160
+      flat  flat%   sum%        cum   cum%
+ 7752.53kB 17.61% 17.61%  7752.53kB 17.61%  bufio.NewWriterSize
+ 6724.52kB 15.28% 32.89%  6724.52kB 15.28%  bufio.NewReaderSize
+ 3590.13kB  8.16% 41.04% 10247.60kB 23.28%  github.com/yansigit/platform-labs/agent-control-plane/internal/gateway.(*Gateway).ServeHTTP
+ 2048.94kB  4.65% 45.70%  2048.94kB  4.65%  runtime.mallocgc
+ 2048.78kB  4.65% 50.35%  2048.78kB  4.65%  net/textproto.readMIMEHeader
+ 1576.28kB  3.58% 53.93%  1576.28kB  3.58%  github.com/jackc/pgx/v5/internal/stmtcache.NewLRUCache (inline)
+ 1536.52kB  3.49% 57.42%  1536.52kB  3.49%  net/textproto.MIMEHeader.Set (inline)
+ 1536.23kB  3.49% 60.91%  1536.23kB  3.49%  context.(*cancelCtx).propagateCancel
+ 1184.27kB  2.69% 63.60%  1184.27kB  2.69%  runtime/pprof.StartCPUProfile
+ 1032.02kB  2.34% 65.95%  1032.02kB  2.34%  github.com/jackc/pgx/v5/internal/iobufpool.init.0.func1
+ 1026.63kB  2.33% 68.28%  3634.93kB  8.26%  github.com/jackc/pgx/v5/pgxpool.NewWithConfig.func3
+ 1024.47kB  2.33% 70.61%  1024.47kB  2.33%  github.com/coder/websocket.newConn
+ 1024.23kB  2.33% 72.93%  3585.11kB  8.14%  net/http.(*conn).readRequest
+ 1024.11kB  2.33% 75.26%  1024.11kB  2.33%  time.newTimer
+ 1024.07kB  2.33% 77.59%  2560.25kB  5.82%  context.WithDeadlineCause
+  732.77kB  1.66% 79.25%   732.77kB  1.66%  compress/flate.newFastEnc (inline)
+  688.56kB  1.56% 80.82%   688.56kB  1.56%  compress/flate.(*fastGen).addBlock
+  655.29kB  1.49% 82.30%  1932.73kB  4.39%  compress/flate.NewWriter
+  578.66kB  1.31% 83.62%   578.66kB  1.31%  github.com/yansigit/platform-labs/agent-control-plane/internal/ingest.New
+  544.67kB  1.24% 84.86%  1277.43kB  2.90%  compress/flate.(*compressor).init
+  518.02kB  1.18% 86.03%   518.02kB  1.18%  regexp/syntax.(*compiler).inst
+  515.38kB  1.17% 87.20%   515.38kB  1.17%  github.com/jackc/pgx/v5/pgproto3.(*Bind).Encode
+  512.50kB  1.16% 88.37%   512.50kB  1.16%  github.com/jackc/pgx/v5/pgproto3.(*Frontend).Flush
+  512.23kB  1.16% 89.53%   512.23kB  1.16%  time.goFunc
+  512.17kB  1.16% 90.69%   512.17kB  1.16%  net/http.Header.Clone (inline)
+  512.10kB  1.16% 91.86%   512.10kB  1.16%  github.com/coder/websocket.(*Conn).ping
+  512.06kB  1.16% 93.02%   512.06kB  1.16%  reflect.growslice
+  512.05kB  1.16% 94.18%  1536.21kB  3.49%  github.com/yansigit/platform-labs/agent-control-plane/internal/gateway.(*Gateway).writer
+  512.04kB  1.16% 95.35%  1024.14kB  2.33%  context.withCancel (inline)
+  512.03kB  1.16% 96.51%   512.03kB  1.16%  syscall.anyToSockaddr

@@ -245,6 +245,37 @@
   changed_when: "'unchanged' not in aml_secret.stdout"
   no_log: true
 
+# --- Agent Control Plane credentials (before its root is applied) --------
+
+- name: Namespace agent-control-plane exists
+  ansible.builtin.shell: |
+    set -o pipefail
+    kubectl create namespace agent-control-plane --dry-run=client -o yaml | kubectl apply -f -
+  args:
+    executable: /bin/bash
+  register: acp_ns
+  changed_when: "'unchanged' not in acp_ns.stdout"
+
+- name: Secret agent-control-plane-secrets (values from Vault / environment, never git)
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ acp_secret_manifest | to_json }}"
+  vars:
+    acp_secret_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: agent-control-plane-secrets
+        namespace: agent-control-plane
+      type: Opaque
+      stringData: >-
+        {{ dict(lookup('ansible.builtin.file', agent_control_plane_secrets_file).splitlines()
+                | select('match', '^[a-z0-9-]+=') | map('split', '=', 1) | list) }}
+  when: agent_control_plane_secrets_file | length > 0
+  register: acp_secret
+  changed_when: "'unchanged' not in acp_secret.stdout"
+  no_log: true
+
 # --- GitOps roots ----------------------------------------------------------
 # Each root is an app-of-apps; Argo CD reconciles everything below it.
 

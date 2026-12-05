@@ -18,5 +18,9 @@ if [ ! -s "$PGDATA/PG_VERSION" ]; then
     "$PRIMARY_HOST" >> "$PGDATA/postgresql.auto.conf"
   cp /tmp/pgpass "$PGDATA/.pgpass" && chown postgres "$PGDATA/.pgpass" && chmod 600 "$PGDATA/.pgpass"
 fi
-exec gosu postgres postgres -c hot_standby=on -c hot_standby_feedback=on -c max_connections=50 \
-  -c shared_buffers=128MB -c wal_level=replica -c max_wal_senders=2
+# A standby must have max_connections / max_wal_senders /
+# max_worker_processes >= the primary's (PG refuses recovery otherwise);
+# the primary runs 100 / 10 / 8. Override via REPLICA_MAX_CONNECTIONS etc.
+exec gosu postgres postgres -c hot_standby=on -c hot_standby_feedback=on \
+  -c max_connections="${REPLICA_MAX_CONNECTIONS:-100}" -c max_wal_senders="${REPLICA_MAX_WAL_SENDERS:-10}" \
+  -c max_worker_processes="${REPLICA_MAX_WORKER_PROCESSES:-8}" -c shared_buffers=128MB -c wal_level=replica

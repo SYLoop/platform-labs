@@ -1,0 +1,49 @@
+File: control-plane
+Build ID: ee626e185629f533989c424f9ad78173b60350f1
+Type: cpu
+Time: 2026-12-04 19:31:32 CST
+Duration: 30s, Total samples = 2.33s ( 7.77%)
+Showing nodes accounting for 1.43s, 61.37% of 2.33s total
+Dropped 172 nodes (cum <= 0.01s)
+Showing top 40 nodes out of 288
+      flat  flat%   sum%        cum   cum%
+     0.58s 24.89% 24.89%      0.58s 24.89%  internal/runtime/syscall/linux.Syscall6
+     0.11s  4.72% 29.61%      0.11s  4.72%  runtime.futex
+     0.04s  1.72% 31.33%      0.27s 11.59%  encoding/json/v2.makeStructArshaler.func3
+     0.04s  1.72% 33.05%      0.04s  1.72%  runtime.memmove
+     0.03s  1.29% 34.33%      0.05s  2.15%  context.AfterFunc.func1
+     0.03s  1.29% 35.62%      0.03s  1.29%  runtime.gopark
+     0.03s  1.29% 36.91%      0.05s  2.15%  runtime.mallocgcSmallScanNoHeaderSC2
+     0.03s  1.29% 38.20%      0.06s  2.58%  runtime.mapaccess2_faststr
+     0.03s  1.29% 39.48%      0.03s  1.29%  runtime.nextFreeFast (inline)
+     0.02s  0.86% 40.34%      0.02s  0.86%  encoding/json/internal/jsonwire.ConsumeSimpleString (inline)
+     0.02s  0.86% 41.20%      0.03s  1.29%  encoding/json/v2.makeIntArshaler.func1
+     0.02s  0.86% 42.06%      0.02s  0.86%  internal/runtime/atomic.(*Bool).Load (inline)
+     0.02s  0.86% 42.92%      0.03s  1.29%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+     0.02s  0.86% 43.78%      0.02s  0.86%  internal/strconv.readFloat
+     0.02s  0.86% 44.64%      0.03s  1.29%  regexp.(*Regexp).tryBacktrack
+     0.02s  0.86% 45.49%      0.06s  2.58%  runtime.(*mcentral).cacheSpan
+     0.02s  0.86% 46.35%      0.02s  0.86%  runtime.(*mspan).refillAllocCache
+     0.02s  0.86% 47.21%      0.02s  0.86%  runtime.(*mspan).writeHeapBitsSmall
+     0.02s  0.86% 48.07%      0.02s  0.86%  runtime.(*timers).siftDown
+     0.02s  0.86% 48.93%      0.02s  0.86%  runtime.findObject
+     0.02s  0.86% 49.79%      0.37s 15.88%  runtime.findRunnable
+     0.02s  0.86% 50.64%      0.02s  0.86%  runtime.mallocgcSmallNoScanSC5
+     0.02s  0.86% 51.50%      0.02s  0.86%  runtime.nanotime (inline)
+     0.02s  0.86% 52.36%      0.19s  8.15%  runtime.netpoll
+     0.02s  0.86% 53.22%      0.04s  1.72%  runtime.selectgo
+     0.02s  0.86% 54.08%      0.02s  0.86%  runtime.spanClass.sizeclass (inline)
+     0.02s  0.86% 54.94%      0.05s  2.15%  runtime.stealWork
+     0.02s  0.86% 55.79%      0.04s  1.72%  runtime.tryDeferToSpanScan
+     0.02s  0.86% 56.65%      0.02s  0.86%  sync/atomic.CompareAndSwapPointer
+     0.01s  0.43% 57.08%      0.02s  0.86%  encoding/json/v2.makeIntArshaler.func2
+     0.01s  0.43% 57.51%      0.06s  2.58%  encoding/json/v2.makeStructArshaler.func2
+     0.01s  0.43% 57.94%      0.34s 14.59%  encoding/json/v2.unmarshalDecode
+     0.01s  0.43% 58.37%      0.04s  1.72%  fmt.(*pp).doPrintf
+     0.01s  0.43% 58.80%      0.24s 10.30%  github.com/coder/websocket.(*Conn).readFrameHeader
+     0.01s  0.43% 59.23%      0.05s  2.15%  github.com/coder/websocket.swapTimeoutStop
+     0.01s  0.43% 59.66%      0.02s  0.86%  github.com/jackc/pgx/v5/internal/pgio.AppendUint32
+     0.01s  0.43% 60.09%      0.04s  1.72%  github.com/jackc/pgx/v5/pgconn/internal/bgreader.(*BGReader).Read
+     0.01s  0.43% 60.52%      0.04s  1.72%  github.com/jackc/pgx/v5/pgtype.(*Map).planEncode
+     0.01s  0.43% 60.94%      0.07s  3.00%  github.com/jackc/pgx/v5/pgtype.(*Map).planEncodeDepth
+     0.01s  0.43% 61.37%      0.20s  8.58%  github.com/jackc/pgx/v5/pgtype.(*encodePlanDriverValuer).Encode

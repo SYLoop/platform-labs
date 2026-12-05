@@ -47,16 +47,16 @@ type Config struct {
 
 // Agent is one simulated endpoint.
 type Agent struct {
-	ID     Identity
-	cfg    *Config
-	st     *Stats
-	gw     int
+	ID      Identity
+	cfg     *Config
+	st      *Stats
+	gw      int
 	frozen  atomic.Bool
 	freezes atomic.Int64
 	thaw    chan struct{}
-	mu     sync.Mutex
-	pv     int // applied policy version
-	seq    int64
+	mu      sync.Mutex
+	pv      int // applied policy version
+	seq     int64
 }
 
 func NewAgent(id Identity, cfg *Config, st *Stats, startGateway int) *Agent {

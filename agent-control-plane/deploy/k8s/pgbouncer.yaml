@@ -1,0 +1,70 @@
+# PgBouncer (transaction pooling) in front of the shared PostgreSQL.
+# Same pgbouncer.ini as compose (deploy/k8s/pgbouncer/, generated into a
+# ConfigMap by kustomize). The auth file is written from the Secret at
+# start, so no password is in git.
+apiVersion: v1
+kind: Service
+metadata:
+  name: pgbouncer
+spec:
+  selector:
+    app.kubernetes.io/name: pgbouncer
+  ports:
+    - {name: pgbouncer, port: 6432, targetPort: pgbouncer}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pgbouncer
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pgbouncer
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pgbouncer
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: pgbouncer
+          image: edoburu/pgbouncer:v1.26.1-p0
+          command: ["/bin/sh", "/opt/acp/start.sh"]
+          env:
+            - name: ACP_APP_PASSWORD
+              valueFrom: {secretKeyRef: {name: agent-control-plane-secrets, key: app-password}}
+            - name: ACP_PLATFORM_PASSWORD
+              valueFrom: {secretKeyRef: {name: agent-control-plane-secrets, key: platform-password}}
+          ports:
+            - {name: pgbouncer, containerPort: 6432}
+          readinessProbe:
+            tcpSocket: {port: pgbouncer}
+            periodSeconds: 10
+          volumeMounts:
+            - {name: config, mountPath: /etc/pgbouncer/pgbouncer.ini, subPath: pgbouncer.ini, readOnly: true}
+            - {name: config, mountPath: /opt/acp/start.sh, subPath: start.sh, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 20m, memory: 16Mi}
+            limits: {cpu: "1", memory: 128Mi}
+      volumes:
+        - name: config
+          configMap: {name: pgbouncer}
+        - name: tmp
+          emptyDir: {medium: Memory, sizeLimit: 1Mi}

@@ -37,8 +37,8 @@ services:
       ACP_APP_PASSWORD: ${ACP_APP_PASSWORD}
       ACP_PLATFORM_PASSWORD: ${ACP_PLATFORM_PASSWORD}
     volumes:
-      - ./deploy/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
-      - ./deploy/pgbouncer/start.sh:/opt/acp/start.sh:ro
+      - ./deploy/k8s/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ./deploy/k8s/pgbouncer/start.sh:/opt/acp/start.sh:ro
     deploy:
       resources:
         limits: {cpus: "1.0", memory: 128m}

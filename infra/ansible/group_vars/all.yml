@@ -44,6 +44,7 @@ platform_gitops_roots:
   - real-time-decisioning-platform
   - real-time-data-platform
   - applied-ml-platform
+  - agent-control-plane
 
 # real-time-data-platform-secrets: path (on the control node) of a KEY=value
 # file with the keys listed in real-time-data-platform/README.md. Supply
@@ -53,6 +54,11 @@ real_time_data_platform_secrets_file: "{{ lookup('ansible.builtin.env', 'RTDP_SE
 
 # applied-ml-platform-secrets: same format (keys in applied-ml-platform/README.md).
 applied_ml_platform_secrets_file: "{{ lookup('ansible.builtin.env', 'AML_SECRETS_ENV_FILE') }}"
+
+# agent-control-plane-secrets: same format (keys in agent-control-plane/README.md:
+# admin-pg-dsn, owner-password, app-password, platform-password,
+# replicator-password, platform-token).
+agent_control_plane_secrets_file: "{{ lookup('ansible.builtin.env', 'ACP_SECRETS_ENV_FILE') }}"
 
 # Optional fixed Grafana admin password (Vault / environment). Empty =
 # generate one when the grafana-admin Secret is first created.

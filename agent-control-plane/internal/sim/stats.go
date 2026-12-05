@@ -85,9 +85,10 @@ type Stats struct {
 	FindingKinds    sync.Map // kind -> *atomic.Int64
 	Redactions      atomic.Int64
 
-	ConnectMs   Samples // dial -> welcome
-	HeartbeatMs Samples // heartbeat RTT
-	ReconnectMs Samples // drain notice -> next welcome
+	ConnectMs    Samples // dial -> welcome
+	HeartbeatMs  Samples // heartbeat RTT
+	ReconnectMs  Samples // drain notice -> next welcome
+	PolicyPushMs Samples // every pushed policy frame: pushed_at -> received (ms), all versions
 
 	policyMu sync.Mutex
 	policy   map[int]*Samples // version -> pushed_at -> received (ms)
@@ -133,7 +134,9 @@ func (s *Stats) policyReceived(version int, latency time.Duration) {
 		s.policy[version] = ss
 	}
 	s.policyMu.Unlock()
-	ss.Add(float64(latency.Microseconds()) / 1000)
+	ms := float64(latency.Microseconds()) / 1000
+	ss.Add(ms)
+	s.PolicyPushMs.Add(ms)
 }
 
 func (s *Stats) welcomeVersion(v int) {

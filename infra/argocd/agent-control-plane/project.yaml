@@ -1,0 +1,33 @@
+# Scope for the Agent Control Plane workload: one source repo, one
+# namespace, and the only cluster-scoped object it may create is that
+# Namespace. No PVCs: state lives in the shared PostgreSQL and Redis.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: agent-control-plane
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Agent Control Plane (Go control plane for endpoint-agent fleets, WebSocket gateway, MCP tool-call governance)
+  sourceRepos:
+    - https://github.com/yansigit/platform-labs.git
+  destinations:
+    - server: "*"
+      namespace: agent-control-plane
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ConfigMap
+    - group: apps
+      kind: Deployment
+    - group: batch
+      kind: Job
+    - group: batch
+      kind: CronJob
+    - group: policy
+      kind: PodDisruptionBudget

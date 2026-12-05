@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Target-agnostic base. Argo CD syncs deploy/targets/<target>/, which adds
+# the shared-services address for that kind of host (ConfigMap
+# shared-services-bridge, key SHARED_HOST).
+#
+# Out of band (never in git): Secret agent-control-plane-secrets, created
+# by the bootstrap (infra/local/cluster.sh, Ansible). Keys: admin-pg-dsn,
+# owner-password, app-password, platform-password, replicator-password,
+# platform-token (README.md).
+#
+# Sync order: bridge + PgBouncer (-1) -> bootstrap/migrate hook (0) ->
+# control plane + retention CronJob (1).
+resources:
+  - shared-services-bridge.yaml
+  - pgbouncer.yaml
+  - jobs.yaml
+  - control-plane.yaml
+  - retention-cronjob.yaml
+
+configMapGenerator:
+  - name: pgbouncer
+    files:
+      - pgbouncer.ini=pgbouncer/pgbouncer.ini
+      - start.sh=pgbouncer/start.sh
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: agent-control-plane
+
+# Image tag updates are applied here (by the CI pipeline or by hand).
+images:
+  - name: ghcr.io/yansigit/agent-control-plane
+    newTag: dev

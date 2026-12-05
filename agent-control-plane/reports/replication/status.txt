@@ -1,0 +1,3 @@
+# scripts/replica.sh status — 2026-12-04 19:35:24 CST
+acp_replica|streaming|async|00:00:00.000492|00:00:00.000493|00:00:00.000803|0
+t|0/C75FD1D8|00:00:20.484861

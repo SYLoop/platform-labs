@@ -1,0 +1,1433 @@
+{
+  "started": "2026-12-04T19:29:33.144724084-06:00",
+  "finished": "2026-12-04T19:35:01.883413402-06:00",
+  "params": {
+    "agents": 3000,
+    "gateways": "ws://172.17.0.1:8081,ws://172.17.0.1:8082",
+    "ramp": "1m0s",
+    "state_reused": false,
+    "steady": "3m0s",
+    "telemetry_batch": 5,
+    "telemetry_interval": "5s",
+    "tenants": 10,
+    "toolcall_interval": "30s"
+  },
+  "ramp": {
+    "connect_failures": {},
+    "connect_ms": {
+      "n": 3000,
+      "min": 0.881,
+      "p50": 1.888,
+      "p90": 3.031,
+      "p95": 3.382,
+      "p99": 4.619,
+      "max": 35.578,
+      "mean": 2.128
+    },
+    "connected": 3000,
+    "seconds_to_all_connected": 61.624
+  },
+  "steady": {
+    "abnormal_disconnects": 0,
+    "backpressure_waits": 0,
+    "governance_findings_by_kind": {
+      "allowlist_violation": 1610,
+      "sensitive_data": 310,
+      "shadow_ai": 1610,
+      "tool_result_injection": 166
+    },
+    "governance_tool_calls_by_decision": {
+      "allow": 14930,
+      "deny": 1610
+    },
+    "heartbeat_acks": 54204,
+    "heartbeat_rtt_ms": {
+      "n": 54245,
+      "min": 0.038,
+      "p50": 0.161,
+      "p90": 0.351,
+      "p95": 0.414,
+      "p99": 0.56,
+      "max": 9.399,
+      "mean": 0.196
+    },
+    "heartbeats_sent": 54204,
+    "ingest_batch_seconds_mean": 0.002,
+    "ingest_errors": 0,
+    "min_connected_in_window": 3000,
+    "pprof": "",
+    "samples_every_5s": [
+      {
+        "t_s": 5,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 142032,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          139554816,
+          141312000
+        ],
+        "gateway_goroutines": [
+          3027,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.09,
+        "pgbouncer": {
+          "acp_app.cl_active": 80,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 7,
+          "acp_platform.cl_active": 5,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 10.015,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 156772,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          139948032,
+          142229504
+        ],
+        "gateway_goroutines": [
+          3028,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0,
+        "pgbouncer": {
+          "acp_app.cl_active": 80,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 7,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 15.032,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 171515,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          141651968,
+          142360576
+        ],
+        "gateway_goroutines": [
+          3027,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.134,
+        "pgbouncer": {
+          "acp_app.cl_active": 80,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 7,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 20.046,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 186342,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          142307328,
+          143671296
+        ],
+        "gateway_goroutines": [
+          3025,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.426,
+        "pgbouncer": {
+          "acp_app.cl_active": 80,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 25.059,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 200995,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          142307328,
+          144588800
+        ],
+        "gateway_goroutines": [
+          3025,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.132,
+        "pgbouncer": {
+          "acp_app.cl_active": 80,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 30.077,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 215664,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          142831616,
+          145899520
+        ],
+        "gateway_goroutines": [
+          3025,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.217,
+        "pgbouncer": {
+          "acp_app.cl_active": 80,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 35.093,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 230455,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          142831616,
+          145899520
+        ],
+        "gateway_goroutines": [
+          3025,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.501,
+        "pgbouncer": {
+          "acp_app.cl_active": 80,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 40.112,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 245266,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          142831616,
+          145899520
+        ],
+        "gateway_goroutines": [
+          3025,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.114,
+        "pgbouncer": {
+          "acp_app.cl_active": 61,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 45.127,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 260095,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          144142336,
+          146161664
+        ],
+        "gateway_goroutines": [
+          3028,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.065,
+        "pgbouncer": {
+          "acp_app.cl_active": 33,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 50.144,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 275283,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          144797696,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3029,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.113,
+        "pgbouncer": {
+          "acp_app.cl_active": 33,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 55.159,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 290077,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          145059840,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3028,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.174,
+        "pgbouncer": {
+          "acp_app.cl_active": 33,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 60.175,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 304751,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          145059840,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3028,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.105,
+        "pgbouncer": {
+          "acp_app.cl_active": 33,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 65.19,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 319359,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          145059840,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3028,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.682,
+        "pgbouncer": {
+          "acp_app.cl_active": 33,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 70.208,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 334137,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          145321984,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3028,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.377,
+        "pgbouncer": {
+          "acp_app.cl_active": 20,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 75.225,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 348884,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          146038784,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3026,
+          3026
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.212,
+        "pgbouncer": {
+          "acp_app.cl_active": 20,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 80.24,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 363991,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          146038784,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3026,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.355,
+        "pgbouncer": {
+          "acp_app.cl_active": 20,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 85.253,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 378709,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          146038784,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3026,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.348,
+        "pgbouncer": {
+          "acp_app.cl_active": 20,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 90.267,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 393361,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          146169856,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3026,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.121,
+        "pgbouncer": {
+          "acp_app.cl_active": 20,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 95.286,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 408108,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          146022400,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3026,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.101,
+        "pgbouncer": {
+          "acp_app.cl_active": 20,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 100.313,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 422834,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          146022400,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3027,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.093,
+        "pgbouncer": {
+          "acp_app.cl_active": 20,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 105.334,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 437571,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          146022400,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3026,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.102,
+        "pgbouncer": {
+          "acp_app.cl_active": 20,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 110.352,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 452375,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          146022400,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3026,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.108,
+        "pgbouncer": {
+          "acp_app.cl_active": 20,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 115.369,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 467237,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          146022400,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3026,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.118,
+        "pgbouncer": {
+          "acp_app.cl_active": 20,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 5,
+          "acp_app.sv_idle": 1,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 120.384,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 482076,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          146022400,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3026,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.123,
+        "pgbouncer": {
+          "acp_app.cl_active": 20,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 125.413,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 497056,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          146022400,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3026,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.292,
+        "pgbouncer": {
+          "acp_app.cl_active": 20,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 130.428,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 511820,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          146022400,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3027,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.325,
+        "pgbouncer": {
+          "acp_app.cl_active": 19,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 135.443,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 526536,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          145629184,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3026,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 2.03,
+        "pgbouncer": {
+          "acp_app.cl_active": 19,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 140.462,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 541275,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          145629184,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3026,
+          3025
+        ],
+        "replica_replay_lag_bytes": 7024,
+        "replica_replay_lag_ms": 0.136,
+        "pgbouncer": {
+          "acp_app.cl_active": 19,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 3,
+          "acp_app.sv_idle": 3,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 145.484,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 556197,
+        "ingest_queue_depth": 20,
+        "gateway_rss_bytes": [
+          145629184,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3026,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.12,
+        "pgbouncer": {
+          "acp_app.cl_active": 19,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 150.512,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 571129,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          145629184,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3027,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.192,
+        "pgbouncer": {
+          "acp_app.cl_active": 19,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 155.541,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 585864,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          145629184,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3026,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.109,
+        "pgbouncer": {
+          "acp_app.cl_active": 19,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 160.57,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 600559,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          145629184,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3025,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.106,
+        "pgbouncer": {
+          "acp_app.cl_active": 19,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 165.593,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 615344,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          145629184,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3025,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.404,
+        "pgbouncer": {
+          "acp_app.cl_active": 19,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 170.614,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 630057,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          145629184,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3025,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.079,
+        "pgbouncer": {
+          "acp_app.cl_active": 19,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 175.628,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 644796,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          145629184,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3025,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.176,
+        "pgbouncer": {
+          "acp_app.cl_active": 19,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      },
+      {
+        "t_s": 180.644,
+        "sim_connected": 3000,
+        "gateway_connections": [
+          1500,
+          1500
+        ],
+        "ingest_rows_committed_total": 659881,
+        "ingest_queue_depth": 0,
+        "gateway_rss_bytes": [
+          145629184,
+          146948096
+        ],
+        "gateway_goroutines": [
+          3025,
+          3025
+        ],
+        "replica_replay_lag_bytes": 0,
+        "replica_replay_lag_ms": 0.176,
+        "pgbouncer": {
+          "acp_app.cl_active": 19,
+          "acp_app.cl_waiting": 0,
+          "acp_app.maxwait": 0,
+          "acp_app.maxwait_us": 0,
+          "acp_app.sv_active": 0,
+          "acp_app.sv_idle": 6,
+          "acp_platform.cl_active": 4,
+          "acp_platform.cl_waiting": 0,
+          "acp_platform.maxwait": 0,
+          "acp_platform.maxwait_us": 0,
+          "acp_platform.sv_active": 0,
+          "acp_platform.sv_idle": 0
+        }
+      }
+    ],
+    "server_half_open_closes": 0,
+    "telemetry_events_sent": 516255,
+    "telemetry_rows_committed_metric": 516465,
+    "telemetry_rows_committed_per_s": 2858.543,
+    "telemetry_rows_db_delta": 516090,
+    "telemetry_rows_db_per_s": 2856.467,
+    "tool_call_rows_committed": 16548,
+    "tool_call_rows_per_s": 91.59,
+    "window_seconds": 180.674
+  },
+  "half_open": {
+    "detected_by_gateways": 50,
+    "expected_liveness_seconds": "3 x 10s heartbeat = 30s (+ up to one 1s check tick)",
+    "frozen": 50,
+    "seconds_until_all_detected": 29.989
+  },
+  "policy_push": {
+    "agents_received": 3000,
+    "all_push_api_calls_returned_s": 0.028,
+    "connected_agents_at_push": 3000,
+    "push_api_errors": 0,
+    "pushed_at_to_agent_ms": {
+      "n": 3000,
+      "min": 13.753,
+      "p50": 30.904,
+      "p90": 44.826,
+      "p95": 54.816,
+      "p99": 57.952,
+      "max": 58.347,
+      "mean": 32.147
+    },
+    "tenants": 10,
+    "time_to_100pct_s": 0.228
+  },
+  "gateway_restart": {
+    "abnormal_disconnects": 0,
+    "close_codes_cumulative": {},
+    "command": "sg docker -c 'docker restart -t 40 agent-control-plane-cp-a-1'",
+    "command_output": "agent-control-plane-cp-a-1",
+    "connect_failures_cumulative": {},
+    "drain_notice_to_rewelcome_ms": {
+      "n": 1500,
+      "min": 2.748,
+      "p50": 2572.727,
+      "p90": 4546.895,
+      "p95": 4801.195,
+      "p99": 4967.278,
+      "max": 4996.534,
+      "mean": 2515.724
+    },
+    "drain_notices": 1500,
+    "min_connected": 1513,
+    "policy_versions_in_rewelcome": {
+      "3": 1500
+    },
+    "reconnect_connect_ms": {
+      "n": 1500,
+      "min": 0.317,
+      "p50": 0.648,
+      "p90": 1.11,
+      "p95": 1.384,
+      "p99": 2.949,
+      "max": 22.736,
+      "mean": 0.819
+    },
+    "restart_command_seconds": 5.127,
+    "seconds_until_fleet_reconnected": 5.127,
+    "surviving_gateway_connections_after": 3000
+  },
+  "cache_storm": [
+    {
+      "abnormal_disconnects": 0,
+      "agents_reconnected": 1000,
+      "cache": "on",
+      "cache_requests": {
+        "agent/hit": 1000,
+        "effective_policy/hit": 1000
+      },
+      "client_connect_ms": {
+        "n": 1000,
+        "min": 13.539,
+        "p50": 73.582,
+        "p90": 104.854,
+        "p95": 107.272,
+        "p99": 115.598,
+        "max": 117.198,
+        "mean": 70.838
+      },
+      "connect_failures": {},
+      "db_queries_by_op": {
+        "presence_flush": 4,
+        "telemetry_insert": 66,
+        "toolcall_insert": 34
+      },
+      "seconds_until_all_reconnected": 0.205,
+      "server_connect_seconds_mean": 0.025
+    },
+    {
+      "abnormal_disconnects": 0,
+      "agents_reconnected": 1000,
+      "cache": "off",
+      "cache_requests": {
+        "agent/bypass": 1000,
+        "effective_policy/bypass": 1000
+      },
+      "client_connect_ms": {
+        "n": 1000,
+        "min": 66.699,
+        "p50": 386.69,
+        "p90": 487.952,
+        "p95": 495.856,
+        "p99": 512.5,
+        "max": 516.184,
+        "mean": 374.519
+      },
+      "connect_failures": {},
+      "db_queries_by_op": {
+        "agent_auth": 1000,
+        "policy_effective": 1000,
+        "presence_flush": 10,
+        "telemetry_insert": 74,
+        "toolcall_insert": 40
+      },
+      "seconds_until_all_reconnected": 0.603,
+      "server_connect_seconds_mean": 0.347
+    }
+  ],
+  "final_sim_counters": {
+    "connected": 0,
+    "connects_ok": 6550,
+    "connect_failures": {},
+    "close_codes": {},
+    "drain_notices": 1500,
+    "abnormal_disconnects": 0,
+    "heartbeats_sent": 85091,
+    "heartbeat_acks": 85062,
+    "telemetry_events_sent": 822495,
+    "tool_calls_sent": 23679,
+    "verdict_allow": 21354,
+    "verdict_deny": 2297,
+    "verdict_findings": {
+      "allowlist_violation": 2297,
+      "sensitive_data": 443,
+      "shadow_ai": 2297,
+      "tool_result_injection": 219
+    },
+    "redactions": 1329
+  }
+}

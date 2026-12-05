@@ -42,7 +42,7 @@ type query struct {
 // constants the service runs (internal/store/queries.go).
 var queries = []query{
 	{"q1", "Fleet status rollup", "index agents (tenant_id, agent_version) INCLUDE (last_seen, status)", store.QFleetStatus, store.QFleetStatus},
-	{"q2", "Telemetry window aggregation (15 min)", "BRIN (ts, pages_per_range=32) on telemetry_events", store.QTelemetryWindow, store.QTelemetryWindow},
+	{"q2", "Telemetry window aggregation (15 min)", "btree (tenant_id, agent_id, ts DESC) from 0004, used via Index Cond on tenant_id + ts; the BRIN (ts) index in 0004 was NOT chosen by the planner at this partition size (negative result)", store.QTelemetryWindow, store.QTelemetryWindow},
 	{"q3", "One agent's recent telemetry", "btree (tenant_id, agent_id, ts DESC) + rewrite: explicit ts lower bound for partition pruning",
 		`SELECT ts, seq, kind, cpu_pct, mem_mb, proc_count FROM telemetry_events
 WHERE tenant_id = $1 AND agent_id = $2

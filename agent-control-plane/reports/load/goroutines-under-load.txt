@@ -1,0 +1,135 @@
+goroutine profile: total 3023
+1500 @ 0x48ca6a 0x44b957 0x48bc65 0x4ea9c7 0x4eb428 0x4eb416 0x5d99e5 0x5e3105 0x4e37d3 0x673663 0x673d67 0xaaf0e7 0xab08c5 0xaaff25 0xab164f 0xaafafe 0xaafaf9 0xab8e7c 0xab85ac 0x6e1baf 0x6e982e 0x6de4fc 0x493a61
+#	0x48bc64	internal/poll.runtime_pollWait+0x84									runtime/netpoll.go:351
+#	0x4ea9c6	internal/poll.(*pollDesc).wait+0x26									internal/poll/fd_poll_runtime.go:84
+#	0x4eb427	internal/poll.(*pollDesc).waitRead+0x2a7								internal/poll/fd_poll_runtime.go:89
+#	0x4eb415	internal/poll.(*FD).Read+0x295										internal/poll/fd_unix.go:170
+#	0x5d99e4	net.(*netFD).Read+0x24											net/fd_posix.go:68
+#	0x5e3104	net.(*conn).Read+0x44											net/net.go:196
+#	0x4e37d2	io.(*multiReader).Read+0x92										io/multi.go:26
+#	0x673662	bufio.(*Reader).fill+0x102										bufio/bufio.go:113
+#	0x673d66	bufio.(*Reader).ReadByte+0x26										bufio/bufio.go:273
+#	0xaaf0e6	github.com/coder/websocket.readFrameHeader+0x86								github.com/coder/websocket@v1.8.15/frame.go:55
+#	0xab08c4	github.com/coder/websocket.(*Conn).readFrameHeader+0x104						github.com/coder/websocket@v1.8.15/read.go:267
+#	0xaaff24	github.com/coder/websocket.(*Conn).readLoop+0x64							github.com/coder/websocket@v1.8.15/read.go:185
+#	0xab164e	github.com/coder/websocket.(*Conn).reader+0x10e								github.com/coder/websocket@v1.8.15/read.go:382
+#	0xaafafd	github.com/coder/websocket.(*Conn).Reader+0x1d								github.com/coder/websocket@v1.8.15/read.go:36
+#	0xaafaf8	github.com/coder/websocket.(*Conn).Read+0x18								github.com/coder/websocket@v1.8.15/read.go:42
+#	0xab8e7b	github.com/yansigit/platform-labs/agent-control-plane/internal/gateway.(*Gateway).reader+0x9b		github.com/yansigit/platform-labs/agent-control-plane/internal/gateway/gateway.go:242
+#	0xab85ab	github.com/yansigit/platform-labs/agent-control-plane/internal/gateway.(*Gateway).ServeHTTP+0xcab	github.com/yansigit/platform-labs/agent-control-plane/internal/gateway/gateway.go:188
+#	0x6e1bae	net/http.(*ServeMux).ServeHTTP+0x1ce									net/http/server.go:2927
+#	0x6e982d	net/http.serverHandler.ServeHTTP+0x8d									net/http/server.go:3440
+#	0x6de4fb	net/http.(*conn).serve+0x6db										net/http/server.go:2161
+
+1500 @ 0x48ca6a 0x464e37 0xab8bca 0x493a61
+#	0xab8bc9	github.com/yansigit/platform-labs/agent-control-plane/internal/gateway.(*Gateway).writer+0x109	github.com/yansigit/platform-labs/agent-control-plane/internal/gateway/gateway.go:214
+
+8 @ 0x48ca6a 0x464e37 0xab6631 0x493a61
+#	0xab6630	github.com/yansigit/platform-labs/agent-control-plane/internal/ingest.(*Pipeline).worker+0x1b0	github.com/yansigit/platform-labs/agent-control-plane/internal/ingest/ingest.go:155
+
+2 @ 0x48ca6a 0x464e37 0xa73d68 0xa75dfa 0x493a61
+#	0xa73d67	github.com/jackc/pgx/v5/pgxpool.(*Pool).backgroundHealthCheck+0xc7	github.com/jackc/pgx/v5@v5.13.0/pgxpool/pool.go:523
+#	0xa75df9	github.com/jackc/pgx/v5/pgxpool.NewWithConfig.func5+0x79		github.com/jackc/pgx/v5@v5.13.0/pgxpool/pool.go:350
+
+1 @ 0x41e389 0x48ebd8 0x73a9d3 0x493a61
+#	0x48ebd7	os/signal.signal_recv+0x97	runtime/sigqueue.go:152
+#	0x73a9d2	os/signal.loop+0x12		os/signal/signal_unix.go:23
+
+1 @ 0x448091 0x48b7dd 0x71e0f1 0x71ddc5 0x71ad29 0x734c74 0x7356bc 0x6e0029 0x6e1baf 0x6e982e 0x6de4fc 0x493a61
+#	0x71e0f0	runtime/pprof.writeRuntimeProfile+0xb0	runtime/pprof/pprof.go:848
+#	0x71ddc4	runtime/pprof.writeGoroutine+0x44	runtime/pprof/pprof.go:781
+#	0x71ad28	runtime/pprof.(*Profile).WriteTo+0x148	runtime/pprof/pprof.go:405
+#	0x734c73	net/http/pprof.handler.ServeHTTP+0x553	net/http/pprof/pprof.go:272
+#	0x7356bb	net/http/pprof.Index+0xdb		net/http/pprof/pprof.go:391
+#	0x6e0028	net/http.HandlerFunc.ServeHTTP+0x28	net/http/server.go:2362
+#	0x6e1bae	net/http.(*ServeMux).ServeHTTP+0x1ce	net/http/server.go:2927
+#	0x6e982d	net/http.serverHandler.ServeHTTP+0x8d	net/http/server.go:3440
+#	0x6de4fb	net/http.(*conn).serve+0x6db		net/http/server.go:2161
+
+1 @ 0x48ca6a 0x44b957 0x48bc65 0x4ea9c7 0x4eb428 0x4eb416 0x5d99e5 0x5e3105 0x6d8490 0x673663 0x673792 0x6de653 0x493a61
+#	0x48bc64	internal/poll.runtime_pollWait+0x84		runtime/netpoll.go:351
+#	0x4ea9c6	internal/poll.(*pollDesc).wait+0x26		internal/poll/fd_poll_runtime.go:84
+#	0x4eb427	internal/poll.(*pollDesc).waitRead+0x2a7	internal/poll/fd_poll_runtime.go:89
+#	0x4eb415	internal/poll.(*FD).Read+0x295			internal/poll/fd_unix.go:170
+#	0x5d99e4	net.(*netFD).Read+0x24				net/fd_posix.go:68
+#	0x5e3104	net.(*conn).Read+0x44				net/net.go:196
+#	0x6d848f	net/http.(*connReader).Read+0x14f		net/http/server.go:852
+#	0x673662	bufio.(*Reader).fill+0x102			bufio/bufio.go:113
+#	0x673791	bufio.(*Reader).Peek+0x51			bufio/bufio.go:152
+#	0x6de652	net/http.(*conn).serve+0x832			net/http/server.go:2197
+
+1 @ 0x48ca6a 0x44b957 0x48bc65 0x4ea9c7 0x4eb428 0x4eb416 0x5d99e5 0x5e3105 0x9a1285 0x673663 0x673792 0x98a685 0x99480d 0x994705 0xa244db 0xa4b6b2 0x99f17e 0xa23dba 0xa4bb3e 0xa4bb26 0x493a61
+#	0x48bc64	internal/poll.runtime_pollWait+0x84							runtime/netpoll.go:351
+#	0x4ea9c6	internal/poll.(*pollDesc).wait+0x26							internal/poll/fd_poll_runtime.go:84
+#	0x4eb427	internal/poll.(*pollDesc).waitRead+0x2a7						internal/poll/fd_poll_runtime.go:89
+#	0x4eb415	internal/poll.(*FD).Read+0x295								internal/poll/fd_unix.go:170
+#	0x5d99e4	net.(*netFD).Read+0x24									net/fd_posix.go:68
+#	0x5e3104	net.(*conn).Read+0x44									net/net.go:196
+#	0x9a1284	github.com/redis/go-redis/v9/internal/pool.(*deadlineReader).Read+0x24			github.com/redis/go-redis/v9@v9.24.1/internal/pool/context_deadline.go:42
+#	0x673662	bufio.(*Reader).fill+0x102								bufio/bufio.go:113
+#	0x673791	bufio.(*Reader).Peek+0x51								bufio/bufio.go:152
+#	0x98a684	github.com/redis/go-redis/v9/internal/proto.(*Reader).PeekReplyType+0x44		github.com/redis/go-redis/v9@v9.24.1/internal/proto/reader.go:184
+#	0x99480c	github.com/redis/go-redis/v9/push.(*Processor).processPendingNotifications+0xcc		github.com/redis/go-redis/v9@v9.24.1/push/processor.go:127
+#	0x994704	github.com/redis/go-redis/v9/push.(*Processor).ProcessPendingNotifications+0x64		github.com/redis/go-redis/v9@v9.24.1/push/processor.go:65
+#	0xa244da	github.com/redis/go-redis/v9.(*PubSub).processPendingPushNotificationWithReader+0x15a	github.com/redis/go-redis/v9@v9.24.1/pubsub.go:776
+#	0xa4b6b1	github.com/redis/go-redis/v9.(*PubSub).ReceiveTimeout.func1+0x51			github.com/redis/go-redis/v9@v9.24.1/pubsub.go:567
+#	0x99f17d	github.com/redis/go-redis/v9/internal/pool.(*Conn).WithReader+0x2fd			github.com/redis/go-redis/v9@v9.24.1/internal/pool/conn.go:1342
+#	0xa23db9	github.com/redis/go-redis/v9.(*PubSub).ReceiveTimeout+0x1d9				github.com/redis/go-redis/v9@v9.24.1/pubsub.go:565
+#	0xa4bb3d	github.com/redis/go-redis/v9.(*PubSub).Receive+0x7d					github.com/redis/go-redis/v9@v9.24.1/pubsub.go:622
+#	0xa4bb25	github.com/redis/go-redis/v9.(*channel).initMsgChan.func1+0x65				github.com/redis/go-redis/v9@v9.24.1/pubsub.go:918
+
+1 @ 0x48ca6a 0x44b957 0x48bc65 0x4ea9c7 0x4ebebd 0x4ebeab 0x5da7a9 0x5ea6bb 0x5e9b30 0x6e3499 0x6e3031 0xac0525 0x493a61
+#	0x48bc64	internal/poll.runtime_pollWait+0x84		runtime/netpoll.go:351
+#	0x4ea9c6	internal/poll.(*pollDesc).wait+0x26		internal/poll/fd_poll_runtime.go:84
+#	0x4ebebc	internal/poll.(*pollDesc).waitRead+0x27c	internal/poll/fd_poll_runtime.go:89
+#	0x4ebeaa	internal/poll.(*FD).Accept+0x26a		internal/poll/fd_unix.go:618
+#	0x5da7a8	net.(*netFD).accept+0x28			net/fd_unix.go:149
+#	0x5ea6ba	net.(*TCPListener).accept+0x1a			net/tcpsock_posix.go:159
+#	0x5e9b2f	net.(*TCPListener).Accept+0x2f			net/tcpsock.go:387
+#	0x6e3498	net/http.(*Server).Serve+0x378			net/http/server.go:3578
+#	0x6e3030	net/http.(*Server).ListenAndServe+0x70		net/http/server.go:3489
+#	0xac0524	main.serve.func3+0x24				github.com/yansigit/platform-labs/agent-control-plane/cmd/control-plane/main.go:214
+
+1 @ 0x48ca6a 0x44b957 0x48bc65 0x4ea9c7 0x4ebebd 0x4ebeab 0x5da7a9 0x5ea6bb 0x5e9b30 0x6e3499 0x6e3031 0xac0589 0x493a61
+#	0x48bc64	internal/poll.runtime_pollWait+0x84		runtime/netpoll.go:351
+#	0x4ea9c6	internal/poll.(*pollDesc).wait+0x26		internal/poll/fd_poll_runtime.go:84
+#	0x4ebebc	internal/poll.(*pollDesc).waitRead+0x27c	internal/poll/fd_poll_runtime.go:89
+#	0x4ebeaa	internal/poll.(*FD).Accept+0x26a		internal/poll/fd_unix.go:618
+#	0x5da7a8	net.(*netFD).accept+0x28			net/fd_unix.go:149
+#	0x5ea6ba	net.(*TCPListener).accept+0x1a			net/tcpsock_posix.go:159
+#	0x5e9b2f	net.(*TCPListener).Accept+0x2f			net/tcpsock.go:387
+#	0x6e3498	net/http.(*Server).Serve+0x378			net/http/server.go:3578
+#	0x6e3030	net/http.(*Server).ListenAndServe+0x70		net/http/server.go:3489
+#	0xac0588	main.serve.func2+0x28				github.com/yansigit/platform-labs/agent-control-plane/cmd/control-plane/main.go:209
+
+1 @ 0x48ca6a 0x464e37 0x73ad1c 0x493a61
+#	0x73ad1b	os/signal.NotifyContext.func1+0x7b	os/signal/signal.go:304
+
+1 @ 0x48ca6a 0x464e37 0xa4b938 0x493a61
+#	0xa4b937	github.com/redis/go-redis/v9.(*channel).initHealthCheck.func1+0xb7	github.com/redis/go-redis/v9@v9.24.1/pubsub.go:882
+
+1 @ 0x48ca6a 0x464e37 0xa70ff1 0xabd565 0x493a61
+#	0xa70ff0	github.com/yansigit/platform-labs/agent-control-plane/internal/cache.(*Cache).Subscribe+0x190		github.com/yansigit/platform-labs/agent-control-plane/internal/cache/cache.go:200
+#	0xabd564	github.com/yansigit/platform-labs/agent-control-plane/internal/gateway.(*Gateway).Run.func1+0x84	github.com/yansigit/platform-labs/agent-control-plane/internal/gateway/gateway.go:420
+
+1 @ 0x48ca6a 0x464e37 0xabb912 0x493a61
+#	0xabb911	github.com/yansigit/platform-labs/agent-control-plane/internal/gateway.(*Gateway).Run+0x211	github.com/yansigit/platform-labs/agent-control-plane/internal/gateway/gateway.go:429
+
+1 @ 0x48ca6a 0x464e37 0xabf887 0xabdc65 0x4528c7 0x493a61
+#	0xabf886	main.serve+0xc86	github.com/yansigit/platform-labs/agent-control-plane/cmd/control-plane/main.go:217
+#	0xabdc64	main.main+0x204		github.com/yansigit/platform-labs/agent-control-plane/cmd/control-plane/main.go:81
+#	0x4528c6	runtime.main+0x426	runtime/proc.go:302
+
+1 @ 0x48ca6a 0x464e37 0xac0066 0x493a61
+#	0xac0065	main.partitionLoop+0x245	github.com/yansigit/platform-labs/agent-control-plane/cmd/control-plane/main.go:256
+
+1 @ 0x4a4825 0x4a2ed8 0x4eb394 0x4eb37f 0x4eb2c1 0x5d99e5 0x5e3105 0x6d8072 0x493a61
+#	0x4a4824	syscall.Syscall+0x24				syscall/syscall_linux.go:74
+#	0x4a2ed7	syscall.read+0x37				syscall/zsyscall_linux_amd64.go:736
+#	0x4eb393	syscall.Read+0x213				syscall/syscall_unix.go:183
+#	0x4eb37e	internal/poll.ignoringEINTRIO+0x1fe		internal/poll/fd_unix.go:743
+#	0x4eb2c0	internal/poll.(*FD).Read+0x140			internal/poll/fd_unix.go:166
+#	0x5d99e4	net.(*netFD).Read+0x24				net/fd_posix.go:68
+#	0x5e3104	net.(*conn).Read+0x44				net/net.go:196
+#	0x6d8071	net/http.(*connReader).backgroundRead+0x31	net/http/server.go:742
+

@@ -1,0 +1,46 @@
+# Daily retention purge (platform role): per-tenant row purge + whole
+# partition drops, each with an evidence record (reports in /v1/evidence).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: retention
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  schedule: "17 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: retention
+              image: ghcr.io/yansigit/agent-control-plane
+              args: ["retention"]
+              env:
+                - name: ACP_APP_PASSWORD
+                  valueFrom: {secretKeyRef: {name: agent-control-plane-secrets, key: app-password}}
+                - name: ACP_PLATFORM_PASSWORD
+                  valueFrom: {secretKeyRef: {name: agent-control-plane-secrets, key: platform-password}}
+                - name: ACP_DATABASE_URL
+                  value: postgres://acp_app:$(ACP_APP_PASSWORD)@pgbouncer:6432/agent_control_plane?sslmode=disable
+                - name: ACP_PLATFORM_DATABASE_URL
+                  value: postgres://acp_platform:$(ACP_PLATFORM_PASSWORD)@pgbouncer:6432/agent_control_plane?sslmode=disable
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests: {cpu: 20m, memory: 32Mi}
+                limits: {cpu: 500m, memory: 128Mi}

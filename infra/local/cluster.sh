@@ -9,7 +9,7 @@
 #                                    observability, progressive-delivery-platform,
 #                                    agentic-retrieval-platform, real-time-decisioning-platform,
 #                                    real-time-data-platform, applied-ml-platform,
-#                                    service-mesh-governance-platform
+#                                    service-mesh-governance-platform, agent-control-plane
 #   ./cluster.sh import <image>      load a locally built image into the cluster
 #   ./cluster.sh down                delete the cluster container (and its volumes)
 #
@@ -88,6 +88,21 @@ apply_root() {
             "minio-root-user=${MINIO_ROOT_USER:-minioadmin}" "minio-root-password=${MINIO_ROOT_PASSWORD}" \
             "mlflow-db-password=$(r)" "pipeline-s3-secret=$(r)" "mlflow-s3-secret=$(r)" \
             "api-keys=admin:$(r),scorer:$(r),viewer:$(r)") >/dev/null )
+    fi
+  fi
+  if [ "$1" = agent-control-plane ]; then
+    # Project roles on the shared PostgreSQL + the platform API token:
+    # generated once per cluster, never printed.
+    kubectl create namespace agent-control-plane --dry-run=client -o yaml | kubectl apply -f -
+    if ! kubectl -n agent-control-plane get secret agent-control-plane-secrets >/dev/null 2>&1; then
+      # shellcheck disable=SC1090
+      ( set -a; . "${SHARED_ENV:-$HOME/.config/platform-labs/shared-services.env}"
+        r() { openssl rand -hex 24; }
+        kubectl -n agent-control-plane create secret generic agent-control-plane-secrets \
+          --from-env-file=<(printf '%s\n' \
+            "admin-pg-dsn=postgresql://${POSTGRES_USER:-platform}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agentic_retrieval}?sslmode=disable" \
+            "owner-password=$(r)" "app-password=$(r)" "platform-password=$(r)" \
+            "replicator-password=$(r)" "platform-token=$(r)") >/dev/null )
     fi
   fi
   kubectl apply -f "$ARGOCD_DIR/${1}-root.yaml"

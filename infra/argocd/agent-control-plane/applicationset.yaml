@@ -1,0 +1,50 @@
+# Target-agnostic deployment of the agent-control-plane workload.
+#
+# The deploy target is a property of the cluster, not of this repo:
+# the bootstrap registers each cluster with an Argo CD cluster Secret
+# labelled platform-labs.dev/target=<target> (infra/argocd/clusters/),
+# and this ApplicationSet renders one Application per such cluster,
+# syncing agent-control-plane/deploy/targets/<target>/ (shared base + the bridge to
+# that host's shared services). The in-cluster registration keeps the
+# plain name `agent-control-plane`; any other cluster gets `agent-control-plane-<cluster name>`.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: agent-control-plane
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - clusters:
+        selector:
+          matchExpressions:
+            - key: platform-labs.dev/target
+              operator: Exists
+  template:
+    metadata:
+      name: '{{ if eq .name "in-cluster" }}agent-control-plane{{ else }}agent-control-plane-{{ .name }}{{ end }}'
+      labels:
+        app.kubernetes.io/part-of: agent-control-plane
+        platform-labs.dev/target: '{{ index .metadata.labels "platform-labs.dev/target" }}'
+    spec:
+      project: agent-control-plane
+      source:
+        repoURL: https://github.com/yansigit/platform-labs.git
+        targetRevision: main
+        path: 'agent-control-plane/deploy/targets/{{ index .metadata.labels "platform-labs.dev/target" }}'
+      destination:
+        server: '{{ .server }}'
+        namespace: agent-control-plane
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m

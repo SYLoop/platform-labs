@@ -1,0 +1,116 @@
+# Two control-plane replicas (API + agent gateway). A rolling update
+# replaces one pod at a time: SIGTERM -> readiness 503 -> agents get a
+# drain frame with jittered reconnect_after_ms and land on the other
+# replica (terminationGracePeriodSeconds > ACP_DRAIN_TIMEOUT).
+apiVersion: v1
+kind: Service
+metadata:
+  name: control-plane
+spec:
+  selector:
+    app.kubernetes.io/name: control-plane
+  ports:
+    - {name: http, port: 8080, targetPort: http}
+---
+# Metrics/pprof stay on a separate, cluster-internal Service (never
+# routed by an ingress).
+apiVersion: v1
+kind: Service
+metadata:
+  name: control-plane-admin
+  labels:
+    app.kubernetes.io/component: admin
+spec:
+  selector:
+    app.kubernetes.io/name: control-plane
+  ports:
+    - {name: admin, port: 9090, targetPort: admin}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: control-plane
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: control-plane
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: control-plane
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: control-plane
+      containers:
+        - name: control-plane
+          image: ghcr.io/yansigit/agent-control-plane
+          args: ["serve"]
+          env:
+            - name: ACP_GATEWAY_ID
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - name: ACP_APP_PASSWORD
+              valueFrom: {secretKeyRef: {name: agent-control-plane-secrets, key: app-password}}
+            - name: ACP_PLATFORM_PASSWORD
+              valueFrom: {secretKeyRef: {name: agent-control-plane-secrets, key: platform-password}}
+            - name: ACP_PLATFORM_TOKEN
+              valueFrom: {secretKeyRef: {name: agent-control-plane-secrets, key: platform-token}}
+            - name: ACP_DATABASE_URL
+              value: postgres://acp_app:$(ACP_APP_PASSWORD)@pgbouncer:6432/agent_control_plane?sslmode=disable
+            - name: ACP_PLATFORM_DATABASE_URL
+              value: postgres://acp_platform:$(ACP_PLATFORM_PASSWORD)@pgbouncer:6432/agent_control_plane?sslmode=disable
+            - {name: ACP_REDIS_URL, value: "redis://redis:6379/3"}
+            - {name: ACP_DRAIN_TIMEOUT, value: 25s}
+            - {name: ACP_DRAIN_SPREAD, value: 5s}
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: admin, containerPort: 9090}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+            failureThreshold: 1
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 20
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {cpu: "2", memory: 1Gi}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: control-plane
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: control-plane
