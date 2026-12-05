@@ -9,6 +9,9 @@
 # - Task logs: remote logging to the shared MinIO (rtdp-evidence/airflow-logs/),
 #   so logs outlive the task pods.
 # - Lineage: the OpenLineage provider posts to the platform's Marquez.
+# UI/API auth: the chart's FAB auth manager with no default user (the
+# createUserJob's admin/admin is disabled); operate it with the airflow CLI
+# in the scheduler pod, or create a user out of band.
 # Secrets are created out of band (infra/local/cluster.sh, Ansible); never in git.
 executor: KubernetesExecutor
 allowPodLaunching: true
@@ -68,15 +71,12 @@ secret:
 config:
   core:
     load_examples: "False"
-    # Local verification cluster, no ingress: every authenticated session is
-    # admin; the API server is only reachable by port-forward.
-    simple_auth_manager_all_admins: "True"
   logging:
     remote_logging: "True"
     remote_base_log_folder: s3://rtdp-evidence/airflow-logs
     remote_log_conn_id: lake_s3
-  scheduler:
-    dag_dir_list_interval: 30
+  dag_processor:
+    refresh_interval: 30
   kubernetes_executor:
     delete_worker_pods: "True"
     delete_worker_pods_on_failure: "False"
