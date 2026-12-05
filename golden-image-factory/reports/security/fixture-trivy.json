@@ -3,8 +3,8 @@
   "Trivy": {
     "Version": "0.76.2"
   },
-  "ReportID": "01a2452f-5bcb-7864-a39c-a739ce41a107",
-  "CreatedAt": "2026-12-05T01:51:01.323551333-06:00",
+  "ReportID": "01a2453b-0cd0-7480-b961-d49c371e5a5c",
+  "CreatedAt": "2026-12-05T02:03:47.536296978-06:00",
   "ArtifactName": "security/fixtures/vulnerable-app",
   "ArtifactType": "filesystem",
   "Results": [

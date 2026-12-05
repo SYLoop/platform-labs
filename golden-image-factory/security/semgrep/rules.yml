@@ -8,7 +8,7 @@ rules:
       - pattern: $KEY = "..."
       - metavariable-regex:
           metavariable: $KEY
-          regex: (?i).*(password|secret|token).*
+          regex: (?i)^(\w*_)?(password|passwd|secret|token|api_key)$
       - pattern-not: $KEY = ""
   - id: gif-winrm-basic-or-unencrypted
     languages: [generic]
