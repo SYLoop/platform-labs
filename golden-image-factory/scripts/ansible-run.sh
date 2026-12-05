@@ -19,7 +19,7 @@ if [[ "$os" == linux ]]; then
 else
   scripts/gen-build-secrets.sh >/dev/null
   scripts/windows-ansible-vars.sh
-  inv="target ansible_host=$host ansible_port=$port ansible_user=Administrator ansible_connection=winrm ansible_winrm_transport=ntlm ansible_winrm_scheme=https ansible_winrm_server_cert_validation=ignore ansible_shell_type=cmd"
+  inv="target ansible_host=$host ansible_port=$port ansible_user=Administrator ansible_connection=winrm ansible_winrm_transport=ntlm ansible_winrm_scheme=https ansible_winrm_server_cert_validation=ignore ansible_shell_type=cmd ansible_winrm_read_timeout_sec=900 ansible_winrm_operation_timeout_sec=880"
   playbook=ansible/playbooks/windows-baseline.yml
   extra=(-e "@$PWD/.secrets/windows-ansible.yml")
 fi
