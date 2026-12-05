@@ -1,6 +1,7 @@
 # The seeded vulnerable fixture is scanned separately (stage-securityscan.sh fixture).
 security/fixtures/
-.packer-output/
+.secrets/
+security/semgrep/
 packer_cache/
 ansible/collections/
 iso/

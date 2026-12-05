@@ -8,5 +8,5 @@ packer_cache/
 *.qcow2
 *.img
 *.fd
-.packer-output/
+# build output lives in $GIF_OUTPUT_ROOT (outside the tree)
 ansible/collections/

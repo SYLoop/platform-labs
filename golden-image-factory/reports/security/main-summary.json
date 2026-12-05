@@ -1,0 +1,9 @@
+{
+  "target": "main",
+  "semgrep_findings": 0,
+  "trivy_high_critical": 0,
+  "gate": "pass",
+  "semgrep_version": "1.188.0",
+  "trivy_version": "0.76.2",
+  "scanned_at": "2026-12-05T07:50:56+00:00"
+}

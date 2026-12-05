@@ -4,11 +4,12 @@
 #   scripts/vm.sh start <name> <image.qcow2> [ssh|winrm]   -> prints the forwarded host port
 #   scripts/vm.sh stop  <name>
 #   scripts/vm.sh port  <name>
-# State lives in .packer-output/vms/<name>/ (gitignored).
+# State lives in $GIF_OUTPUT_ROOT/vms/<name>/ (outside the project tree).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+. scripts/env.sh
 cmd="${1:?start|stop|port}"; name="${2:?vm name}"
-dir=".packer-output/vms/${name}"
+dir="${GIF_OUTPUT_ROOT}/vms/${name}"
 kvm_group="$(stat -c %G /dev/kvm 2>/dev/null || echo kvm)"
 run() { if [[ -w /dev/kvm ]]; then "$@"; else sg "$kvm_group" -c "$(printf '%q ' "$@")"; fi; }
 free_port() { python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])'; }

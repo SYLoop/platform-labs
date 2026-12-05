@@ -13,7 +13,7 @@ if [[ "$target" == fixture ]]; then
   scan_path="security/fixtures/vulnerable-app"; semgrep_extra=(--no-git-ignore --exclude-rule=none); trivy_skip=()
   sg_ignore_env=(SEMGREP_IGNORE_FILE=/dev/null)
 else
-  scan_path="."; semgrep_extra=(); trivy_skip=(--skip-dirs security/fixtures --skip-dirs .packer-output --skip-dirs ansible/collections --skip-dirs reports --skip-dirs iso)
+  scan_path="."; semgrep_extra=(); trivy_skip=(--skip-dirs security/fixtures --skip-dirs .secrets --skip-dirs ansible/collections --skip-dirs reports --skip-dirs iso)
   sg_ignore_env=()
 fi
 echo "== Semgrep ($target: $scan_path)"

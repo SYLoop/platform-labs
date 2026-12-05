@@ -1,0 +1,2 @@
+semgrep: 1 finding(s), 3 file(s) scanned, 0 error(s)
+  ERROR    security.semgrep.gif-pyyaml-unsafe-load  security/fixtures/vulnerable-app/loader.py:6  yaml.load with a non-safe Loader can execute arbitrary code; use yaml.safe_load.

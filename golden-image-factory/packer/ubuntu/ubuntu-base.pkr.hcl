@@ -36,8 +36,9 @@ variable "image_version" {
 }
 
 variable "output_root" {
-  type    = string
-  default = ".packer-output"
+  type        = string
+  description = "Set by scripts/build-image.sh from GIF_OUTPUT_ROOT (outside the project tree)."
+  default     = "../golden-image-output"
 }
 
 variable "ssh_private_key_file" {
