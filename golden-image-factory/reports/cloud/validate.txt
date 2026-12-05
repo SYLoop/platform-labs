@@ -1,0 +1,7 @@
+# packer validate / fmt, cloud templates (2026-12-05 02:09 CST, packer Packer v1.16.3)
+$ packer validate packer/cloud/ubuntu-azure.pkr.hcl
+The configuration is valid.
+$ packer validate packer/cloud/ubuntu-aws.pkr.hcl
+The configuration is valid.
+$ packer fmt -check -recursive packer/cloud
+fmt: clean
