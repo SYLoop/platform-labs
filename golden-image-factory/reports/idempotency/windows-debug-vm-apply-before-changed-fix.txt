@@ -1,0 +1,100 @@
+/workspace/gif-venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+
+PLAY [Windows baseline] ********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [target]
+
+TASK [windows-baseline : Windows Update automatic-update policy] ***************
+ok: [target] => (item=NoAutoUpdate=0)
+ok: [target] => (item=AUOptions=4)
+ok: [target] => (item=ScheduledInstallDay=0)
+ok: [target] => (item=ScheduledInstallTime=3)
+ok: [target] => (item=NoAutoRebootWithLoggedOnUsers=1)
+
+TASK [windows-baseline : Firewall profiles are on with default-deny inbound] ***
+ok: [target]
+
+TASK [windows-baseline : WinRM over HTTPS is allowed inbound] ******************
+ok: [target]
+
+TASK [windows-baseline : Plain-HTTP WinRM inbound rules are disabled] **********
+changed: [target]
+
+TASK [windows-baseline : WinRM service accepts encrypted, non-Basic sessions only] ***
+changed: [target]
+
+TASK [windows-baseline : Read the services this edition has] *******************
+ok: [target]
+
+TASK [windows-baseline : Unneeded services are disabled and stopped] ***********
+ok: [target] => (item=RemoteRegistry)
+ok: [target] => (item=lltdsvc)
+
+TASK [windows-baseline : Required services are automatic and running] **********
+skipping: [target] => (item=EventLog) 
+skipping: [target] => (item=WinRM) 
+skipping: [target] => (item=mpssvc) 
+skipping: [target] => (item=W32Time) 
+skipping: [target]
+
+TASK [windows-baseline : Required services exist on this edition] **************
+ok: [target] => (item=EventLog)
+ok: [target] => (item=WinRM)
+ok: [target] => (item=mpssvc)
+ok: [target] => (item=W32Time)
+
+TASK [windows-baseline : SMBv1 server protocol is off and signing is required] ***
+ok: [target] => (item=SMB1=0)
+ok: [target] => (item=RequireSecuritySignature=1)
+ok: [target] => (item=EnableSecuritySignature=1)
+
+TASK [windows-baseline : SMB client signing is required] ***********************
+ok: [target]
+
+TASK [windows-baseline : Legacy TLS/SSL protocols are disabled (server and client)] ***
+ok: [target] => (item=TLS 1.0/Server Enabled=0)
+ok: [target] => (item=TLS 1.0/Server DisabledByDefault=1)
+ok: [target] => (item=TLS 1.0/Client Enabled=0)
+ok: [target] => (item=TLS 1.0/Client DisabledByDefault=1)
+ok: [target] => (item=TLS 1.1/Server Enabled=0)
+ok: [target] => (item=TLS 1.1/Server DisabledByDefault=1)
+ok: [target] => (item=TLS 1.1/Client Enabled=0)
+ok: [target] => (item=TLS 1.1/Client DisabledByDefault=1)
+ok: [target] => (item=SSL 3.0/Server Enabled=0)
+ok: [target] => (item=SSL 3.0/Server DisabledByDefault=1)
+ok: [target] => (item=SSL 3.0/Client Enabled=0)
+ok: [target] => (item=SSL 3.0/Client DisabledByDefault=1)
+
+TASK [windows-baseline : LLMNR is disabled] ************************************
+ok: [target]
+
+TASK [windows-baseline : Password and lockout policy] **************************
+ok: [target] => (item=MinimumPasswordLength=14)
+ok: [target] => (item=PasswordComplexity=1)
+ok: [target] => (item=LockoutBadCount=5)
+ok: [target] => (item=ResetLockoutCount=15)
+ok: [target] => (item=LockoutDuration=15)
+
+TASK [windows-baseline : Advanced audit policy subcategories are enforced] *****
+ok: [target]
+
+TASK [windows-baseline : Audit policy] *****************************************
+ok: [target] => (item=Credential Validation: success, failure)
+ok: [target] => (item=Logon: success, failure)
+ok: [target] => (item=Logoff: success)
+ok: [target] => (item=Account Lockout: failure)
+ok: [target] => (item=Special Logon: success)
+ok: [target] => (item=User Account Management: success, failure)
+ok: [target] => (item=Security Group Management: success)
+ok: [target] => (item=Process Creation: success)
+ok: [target] => (item=Audit Policy Change: success, failure)
+ok: [target] => (item=Authentication Policy Change: success)
+ok: [target] => (item=Sensitive Privilege Use: success, failure)
+ok: [target] => (item=Security State Change: success)
+ok: [target] => (item=System Integrity: success, failure)
+
+PLAY RECAP *********************************************************************
+target                     : ok=16   changed=2    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+

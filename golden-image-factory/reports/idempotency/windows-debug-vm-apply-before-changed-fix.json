@@ -1,0 +1,21 @@
+{
+  "role": "windows-baseline",
+  "mode": "apply",
+  "exit_code": 0,
+  "seconds": 193,
+  "recap": {
+    "target": {
+      "ok": 16,
+      "changed": 2,
+      "unreachable": 0,
+      "failed": 0,
+      "skipped": 1,
+      "rescued": 0,
+      "ignored": 0
+    }
+  },
+  "changed_tasks": [
+    "windows-baseline : Plain-HTTP WinRM inbound rules are disabled",
+    "windows-baseline : WinRM service accepts encrypted, non-Basic sessions only"
+  ]
+}

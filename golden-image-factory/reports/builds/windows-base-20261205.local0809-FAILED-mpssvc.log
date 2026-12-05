@@ -1,0 +1,149 @@
+windows-base.qemu.windows: output will be in this color.
+
+2026-12-05T02:09:49-06:00: ==> windows-base.qemu.windows: Retrieving ISO
+2026-12-05T02:09:49-06:00: ==> windows-base.qemu.windows: Trying iso/SERVER_EVAL_x64FRE_en-us.iso
+2026-12-05T02:09:49-06:00: ==> windows-base.qemu.windows: Trying iso/SERVER_EVAL_x64FRE_en-us.iso?checksum=sha256%3A3e4fa6d8507b554856fc9ca6079cc402df11a8b79344871669f0251535255325
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: iso/SERVER_EVAL_x64FRE_en-us.iso?checksum=sha256%3A3e4fa6d8507b554856fc9ca6079cc402df11a8b79344871669f0251535255325 => /workspace/platform-labs/golden-image-factory/iso/SERVER_EVAL_x64FRE_en-us.iso
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: Creating CD disk...
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: Drive current: -outdev 'stdio:/tmp/packer2752177140.iso'
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: Media current: stdio file, overwriteable
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: Media status : is blank
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: Media summary: 0 sessions, 0 data blocks, 0 data, 76.9g free
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: Added to ISO image: directory '/'='/tmp/packer_to_cdrom82422085'
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: xorriso : UPDATE :       2 files added in 1 seconds
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: xorriso : UPDATE :       2 files added in 1 seconds
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: ISO image produced: 187 sectors
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: Written to medium : 187 sectors at LBA 0
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: Writing to 'stdio:/tmp/packer2752177140.iso' completed successfully.
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: Done copying paths from CD_dirs
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: Found port for communicator (SSH, WinRM, etc): 2940.
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: Looking for available port between 5900 and 6000 on 127.0.0.1
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: Starting VM, booting from CD-ROM
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: The VM will be run headless, without a GUI. If you want to
+==> windows-base.qemu.windows: view the screen of the VM, connect via VNC without a password to
+==> windows-base.qemu.windows: vnc://127.0.0.1:5915
+2026-12-05T02:09:55-06:00: ==> windows-base.qemu.windows: Overriding default Qemu arguments with qemuargs template option...
+2026-12-05T02:09:57-06:00: ==> windows-base.qemu.windows: Waiting 2s for boot...
+2026-12-05T02:09:59-06:00: ==> windows-base.qemu.windows: Connecting to VM via VNC (127.0.0.1:5915)
+2026-12-05T02:09:59-06:00: ==> windows-base.qemu.windows: Typing the boot commands over VNC...
+2026-12-05T02:10:03-06:00: ==> windows-base.qemu.windows: Not using a NetBridge -- skipping StepWaitGuestAddress
+2026-12-05T02:10:03-06:00: ==> windows-base.qemu.windows: Using WinRM communicator to connect: 127.0.0.1
+2026-12-05T02:10:03-06:00: ==> windows-base.qemu.windows: Waiting for WinRM to become available...
+2026-12-05T02:15:05-06:00: ==> windows-base.qemu.windows: WinRM connected.
+2026-12-05T02:15:05-06:00: ==> windows-base.qemu.windows: Connected to WinRM!
+2026-12-05T02:15:05-06:00: ==> windows-base.qemu.windows: Uploading /workspace/platform-labs/golden-image-factory/packer/windows/../../powershell/provisioning/ => C:/ProgramData/GoldenImage/provisioning
+2026-12-05T02:15:21-06:00: ==> windows-base.qemu.windows: Provisioning with Powershell...
+2026-12-05T02:15:21-06:00: ==> windows-base.qemu.windows: Provisioning with powershell script: /tmp/powershell-provisioner4250260822
+2026-12-05T02:15:32-06:00: ==> windows-base.qemu.windows: [01-post-install] start 2026-12-05T08:15:29.7089035+00:00
+2026-12-05T02:15:32-06:00: ==> windows-base.qemu.windows:   power plan                   set to High performance
+2026-12-05T02:15:32-06:00: ==> windows-base.qemu.windows:   hibernation                  disabled
+2026-12-05T02:15:32-06:00: ==> windows-base.qemu.windows:   SchUseStrongCrypto           set to 1
+2026-12-05T02:15:32-06:00: ==> windows-base.qemu.windows:   SystemDefaultTlsVersions     set to 1
+2026-12-05T02:15:32-06:00: ==> windows-base.qemu.windows:   SchUseStrongCrypto           set to 1
+2026-12-05T02:15:32-06:00: ==> windows-base.qemu.windows:   SystemDefaultTlsVersions     set to 1
+2026-12-05T02:15:32-06:00: ==> windows-base.qemu.windows:   execution policy             already RemoteSigned
+2026-12-05T02:15:32-06:00: ==> windows-base.qemu.windows:   DoNotOpenServerManagerAtLogon set to 1
+2026-12-05T02:15:32-06:00: ==> windows-base.qemu.windows:   Image                        set to windows-base
+2026-12-05T02:15:32-06:00: ==> windows-base.qemu.windows:   ProvisionedBy                set to golden-image-factory
+2026-12-05T02:15:32-06:00: ==> windows-base.qemu.windows: [02-features] start 2026-12-05T08:15:30.1307571+00:00
+2026-12-05T02:15:34-06:00: ==> windows-base.qemu.windows:   PowerShell-V2                already absent
+2026-12-05T02:15:34-06:00: ==> windows-base.qemu.windows:   FS-SMB1                      already absent
+2026-12-05T02:15:34-06:00: ==> windows-base.qemu.windows:   Telnet-Client                already absent
+2026-12-05T02:15:52-06:00: ==> windows-base.qemu.windows:   Windows-Server-Backup        installed (restart needed: No)
+2026-12-05T02:15:58-06:00: ==> windows-base.qemu.windows: Restarting Machine
+2026-12-05T02:15:58-06:00: ==> windows-base.qemu.windows: Waiting for machine to restart...
+2026-12-05T02:15:58-06:00: ==> windows-base.qemu.windows: A system shutdown is in progress.(1115)
+2026-12-05T02:16:35-06:00: ==> windows-base.qemu.windows: win-base restarted.
+2026-12-05T02:16:35-06:00: ==> windows-base.qemu.windows: Machine successfully restarted, moving on
+2026-12-05T02:16:35-06:00: ==> windows-base.qemu.windows: Provisioning with Ansible...
+2026-12-05T02:16:35-06:00: ==> windows-base.qemu.windows: Not using Proxy adapter for Ansible run:
+==> windows-base.qemu.windows: 	Using WinRM Password from Packer communicator...
+2026-12-05T02:16:35-06:00: ==> windows-base.qemu.windows: Executing Ansible: ansible-playbook -e packer_build_name="windows" -e packer_builder_type=qemu -e packer_http_addr=10.0.2.2:0 --extra-vars @/workspace/platform-labs/golden-image-factory/.secrets/windows-ansible.yml --extra-vars ansible_connection=winrm ansible_winrm_transport=ntlm ansible_winrm_server_cert_validation=ignore ansible_winrm_scheme=https ansible_shell_type=cmd -e ansible_password=***** -i /tmp/packer-provisioner-ansible2174528918 /workspace/platform-labs/golden-image-factory/ansible/playbooks/windows-baseline.yml
+2026-12-05T02:16:35-06:00: ==> windows-base.qemu.windows: /workspace/gif-venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-05T02:16:35-06:00: ==> windows-base.qemu.windows:   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-05T02:16:36-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:16:36-06:00: ==> windows-base.qemu.windows: PLAY [Windows baseline] ********************************************************
+2026-12-05T02:16:36-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:16:36-06:00: ==> windows-base.qemu.windows: TASK [Gathering Facts] *********************************************************
+2026-12-05T02:16:45-06:00: ==> windows-base.qemu.windows: ok: [default]
+2026-12-05T02:16:45-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:16:45-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Windows Update automatic-update policy] ***************
+2026-12-05T02:17:03-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=NoAutoUpdate=0)
+2026-12-05T02:17:03-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=AUOptions=4)
+2026-12-05T02:17:03-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=ScheduledInstallDay=0)
+2026-12-05T02:17:03-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=ScheduledInstallTime=3)
+2026-12-05T02:17:03-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=NoAutoRebootWithLoggedOnUsers=1)
+2026-12-05T02:17:03-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:17:03-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Firewall profiles are on with default-deny inbound] ***
+2026-12-05T02:17:09-06:00: ==> windows-base.qemu.windows: changed: [default]
+2026-12-05T02:17:09-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:17:09-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : WinRM over HTTPS is allowed inbound] ******************
+2026-12-05T02:17:13-06:00: ==> windows-base.qemu.windows: changed: [default]
+2026-12-05T02:17:13-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:17:13-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Plain-HTTP WinRM inbound rules are disabled] **********
+2026-12-05T02:17:19-06:00: ==> windows-base.qemu.windows: changed: [default]
+2026-12-05T02:17:19-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:17:19-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : WinRM service accepts encrypted, non-Basic sessions only] ***
+2026-12-05T02:17:24-06:00: ==> windows-base.qemu.windows: changed: [default]
+2026-12-05T02:17:24-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:17:24-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Read the services this edition has] *******************
+2026-12-05T02:17:29-06:00: ==> windows-base.qemu.windows: ok: [default]
+2026-12-05T02:17:29-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:17:29-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Unneeded services are disabled and stopped] ***********
+2026-12-05T02:17:38-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=lltdsvc)
+2026-12-05T02:17:38-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=RemoteRegistry)
+2026-12-05T02:17:38-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:17:38-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Required services are automatic and running] **********
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows: ok: [default] => (item=EventLog)
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows: ok: [default] => (item=WinRM)
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows: [ERROR]: Task failed: Module failed: Unhandled exception while executing module: Exception calling ".ctor" with "2" argument(s): "Failed to open service 'mpssvc' (Access is denied, Win32ErrorCode 5 - 0x00000005)"
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows: Origin: /workspace/platform-labs/golden-image-factory/ansible/roles/windows-baseline/tasks/services.yml:12:3
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows: 10   loop: "{{ windows_baseline_disabled_services | intersect(windows_baseline_services.services | map(attribute='nam...
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows: 11
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows: 12 - name: Required services are automatic and running
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows:      ^ column 3
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows: failed: [default] (item=mpssvc) =>
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows:     ansible_loop_var: item
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows:     changed: false
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows:     item: mpssvc
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows:     msg: 'Unhandled exception while executing module: Exception calling ".ctor" with "2"
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows:         argument(s): "Failed to open service ''mpssvc'' (Access is denied, Win32ErrorCode
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows:         5 - 0x00000005)"'
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows: ok: [default] => (item=W32Time)
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows: PLAY RECAP *********************************************************************
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows: default                    : ok=8    changed=6    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0
+2026-12-05T02:17:55-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: Error executing Ansible: Non-zero exit status: exit status 2
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: Step "StepProvision" failed, aborting...
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "StepConnect"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "stepWaitGuestAddress"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "stepTypeBootCommand"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "stepConfigureQMP"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "stepRun"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "stepPrepareEfivars"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "stepConfigureVNC"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "nullStep"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "stepPortForward"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "StepHTTPServer"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "stepHTTPIPDiscover"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "stepResizeDisk"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "stepCopyDisk"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "stepCreateDisk"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "StepCreateCD"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "StepCreateFloppy"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "stepCreatevTPM"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "stepPrepareOutputDir"
+2026-12-05T02:17:56-06:00: ==> windows-base.qemu.windows: aborted: skipping cleanup of step "StepDownload"
+2026-12-05T02:17:56-06:00: Build 'windows-base.qemu.windows' errored after 8 minutes 6 seconds: Error executing Ansible: Non-zero exit status: exit status 2
+
+==> Wait completed after 8 minutes 6 seconds
+
+==> Some builds didn't complete successfully and had errors:
+--> windows-base.qemu.windows: Error executing Ansible: Non-zero exit status: exit status 2
+
+==> Builds finished but no artifacts were created.
+build windows-base 20261205.local0809: exit 1 in 1128s

@@ -21,6 +21,7 @@
     script: |
       [CmdletBinding(SupportsShouldProcess)]
       param()
+      $Ansible.Changed = $false   # win_powershell assumes changed unless told otherwise
       $rules = Get-NetFirewallRule -Group '@FirewallAPI.dll,-30267' -Direction Inbound -ErrorAction SilentlyContinue |
         Where-Object { $_.Enabled -eq 'True' }
       foreach ($r in $rules) {
@@ -34,6 +35,7 @@
     script: |
       [CmdletBinding(SupportsShouldProcess)]
       param()
+      $Ansible.Changed = $false   # win_powershell assumes changed unless told otherwise
       foreach ($s in @(@{ Path = 'WSMan:\localhost\Service\AllowUnencrypted'; Value = 'false' },
                        @{ Path = 'WSMan:\localhost\Service\Auth\Basic'; Value = 'false' })) {
         if ((Get-Item $s.Path).Value -ne $s.Value) {

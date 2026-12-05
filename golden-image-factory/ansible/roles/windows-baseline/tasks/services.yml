@@ -9,9 +9,25 @@
     state: stopped
   loop: "{{ windows_baseline_disabled_services | intersect(windows_baseline_services.services | map(attribute='name') | list) }}"
 
+# Only services that are out of state are touched. Protected services such as
+# mpssvc refuse a configuration handle even to Administrator, so asking
+# win_service to (re)set an already-correct start mode fails; reading and
+# asserting them does not.
 - name: Required services are automatic and running
   ansible.windows.win_service:
     name: "{{ item }}"
     start_mode: auto
     state: started
+  loop: "{{ windows_baseline_running_services }}"
+  vars:
+    windows_baseline_svc: "{{ windows_baseline_services.services | selectattr('name', 'equalto', item) | first | default({}) }}"
+  when: >-
+    windows_baseline_svc.start_mode | default('') != 'auto'
+    or windows_baseline_svc.state | default('') != 'started'
+
+- name: Required services exist on this edition
+  ansible.builtin.assert:
+    that:
+      - item in (windows_baseline_services.services | map(attribute='name') | list)
+    quiet: true
   loop: "{{ windows_baseline_running_services }}"
