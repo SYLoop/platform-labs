@@ -1,0 +1,65 @@
+{
+ "label": "savepoint",
+ "parallelism": 2,
+ "events": 900000,
+ "rate_events_per_sec": 5000,
+ "job_id_before": "2af041808317d0ad3b12832aa11edd3a",
+ "job_id_after": "6f0c9102b8dc8aeb46ffbf37249d9733",
+ "savepoint_path": "s3://rtdp-warehouse/flink/savepoints/scale-savepoint/savepoint-2af041-8998445d45b0",
+ "suspend_to_suspended_seconds": 3.15,
+ "resume_to_running_seconds": 40.63,
+ "status_when_suspended": {
+  "lifecycleState": "SUSPENDED",
+  "jobStatus": {
+   "checkpointInfo": {
+    "lastPeriodicCheckpointTimestamp": 0
+   },
+   "jobId": "2af041808317d0ad3b12832aa11edd3a",
+   "jobName": "scale-savepoint",
+   "savepointInfo": {
+    "lastPeriodicSavepointTimestamp": 0,
+    "savepointHistory": []
+   },
+   "startTime": "1796441039593",
+   "state": "FINISHED",
+   "updateTime": "1796441060787",
+   "upgradeSavepointPath": "s3://rtdp-warehouse/flink/savepoints/scale-savepoint/savepoint-2af041-8998445d45b0"
+  }
+ },
+ "restored_checkpoint": {
+  "id": 9,
+  "restore_timestamp": 1796441171140,
+  "is_savepoint": true,
+  "external_path": "s3://rtdp-warehouse/flink/savepoints/scale-savepoint/savepoint-2af041-8998445d45b0"
+ },
+ "verify": {
+  "topic": "rtdp.agg.scale.savepoint",
+  "isolation": "read_committed",
+  "records": 171,
+  "panes_expected": 171,
+  "panes_final": 171,
+  "late_refirings": 0,
+  "duplicates": 0,
+  "missing_panes": 0,
+  "extra_panes": 0,
+  "mismatched_panes": 0,
+  "expected_events": 900000,
+  "counted_events": 900000,
+  "lost_events": 0,
+  "expected_cents": 22539505329,
+  "counted_cents": 22539505329,
+  "latency_visible_after_window_close_ms": {
+   "p50": 117399,
+   "p95": 207399,
+   "max": 207399
+  },
+  "latency_fired_after_window_close_ms": {
+   "p50": 5182,
+   "p95": 59480,
+   "max": 59533
+  },
+  "exactly_once_ok": true,
+  "read_uncommitted_records": 171,
+  "read_uncommitted_duplicate_panes": 0
+ }
+}

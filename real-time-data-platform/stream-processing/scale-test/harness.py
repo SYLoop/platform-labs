@@ -68,7 +68,8 @@ def generator_job(name: str, topic: str, partitions: int, events: int, seed: int
     })
 
 
-def flink_deployment(name: str, parallelism: int, topic: str, output: str, window_s: int) -> str:
+def flink_deployment(name: str, parallelism: int, topic: str, output: str, window_s: int,
+                     upgrade_mode: str = "stateless") -> str:
     slots = 2
     return json.dumps({
         "apiVersion": "flink.apache.org/v1beta1", "kind": "FlinkDeployment",
@@ -101,7 +102,7 @@ def flink_deployment(name: str, parallelism: int, topic: str, output: str, windo
                 "entryClass": "dev.platformlabs.rtdp.stream.PaymentWindowJob",
                 "args": ["--topics", topic, "--output", output, "--group", name, "--txn-prefix", name,
                          "--job-name", name, "--window-seconds", str(window_s), "--openlineage-url", ""],
-                "parallelism": parallelism, "upgradeMode": "stateless", "state": "running",
+                "parallelism": parallelism, "upgradeMode": upgrade_mode, "state": "running",
             },
         },
     })
@@ -339,6 +340,62 @@ def cmd_live(a) -> None:
     kubectl("delete", "flinkdeployment", dep, "--wait=true")
 
 
+def cmd_savepoint(a) -> None:
+    """Savepoint/restore under load: live generator running, the job is suspended with a
+    savepoint (upgradeMode savepoint), resumed from it, and the output verified."""
+    out_dir = Path(a.out_dir)
+    dep = f"scale-{a.label}"
+    topic = f"rtdp.scale.live.{a.label}"
+    output = f"rtdp.agg.scale.{a.label}"
+    kubectl("delete", "flinkdeployment", dep, "--ignore-not-found", "--wait=true")
+    reset_topic(output)
+    reset_topic(topic)
+    sh("sg", "docker", "-c", f"docker exec real-time-data-platform-kafka-1 /opt/kafka/bin/kafka-topics.sh "
+       f"--bootstrap-server localhost:9092 --create --if-not-exists --topic {topic} --partitions {a.partitions}")
+    kubectl("apply", "-f", "-", input=flink_deployment(dep, a.parallelism, topic, output, a.window_seconds,
+                                                       "savepoint"))
+    jid1, _ = wait_job(dep)
+    step_us = int(1_000_000 / a.rate)
+    name = f"scale-sp-{int(time.time())}"
+    kubectl("apply", "-f", "-", input=generator_job(name, topic, a.partitions, a.events, a.seed, step_us, 0,
+                                                     a.window_seconds))
+    time.sleep(a.suspend_after)
+    t_suspend = time.time()
+    kubectl("patch", "flinkdeployment", dep, "--type", "merge", "-p", '{"spec":{"job":{"state":"suspended"}}}')
+    sp_path = ""
+    while time.time() - t_suspend < 300:
+        st = json.loads(kubectl("get", "flinkdeployment", dep, "-o", "json"))["status"]
+        sp_path = (((st.get("jobStatus") or {}).get("upgradeSavepointPath"))
+                   or st.get("jobStatus", {}).get("savepointInfo", {}).get("lastSavepoint", {}).get("location", ""))
+        if st.get("lifecycleState") == "SUSPENDED":
+            break
+        time.sleep(3)
+    t_suspended = time.time()
+    status_suspended = json.loads(kubectl("get", "flinkdeployment", dep, "-o", "json"))["status"]
+    time.sleep(a.suspended_seconds)  # events keep arriving while the job is down
+    t_resume = time.time()
+    kubectl("patch", "flinkdeployment", dep, "--type", "merge", "-p", '{"spec":{"job":{"state":"running"}}}')
+    jid2, _ = wait_job(dep)
+    t_running = time.time()
+    logs = wait_generator(name, a.timeout)
+    exp = json.loads(next(l for l in logs.splitlines() if l.startswith("EXPECTED "))[len("EXPECTED "):])
+    exp_path = out_dir / f"expected-{a.label}.json"
+    exp_path.write_text(json.dumps(exp, indent=1))
+    time.sleep(30)
+    ver = verify(output, exp_path, out_dir / f"verify-{a.label}.json", ["--idle-seconds", "45", "--uncommitted"])
+    cps = checkpoint_stats(dep, jid2)
+    result = {"label": a.label, "parallelism": a.parallelism, "events": a.events, "rate_events_per_sec": a.rate,
+              "job_id_before": jid1, "job_id_after": jid2,
+              "savepoint_path": sp_path, "suspend_to_suspended_seconds": round(t_suspended - t_suspend, 2),
+              "resume_to_running_seconds": round(t_running - t_resume, 2),
+              "status_when_suspended": {k: status_suspended.get(k) for k in ("lifecycleState", "jobStatus")},
+              "restored_checkpoint": cps.get("latest_restored"),
+              "verify": {k: v for k, v in ver.items() if k != "examples"}}
+    (out_dir / f"savepoint-{a.label}.json").write_text(json.dumps(result, indent=1))
+    print(json.dumps({k: v for k, v in result.items() if k != "status_when_suspended"}, indent=1))
+    kubectl("delete", "flinkdeployment", dep, "--wait=true")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-dir", default=str(HERE.parents[1] / "docs" / "evidence" / "stream-processing"))
@@ -373,9 +430,20 @@ def main() -> None:
     lv.add_argument("--seed", type=int, default=7)
     lv.add_argument("--window-seconds", type=int, default=10)
     lv.add_argument("--timeout", type=int, default=1200)
+    sp = sub.add_parser("savepoint")
+    sp.add_argument("--label", default="savepoint")
+    sp.add_argument("--parallelism", type=int, default=2)
+    sp.add_argument("--partitions", type=int, default=4)
+    sp.add_argument("--rate", type=int, default=5000)
+    sp.add_argument("--events", type=int, default=900_000)
+    sp.add_argument("--seed", type=int, default=11)
+    sp.add_argument("--window-seconds", type=int, default=10)
+    sp.add_argument("--suspend-after", type=int, default=60)
+    sp.add_argument("--suspended-seconds", type=int, default=20)
+    sp.add_argument("--timeout", type=int, default=1200)
     a = ap.parse_args()
     Path(a.out_dir).mkdir(parents=True, exist_ok=True)
-    {"backlog": cmd_backlog, "run": cmd_run, "live": cmd_live}[a.cmd](a)
+    {"backlog": cmd_backlog, "run": cmd_run, "live": cmd_live, "savepoint": cmd_savepoint}[a.cmd](a)
 
 
 if __name__ == "__main__":
