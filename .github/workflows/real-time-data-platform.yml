@@ -215,33 +215,40 @@ jobs:
 
       - name: Push
         run: |
+          # GHCR denies the first manifest of a brand-new package while it is being
+          # created and linked to the repo; a retry a few seconds later succeeds.
+          push() { for i in 1 2 3; do docker push "$1" && return 0; sleep 10; done; return 1; }
           for img in "$APP_IMAGE" "$CONNECT_IMAGE" "$FLINK_IMAGE" "$SPARK_IMAGE"; do
             docker tag "$img:$GITHUB_SHA" "$img:latest"
-            docker push "$img:$GITHUB_SHA"
-            docker push "$img:latest"
+            push "$img:$GITHUB_SHA"
+            push "$img:latest"
           done
 
       - name: Bump image tags in kustomization
         run: |
           f=real-time-data-platform/deploy/k8s/kustomization.yaml
-          sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" "$f"
           # processing layer: Airflow task image (public app image) and the k3s-host
           # target's Flink/Spark job images (k3s-in-docker runs locally imported :dev tags)
           v=real-time-data-platform/orchestration/deploy/airflow-values.yaml
-          sed -i "s|ghcr.io/yansigit/real-time-data-platform:[A-Za-z0-9._-]*|ghcr.io/yansigit/real-time-data-platform:${GITHUB_SHA}|" "$v"
           h=real-time-data-platform/processing/targets/k3s-host/kustomization.yaml
-          sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" "$h"
-          f="$f $v $h"
-          if git diff --quiet -- $f; then
-            echo "Image tags already at ${GITHUB_SHA}; nothing to bump."
-            exit 0
-          fi
+          bump() {
+            sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" "$f" "$h"
+            sed -i "s|ghcr.io/yansigit/real-time-data-platform:[A-Za-z0-9._-]*|ghcr.io/yansigit/real-time-data-platform:${GITHUB_SHA}|" "$v"
+          }
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add $f
-          git commit -m "ci: bump real-time-data-platform images to ${GITHUB_SHA} [skip ci]"
+          # Re-apply the bump on top of the latest main each attempt, so a concurrent
+          # commit touching the same lines cannot leave a rebase conflict behind.
           for i in 1 2 3; do
-            git pull --rebase origin main && git push && exit 0
+            git fetch -q origin main && git reset -q --hard origin/main
+            bump
+            if git diff --quiet -- "$f" "$v" "$h"; then
+              echo "Image tags already at ${GITHUB_SHA}; nothing to bump."
+              exit 0
+            fi
+            git add "$f" "$v" "$h"
+            git commit -q -m "ci: bump real-time-data-platform images to ${GITHUB_SHA} [skip ci]"
+            git push origin HEAD:main && exit 0
             sleep 5
           done
           exit 1
