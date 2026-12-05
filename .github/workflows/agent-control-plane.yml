@@ -93,7 +93,7 @@ jobs:
           pull: true
           load: true
           tags: ghcr.io/yansigit/agent-control-plane:${{ github.sha }}
-      - name: Smoke test (read-only rootfs, non-root: usage, migrate refuses without a DSN, simulator present)
+      - name: Smoke test (read-only rootfs, non-root; usage, migrate refuses without a DSN, simulator present)
         run: |
           img=ghcr.io/yansigit/agent-control-plane:${{ github.sha }}
           docker run --rm --read-only "$img" help 2>&1 | tee /tmp/help.txt || true
