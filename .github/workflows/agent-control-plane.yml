@@ -111,18 +111,21 @@ jobs:
             ghcr.io/yansigit/agent-control-plane:latest
             ghcr.io/yansigit/agent-control-plane:${{ github.sha }}
       - name: Bump image tag in kustomization
+        # Re-applied on top of the latest main on every attempt: an earlier
+        # run's bump commit can land after this checkout (two queued runs).
         run: |
-          sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" agent-control-plane/deploy/k8s/kustomization.yaml
-          if git diff --quiet -- agent-control-plane/deploy/k8s/kustomization.yaml; then
-            echo "Image tag already at ${GITHUB_SHA}; nothing to bump."
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add agent-control-plane/deploy/k8s/kustomization.yaml
-          git commit -m "ci: bump agent-control-plane image to ${GITHUB_SHA} [skip ci]"
+          f=agent-control-plane/deploy/k8s/kustomization.yaml
           for i in 1 2 3; do
-            git pull --rebase origin main && git push && exit 0
+            git fetch -q origin main && git checkout -q -B main origin/main
+            sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" "$f"
+            if git diff --quiet -- "$f"; then
+              echo "Image tag already at ${GITHUB_SHA}; nothing to bump."
+              exit 0
+            fi
+            git commit -qm "ci: bump agent-control-plane image to ${GITHUB_SHA} [skip ci]" -- "$f"
+            git push origin main && exit 0
             sleep 5
           done
           exit 1
