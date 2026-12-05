@@ -61,7 +61,7 @@ env:
   # Image the DAG tasks run (KubernetesPodOperator); CI bumps the tag
   # together with deploy/k8s/kustomization.yaml.
   - name: RTDP_APP_IMAGE
-    value: ghcr.io/yansigit/real-time-data-platform:76ccd49a1ed2303529843b72febe49f64a66537e
+    value: ghcr.io/yansigit/real-time-data-platform:79308995353109e550def43c94665ee29fa7113a
 # Connection URI for remote logging (rtdp-pipeline credential on the shared MinIO).
 secret:
   - envName: AIRFLOW_CONN_LAKE_S3
