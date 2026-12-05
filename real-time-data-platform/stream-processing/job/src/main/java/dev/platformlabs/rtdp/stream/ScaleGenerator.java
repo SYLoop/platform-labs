@@ -27,6 +27,9 @@ import org.apache.kafka.common.serialization.ByteArraySerializer;
  * history); one end marker per partition pushes the watermark past the last window.
  * Prints the expected per-window aggregates as a single JSON line ("EXPECTED {...}").
  *
+ * With startEpochMs = 0 the generator runs live: event time = wall clock, rate limited
+ * to 1e6 / stepUs events per second (used for the end-to-end latency phase).
+ *
  * args: bootstrap registry topic partitions events seed stepUs startEpochMs
  */
 public final class ScaleGenerator {
@@ -76,8 +79,19 @@ public final class ScaleGenerator {
         long t0 = System.nanoTime();
         long lastEventMs = startMs;
         try (KafkaProducer<byte[], byte[]> producer = new KafkaProducer<>(props)) {
+            boolean live = startMs == 0;
             for (long i = 0; i < events; i++) {
-                long eventMs = startMs + (i * stepUs) / 1000;
+                long eventMs;
+                if (live) {
+                    long dueNs = t0 + i * stepUs * 1000;
+                    long waitNs = dueNs - System.nanoTime();
+                    if (waitNs > 1_000_000) {
+                        Thread.sleep(waitNs / 1_000_000);
+                    }
+                    eventMs = System.currentTimeMillis();
+                } else {
+                    eventMs = startMs + (i * stepUs) / 1000;
+                }
                 lastEventMs = eventMs;
                 String method = METHODS[rnd.nextInt(10) < 6 ? 0 : rnd.nextInt(1, 3)];
                 int s = rnd.nextInt(100);

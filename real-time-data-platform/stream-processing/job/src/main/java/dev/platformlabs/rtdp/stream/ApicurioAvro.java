@@ -71,8 +71,9 @@ public final class ApicurioAvro implements Serializable {
     }
 
     private JsonNode getJson(String path) {
+        String body = get(path);
         try {
-            return json.readTree(get(path));
+            return json.readTree(body);
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
