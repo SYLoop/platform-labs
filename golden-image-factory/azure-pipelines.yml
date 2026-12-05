@@ -1,0 +1,159 @@
+# Golden Image Factory: multi-stage Azure DevOps pipeline (side project).
+#
+# Runs on a self-hosted agent installed on the build host (QEMU/KVM, Packer,
+# Ansible, pwsh, Semgrep, Trivy); see SELF-HOSTED-AGENT.md. Every stage calls
+# the same script that scripts/pipeline-local.sh runs, so a local run and a
+# pipeline run execute identical commands.
+#
+# Stages: Validate -> SecurityScan -> BuildImages -> SmokeTest -> Publish.
+# No cloud credentials are used anywhere; the cloud templates are only
+# validated (Validate stage).
+
+trigger:
+  branches:
+    include: [main]
+  paths:
+    include: [golden-image-factory/*]
+    exclude: [golden-image-factory/reports/*, golden-image-factory/*.md, golden-image-factory/images/manifest.json]
+
+pr: none
+
+parameters:
+  - name: scanSeededFixture
+    displayName: Scan the seeded vulnerable fixture instead of the main tree (gate demonstration; must fail)
+    type: boolean
+    default: false
+  - name: buildWindows
+    displayName: Build windows-base (about an hour)
+    type: boolean
+    default: true
+
+variables:
+  projectDir: $(Build.SourcesDirectory)/golden-image-factory
+  # Build output outside the checkout so scanners never walk images.
+  GIF_OUTPUT_ROOT: $(Agent.WorkFolder)/golden-image-output
+  # Tools installed for the agent user (see SELF-HOSTED-AGENT.md).
+  toolPath: $(HOME)/.local/bin:/opt/golden-image-factory/venv/bin
+
+pool:
+  name: GoldenImageFactory
+  demands:
+    - kvm
+    - packer
+
+stages:
+  - stage: Validate
+    displayName: Validate (packer fmt/validate, ansible-lint, PSScriptAnalyzer, Pester)
+    jobs:
+      - job: validate
+        timeoutInMinutes: 20
+        steps:
+          - checkout: self
+            clean: true
+          - script: |
+              export PATH="$(toolPath):$PATH"
+              cd "$(projectDir)" && ansible-galaxy collection install -r ansible/requirements.yml -p ansible/collections
+              scripts/stage-validate.sh
+            displayName: Validate
+          - task: PublishTestResults@2
+            displayName: Pester unit results
+            condition: always()
+            inputs:
+              testResultsFormat: NUnit
+              testResultsFiles: golden-image-factory/reports/tests/pester-unit.xml
+              testRunTitle: WinAutomation (Pester)
+          - publish: $(projectDir)/reports/validate
+            artifact: validate
+            condition: always()
+
+  - stage: SecurityScan
+    displayName: SecurityScan (Semgrep SAST + Trivy fs/dependencies)
+    dependsOn: Validate
+    jobs:
+      - job: scan
+        timeoutInMinutes: 20
+        steps:
+          - checkout: self
+          - script: |
+              export PATH="$(toolPath):$PATH"
+              cd "$(projectDir)"
+              scripts/stage-securityscan.sh ${{ iif(parameters.scanSeededFixture, 'fixture', 'main') }}
+            displayName: Semgrep + Trivy gate (${{ iif(parameters.scanSeededFixture, 'seeded fixture', 'main tree') }})
+          - publish: $(projectDir)/reports/security
+            artifact: security
+            condition: always()
+
+  - stage: BuildImages
+    displayName: BuildImages (Packer QEMU)
+    dependsOn: SecurityScan
+    jobs:
+      - job: ubuntu
+        displayName: ubuntu-base
+        timeoutInMinutes: 45
+        steps:
+          - checkout: self
+          - script: |
+              export PATH="$(toolPath):$PATH"
+              cd "$(projectDir)" && ansible-galaxy collection install -r ansible/requirements.yml -p ansible/collections
+              scripts/build-image.sh ubuntu
+            displayName: packer build ubuntu-base
+          - publish: $(projectDir)/reports/builds
+            artifact: build-log-ubuntu
+            condition: always()
+          - publish: $(projectDir)/images
+            artifact: manifest-ubuntu
+      - job: windows
+        displayName: windows-base
+        condition: ${{ parameters.buildWindows }}
+        dependsOn: ubuntu          # one VM at a time on a single build host
+        timeoutInMinutes: 150
+        steps:
+          - checkout: self
+          - script: |
+              export PATH="$(toolPath):$PATH"
+              cd "$(projectDir)" && ansible-galaxy collection install -r ansible/requirements.yml -p ansible/collections
+              scripts/build-image.sh windows
+            displayName: packer build windows-base
+          - publish: $(projectDir)/reports/builds
+            artifact: build-log-windows
+            condition: always()
+          - publish: $(projectDir)/images
+            artifact: manifest-windows
+
+  - stage: SmokeTest
+    displayName: SmokeTest (QEMU boot + compliance check mode + Pester smoke)
+    dependsOn: BuildImages
+    jobs:
+      - job: smoke
+        timeoutInMinutes: 60
+        steps:
+          - checkout: none        # the build jobs' workspace holds the manifest of this run
+          - script: |
+              export PATH="$(toolPath):$PATH"
+              cd "$(projectDir)" && scripts/stage-smoketest.sh all
+            displayName: Boot each image and check for drift
+          - task: PublishTestResults@2
+            displayName: Windows Pester smoke results
+            condition: always()
+            inputs:
+              testResultsFormat: NUnit
+              testResultsFiles: golden-image-factory/reports/smoke/*-pester-smoke.xml
+              testRunTitle: windows-base smoke (Pester)
+          - publish: $(projectDir)/reports/smoke
+            artifact: smoke
+            condition: always()
+
+  - stage: Publish
+    displayName: Publish (image manifest + BUILD-REPORT.md)
+    dependsOn: SmokeTest
+    jobs:
+      - job: publish
+        steps:
+          - checkout: none
+          - script: |
+              cd "$(projectDir)" && scripts/stage-publish.sh --run "$(Build.BuildId)"
+            displayName: Write BUILD-REPORT.md and the manifest
+          - publish: $(projectDir)/BUILD-REPORT.md
+            artifact: build-report
+          - publish: $(projectDir)/reports/publish
+            artifact: image-manifest
