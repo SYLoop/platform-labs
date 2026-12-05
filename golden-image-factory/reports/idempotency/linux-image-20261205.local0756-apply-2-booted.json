@@ -2,11 +2,11 @@
   "role": "linux-baseline",
   "mode": "apply",
   "exit_code": 0,
-  "seconds": 31,
+  "seconds": 29,
   "recap": {
     "target": {
-      "ok": 24,
-      "changed": 1,
+      "ok": 25,
+      "changed": 0,
       "unreachable": 0,
       "failed": 0,
       "skipped": 3,
@@ -14,7 +14,5 @@
       "ignored": 0
     }
   },
-  "changed_tasks": [
-    "linux-baseline : Default locale"
-  ]
+  "changed_tasks": []
 }

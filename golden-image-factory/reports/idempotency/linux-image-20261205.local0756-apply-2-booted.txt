@@ -33,6 +33,9 @@ ok: [target]
 TASK [linux-baseline : Default locale] *****************************************
 ok: [target]
 
+TASK [linux-baseline : /etc/default/locale points at /etc/locale.conf] *********
+ok: [target]
+
 TASK [linux-baseline : Chrony time sync is running] ****************************
 ok: [target]
 
@@ -106,5 +109,5 @@ skipping: [target] => (item=kernel.dmesg_restrict)
 skipping: [target]
 
 PLAY RECAP *********************************************************************
-target                     : ok=24   changed=0    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+target                     : ok=25   changed=0    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
 

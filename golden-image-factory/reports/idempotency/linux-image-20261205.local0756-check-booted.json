@@ -2,10 +2,10 @@
   "role": "linux-baseline",
   "mode": "check",
   "exit_code": 0,
-  "seconds": 13,
+  "seconds": 14,
   "recap": {
     "target": {
-      "ok": 24,
+      "ok": 25,
       "changed": 0,
       "unreachable": 0,
       "failed": 0,

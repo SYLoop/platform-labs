@@ -55,6 +55,35 @@
           "qemu": "1.1.8"
         }
       }
+    },
+    {
+      "name": "ubuntu-base",
+      "version": "20261205.local0756",
+      "built_at": "2026-12-05T08:04:26+00:00",
+      "builder": "qemu",
+      "artifact": "ubuntu-base-20261205.local0756.qcow2",
+      "format": "qcow2",
+      "size_bytes": 1471676416,
+      "virtual_size_bytes": 12884901888,
+      "sha256": "26b3d35cad8907754e3820ce094840ecf1b101bcaae8b76582cd136a0c3406d4",
+      "build_seconds": 495,
+      "build_log": "reports/builds/ubuntu-base-20261205.local0756.log",
+      "pipeline_build": "local",
+      "custom_data": {
+        "image_version": "20261205.local0756",
+        "provisioner": "ansible"
+      },
+      "provisioners": {
+        "packer": "1.16.3",
+        "ansible-core": "2.22.1",
+        "qemu": "10.0.13",
+        "packer-plugins": {
+          "amazon": "1.8.4",
+          "ansible": "1.1.6",
+          "azure": "2.6.5",
+          "qemu": "1.1.8"
+        }
+      }
     }
   ]
 }

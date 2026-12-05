@@ -1,4 +1,4 @@
-# linux-baseline in effect on VM ub-ans (2026-12-05T07:07:36Z)
+# linux-baseline in effect on VM ub-final (2026-12-05T08:05:35Z)
 
 $ sshd -T (effective settings)
 maxauthtries 3
