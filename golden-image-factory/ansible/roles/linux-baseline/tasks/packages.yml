@@ -1,7 +1,15 @@
-- name: Refresh the apt cache when it is older than an hour
+# Images are captured with empty package indexes (cleanup.sh), while apt's
+# update stamp still looks fresh, so refresh whenever no index is present.
+- name: Look for apt package indexes
+  ansible.builtin.find:
+    paths: /var/lib/apt/lists
+    patterns: "*_Packages"
+  register: linux_baseline_apt_indexes
+
+- name: Refresh the apt cache when it is missing or older than an hour
   ansible.builtin.apt:
     update_cache: true
-    cache_valid_time: 3600
+    cache_valid_time: "{{ 0 if linux_baseline_apt_indexes.matched == 0 else 3600 }}"
   changed_when: false
 
 - name: Baseline packages are installed

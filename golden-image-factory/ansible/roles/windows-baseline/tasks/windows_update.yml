@@ -1,0 +1,14 @@
+- name: Windows Update automatic-update policy
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: dword
+  loop:
+    - { name: NoAutoUpdate, data: 0 }
+    - { name: AUOptions, data: "{{ windows_baseline_wu_au_options }}" }
+    - { name: ScheduledInstallDay, data: "{{ windows_baseline_wu_scheduled_day }}" }
+    - { name: ScheduledInstallTime, data: "{{ windows_baseline_wu_scheduled_time }}" }
+    - { name: NoAutoRebootWithLoggedOnUsers, data: "{{ windows_baseline_wu_no_auto_reboot_with_users }}" }
+  loop_control:
+    label: "{{ item.name }}={{ item.data }}"

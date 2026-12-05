@@ -1,0 +1,28 @@
+- name: Password and lockout policy
+  community.windows.win_security_policy:
+    section: System Access
+    key: "{{ item.key }}"
+    value: "{{ item.value }}"
+  loop:
+    - { key: MinimumPasswordLength, value: "{{ windows_baseline_min_password_length }}" }
+    - { key: PasswordComplexity, value: 1 }
+    - { key: LockoutBadCount, value: "{{ windows_baseline_lockout_threshold }}" }
+    - { key: ResetLockoutCount, value: "{{ windows_baseline_lockout_duration_minutes }}" }
+    - { key: LockoutDuration, value: "{{ windows_baseline_lockout_duration_minutes }}" }
+  loop_control:
+    label: "{{ item.key }}={{ item.value }}"
+
+- name: Advanced audit policy subcategories are enforced
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+    name: SCENoApplyLegacyAuditPolicy
+    data: 1
+    type: dword
+
+- name: Audit policy
+  ansible.windows.win_audit_policy_system:
+    subcategory: "{{ item.subcategory }}"
+    audit_type: "{{ item.audit_type }}"
+  loop: "{{ windows_baseline_audit_policy }}"
+  loop_control:
+    label: "{{ item.subcategory }}: {{ item.audit_type }}"

@@ -36,7 +36,7 @@
     label: "{{ item.path }}"
   notify: Restart sshd
 
-- name: sshd is running
+- name: The sshd service is running
   ansible.builtin.service:
     name: ssh
     state: started

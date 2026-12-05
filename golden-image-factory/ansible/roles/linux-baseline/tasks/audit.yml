@@ -7,7 +7,7 @@
     mode: "0640"
   notify: Load audit rules
 
-- name: auditd is enabled and running
+- name: The auditd service is enabled and running
   ansible.builtin.service:
     name: auditd
     state: started

@@ -1,0 +1,33 @@
+[1;32mubuntu-base.qemu.ubuntu: output will be in this color.[0m
+
+[1;32m2026-12-05T00:56:59-06:00: ==> ubuntu-base.qemu.ubuntu: Retrieving ISO[0m
+[1;32m2026-12-05T00:56:59-06:00: ==> ubuntu-base.qemu.ubuntu: Trying iso/ubuntu-24.04.5-live-server-amd64.iso[0m
+[1;32m2026-12-05T00:56:59-06:00: ==> ubuntu-base.qemu.ubuntu: Trying iso/ubuntu-24.04.5-live-server-amd64.iso?checksum=sha256%3A97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: iso/ubuntu-24.04.5-live-server-amd64.iso?checksum=sha256%3A97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8 => /workspace/platform-labs/golden-image-factory/iso/ubuntu-24.04.5-live-server-amd64.iso[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: Creating CD disk...[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: Drive current: -outdev 'stdio:/tmp/packer3943997855.iso'[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: Media current: stdio file, overwriteable[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: Media status : is blank[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: Media summary: 0 sessions, 0 data blocks, 0 data, 76.9g free[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: xorriso : WARNING : -volid text does not comply to ISO 9660 / ECMA 119 rules[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: Added to ISO image: directory '/'='/tmp/packer_to_cdrom994497624'[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: xorriso : UPDATE :       2 files added in 1 seconds[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: xorriso : UPDATE :       2 files added in 1 seconds[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: ISO image produced: 184 sectors[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: Written to medium : 184 sectors at LBA 0[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: Writing to 'stdio:/tmp/packer3943997855.iso' completed successfully.[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: Done copying paths from CD_dirs[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: Found port for communicator (SSH, WinRM, etc): 2696.[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: Using existing SSH private key[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: Looking for available port between 5900 and 6000 on 127.0.0.1[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: Starting VM, booting from CD-ROM[0m
+[1;32m2026-12-05T00:57:04-06:00: ==> ubuntu-base.qemu.ubuntu: The VM will be run headless, without a GUI. If you want to
+==> ubuntu-base.qemu.ubuntu: view the screen of the VM, connect via VNC without a password to
+==> ubuntu-base.qemu.ubuntu: vnc://127.0.0.1:5972[0m
+[1;32m2026-12-05T00:57:06-06:00: ==> ubuntu-base.qemu.ubuntu: Waiting 5s for boot...[0m
+[1;32m2026-12-05T00:57:11-06:00: ==> ubuntu-base.qemu.ubuntu: Connecting to VM via VNC (127.0.0.1:5972)[0m
+[1;32m2026-12-05T00:57:11-06:00: ==> ubuntu-base.qemu.ubuntu: Typing the boot commands over VNC...[0m
+[1;32m2026-12-05T00:57:18-06:00: ==> ubuntu-base.qemu.ubuntu: Not using a NetBridge -- skipping StepWaitGuestAddress[0m
+[1;32m2026-12-05T00:57:18-06:00: ==> ubuntu-base.qemu.ubuntu: Using SSH communicator to connect: 127.0.0.1[0m
+[1;32m2026-12-05T00:57:18-06:00: ==> ubuntu-base.qemu.ubuntu: Waiting for SSH to become available...[0m

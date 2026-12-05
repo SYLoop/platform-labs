@@ -143,7 +143,7 @@ build {
       user          = "packer"
       use_proxy     = false
       extra_arguments = [
-        "--extra-vars", "linux_baseline_admin_users=['packer']",
+        "--extra-vars", "{\"linux_baseline_admin_users\": [\"packer\"]}",
         "--extra-vars", "ansible_python_interpreter=/usr/bin/python3",
       ]
       ansible_env_vars = ["ANSIBLE_CONFIG=${abspath(path.root)}/../../ansible/ansible.cfg"]

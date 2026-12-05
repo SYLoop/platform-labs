@@ -1,0 +1,6 @@
+# Apply (or, with --check --diff, verify) the Windows baseline over WinRM.
+- name: Windows baseline
+  hosts: all
+  gather_facts: true
+  roles:
+    - role: windows-baseline

@@ -1,0 +1,17 @@
+- name: Read the services this edition has
+  ansible.windows.win_service_info:
+  register: windows_baseline_services
+
+- name: Unneeded services are disabled and stopped
+  ansible.windows.win_service:
+    name: "{{ item }}"
+    start_mode: disabled
+    state: stopped
+  loop: "{{ windows_baseline_disabled_services | intersect(windows_baseline_services.services | map(attribute='name') | list) }}"
+
+- name: Required services are automatic and running
+  ansible.windows.win_service:
+    name: "{{ item }}"
+    start_mode: auto
+    state: started
+  loop: "{{ windows_baseline_running_services }}"

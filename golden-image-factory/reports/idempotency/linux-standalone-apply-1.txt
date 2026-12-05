@@ -1,0 +1,128 @@
+/workspace/gif-venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+
+PLAY [Linux baseline] **********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [target]
+
+TASK [linux-baseline : Look for apt package indexes] ***************************
+ok: [target]
+
+TASK [linux-baseline : Refresh the apt cache when it is missing or older than an hour] ***
+ok: [target]
+
+TASK [linux-baseline : Baseline packages are installed] ************************
+changed: [target]
+
+TASK [linux-baseline : Unwanted packages are absent] ***************************
+changed: [target]
+
+TASK [linux-baseline : Unattended security upgrades are enabled] ***************
+changed: [target]
+
+TASK [linux-baseline : Timezone is set] ****************************************
+changed: [target]
+
+TASK [linux-baseline : /etc/timezone matches] **********************************
+changed: [target]
+
+TASK [linux-baseline : Locale is enabled in /etc/locale.gen] *******************
+ok: [target]
+
+TASK [linux-baseline : Default locale] *****************************************
+changed: [target]
+
+TASK [linux-baseline : Chrony time sync is running] ****************************
+ok: [target]
+
+TASK [linux-baseline : SSH allow group exists] *********************************
+changed: [target]
+
+TASK [linux-baseline : Admin users are in the SSH allow group] *****************
+changed: [target] => (item=packer)
+
+TASK [linux-baseline : Hardened sshd drop-in (key-only auth); loaded before cloud-init's drop-in] ***
+changed: [target]
+
+TASK [linux-baseline : No other drop-in re-enables password authentication] ****
+ok: [target]
+
+TASK [linux-baseline : Password-auth drop-ins are removed] *********************
+skipping: [target]
+
+TASK [linux-baseline : sshd is running] ****************************************
+changed: [target]
+
+TASK [linux-baseline : nftables ruleset (default-deny inbound, explicit allows)] ***
+changed: [target]
+
+TASK [linux-baseline : nftables is enabled and running] ************************
+changed: [target]
+
+TASK [linux-baseline : Apply a changed ruleset now] ****************************
+
+RUNNING HANDLER [linux-baseline : Restart sshd] ********************************
+changed: [target]
+
+RUNNING HANDLER [linux-baseline : Reload nftables] *****************************
+changed: [target]
+
+TASK [linux-baseline : Read the live ruleset] **********************************
+ok: [target]
+
+TASK [linux-baseline : Read the ruleset recorded at the last load] *************
+ok: [target]
+
+TASK [linux-baseline : Live firewall ruleset matches the managed config] *******
+skipping: [target]
+
+TASK [linux-baseline : Baseline audit rules] ***********************************
+changed: [target]
+
+TASK [linux-baseline : auditd is enabled and running] **************************
+ok: [target]
+
+TASK [linux-baseline : Kernel network hardening settings] **********************
+changed: [target]
+
+TASK [linux-baseline : Read the running kernel settings] ***********************
+ok: [target] => (item=net.ipv4.conf.all.accept_redirects)
+ok: [target] => (item=net.ipv4.conf.default.accept_redirects)
+ok: [target] => (item=net.ipv4.conf.all.send_redirects)
+ok: [target] => (item=net.ipv4.conf.all.accept_source_route)
+ok: [target] => (item=net.ipv4.conf.all.rp_filter)
+ok: [target] => (item=net.ipv4.conf.all.log_martians)
+ok: [target] => (item=net.ipv4.tcp_syncookies)
+ok: [target] => (item=net.ipv6.conf.all.accept_redirects)
+ok: [target] => (item=kernel.kptr_restrict)
+ok: [target] => (item=kernel.dmesg_restrict)
+
+TASK [linux-baseline : Running kernel settings match the baseline] *************
+changed: [target] => (item=net.ipv4.conf.all.accept_redirects) => 
+    msg: net.ipv4.conf.all.accept_redirects is 1, baseline 0
+changed: [target] => (item=net.ipv4.conf.default.accept_redirects) => 
+    msg: net.ipv4.conf.default.accept_redirects is 1, baseline 0
+changed: [target] => (item=net.ipv4.conf.all.send_redirects) => 
+    msg: net.ipv4.conf.all.send_redirects is 1, baseline 0
+skipping: [target] => (item=net.ipv4.conf.all.accept_source_route) 
+changed: [target] => (item=net.ipv4.conf.all.rp_filter) => 
+    msg: net.ipv4.conf.all.rp_filter is 2, baseline 1
+changed: [target] => (item=net.ipv4.conf.all.log_martians) => 
+    msg: net.ipv4.conf.all.log_martians is 0, baseline 1
+skipping: [target] => (item=net.ipv4.tcp_syncookies) 
+changed: [target] => (item=net.ipv6.conf.all.accept_redirects) => 
+    msg: net.ipv6.conf.all.accept_redirects is 1, baseline 0
+changed: [target] => (item=kernel.kptr_restrict) => 
+    msg: kernel.kptr_restrict is 1, baseline 2
+skipping: [target] => (item=kernel.dmesg_restrict) 
+
+RUNNING HANDLER [linux-baseline : Load audit rules] ****************************
+changed: [target]
+
+RUNNING HANDLER [linux-baseline : Apply sysctl] ********************************
+changed: [target]
+
+PLAY RECAP *********************************************************************
+target                     : ok=29   changed=19   unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+

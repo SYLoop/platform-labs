@@ -1,0 +1,10 @@
+galaxy_info:
+  role_name: windows_baseline
+  author: yansigit
+  description: Windows Server baseline over WinRM - Windows Update policy, firewall profiles, service and protocol hardening, account and audit policy.
+  license: MIT
+  min_ansible_version: "2.16"
+  platforms:
+    - name: Windows
+      versions: ["2022"]
+dependencies: []

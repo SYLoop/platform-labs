@@ -1,0 +1,43 @@
+- name: Firewall profiles are on with default-deny inbound
+  ansible.windows.win_firewall:
+    profiles: "{{ windows_baseline_firewall_profiles }}"
+    state: enabled
+    inbound_action: "{{ windows_baseline_firewall_inbound }}"
+    outbound_action: "{{ windows_baseline_firewall_outbound }}"
+
+- name: WinRM over HTTPS is allowed inbound
+  community.windows.win_firewall_rule:
+    name: GoldenImage-WinRM-HTTPS
+    localport: "{{ windows_baseline_winrm_https_port }}"
+    action: allow
+    direction: in
+    protocol: tcp
+    profiles: [domain, private, public]
+    state: present
+    enabled: true
+
+- name: Plain-HTTP WinRM inbound rules are disabled
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      $rules = Get-NetFirewallRule -Group '@FirewallAPI.dll,-30267' -Direction Inbound -ErrorAction SilentlyContinue |
+        Where-Object { $_.Enabled -eq 'True' }
+      foreach ($r in $rules) {
+        $Ansible.Changed = $true
+        if ($PSCmdlet.ShouldProcess($r.Name, 'disable')) { Disable-NetFirewallRule -Name $r.Name }
+      }
+  when: windows_baseline_disable_winrm_http_rule
+
+- name: WinRM service accepts encrypted, non-Basic sessions only
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      foreach ($s in @(@{ Path = 'WSMan:\localhost\Service\AllowUnencrypted'; Value = 'false' },
+                       @{ Path = 'WSMan:\localhost\Service\Auth\Basic'; Value = 'false' })) {
+        if ((Get-Item $s.Path).Value -ne $s.Value) {
+          $Ansible.Changed = $true
+          if ($PSCmdlet.ShouldProcess($s.Path, "set $($s.Value)")) { Set-Item -Path $s.Path -Value $s.Value }
+        }
+      }

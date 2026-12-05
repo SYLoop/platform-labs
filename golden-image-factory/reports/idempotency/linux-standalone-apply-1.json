@@ -1,0 +1,35 @@
+{
+  "role": "linux-baseline",
+  "mode": "apply",
+  "exit_code": 0,
+  "seconds": 44,
+  "recap": {
+    "target": {
+      "ok": 29,
+      "changed": 19,
+      "unreachable": 0,
+      "failed": 0,
+      "skipped": 2,
+      "rescued": 0,
+      "ignored": 0
+    }
+  },
+  "changed_tasks": [
+    "linux-baseline : /etc/timezone matches",
+    "linux-baseline : Admin users are in the SSH allow group",
+    "linux-baseline : Apply a changed ruleset now",
+    "linux-baseline : Baseline audit rules",
+    "linux-baseline : Baseline packages are installed",
+    "linux-baseline : Default locale",
+    "linux-baseline : Hardened sshd drop-in (key-only auth); loaded before cloud-init's drop-in",
+    "linux-baseline : Kernel network hardening settings",
+    "linux-baseline : Running kernel settings match the baseline",
+    "linux-baseline : SSH allow group exists",
+    "linux-baseline : Timezone is set",
+    "linux-baseline : Unattended security upgrades are enabled",
+    "linux-baseline : Unwanted packages are absent",
+    "linux-baseline : nftables is enabled and running",
+    "linux-baseline : nftables ruleset (default-deny inbound, explicit allows)",
+    "linux-baseline : sshd is running"
+  ]
+}

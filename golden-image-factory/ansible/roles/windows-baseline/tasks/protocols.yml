@@ -1,0 +1,41 @@
+- name: SMBv1 server protocol is off and signing is required
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: dword
+  loop:
+    - { name: SMB1, data: "{{ 0 if windows_baseline_disable_smb1 else 1 }}" }
+    - { name: RequireSecuritySignature, data: "{{ 1 if windows_baseline_require_smb_signing else 0 }}" }
+    - { name: EnableSecuritySignature, data: 1 }
+  loop_control:
+    label: "{{ item.name }}={{ item.data }}"
+
+- name: SMB client signing is required
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters
+    name: RequireSecuritySignature
+    data: "{{ 1 if windows_baseline_require_smb_signing else 0 }}"
+    type: dword
+
+- name: Legacy TLS/SSL protocols are disabled (server and client)
+  ansible.windows.win_regedit:
+    path: "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\{{ item.0 }}\\{{ item.1 }}"
+    name: "{{ item.2.name }}"
+    data: "{{ item.2.data }}"
+    type: dword
+  loop: "{{ windows_baseline_disabled_tls_protocols | product(['Server', 'Client'], windows_baseline_tls_disable_values) | list }}"
+  vars:
+    windows_baseline_tls_disable_values:
+      - { name: Enabled, data: 0 }
+      - { name: DisabledByDefault, data: 1 }
+  loop_control:
+    label: "{{ item.0 }}/{{ item.1 }} {{ item.2.name }}={{ item.2.data }}"
+
+- name: LLMNR is disabled
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient
+    name: EnableMulticast
+    data: 0
+    type: dword
+  when: windows_baseline_disable_llmnr

@@ -1,0 +1,56 @@
+# windows-baseline role variables. Every variable is documented in README.md.
+
+# --- Windows Update policy (HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU)
+windows_baseline_wu_au_options: 4          # 4 = auto download and schedule the install
+windows_baseline_wu_scheduled_day: 0       # 0 = every day
+windows_baseline_wu_scheduled_time: 3      # 03:00 local
+windows_baseline_wu_no_auto_reboot_with_users: 1
+
+# --- firewall
+windows_baseline_firewall_profiles: [Domain, Private, Public]
+windows_baseline_firewall_inbound: block
+windows_baseline_firewall_outbound: allow
+windows_baseline_winrm_https_port: 5986
+windows_baseline_disable_winrm_http_rule: true
+
+# --- services: disabled and stopped when present on the edition
+windows_baseline_disabled_services:
+  - Spooler          # print spooler (PrintNightmare class of bugs); servers here do not print
+  - RemoteRegistry
+  - SSDPSRV
+  - upnphost
+  - lltdsvc
+  - WMPNetworkSvc
+# services that must be running
+windows_baseline_running_services:
+  - EventLog
+  - WinRM
+  - mpssvc           # Windows Defender Firewall
+  - W32Time
+
+# --- protocols
+windows_baseline_disable_smb1: true
+windows_baseline_require_smb_signing: true
+windows_baseline_disabled_tls_protocols: ["TLS 1.0", "TLS 1.1", "SSL 3.0"]
+windows_baseline_disable_llmnr: true
+
+# --- account policy (secedit)
+windows_baseline_min_password_length: 14
+windows_baseline_lockout_threshold: 5
+windows_baseline_lockout_duration_minutes: 15
+
+# --- advanced audit policy: subcategory -> audit type
+windows_baseline_audit_policy:
+  - { subcategory: "Credential Validation", audit_type: "success, failure" }
+  - { subcategory: "Logon", audit_type: "success, failure" }
+  - { subcategory: "Logoff", audit_type: "success" }
+  - { subcategory: "Account Lockout", audit_type: "failure" }
+  - { subcategory: "Special Logon", audit_type: "success" }
+  - { subcategory: "User Account Management", audit_type: "success, failure" }
+  - { subcategory: "Security Group Management", audit_type: "success" }
+  - { subcategory: "Process Creation", audit_type: "success" }
+  - { subcategory: "Audit Policy Change", audit_type: "success, failure" }
+  - { subcategory: "Authentication Policy Change", audit_type: "success" }
+  - { subcategory: "Sensitive Privilege Use", audit_type: "success, failure" }
+  - { subcategory: "Security State Change", audit_type: "success" }
+  - { subcategory: "System Integrity", audit_type: "success, failure" }

@@ -1,0 +1,10 @@
+- name: Windows Update policy
+  ansible.builtin.import_tasks: windows_update.yml
+- name: Firewall profiles and management access
+  ansible.builtin.import_tasks: firewall.yml
+- name: Service hardening
+  ansible.builtin.import_tasks: services.yml
+- name: Protocol hardening
+  ansible.builtin.import_tasks: protocols.yml
+- name: Account and audit policy
+  ansible.builtin.import_tasks: policy.yml

@@ -1,4 +1,4 @@
-- name: nftables ruleset (default-deny inbound, explicit allows)
+- name: The nftables ruleset (default-deny inbound, explicit allows)
   ansible.builtin.template:
     src: nftables.conf.j2
     dest: /etc/nftables.conf
@@ -8,7 +8,7 @@
     validate: /usr/sbin/nft -c -f %s
   notify: Reload nftables
 
-- name: nftables is enabled and running
+- name: The nftables service is enabled and running
   ansible.builtin.service:
     name: nftables
     state: started
