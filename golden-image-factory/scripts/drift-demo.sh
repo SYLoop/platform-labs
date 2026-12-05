@@ -34,12 +34,12 @@ if [[ $os == linux ]]; then
       sudo sysctl -w net.ipv4.conf.all.accept_redirects=1' > "$out/${image}-1-manual-change.txt" 2>&1
 else
   scripts/windows-ansible-vars.sh
-  inv="$(mktemp)"; printf '[t]\nt ansible_host=127.0.0.1 ansible_port=%s ansible_user=Administrator ansible_connection=winrm ansible_winrm_transport=ntlm ansible_winrm_scheme=https ansible_winrm_server_cert_validation=ignore\n' "$port" > "$inv"
-  ANSIBLE_NOCOLOR=1 ansible t -i "$inv" -e "@$PWD/.secrets/windows-ansible.yml" -m ansible.windows.win_powershell -a "script='
-    Set-Service -Name Spooler -StartupType Automatic; Start-Service -Name Spooler
+  inv="$(mktemp)"; printf '[t]\nt ansible_host=127.0.0.1 ansible_port=%s ansible_user=Administrator ansible_connection=winrm ansible_winrm_transport=ntlm ansible_winrm_scheme=https ansible_winrm_server_cert_validation=ignore ansible_shell_type=cmd\n' "$port" > "$inv"
+  ANSIBLE_CONFIG="$PWD/ansible/ansible.cfg" ANSIBLE_NOCOLOR=1 ansible t -i "$inv" -e "@$PWD/.secrets/windows-ansible.yml" -m ansible.windows.win_powershell -a "script='
+    Set-Service -Name RemoteRegistry -StartupType Automatic; Start-Service -Name RemoteRegistry
     Set-NetFirewallProfile -Profile Public -DefaultInboundAction Allow
     Set-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters -Name SMB1 -Value 1
-    \"Spooler=\$((Get-Service Spooler).StartType)/\$((Get-Service Spooler).Status); PublicInbound=\$((Get-NetFirewallProfile -Profile Public).DefaultInboundAction); SMB1=\$((Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters).SMB1)\"'" > "$out/${image}-1-manual-change.txt" 2>&1
+    \"RemoteRegistry=\$((Get-Service RemoteRegistry).StartType)/\$((Get-Service RemoteRegistry).Status); PublicInbound=\$((Get-NetFirewallProfile -Profile Public).DefaultInboundAction); SMB1=\$((Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters).SMB1)\"'" > "$out/${image}-1-manual-change.txt" 2>&1
   rm -f "$inv"
 fi
 cat "$out/${image}-1-manual-change.txt" | tail -8

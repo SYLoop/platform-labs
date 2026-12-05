@@ -1,0 +1,15 @@
+/workspace/gif-venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+[WARNING]: Found both group and host with same name: t
+t | CHANGED => 
+    changed: true
+    debug: []
+    error: []
+    host_err: ''
+    host_out: ''
+    information: []
+    output:
+    - RemoteRegistry=Automatic/Running; PublicInbound=Allow; SMB1=1
+    result: {}
+    verbose: []
+    warning: []
