@@ -1,0 +1,41 @@
+{
+ "name": "rtdp-e2",
+ "state": "COMPLETED",
+ "submit_to_finish_seconds": 55.6,
+ "executors": 2,
+ "executor_cores": 2,
+ "executor_memory": "1g",
+ "driver": {
+  "cores": 1,
+  "memory": "1g"
+ },
+ "conf_overrides": {},
+ "job": {
+  "label": "e2",
+  "runtime_seconds": 41.13,
+  "input_rows": {
+   "orders": 24198661,
+   "payments": 22000791
+  },
+  "mart_rows": 360,
+  "executors": "2",
+  "executor_cores": "2",
+  "executor_memory": "1g",
+  "shuffle_partitions": "200",
+  "aqe": "true",
+  "coalesce_partitions": "true"
+ },
+ "status": {
+  "applicationState": {
+   "state": "COMPLETED"
+  },
+  "submissionAttempts": 1,
+  "lastSubmissionAttemptTime": "2026-12-05T03:36:35Z",
+  "terminationTime": "2026-12-05T03:37:30Z",
+  "executorState": {
+   "rtdp-mart-daily-revenue-e2-16745da244467dda-exec-1": "COMPLETED",
+   "rtdp-mart-daily-revenue-e2-16745da244467dda-exec-2": "COMPLETED"
+  },
+  "sparkApplicationId": "spark-a786dfc8bcd04edf85c519616958dd1c"
+ }
+}

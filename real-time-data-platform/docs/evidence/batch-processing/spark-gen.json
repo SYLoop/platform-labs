@@ -1,0 +1,39 @@
+{
+ "name": "rtdp-gen",
+ "state": "COMPLETED",
+ "submit_to_finish_seconds": 136.6,
+ "executors": 3,
+ "executor_cores": 2,
+ "executor_memory": "1g",
+ "driver": {
+  "cores": 1,
+  "memory": "1g"
+ },
+ "conf_overrides": {},
+ "job": {
+  "seed": 20261205,
+  "orders_base": 20000000,
+  "rows": {
+   "customers": 1000000,
+   "orders": 24198661,
+   "payments": 22000791
+  },
+  "total_rows": 47199452,
+  "seconds": 92.3,
+  "out": "s3a://rtdp-lake/scale/raw"
+ },
+ "status": {
+  "applicationState": {
+   "state": "COMPLETED"
+  },
+  "submissionAttempts": 1,
+  "lastSubmissionAttemptTime": "2026-12-05T03:31:54Z",
+  "terminationTime": "2026-12-05T03:34:08Z",
+  "executorState": {
+   "rtdp-scale-generate-94262da244423d49-exec-1": "COMPLETED",
+   "rtdp-scale-generate-94262da244423d49-exec-2": "COMPLETED",
+   "rtdp-scale-generate-94262da244423d49-exec-3": "COMPLETED"
+  },
+  "sparkApplicationId": "spark-6f753a21006b47c9ad1e112f8b97d9fd"
+ }
+}
