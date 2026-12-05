@@ -1,0 +1,73 @@
+# Golden Image Factory: the host-independent pipeline stages on GitHub-hosted
+# runners. Image builds and smoke tests need KVM and run on the self-hosted
+# Azure DevOps agent (golden-image-factory/azure-pipelines.yml); this workflow
+# runs the same Validate and SecurityScan scripts, and asserts that the seeded
+# vulnerable fixture FAILS the scan gate. No cloud credentials.
+name: golden-image-factory
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "golden-image-factory/**"
+      - "!golden-image-factory/reports/**"
+      - "!golden-image-factory/**/*.md"
+      - ".github/workflows/golden-image-factory.yml"
+  pull_request:
+    paths:
+      - "golden-image-factory/**"
+      - ".github/workflows/golden-image-factory.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: golden-image-factory-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-scan:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: golden-image-factory
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-packer@v3
+        with:
+          version: "1.16.3"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Ansible, ansible-lint, Semgrep, Trivy
+        run: |
+          python -m pip install --quiet ansible-core==2.22.1 ansible-lint==26.11.1 pywinrm semgrep==1.188.0
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b "$HOME/.local/bin" v0.76.2
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          ansible-galaxy collection install -r ansible/requirements.yml -p ansible/collections
+      - name: Install Pester and PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module Pester -RequiredVersion 6.2.0 -Scope CurrentUser -Force
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
+      - name: Validate stage
+        run: scripts/stage-validate.sh
+      - name: SecurityScan stage (main tree must pass)
+        run: scripts/stage-securityscan.sh main
+      - name: SecurityScan gate demonstration (seeded fixture must fail)
+        run: |
+          if scripts/stage-securityscan.sh fixture; then
+            echo "::error::the seeded vulnerable fixture passed the gate"; exit 1
+          fi
+          echo "gate fired on the seeded fixture, as intended"
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-image-factory-reports
+          path: |
+            golden-image-factory/reports/validate
+            golden-image-factory/reports/security
+            golden-image-factory/reports/tests
