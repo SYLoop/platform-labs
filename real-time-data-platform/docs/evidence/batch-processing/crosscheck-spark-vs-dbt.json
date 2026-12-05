@@ -1,0 +1,32 @@
+{
+  "rows_only_in_spark": 0,
+  "rows_only_in_dbt": 0,
+  "rows_differing": 0,
+  "compared_columns": [
+    "orders",
+    "captured_revenue",
+    "refunded_amount",
+    "failed_payments",
+    "high_risk_payments",
+    "avg_order_value"
+  ],
+  "totals": {
+    "dbt": {
+      "rows": "360",
+      "orders": "19800033",
+      "captured_revenue": "8076394113.03",
+      "refunded_amount": "941057113.61",
+      "failed_payments": "1782535",
+      "high_risk_payments": "3957586"
+    },
+    "spark": {
+      "rows": "360",
+      "orders": "19800033",
+      "captured_revenue": "8076394113.03",
+      "refunded_amount": "941057113.61",
+      "failed_payments": "1782535",
+      "high_risk_payments": "3957586"
+    }
+  },
+  "match": true
+}

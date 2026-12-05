@@ -1,0 +1,44 @@
+{
+ "name": "rtdp-t3",
+ "state": "COMPLETED",
+ "submit_to_finish_seconds": 86.1,
+ "executors": 3,
+ "executor_cores": 2,
+ "executor_memory": "1g",
+ "driver": {
+  "cores": 1,
+  "memory": "1g"
+ },
+ "conf_overrides": {
+  "spark.executor.memoryOverhead": "768m"
+ },
+ "job": {
+  "label": "t3",
+  "runtime_seconds": 42.59,
+  "input_rows": {
+   "orders": 24198661,
+   "payments": 22000791
+  },
+  "mart_rows": 360,
+  "executors": "3",
+  "executor_cores": "2",
+  "executor_memory": "1g",
+  "shuffle_partitions": "200",
+  "aqe": "true",
+  "coalesce_partitions": "true"
+ },
+ "status": {
+  "applicationState": {
+   "state": "COMPLETED"
+  },
+  "submissionAttempts": 1,
+  "lastSubmissionAttemptTime": "2026-12-05T03:43:20Z",
+  "terminationTime": "2026-12-05T03:44:45Z",
+  "executorState": {
+   "rtdp-mart-daily-revenue-t3-505ab6a2444cae68-exec-1": "COMPLETED",
+   "rtdp-mart-daily-revenue-t3-505ab6a2444cae68-exec-2": "COMPLETED",
+   "rtdp-mart-daily-revenue-t3-505ab6a2444cae68-exec-3": "COMPLETED"
+  },
+  "sparkApplicationId": "spark-7c8dfa4ba48a492393da5f0fb9d3c75c"
+ }
+}

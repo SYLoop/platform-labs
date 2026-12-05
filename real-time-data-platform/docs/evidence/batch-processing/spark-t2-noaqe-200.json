@@ -1,0 +1,45 @@
+{
+ "name": "rtdp-t2-noaqe-200",
+ "state": "COMPLETED",
+ "submit_to_finish_seconds": 60.8,
+ "executors": 2,
+ "executor_cores": 2,
+ "executor_memory": "1g",
+ "driver": {
+  "cores": 1,
+  "memory": "1g"
+ },
+ "conf_overrides": {
+  "spark.executor.memoryOverhead": "768m",
+  "spark.sql.adaptive.enabled": "false",
+  "spark.sql.shuffle.partitions": "200"
+ },
+ "job": {
+  "label": "t2-noaqe-200",
+  "runtime_seconds": 40.98,
+  "input_rows": {
+   "orders": 24198661,
+   "payments": 22000791
+  },
+  "mart_rows": 360,
+  "executors": "2",
+  "executor_cores": "2",
+  "executor_memory": "1g",
+  "shuffle_partitions": "200",
+  "aqe": "false",
+  "coalesce_partitions": "true"
+ },
+ "status": {
+  "applicationState": {
+   "state": "COMPLETED"
+  },
+  "submissionAttempts": 1,
+  "lastSubmissionAttemptTime": "2026-12-05T03:44:46Z",
+  "terminationTime": "2026-12-05T03:45:42Z",
+  "executorState": {
+   "rtdp-mart-daily-revenue-t2-noaqe-200-94dfaaa2444dff2f-exec-1": "FAILED",
+   "rtdp-mart-daily-revenue-t2-noaqe-200-94dfaaa2444dff2f-exec-2": "FAILED"
+  },
+  "sparkApplicationId": "spark-0d4d16f2b01f42f68c3bab54ea307c48"
+ }
+}

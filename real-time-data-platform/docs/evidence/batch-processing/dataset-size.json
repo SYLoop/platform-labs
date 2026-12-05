@@ -1,0 +1,22 @@
+{
+ "prefix": "s3://rtdp-lake/scale/raw/",
+ "format": "parquet (zstd), partitioned by date=",
+ "tables": {
+  "customers": {
+   "files": 90,
+   "bytes": 37375766,
+   "MiB": 35.6
+  },
+  "orders": {
+   "files": 90,
+   "bytes": 727343354,
+   "MiB": 693.6
+  },
+  "payments": {
+   "files": 90,
+   "bytes": 667918865,
+   "MiB": 637.0
+  }
+ },
+ "total_MiB": 1366.3
+}

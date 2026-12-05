@@ -1,0 +1,19 @@
+[0m03:47:56  Running with dbt=1.12.8
+[0m03:47:56  Registered adapter: duckdb=1.11.1
+[0m03:47:56  Unable to do partial parsing because saved manifest not found. Starting full parse.
+[0m03:47:57  Found 5 models, 28 data tests, 3 sources, 516 macros
+[0m03:47:57  
+[0m03:47:57  Concurrency: 4 threads (target='duckdb')
+[0m03:47:57  
+[0m03:47:57  1 of 3 START sql view model staging.stg_orders ................................. [RUN]
+[0m03:47:57  2 of 3 START sql view model staging.stg_payments ............................... [RUN]
+[0m03:47:58  1 of 3 OK created sql view model staging.stg_orders ............................ [[32mOK[0m in 0.35s]
+[0m03:47:58  2 of 3 OK created sql view model staging.stg_payments .......................... [[32mOK[0m in 0.36s]
+[0m03:47:58  3 of 3 START sql table model marts.mart_daily_revenue .......................... [RUN]
+[0m03:48:05  3 of 3 OK created sql table model marts.mart_daily_revenue ..................... [[32mOK[0m in 7.31s]
+[0m03:48:05  
+[0m03:48:05  Finished running 1 table model, 2 view models in 0 hours 0 minutes and 7.80 seconds (7.80s).
+[0m03:48:05  
+[0m03:48:05  [32mCompleted successfully[0m
+[0m03:48:05  
+[0m03:48:05  Done. PASS=3 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=3

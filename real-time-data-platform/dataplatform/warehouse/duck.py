@@ -38,7 +38,10 @@ def connect(path: str | None = None, read_only: bool = False, s3_key: str | None
 
 
 def lake_glob(table: str) -> str:
-    return f"s3://{settings().lake_bucket}/raw/{table}/*/*.parquet"
+    # LAKE_RAW_PREFIX lets the same dbt project run over another change log with the
+    # same shape (e.g. the Spark scale dataset under scale/raw) for cross-checks.
+    prefix = os.environ.get("LAKE_RAW_PREFIX", "raw").strip("/")
+    return f"s3://{settings().lake_bucket}/{prefix}/{table}/*/*.parquet"
 
 
 def init_raw(con: duckdb.DuckDBPyConnection) -> list[str]:
