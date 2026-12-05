@@ -1,0 +1,66 @@
+# Production streaming job: 1-minute payment aggregates over the Debezium CDC topic
+# commerce.shop.payments, exactly-once into rtdp.agg.payments_1m. Checkpoints and
+# savepoints live on the shared MinIO (bucket rtdp-warehouse, prefix flink/).
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata:
+  name: payments-window-agg
+spec:
+  image: ghcr.io/yansigit/rtdp-flink-job:dev
+  imagePullPolicy: IfNotPresent
+  flinkVersion: v2_2
+  serviceAccount: flink
+  flinkConfiguration:
+    taskmanager.numberOfTaskSlots: "1"
+    execution.checkpointing.interval: 10s
+    execution.checkpointing.mode: EXACTLY_ONCE
+    execution.checkpointing.dir: s3://rtdp-warehouse/flink/checkpoints/payments-window-agg
+    execution.checkpointing.savepoint-dir: s3://rtdp-warehouse/flink/savepoints/payments-window-agg
+    execution.checkpointing.externalized-checkpoint-retention: RETAIN_ON_CANCELLATION
+    state.backend.type: hashmap
+    s3.endpoint: http://minio:9000
+    s3.path.style.access: "true"
+    fs.s3a.endpoint.region: us-east-1
+    restart-strategy.type: fixed-delay
+    restart-strategy.fixed-delay.attempts: "1000"
+    restart-strategy.fixed-delay.delay: 5s
+  podTemplate:
+    spec:
+      securityContext:
+        runAsUser: 9999
+        fsGroup: 9999
+      containers:
+        - name: flink-main-container
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              value: rtdp-pipeline
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rtdp-processing-secrets
+                  key: pipeline-s3-secret
+            - name: OPENLINEAGE_URL
+              value: http://marquez:5000
+  jobManager:
+    resource:
+      memory: 1024m
+      cpu: 0.3
+  taskManager:
+    resource:
+      memory: 1024m
+      cpu: 0.5
+  job:
+    jarURI: local:///opt/flink/usrlib/rtdp-stream.jar
+    entryClass: dev.platformlabs.rtdp.stream.PaymentWindowJob
+    args:
+      - --topics
+      - commerce.shop.payments
+      - --output
+      - rtdp.agg.payments_1m
+      - --group
+      - rtdp-flink-payments-1m
+      - --job-name
+      - payments-window-agg
+    parallelism: 1
+    upgradeMode: savepoint
+    state: running

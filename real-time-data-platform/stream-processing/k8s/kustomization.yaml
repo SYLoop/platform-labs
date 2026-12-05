@@ -1,0 +1,6 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Flink workloads of the processing layer (operator: flink-kubernetes-operator,
+# deployed as its own Argo CD Application).
+resources:
+  - payments-window-agg.yaml

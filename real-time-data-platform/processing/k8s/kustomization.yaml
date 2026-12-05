@@ -15,6 +15,7 @@ resources:
   - bridge.yaml
   - bootstrap.yaml
   - warehouse-pvc.yaml
+  - ../../stream-processing/k8s
 
 labels:
   - pairs:
