@@ -1,0 +1,19 @@
+# Target k3s-host. Shared services on 10.42.0.1; the platform substrate runs in-cluster
+# (namespace real-time-data-platform).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../k8s
+
+configMapGenerator:
+  - name: processing-bridge
+    namespace: rtdp-processing
+    literals:
+      - SHARED_HOST=10.42.0.1
+      - KAFKA_HOST=kafka.real-time-data-platform.svc.cluster.local
+      - APICURIO_HOST=apicurio.real-time-data-platform.svc.cluster.local
+      - MARQUEZ_HOST=marquez.real-time-data-platform.svc.cluster.local
+    options:
+      annotations:
+        argocd.argoproj.io/sync-wave: "-2"

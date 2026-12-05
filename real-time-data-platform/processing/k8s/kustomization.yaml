@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Batch & stream processing layer of the Real-Time Data Platform (side
+# project): workloads in namespace rtdp-processing. The operators (Airflow,
+# Flink Kubernetes Operator, spark-operator) are separate Argo CD
+# Applications rendered from their Helm charts
+# (infra/argocd/real-time-data-platform/processing-operators.yaml).
+#
+# Out of band (never in git): Secrets rtdp-processing-secrets,
+# airflow-metadata, airflow-fernet-key, airflow-api-secret-key,
+# airflow-jwt-secret (infra/local/cluster.sh, Ansible).
+namespace: rtdp-processing
+resources:
+  - bridge.yaml
+  - bootstrap.yaml
+  - warehouse-pvc.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: real-time-data-platform
+      app.kubernetes.io/component: processing

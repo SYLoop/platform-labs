@@ -1,0 +1,113 @@
+# Apache Airflow (official Helm chart 1.22.0, Airflow 3.2.2) for the
+# Real-Time Data Platform batch layer. Argo CD renders the chart with this
+# file (infra/argocd/real-time-data-platform/processing-operators.yaml).
+#
+# - KubernetesExecutor: every task instance is its own pod; no Celery/Redis.
+# - Metadata DB: database "airflow" on the ONE shared PostgreSQL (created
+#   by the processing bootstrap Job); the chart's bundled PostgreSQL is off.
+# - DAGs: git-sync from this repository (real-time-data-platform/orchestration/dags).
+# - Task logs: remote logging to the shared MinIO (rtdp-evidence/airflow-logs/),
+#   so logs outlive the task pods.
+# - Lineage: the OpenLineage provider posts to the platform's Marquez.
+# Secrets are created out of band (infra/local/cluster.sh, Ansible); never in git.
+executor: KubernetesExecutor
+allowPodLaunching: true
+
+postgresql:
+  enabled: false
+redis:
+  enabled: false
+statsd:
+  enabled: false
+pgbouncer:
+  enabled: false
+
+data:
+  metadataSecretName: airflow-metadata
+fernetKeySecretName: airflow-fernet-key
+apiSecretKeySecretName: airflow-api-secret-key
+jwtSecretName: airflow-jwt-secret
+
+createUserJob:
+  enabled: false
+migrateDatabaseJob:
+  enabled: true
+  useHelmHooks: false
+  applyCustomEnv: true
+  jobAnnotations:
+    argocd.argoproj.io/hook: Sync
+
+dags:
+  gitSync:
+    enabled: true
+    repo: https://github.com/yansigit/platform-labs.git
+    branch: main
+    rev: HEAD
+    ref: main
+    depth: 1
+    subPath: real-time-data-platform/orchestration/dags
+    period: 30s
+
+# Pods reach Postgres/MinIO/Kafka/Marquez through the processing bridge
+# Services in this namespace (processing/k8s/bridge.yaml).
+env:
+  - name: AIRFLOW__OPENLINEAGE__TRANSPORT
+    value: '{"type": "http", "url": "http://marquez:5000", "endpoint": "api/v1/lineage"}'
+  - name: AIRFLOW__OPENLINEAGE__NAMESPACE
+    value: real-time-data-platform
+  # Image the DAG tasks run (KubernetesPodOperator); CI bumps the tag
+  # together with deploy/k8s/kustomization.yaml.
+  - name: RTDP_APP_IMAGE
+    value: ghcr.io/yansigit/real-time-data-platform:dev
+# Connection URI for remote logging (rtdp-pipeline credential on the shared MinIO).
+secret:
+  - envName: AIRFLOW_CONN_LAKE_S3
+    secretName: rtdp-processing-secrets
+    secretKey: airflow-conn-lake-s3
+
+config:
+  core:
+    load_examples: "False"
+    # Local verification cluster, no ingress: every authenticated session is
+    # admin; the API server is only reachable by port-forward.
+    simple_auth_manager_all_admins: "True"
+  logging:
+    remote_logging: "True"
+    remote_base_log_folder: s3://rtdp-evidence/airflow-logs
+    remote_log_conn_id: lake_s3
+  scheduler:
+    dag_dir_list_interval: 30
+  kubernetes_executor:
+    delete_worker_pods: "True"
+    delete_worker_pods_on_failure: "False"
+
+logs:
+  persistence:
+    enabled: false
+
+scheduler:
+  replicas: 1
+  resources:
+    requests: {cpu: 100m, memory: 512Mi}
+    limits: {memory: 1Gi}
+apiServer:
+  replicas: 1
+  resources:
+    requests: {cpu: 50m, memory: 512Mi}
+    limits: {memory: 1Gi}
+dagProcessor:
+  enabled: true
+  resources:
+    requests: {cpu: 50m, memory: 384Mi}
+    limits: {memory: 768Mi}
+triggerer:
+  enabled: true
+  persistence:
+    enabled: false
+  resources:
+    requests: {cpu: 20m, memory: 256Mi}
+    limits: {memory: 512Mi}
+workers:
+  resources:
+    requests: {cpu: 50m, memory: 256Mi}
+    limits: {memory: 768Mi}

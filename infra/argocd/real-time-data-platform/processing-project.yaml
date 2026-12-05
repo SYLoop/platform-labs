@@ -1,0 +1,46 @@
+# Scope for the processing layer: one namespace (rtdp-processing) plus the
+# cluster-scoped objects the operator charts install (CRDs, ClusterRoles and
+# bindings, admission webhooks). Charts come only from the three upstream
+# Helm repositories; values and workloads only from this repository.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: rtdp-processing
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Real-Time Data Platform batch & stream processing (Airflow, Flink, Spark on Kubernetes)
+  sourceRepos:
+    - https://github.com/yansigit/platform-labs.git
+    - https://airflow.apache.org
+    - https://downloads.apache.org/flink/flink-kubernetes-operator-1.16.1/
+    - https://kubeflow.github.io/spark-operator
+  destinations:
+    - server: "*"
+      namespace: rtdp-processing
+  clusterResourceWhitelist:
+    - {group: "", kind: Namespace}
+    - {group: apiextensions.k8s.io, kind: CustomResourceDefinition}
+    - {group: rbac.authorization.k8s.io, kind: ClusterRole}
+    - {group: rbac.authorization.k8s.io, kind: ClusterRoleBinding}
+    - {group: admissionregistration.k8s.io, kind: MutatingWebhookConfiguration}
+    - {group: admissionregistration.k8s.io, kind: ValidatingWebhookConfiguration}
+  namespaceResourceWhitelist:
+    - {group: "", kind: Service}
+    - {group: "", kind: ServiceAccount}
+    - {group: "", kind: ConfigMap}
+    - {group: "", kind: Secret}
+    - {group: "", kind: PersistentVolumeClaim}
+    - {group: apps, kind: Deployment}
+    - {group: apps, kind: StatefulSet}
+    - {group: batch, kind: Job}
+    - {group: batch, kind: CronJob}
+    - {group: policy, kind: PodDisruptionBudget}
+    - {group: rbac.authorization.k8s.io, kind: Role}
+    - {group: rbac.authorization.k8s.io, kind: RoleBinding}
+    - {group: coordination.k8s.io, kind: Lease}
+    - {group: flink.apache.org, kind: FlinkDeployment}
+    - {group: flink.apache.org, kind: FlinkSessionJob}
+    - {group: sparkoperator.k8s.io, kind: SparkApplication}
+    - {group: sparkoperator.k8s.io, kind: ScheduledSparkApplication}

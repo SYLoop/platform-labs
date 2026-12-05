@@ -1,0 +1,10 @@
+# DuckDB warehouse file shared by the batch tasks (dbt_batch_dag, retention_dag).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rtdp-warehouse
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi

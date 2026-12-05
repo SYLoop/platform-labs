@@ -1,0 +1,17 @@
+# Flink Kubernetes Operator 1.16.1 (Helm chart from downloads.apache.org).
+# Watches only the processing namespace. The admission webhook is off: it
+# needs cert-manager, which this cluster does not run; the CRDs' OpenAPI
+# schemas still validate FlinkDeployment objects.
+watchNamespaces: ["rtdp-processing"]
+webhook:
+  create: false
+operatorPod:
+  resources:
+    requests: {cpu: 50m, memory: 256Mi}
+    limits: {memory: 512Mi}
+defaultConfiguration:
+  create: true
+  append: true
+  flink-conf.yaml: |+
+    kubernetes.operator.metrics.reporter.slf4j.factory.class: org.apache.flink.metrics.slf4j.Slf4jReporterFactory
+    kubernetes.operator.reconcile.interval: 15 s

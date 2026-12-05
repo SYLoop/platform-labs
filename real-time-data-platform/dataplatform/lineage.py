@@ -54,12 +54,13 @@ def warehouse_ns(s) -> str:
 
 
 def emit(url: str, event_type: str, job_ns: str, job: str, run_id: str, ts: float,
-         inputs: list[dict], outputs: list[dict], job_facets: dict | None = None) -> None:
+         inputs: list[dict], outputs: list[dict], job_facets: dict | None = None,
+         run_facets: dict | None = None) -> None:
     if not url:
         return
     event = {
         "eventType": event_type, "eventTime": _iso(ts), "producer": PRODUCER, "schemaURL": SCHEMA_URL,
-        "run": {"runId": run_id, "facets": {}},
+        "run": {"runId": run_id, "facets": run_facets or {}},
         "job": {"namespace": job_ns, "name": job, "facets": job_facets or {}},
         "inputs": inputs, "outputs": outputs,
     }

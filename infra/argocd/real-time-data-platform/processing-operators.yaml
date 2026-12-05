@@ -1,0 +1,79 @@
+# Operators of the Real-Time Data Platform's batch & stream processing layer,
+# rendered from their upstream Helm charts with values kept in this repo:
+# Apache Airflow (KubernetesExecutor), Flink Kubernetes Operator,
+# kubeflow spark-operator. One Application per (registered cluster x operator),
+# all in namespace rtdp-processing next to the workloads
+# (processing-workloads.yaml).
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: rtdp-processing-operators
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - matrix:
+        generators:
+          - clusters:
+              selector:
+                matchExpressions:
+                  - key: platform-labs.dev/target
+                    operator: Exists
+          - list:
+              elements:
+                - component: airflow
+                  repoURL: https://airflow.apache.org
+                  chart: airflow
+                  version: 1.22.0
+                  values: real-time-data-platform/orchestration/deploy/airflow-values.yaml
+                  wave: "1"
+                - component: flink-operator
+                  repoURL: https://downloads.apache.org/flink/flink-kubernetes-operator-1.16.1/
+                  chart: flink-kubernetes-operator
+                  version: 1.16.1
+                  values: real-time-data-platform/stream-processing/deploy/flink-operator-values.yaml
+                  wave: "0"
+                - component: spark-operator
+                  repoURL: https://kubeflow.github.io/spark-operator
+                  chart: spark-operator
+                  version: 2.6.0
+                  values: real-time-data-platform/batch-processing/deploy/spark-operator-values.yaml
+                  wave: "0"
+  template:
+    metadata:
+      name: '{{ if eq .name "in-cluster" }}rtdp-{{ .component }}{{ else }}rtdp-{{ .component }}-{{ .name }}{{ end }}'
+      labels:
+        app.kubernetes.io/part-of: real-time-data-platform
+        platform-labs.dev/target: '{{ index .metadata.labels "platform-labs.dev/target" }}'
+      annotations:
+        argocd.argoproj.io/sync-wave: '{{ .wave }}'
+    spec:
+      project: rtdp-processing
+      sources:
+        - repoURL: '{{ .repoURL }}'
+          chart: '{{ .chart }}'
+          targetRevision: '{{ .version }}'
+          helm:
+            releaseName: '{{ .component }}'
+            valueFiles:
+              - '$values/{{ .values }}'
+        - repoURL: https://github.com/yansigit/platform-labs.git
+          targetRevision: main
+          ref: values
+      destination:
+        server: '{{ .server }}'
+        namespace: rtdp-processing
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+        retry:
+          limit: 10
+          backoff:
+            duration: 15s
+            factor: 2
+            maxDuration: 5m

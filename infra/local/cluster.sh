@@ -10,6 +10,9 @@
 #                                    agentic-retrieval-platform, real-time-decisioning-platform,
 #                                    real-time-data-platform, applied-ml-platform,
 #                                    service-mesh-governance-platform, agent-control-plane
+#   ./cluster.sh processing          create the rtdp-processing secrets and apply only the
+#                                    Real-Time Data Platform processing layer (Airflow,
+#                                    Flink, Spark); the substrate runs in compose
 #   ./cluster.sh import <image>      load a locally built image into the cluster
 #   ./cluster.sh down                delete the cluster container (and its volumes)
 #
@@ -44,6 +47,35 @@ INSTALL_ARGOCD=${INSTALL_ARGOCD:-1}
 PUBLISH=${PUBLISH:-}
 HERE=$(cd "$(dirname "$0")" && pwd)
 ARGOCD_DIR="$HERE/../argocd"
+
+# Batch & stream processing layer of the Real-Time Data Platform
+# (namespace rtdp-processing). Its tasks reach the platform substrate, so
+# they use the substrate's credentials: from the local compose substrate's
+# env file (real-time-data-platform/scripts/local.sh) on this throwaway
+# cluster. Generated once per cluster, never printed.
+processing_secrets() {
+  kubectl create namespace rtdp-processing --dry-run=client -o yaml | kubectl apply -f -
+  kubectl -n rtdp-processing get secret rtdp-processing-secrets >/dev/null 2>&1 && return 0
+  # shellcheck disable=SC1090
+  ( set -a; . "${SHARED_ENV:-$HOME/.config/platform-labs/shared-services.env}"
+    . "${RTDP_ENV:-$HOME/.config/platform-labs/real-time-data-platform.env}"
+    r() { openssl rand -hex 24; }
+    afpw=$(r)
+    kubectl -n rtdp-processing create secret generic rtdp-processing-secrets \
+      --from-env-file=<(printf '%s\n' \
+        "admin-pg-dsn=postgresql://${POSTGRES_USER:-platform}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agentic_retrieval}" \
+        "airflow-db-password=${afpw}" "commerce-db-password=${COMMERCE_DB_PASSWORD}" \
+        "pipeline-s3-secret=${PIPELINE_S3_SECRET}" "governance-hash-salt=${GOVERNANCE_HASH_SALT}" \
+        "airflow-conn-lake-s3=aws://rtdp-pipeline:${PIPELINE_S3_SECRET}@/?endpoint_url=http%3A%2F%2Fminio%3A9000&region_name=us-east-1") >/dev/null
+    kubectl -n rtdp-processing create secret generic airflow-metadata \
+      --from-env-file=<(printf 'connection=postgresql://airflow:%s@postgres:5432/airflow\n' "$afpw") >/dev/null
+    kubectl -n rtdp-processing create secret generic airflow-fernet-key \
+      --from-env-file=<(printf 'fernet-key=%s\n' "$(openssl rand -base64 32 | tr '+/' '-_')") >/dev/null
+    kubectl -n rtdp-processing create secret generic airflow-api-secret-key \
+      --from-env-file=<(printf 'api-secret-key=%s\n' "$(r)") >/dev/null
+    kubectl -n rtdp-processing create secret generic airflow-jwt-secret \
+      --from-env-file=<(printf 'jwt-secret=%s\n' "$(r)") >/dev/null )
+}
 
 # Root-specific prerequisites that must not live in git, then the root.
 apply_root() {
@@ -142,6 +174,15 @@ case "${1:-}" in
       apply_root "$root"
     done
     echo "KUBECONFIG=$KUBECONFIG_OUT"
+    ;;
+  processing)
+    # Only the processing layer (operators + workloads), for clusters where
+    # the platform substrate runs in compose instead of in-cluster.
+    export KUBECONFIG=$KUBECONFIG_OUT
+    processing_secrets
+    for f in processing-project processing-operators processing-workloads; do
+      kubectl apply -f "$ARGOCD_DIR/real-time-data-platform/$f.yaml"
+    done
     ;;
   apply)
     shift

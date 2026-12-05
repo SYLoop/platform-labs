@@ -1,0 +1,19 @@
+# Target k3s-in-docker. Shared services and the platform substrate (scripts/local.sh, HOST_GATEWAY=1)
+# are published on the default-bridge gateway 172.17.0.1.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../k8s
+
+configMapGenerator:
+  - name: processing-bridge
+    namespace: rtdp-processing
+    literals:
+      - SHARED_HOST=172.17.0.1
+      - KAFKA_HOST=172.17.0.1
+      - APICURIO_HOST=172.17.0.1
+      - MARQUEZ_HOST=172.17.0.1
+    options:
+      annotations:
+        argocd.argoproj.io/sync-wave: "-2"

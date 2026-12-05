@@ -1,0 +1,19 @@
+# Kubeflow spark-operator 2.6.0. Runs SparkApplications in the processing
+# namespace only; the operator's own webhook uses self-signed certificates
+# it manages itself (no cert-manager).
+spark:
+  jobNamespaces: ["rtdp-processing"]
+  serviceAccount:
+    create: true
+    name: spark
+controller:
+  replicas: 1
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 512Mi}
+webhook:
+  enable: true
+  replicas: 1
+  resources:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 256Mi}

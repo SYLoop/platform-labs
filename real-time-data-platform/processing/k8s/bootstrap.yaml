@@ -1,0 +1,49 @@
+# Wave 0: the processing layer's footprint on the shared PostgreSQL (the
+# Airflow metadata database and its role). Idempotent; re-run on each sync.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: processing-bootstrap
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: airflow-db
+          image: postgres:16-alpine
+          command: ["sh", "-ec"]
+          args:
+            - |
+              psql "$ADMIN_PG_DSN" -v ON_ERROR_STOP=1 -v pw="$AIRFLOW_DB_PASSWORD" <<'SQL'
+              SELECT format('CREATE ROLE airflow LOGIN PASSWORD %L', :'pw')
+               WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'airflow') \gexec
+              SELECT format('ALTER ROLE airflow LOGIN PASSWORD %L', :'pw') \gexec
+              SELECT 'CREATE DATABASE airflow OWNER airflow'
+               WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'airflow') \gexec
+              SQL
+              echo "airflow metadata database ready"
+          env:
+            - name: ADMIN_PG_DSN
+              valueFrom: {secretKeyRef: {name: rtdp-processing-secrets, key: admin-pg-dsn}}
+            - name: AIRFLOW_DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: rtdp-processing-secrets, key: airflow-db-password}}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {cpu: 200m, memory: 64Mi}

@@ -1,0 +1,195 @@
+# Bridge from the processing namespace to the services that run outside
+# it: the shared PostgreSQL and MinIO (shared-services/), plus the Real-Time
+# Data Platform substrate (Kafka, Apicurio, Marquez). Each Service keeps
+# the name the platform's configuration already uses (kafka:9092 is also
+# Kafka's advertised listener), and a socat forwarder sends it to the host
+# that the deploy target configures (ConfigMap processing-bridge).
+# Argo CD excludes Endpoints, so a selectorless Service cannot be managed
+# from git; this is the same forwarder pattern as the other platforms.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  selector:
+    app.kubernetes.io/name: processing-bridge
+  ports:
+    - {name: postgres, port: 5432, targetPort: postgres}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  selector:
+    app.kubernetes.io/name: processing-bridge
+  ports:
+    - {name: minio, port: 9000, targetPort: minio}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  selector:
+    app.kubernetes.io/name: processing-bridge
+  ports:
+    - {name: kafka, port: 9092, targetPort: kafka}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: apicurio
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  selector:
+    app.kubernetes.io/name: processing-bridge
+  ports:
+    - {name: apicurio, port: 8080, targetPort: apicurio}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: marquez
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  selector:
+    app.kubernetes.io/name: processing-bridge
+  ports:
+    - {name: marquez, port: 5000, targetPort: marquez}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: processing-bridge
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: processing-bridge
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: processing-bridge
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: alpine/socat:1.8.1.3
+          args: ["TCP-LISTEN:5432,fork,reuseaddr", "TCP:$(SHARED_HOST):5432,connect-timeout=5"]
+          env:
+            - name: SHARED_HOST
+              valueFrom:
+                configMapKeyRef: {name: processing-bridge, key: SHARED_HOST}
+          ports:
+            - {name: postgres, containerPort: 5432}
+          readinessProbe:
+            tcpSocket: {port: postgres}
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 500m, memory: 64Mi}
+        - name: minio
+          image: alpine/socat:1.8.1.3
+          args: ["TCP-LISTEN:9000,fork,reuseaddr", "TCP:$(SHARED_HOST):9000,connect-timeout=5"]
+          env:
+            - name: SHARED_HOST
+              valueFrom:
+                configMapKeyRef: {name: processing-bridge, key: SHARED_HOST}
+          ports:
+            - {name: minio, containerPort: 9000}
+          readinessProbe:
+            tcpSocket: {port: minio}
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 500m, memory: 64Mi}
+        - name: kafka
+          image: alpine/socat:1.8.1.3
+          args: ["TCP-LISTEN:9092,fork,reuseaddr", "TCP:$(KAFKA_HOST):9092,connect-timeout=5"]
+          env:
+            - name: KAFKA_HOST
+              valueFrom:
+                configMapKeyRef: {name: processing-bridge, key: KAFKA_HOST}
+          ports:
+            - {name: kafka, containerPort: 9092}
+          readinessProbe:
+            tcpSocket: {port: kafka}
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 500m, memory: 64Mi}
+        - name: apicurio
+          image: alpine/socat:1.8.1.3
+          args: ["TCP-LISTEN:8080,fork,reuseaddr", "TCP:$(APICURIO_HOST):8080,connect-timeout=5"]
+          env:
+            - name: APICURIO_HOST
+              valueFrom:
+                configMapKeyRef: {name: processing-bridge, key: APICURIO_HOST}
+          ports:
+            - {name: apicurio, containerPort: 8080}
+          readinessProbe:
+            tcpSocket: {port: apicurio}
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 500m, memory: 64Mi}
+        - name: marquez
+          image: alpine/socat:1.8.1.3
+          args: ["TCP-LISTEN:5000,fork,reuseaddr", "TCP:$(MARQUEZ_HOST):5000,connect-timeout=5"]
+          env:
+            - name: MARQUEZ_HOST
+              valueFrom:
+                configMapKeyRef: {name: processing-bridge, key: MARQUEZ_HOST}
+          ports:
+            - {name: marquez, containerPort: 5000}
+          readinessProbe:
+            tcpSocket: {port: marquez}
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 500m, memory: 64Mi}
