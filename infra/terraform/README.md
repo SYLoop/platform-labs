@@ -25,6 +25,16 @@ Deliberately NOT here:
   so server provisioning/configuration is Ansible's job (see
   `../ansible/`).
 
+- **Agent Control Plane** (`agent-control-plane/`): adds no
+  provider-backed resource. Its pieces fall under the other layers:
+  - the PostgreSQL database and roles are created by its bootstrap Job
+    against the shared instance;
+  - the GHCR image is pushed by GitHub Actions with the built-in token;
+  - the k8s workload comes through Argo CD;
+  - the Secret and GitOps root come through Ansible or
+    `infra/local/cluster.sh`.
+  Nothing was added here, and nothing was applied.
+
 ## State
 
 State is local and kept out of git (root `.gitignore` covers

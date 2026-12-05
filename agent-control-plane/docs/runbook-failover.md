@@ -123,7 +123,17 @@ Watch the WAL that slots are holding:
 
 ## What was exercised here
 
-- Setup, streaming, and lag sampled under load: yes (see `reports/replication/`
-  and `reports/load/`).
-- Promotion: demonstrated on a throwaway copy (see `reports/replication/promote-demo.txt`)
-  so the shared primary was never disturbed.
+- **Setup, streaming, and lag under load:** done on the real replica of the
+  shared instance. See `reports/replication/status.txt` and
+  `reports/load/README.md` (36 samples during the 3,000-agent run).
+- **Promotion:** rehearsed on **throwaway** containers by
+  `scripts/promote-demo.sh`, so the shared primary was never touched.
+  Transcript: `reports/replication/promote-demo.txt`. The rehearsal:
+  1. Primary plus a slot-based standby.
+  2. A write on the primary is visible on the standby, and a write on the
+     standby is refused.
+  3. Primary stopped.
+  4. `pg_promote(wait => true)` took 182 ms.
+  5. The promoted node accepts writes and holds every row.
+- **Not exercised:** PgBouncer repointing and rebuilding the old primary as
+  a standby (steps 5 and 7). They are documented only.

@@ -1,0 +1,24 @@
+
+## 19:35:45 CST start primary on 172.17.0.1:55433
+slot|demo
+t
+
+## 19:35:49 CST standby: pg_basebackup -R -X stream -S demo, then hot standby
+walreceiver|streaming|async
+
+## 19:35:56 CST write on primary, read on standby
+t|2
+standby write: ERROR:  cannot execute INSERT in a read-only transaction
+
+## 19:35:57 CST primary lost (docker stop)
+last replay|0/3000180|2026-12-05 01:35:56.222169+00
+
+## 19:35:57 CST promote: SELECT pg_promote(wait => true)
+t
+promote took 182 ms
+f
+1|before-basebackup
+2|after-basebackup
+3|written on promoted node
+
+## 19:35:58 CST done (containers removed on exit)

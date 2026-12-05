@@ -140,6 +140,27 @@ promotion, plus LoRA fine-tuning of a small open model (side project).
   table and documented negative results.
   Measured results: `applied-ml-platform/docs/`.
 
+### Agent Control Plane (`agent-control-plane/`)
+
+Go control plane for fleets of endpoint agents, with an MCP tool-call
+governance layer (side project).
+
+- **Persistent connections** — WebSocket gateway with a tenant-sharded
+  registry, heartbeats, half-open detection, policy push and draining on
+  deploy. Measured: 3,000 concurrent agents on two gateways, 0 abnormal
+  disconnects, policy push reached 100% of the fleet in 0.228 s, and a
+  gateway restart drained 1,500 agents to the other replica with no drops.
+- **PostgreSQL** — daily telemetry partitions, PgBouncer (transaction
+  mode), a streaming replica, and a tuning pass with before/after
+  `EXPLAIN ANALYZE` reports. Redis caches the hot reads.
+- **Multi-tenant compliance** — repository-layer isolation plus row-level
+  security, RBAC, a hash-chained append-only audit log, retention and
+  erasure with evidence records, and a SOC 2-style controls mapping.
+- **AI governance** — tool inventory (shadow-AI findings), redaction before
+  storage, per-tenant allowlists, injection and rug-pull findings, and a
+  risk register.
+  Measured results: `agent-control-plane/reports/`.
+
 ### Multi-Region GitOps Platform (`multi-region-gitops-platform/`)
 
 A multi-tenant platform across two regions (AKS and EKS) driven by one
@@ -232,6 +253,7 @@ deployment is Argo CD's job.
 │   └── docs/                         Raw verification output
 ├── real-time-data-platform/          CDC -> Kafka -> parquet lake -> dbt/DuckDB, lineage, governance
 ├── applied-ml-platform/              sklearn/XGBoost + MLflow champion/challenger retraining; LoRA track
+├── agent-control-plane/              Go control plane: agent gateway, PgBouncer/replica/Redis, RBAC+audit, MCP governance
 ├── shared-services/                  Postgres+pgvector, Redis, MinIO, Traefik
 │                                     (one shared Docker stack for all projects)
 └── infra/                            OpenTofu (provider APIs) + Ansible (servers)

@@ -92,7 +92,9 @@ func agentKey(t, a uuid.UUID) string { return "acp:agent:" + t.String() + ":" + 
 func (c *Cache) GetAgent(ctx context.Context, t, a uuid.UUID, v any) bool {
 	return c.get(ctx, "agent", agentKey(t, a), v)
 }
-func (c *Cache) SetAgent(ctx context.Context, t, a uuid.UUID, v any) { c.set(ctx, agentKey(t, a), v, agentTTL) }
+func (c *Cache) SetAgent(ctx context.Context, t, a uuid.UUID, v any) {
+	c.set(ctx, agentKey(t, a), v, agentTTL)
+}
 func (c *Cache) DelAgent(ctx context.Context, t, a uuid.UUID) {
 	if c != nil {
 		c.R.Del(ctx, agentKey(t, a))
@@ -131,7 +133,9 @@ func tenantKey(t uuid.UUID) string { return "acp:tenant:" + t.String() }
 func (c *Cache) GetTenant(ctx context.Context, t uuid.UUID, v any) bool {
 	return c.get(ctx, "tenant", tenantKey(t), v)
 }
-func (c *Cache) SetTenant(ctx context.Context, t uuid.UUID, v any) { c.set(ctx, tenantKey(t), v, tenantTTL) }
+func (c *Cache) SetTenant(ctx context.Context, t uuid.UUID, v any) {
+	c.set(ctx, tenantKey(t), v, tenantTTL)
+}
 func (c *Cache) DelTenant(ctx context.Context, t uuid.UUID) {
 	if c != nil {
 		c.R.Del(ctx, tenantKey(t))

@@ -47,7 +47,9 @@ func (f *fakeWriter) InsertToolCalls(ctx context.Context, t uuid.UUID, recs []st
 	return nil
 }
 
-func row() *store.TelemetryRow { return &store.TelemetryRow{AgentID: uuid.New(), TS: time.Now(), Kind: "metrics"} }
+func row() *store.TelemetryRow {
+	return &store.TelemetryRow{AgentID: uuid.New(), TS: time.Now(), Kind: "metrics"}
+}
 
 func TestCloseFlushesEverything(t *testing.T) {
 	w := &fakeWriter{}

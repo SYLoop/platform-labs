@@ -1,0 +1,128 @@
+# Agent Control Plane: test, image build, GitOps tag bump.
+#
+# Flow: push to main (agent-control-plane/**) -> vet + unit + integration
+# (real PostgreSQL 16 and Redis service containers) + bench smoke -> build
+# image -> read-only smoke run -> push to GHCR with the commit SHA -> bump
+# agent-control-plane/deploy/k8s/kustomization.yaml newTag ([skip ci]) ->
+# Argo CD pulls. No server credentials live in GitHub: GHCR push uses the
+# built-in GITHUB_TOKEN, Argo CD pulls.
+name: agent-control-plane
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "agent-control-plane/**"
+      - "!agent-control-plane/deploy/**"
+      - "!agent-control-plane/docs/**"
+      - "!agent-control-plane/reports/**"
+      - "!agent-control-plane/**/*.md"
+      - ".github/workflows/agent-control-plane.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: agent-control-plane
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agent-control-plane
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: agent-control-plane/go.mod
+          cache-dependency-path: agent-control-plane/go.sum
+      - name: gofmt + vet
+        run: |
+          test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+          go vet ./...
+      - name: Unit tests (race detector)
+        run: go test -race -count=1 $(go list ./... | grep -v /internal/itest)
+      - name: Integration tests (tenant isolation, RBAC, audit, retention/erasure, governance, gateway)
+        env:
+          ACP_TEST_ADMIN_DATABASE_URL: postgres://postgres:ci-only@127.0.0.1:5432/postgres?sslmode=disable
+          ACP_TEST_REDIS_URL: redis://127.0.0.1:6379/0
+        run: go test -count=1 -v ./internal/itest/ 2>&1 | tee itest.txt; test ${PIPESTATUS[0]} -eq 0
+      - name: Benchmark smoke
+        run: go test -run '^$' -bench . -benchtime 200x ./internal/governance/ ./internal/protocol/ ./internal/ingest/
+      - name: Manifests render + validate
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz | tar xz -C /tmp
+          for t in k3s-host k3s-in-docker; do
+            kubectl kustomize deploy/targets/$t | /tmp/kubeconform -strict -summary -ignore-missing-schemas -
+          done
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: agent-control-plane
+          pull: true
+          load: true
+          tags: ghcr.io/yansigit/agent-control-plane:${{ github.sha }}
+      - name: Smoke test (read-only rootfs, non-root: usage, migrate refuses without a DSN, simulator present)
+        run: |
+          img=ghcr.io/yansigit/agent-control-plane:${{ github.sha }}
+          docker run --rm --read-only "$img" help 2>&1 | tee /tmp/help.txt || true
+          grep -q 'serve|migrate' /tmp/help.txt
+          docker run --rm --read-only "$img" migrate 2>&1 | tee /tmp/migrate.txt || true
+          grep -q ACP_OWNER_DATABASE_URL /tmp/migrate.txt
+          docker run --rm --read-only --entrypoint /usr/local/bin/agent-sim "$img" -h 2>&1 | grep -q gateways
+      - name: Push
+        uses: docker/build-push-action@v6
+        with:
+          context: agent-control-plane
+          pull: true
+          push: true
+          tags: |
+            ghcr.io/yansigit/agent-control-plane:latest
+            ghcr.io/yansigit/agent-control-plane:${{ github.sha }}
+      - name: Bump image tag in kustomization
+        run: |
+          sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" agent-control-plane/deploy/k8s/kustomization.yaml
+          if git diff --quiet -- agent-control-plane/deploy/k8s/kustomization.yaml; then
+            echo "Image tag already at ${GITHUB_SHA}; nothing to bump."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add agent-control-plane/deploy/k8s/kustomization.yaml
+          git commit -m "ci: bump agent-control-plane image to ${GITHUB_SHA} [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1
