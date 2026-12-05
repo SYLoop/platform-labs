@@ -11,11 +11,11 @@ Live re-runs that need the k3s host, the shared-services stack, or the 3,000-age
 | | done | partial | missing |
 |---|---:|---:|---:|
 | Before (main `27545d7`) | 32 | 2 | 0 |
-| After (this branch) | — | — | — |
+| After (this branch) | 34 | 0 | 0 |
 
-34 design rows (gap table 7, architecture 8, build order 10, acceptance 9). The two partial rows before the fixes are the same hole counted where the design asks for it: the rug-pull finding is implemented and untested (architecture §7, build step 6).
+34 design rows (gap table 7, architecture 8, build order 10, acceptance 9). The two partial rows before the fixes are the same hole counted where the design asks for it: the rug-pull finding is implemented and untested (architecture §7, build step 6). Both are **done** after `TestToolDefinitionChangeFinding`.
 
-A separate verification row, not in the 34: pull-request CI. Before: **missing**. After: see the update at the bottom of this file once CI has run.
+A separate verification row, not in the 34: pull-request CI. Before: **missing**. After: **done** in `.github/workflows/agent-control-plane.yml` (test job on `pull_request`; image push and the `main` tag bump stay off pull requests). Whether that job is green is recorded under "Tests run for this audit" once Actions finishes.
 
 ## Gap coverage
 
@@ -39,7 +39,7 @@ A separate verification row, not in the 34: pull-request CI. Before: **missing**
 | A4 | PostgreSQL depth | done | Schema tables `tenants`, `agents`, `policies`, `policy_assignments`, `telemetry_events`, `tool_call_events`, `audit_log` in `0001_schema.sql`. Five hot queries in `cmd/acp-tune` and `reports/tuning/`. PgBouncer notes in `README.md`. Failover runbook `docs/runbook-failover.md`. Promote rehearsal `reports/replication/promote-demo.txt`. | Reads are not routed to the replica. The design treats the replica as setup plus lag measurement; a managed failover demo is a stretch goal and was rehearsed on throwaway containers. |
 | A5 | Distributed caching | done | Cache-aside for agent auth, effective policy, tenant config in `internal/service/service.go`. Generation bump on policy change. Hit rates in `reports/load/README.md`: reconnect storm `agent/hit` 1000 and `effective_policy/hit` 1000 with the cache on; both `bypass` with it off. | |
 | A6 | Multi-tenant security and compliance | done | `internal/itest/isolation_test.go`, `internal/itest/rbac_http_test.go`, `internal/itest/audit_datacontrol_test.go`, `deploy/k8s/retention-cronjob.yaml`, `GET /v1/audit/export` | Four roles: tenant_admin, operator, viewer, auditor. Cross-tenant denial at the repository, RLS, and HTTP. Retention and erasure write `data_control_evidence`. |
-| A7 | AI governance layer, including a policy test suite that covers the behaviours | partial | Redaction detectors (secrets, tokens, emails, user paths) and injection rules are table-tested. Shadow-AI and seeded-secret storage are covered end to end. Rug-pull (`tool_definition_changed`) is implemented in `gateway.toolCall` and described in R-04, which says there is no end-to-end test, only `TestDescriptionHash`. | Fix on this branch: an integration test that changes a tool description and expects the finding. |
+| A7 | AI governance layer, including a policy test suite that covers the behaviours | partial → **done** | Redaction detectors (secrets, tokens, emails, user paths) and injection rules are table-tested. Shadow-AI and seeded-secret storage are covered end to end. Rug-pull (`tool_definition_changed`) is implemented in `gateway.toolCall`. | Before: R-04 said there was no end-to-end test, only `TestDescriptionHash`. After: `TestToolDefinitionChangeFinding` passed. First description stores no finding; the changed description stores one high finding whose detail has both hashes; `tool_inventory.description_hash` keeps the new hash. R-04's evidence cell now cites that test. |
 | A8 | Load and performance evidence | done | `reports/load/README.md`, `reports/load/summary.json`, CPU and heap profiles | Measured 2026-12-04 on one 8 vCPU box. Not re-run in this audit (gated: no Docker, no second gateway, no shared PostgreSQL replica). |
 
 ## Build order
@@ -51,7 +51,7 @@ A separate verification row, not in the 34: pull-request CI. Before: **missing**
 | B3 | Gateway, simulator, drain, half-open | done | `internal/itest/gateway_test.go` | The modest 100-connection shakeout is superseded by the 3,000-agent run. |
 | B4 | Ingest, partitioning, PgBouncer, tuning reports | done | `internal/ingest`, `reports/tuning/` | |
 | B5 | Redis cache and invalidation | done | `internal/itest/gateway_test.go` `TestPolicyPushAndCacheCoherence` | |
-| B6 | Governance test suite, inventory, redaction, allowlists, risk register | partial | Same hole as A7. `docs/governance-risk-register.md` is present and ties each risk to code. R-04's evidencing test is only the hash unit test. | |
+| B6 | Governance test suite, inventory, redaction, allowlists, risk register | partial → **done** | Same hole as A7, closed by the same test. `docs/governance-risk-register.md` ties each risk to code and a test. | |
 | B7 | Audit export, retention, erasure, controls mapping | done | `internal/api/handlers.go` `auditExport`, `TestAuditAppendOnlyAndTamperEvident`, `TestRetentionPurgeEvidence`, `TestTenantErasureEvidence`, `docs/controls-mapping.md` | |
 | B8 | Full load test and pprof | done | `reports/load/`, `reports/bench/bench.txt` | Re-run gated. |
 | B9 | GitOps: Actions, GHCR, Argo CD | done | `.github/workflows/agent-control-plane.yml`, `infra/argocd/agent-control-plane-root.yaml`, `deploy/targets/` | The image job commits a tag bump to `main`. A pull request must not run that job. |
@@ -75,7 +75,7 @@ A separate verification row, not in the 34: pull-request CI. Before: **missing**
 
 | # | Requirement | Before | Notes |
 |---|---|---|---|
-| V1 | CI green on a pull request, without pushing to `main` or publishing an image | missing | `.github/workflows/agent-control-plane.yml` triggers only on `push` to `main` and `workflow_dispatch`. The `build` job pushes to GHCR and commits the image tag onto `main`. A PR that touches only this tree would not run the test job. |
+| V1 | CI green on a pull request, without pushing to `main` or publishing an image | missing → **done** (workflow) | Before: the workflow triggered only on `push` to `main` and `workflow_dispatch`, and `build` pushes to GHCR and commits the image tag onto `main`. After: `pull_request` runs the test job; `build` is `if: github.event_name != 'pull_request'`. |
 
 ## Gated — not faked
 
@@ -86,6 +86,26 @@ A separate verification row, not in the 34: pull-request CI. Before: **missing**
 | Argo CD sync onto k3s | No cluster in this environment | `infra/argocd/agent-control-plane/`, `deploy/targets/` |
 | GHCR image push | Must not run from a pull request; needs `GITHUB_TOKEN` on `main` | Workflow `build` job, gated to non-PR events after the fix |
 
-## After
+## Tests run for this audit
 
-Filled in after the fixes and the local test run. Do not treat the "Before" column as the final status.
+Local, 2026-12-05, Go 1.27.3. PostgreSQL 16 and Redis 7 on this VM (no Docker). The race run and the counted run are the same tests; the count is from `go test -json`.
+
+| Command | Result |
+|---|---|
+| `gofmt -l .` empty, `go vet ./...` | pass |
+| `go test -race -count=1` on every package except `internal/itest` | pass |
+| `go test -count=1 -json` (same packages) | **103 pass, 0 fail** |
+| `go test -count=1 -v ./internal/itest/` with `ACP_TEST_ADMIN_DATABASE_URL` and `ACP_TEST_REDIS_URL` | **65 pass, 0 fail** (13 top-level tests, including `TestToolDefinitionChangeFinding`, plus the RBAC subtests). Historical `reports/tests/integration.txt` counted 64; the new test is the extra one. |
+| `go test -run '^$' -bench . -benchtime 200x ./internal/governance/ ./internal/protocol/ ./internal/ingest/` | pass (6 benchmarks) |
+| `kubectl kustomize deploy/targets/{k3s-host,k3s-in-docker} \| kubeconform -strict` | 13 valid, 0 invalid, each target |
+
+Not run here, and not claimed: the 3,000-agent load test, replica lag, promote rehearsal, image build, GHCR push. Those stay gated. The image job will not run on this pull request by design.
+
+## What changed
+
+- `internal/sim/agent.go`: optional `ScriptedToolCalls` so a test can pin two descriptions. Load tests leave it nil.
+- `internal/itest/gateway_test.go`: `TestToolDefinitionChangeFinding`.
+- `docs/governance-risk-register.md`: R-04 no longer says the change finding is untested. Residual risk that remains: the agent must report the description honestly, and the first sighting is trusted.
+- `.github/workflows/agent-control-plane.yml`: pull-request CI without a push to `main`.
+
+Rows not listed as changed above stayed **done**. No design row moved to missing.
