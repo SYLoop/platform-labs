@@ -1,0 +1,44 @@
+# Override for hosts where containers on user-defined Docker bridges
+# cannot reach each other (the verification host; see
+# infra/local/cluster.sh). Every container moves to Docker's default
+# bridge, service names resolve to the default-bridge gateway, and each
+# service publishes its port on that host-internal address only (never
+# a public interface). The shared services are already published there
+# by shared-services/docker-compose.cluster-bridge.yml.
+#
+#   HOST_GATEWAY=1 scripts/local.sh ...
+x-gateway-hosts: &gw
+  - postgres:host-gateway
+  - redis:host-gateway
+  - pgbouncer:host-gateway
+services:
+  pgbouncer:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw
+    ports:
+      - "${CLUSTER_BRIDGE_ADDR:-172.17.0.1}:6432:6432"
+  pg-replica:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw
+    ports:
+      - "${CLUSTER_BRIDGE_ADDR:-172.17.0.1}:5433:5432"
+  cp-a:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw
+    ports:
+      - "${CLUSTER_BRIDGE_ADDR:-172.17.0.1}:8081:8080"
+      - "${CLUSTER_BRIDGE_ADDR:-172.17.0.1}:9091:9090"
+  cp-b:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw
+    ports:
+      - "${CLUSTER_BRIDGE_ADDR:-172.17.0.1}:8082:8080"
+      - "${CLUSTER_BRIDGE_ADDR:-172.17.0.1}:9092:9090"
+  jobs:
+    network_mode: bridge
+    networks: !reset null
+    extra_hosts: *gw

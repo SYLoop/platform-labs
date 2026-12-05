@@ -1,0 +1,98 @@
+# Agent Control Plane (side project) on top of the ONE shared services
+# stack (shared-services/: PostgreSQL+pgvector, Redis, MinIO, Traefik).
+# This file adds only what the design calls for beyond it: PgBouncer in
+# front of the shared PostgreSQL, a streaming replica of it, and two
+# control-plane replicas (so gateway draining has somewhere to drain
+# to). scripts/local.sh wraps it; HOST_GATEWAY=1 adds
+# docker-compose.host-gateway.yml.
+name: agent-control-plane
+
+x-cp: &cp
+  build: .
+  image: ghcr.io/yansigit/agent-control-plane:dev
+  restart: unless-stopped
+  read_only: true
+  stop_grace_period: 40s
+  environment: &cpenv
+    ACP_DATABASE_URL: postgres://acp_app:${ACP_APP_PASSWORD}@pgbouncer:6432/agent_control_plane?sslmode=disable
+    ACP_PLATFORM_DATABASE_URL: postgres://acp_platform:${ACP_PLATFORM_PASSWORD}@pgbouncer:6432/agent_control_plane?sslmode=disable
+    ACP_REDIS_URL: redis://redis:6379/3
+    ACP_PLATFORM_TOKEN: ${ACP_PLATFORM_TOKEN}
+    ACP_DRAIN_TIMEOUT: 25s
+    ACP_DRAIN_SPREAD: 5s
+  depends_on:
+    pgbouncer:
+      condition: service_started
+  deploy:
+    resources:
+      limits: {cpus: "2.0", memory: 1g}
+  networks: [shared-net]
+
+services:
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.26.1-p0
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/opt/acp/start.sh"]
+    environment:
+      ACP_APP_PASSWORD: ${ACP_APP_PASSWORD}
+      ACP_PLATFORM_PASSWORD: ${ACP_PLATFORM_PASSWORD}
+    volumes:
+      - ./deploy/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ./deploy/pgbouncer/start.sh:/opt/acp/start.sh:ro
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 128m}
+    networks: [shared-net]
+
+  pg-replica:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    profiles: [replica]
+    entrypoint: ["/bin/sh", "/opt/acp/entrypoint.sh"]
+    environment:
+      PRIMARY_HOST: postgres
+      ACP_REPLICATOR_PASSWORD: ${ACP_REPLICATOR_PASSWORD}
+    volumes:
+      - ./deploy/replica/entrypoint.sh:/opt/acp/entrypoint.sh:ro
+      - replicadata:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 512m}
+    networks: [shared-net]
+
+  cp-a:
+    <<: *cp
+    hostname: cp-a
+    environment:
+      <<: *cpenv
+      ACP_GATEWAY_ID: cp-a
+
+  cp-b:
+    <<: *cp
+    hostname: cp-b
+    environment:
+      <<: *cpenv
+      ACP_GATEWAY_ID: cp-b
+
+  # One-shot jobs: bootstrap roles/database (shared-services admin DSN),
+  # migrations (owner role), retention purge (platform role).
+  jobs:
+    image: ghcr.io/yansigit/agent-control-plane:dev
+    profiles: [jobs]
+    read_only: true
+    environment:
+      <<: *cpenv
+      ACP_ADMIN_DATABASE_URL: postgres://${POSTGRES_USER:-platform}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agentic_retrieval}?sslmode=disable
+      ACP_OWNER_DATABASE_URL: postgres://acp_owner:${ACP_OWNER_PASSWORD}@postgres:5432/agent_control_plane?sslmode=disable
+      ACP_OWNER_PASSWORD: ${ACP_OWNER_PASSWORD}
+      ACP_APP_PASSWORD: ${ACP_APP_PASSWORD}
+      ACP_PLATFORM_PASSWORD: ${ACP_PLATFORM_PASSWORD}
+      ACP_REPLICATOR_PASSWORD: ${ACP_REPLICATOR_PASSWORD}
+    networks: [shared-net]
+
+volumes:
+  replicadata:
+
+networks:
+  shared-net:
+    external: true
