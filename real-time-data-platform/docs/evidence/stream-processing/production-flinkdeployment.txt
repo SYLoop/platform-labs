@@ -1,0 +1,2 @@
+NAME                  JOB STATUS   LIFECYCLE STATE
+payments-window-agg   RUNNING      STABLE
