@@ -2,7 +2,7 @@
 # Streaming replica of the shared PostgreSQL (docs/replication-runbook.md).
 #   scripts/replica.sh up      allow replication for acp_replicator, create the slot, start pg-replica
 #   scripts/replica.sh status  pg_stat_replication on the primary + replay state on the replica
-#   scripts/replica.sh down    stop the replica, drop its volume and the slot
+#   scripts/replica.sh down    stop the replica, drop its volume and the slot, remove the pg_hba line
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 # shellcheck disable=SC1091
@@ -28,6 +28,9 @@ case "${1:-}" in
     HOST_GATEWAY=${HOST_GATEWAY:-1} "$HERE/scripts/local.sh" compose --profile replica rm -sfv pg-replica
     docker volume rm agent-control-plane_replicadata 2>/dev/null || true
     psqlp -c "SELECT pg_drop_replication_slot('acp_replica') FROM pg_replication_slots WHERE slot_name = 'acp_replica'" >/dev/null
+    # Remove the replication line again so the shared primary is back to its own config.
+    docker exec "$PRIMARY" sh -c "grep -vxF 'host replication acp_replicator 172.16.0.0/12 scram-sha-256' \"\$PGDATA/pg_hba.conf\" > /tmp/hba && cat /tmp/hba > \"\$PGDATA/pg_hba.conf\" && rm /tmp/hba"
+    psqlp -c "SELECT pg_reload_conf()" >/dev/null
     ;;
   *) sed -n '2,5p' "$0"; exit 2 ;;
 esac

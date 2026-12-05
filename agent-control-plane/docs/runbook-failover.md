@@ -137,3 +137,12 @@ Watch the WAL that slots are holding:
   5. The promoted node accepts writes and holds every row.
 - **Not exercised:** PgBouncer repointing and rebuilding the old primary as
   a standby (steps 5 and 7). They are documented only.
+
+## Current state on the verification box
+
+After the lag measurement, the replica was taken down with
+`scripts/replica.sh down`. That removed the container, its volume, the
+`acp_replica` slot and the `pg_hba` replication line. An unattended slot
+on the shared primary would hold WAL indefinitely if the standby stopped,
+which would put the other projects at risk. `scripts/replica.sh up`
+recreates all of it in about 20 s.
