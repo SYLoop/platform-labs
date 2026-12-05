@@ -214,6 +214,56 @@
   changed_when: "'unchanged' not in rtdp_secret.stdout"
   no_log: true
 
+# --- Real-Time Data Platform processing layer (Airflow / Flink / Spark) ----
+# Same Secrets infra/local/cluster.sh creates for k3s-in-docker. Values come
+# from a KEY=value file outside git (keys: admin-pg-dsn, airflow-db-password,
+# commerce-db-password, pipeline-s3-secret, governance-hash-salt,
+# airflow-conn-lake-s3, airflow-metadata-connection, fernet-key,
+# api-secret-key, jwt-secret); see real-time-data-platform/README.md.
+
+- name: Namespace rtdp-processing exists
+  ansible.builtin.shell: |
+    set -o pipefail
+    kubectl create namespace rtdp-processing --dry-run=client -o yaml | kubectl apply -f -
+  args:
+    executable: /bin/bash
+  register: rtdp_proc_ns
+  changed_when: "'unchanged' not in rtdp_proc_ns.stdout"
+  when: rtdp_processing_secrets_file | length > 0
+
+- name: Processing-layer Secrets (values from Vault / environment, never git)
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ {'apiVersion': 'v1', 'kind': 'Secret', 'type': 'Opaque',
+                'metadata': {'name': item.name, 'namespace': 'rtdp-processing'},
+                'stringData': dict(item.data | dict2items | map(attribute='key')
+                                   | zip(item.data | dict2items | map(attribute='value')
+                                         | map('extract', rtdp_proc_values)))}
+              | to_json }}"
+  vars:
+    rtdp_proc_values: >-
+      {{ dict(lookup('ansible.builtin.file', rtdp_processing_secrets_file).splitlines()
+              | select('match', '^[a-z0-9-]+=') | map('split', '=', 1) | list) }}
+  loop:   # data: <key in the Secret>: <key in the env file>
+    - name: rtdp-processing-secrets
+      data:
+        admin-pg-dsn: admin-pg-dsn
+        airflow-db-password: airflow-db-password
+        commerce-db-password: commerce-db-password
+        pipeline-s3-secret: pipeline-s3-secret
+        governance-hash-salt: governance-hash-salt
+        airflow-conn-lake-s3: airflow-conn-lake-s3
+    - {name: airflow-metadata, data: {connection: airflow-metadata-connection}}
+    - {name: airflow-fernet-key, data: {fernet-key: fernet-key}}
+    - {name: airflow-api-secret-key, data: {api-secret-key: api-secret-key}}
+    - {name: airflow-jwt-secret, data: {jwt-secret: jwt-secret}}
+  loop_control:
+    label: "{{ item.name }}"
+  when: rtdp_processing_secrets_file | length > 0
+  register: rtdp_proc_secret
+  changed_when: "'unchanged' not in rtdp_proc_secret.stdout"
+  no_log: true
+
 # --- Applied ML Platform credentials (before its root is applied) --------
 
 - name: Namespace applied-ml-platform exists

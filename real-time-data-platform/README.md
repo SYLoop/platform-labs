@@ -53,6 +53,10 @@ real-time-data-platform/
 ├── scripts/local.sh            local stack on top of shared-services
 ├── scripts/evidence.sh         fresh-seed evidence run -> docs/evidence/
 ├── tests/                      unit tests (no services needed)
+├── orchestration/              Airflow DAGs (lake_ingest, dbt_batch, retention), Helm values, RUNS.md
+├── stream-processing/          Flink job (Java), FlinkDeployment, scale-test harness, SCALE-TEST.md
+├── batch-processing/           Spark jobs (PySpark), image, SparkApplication runner, SCALE-REPORT.md
+├── processing/                 processing-layer workloads (bridge, bootstrap, PVC) + per-target overlays
 └── docs/                       results + raw evidence
 ```
 
@@ -127,6 +131,64 @@ Ansible from `RTDP_SECRETS_ENV_FILE` on a server. Its keys are
 `commerce-db-password`, `debezium-db-password`, `marquez-db-password`,
 `registry-db-password`, `pipeline-s3-secret`, `governance-hash-salt`,
 `serving-{admin,analyst,reader}-secret` and `api-keys`.
+
+## Batch & stream processing (side project extension)
+
+A compute layer on top of the same substrate, in namespace `rtdp-processing`. It reuses
+the shared PostgreSQL (Airflow metadata DB), the shared MinIO (Airflow logs, Flink state,
+Spark data) and the platform's Kafka, Apicurio and Marquez, and bundles none of them.
+
+- **Airflow 3.2 (Helm chart 1.22, KubernetesExecutor)**, every task a KubernetesPodOperator
+  pod running the platform image. `lake_ingest_dag` (daily, curated layer by business
+  date, idempotent manifest) → `dbt_batch_dag` (refresh → dbt run → **dbt test as the
+  quality gate** → publish) → `retention_dag`. The retry, 7-day backfill and gate-failure
+  demonstrations, with run IDs and logs, are in [`orchestration/RUNS.md`](orchestration/RUNS.md).
+- **Flink 2.2 (Kubernetes Operator 1.16)**: 1-minute payment aggregates over the Debezium
+  topic. Event time with watermarks and allowed lateness, a transactional exactly-once
+  Kafka sink, checkpoints and savepoints on MinIO, and OpenLineage events to Marquez.
+  Throughput at p=1/2/4, a TaskManager-kill exactly-once check, latency and a savepoint
+  restore: [`stream-processing/SCALE-TEST.md`](stream-processing/SCALE-TEST.md).
+- **Spark 4.0 (kubeflow spark-operator 2.6)**: `mart_daily_revenue` over a seeded
+  47.2M-row change log, with executor and shuffle tuning, and an exact match against the
+  same dbt model: [`batch-processing/SCALE-REPORT.md`](batch-processing/SCALE-REPORT.md).
+- **Lineage**: Airflow tasks (and dbt runs as their children), the curate jobs and the
+  Flink job appear in the same Marquez graph as CDC and dbt:
+  [`docs/evidence/lineage/`](docs/evidence/lineage/README.md).
+
+**GitOps / IaC.** The three operators are Argo CD Applications rendered from their Helm
+charts (`infra/argocd/real-time-data-platform/processing-operators.yaml`, an
+ApplicationSet over clusters × charts in the AppProject `rtdp-processing`).
+`processing-workloads.yaml` syncs `processing/targets/<target>`:
+
+- **k3s-in-docker:** reaches the compose substrate through a socat bridge.
+- **k3s-host:** reaches the in-cluster substrate and the shared services on the host.
+
+CI checks the processing layer: DAG files compile, the Flink jar builds with Maven, the
+kustomize targets and all three Helm charts render and pass kubeconform. CI then builds and
+pushes the Flink and Spark job images and bumps the Airflow task image and the k3s-host
+job-image tags. **OpenTofu is not used for this layer:** it creates no cloud or account
+resources. The Airflow database and role are created by an Argo sync-hook Job on the
+shared Postgres, and no new MinIO buckets or users are added.
+
+Out-of-band Secrets in `rtdp-processing` (never in git):
+
+- **Locally:** created by `infra/local/cluster.sh processing`.
+- **On a server:** created by Ansible (`infra/ansible/tasks/sideprojects.yml`) from the
+  KEY=value file named by `RTDP_PROCESSING_SECRETS_ENV_FILE`. It needs the keys
+  `admin-pg-dsn`, `airflow-db-password`, `commerce-db-password`, `pipeline-s3-secret`,
+  `governance-hash-salt`, `airflow-conn-lake-s3`, `airflow-metadata-connection`,
+  `fernet-key`, `api-secret-key` and `jwt-secret`.
+
+**Run it locally:**
+
+1. `infra/local/cluster.sh up` (k3s-in-docker with Argo CD).
+2. `infra/local/cluster.sh processing`.
+3. Build and import the job images: `cluster.sh import ghcr.io/yansigit/rtdp-flink-job:dev`
+   and `cluster.sh import ghcr.io/yansigit/rtdp-spark-job:dev`.
+4. Unpause the DAGs:
+   `kubectl -n rtdp-processing exec deploy/airflow-scheduler -c scheduler -- airflow dags unpause <dag>`.
+
+The Airflow UI and API have no ingress; reach them with `kubectl port-forward`.
 
 ## Results
 

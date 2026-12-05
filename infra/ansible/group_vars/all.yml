@@ -52,6 +52,11 @@ platform_gitops_roots:
 # (the workload then waits for the Secret).
 real_time_data_platform_secrets_file: "{{ lookup('ansible.builtin.env', 'RTDP_SECRETS_ENV_FILE') }}"
 
+# rtdp-processing Secrets (Airflow metadata DB, Fernet/API/JWT keys, S3 and
+# commerce credentials for the processing layer): same format, keys listed in
+# real-time-data-platform/README.md ("Batch & stream processing").
+rtdp_processing_secrets_file: "{{ lookup('ansible.builtin.env', 'RTDP_PROCESSING_SECRETS_ENV_FILE') }}"
+
 # applied-ml-platform-secrets: same format (keys in applied-ml-platform/README.md).
 applied_ml_platform_secrets_file: "{{ lookup('ansible.builtin.env', 'AML_SECRETS_ENV_FILE') }}"
 

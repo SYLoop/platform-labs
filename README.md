@@ -117,6 +117,14 @@ Kafka into a parquet lake on the shared MinIO; dbt models them in DuckDB.
   verify zero remaining rows in source, lake and warehouse and emit
   JSON + markdown evidence.
 - **Read API** — FastAPI serves a mart with the caller's role applied.
+- **Batch & stream processing** — Airflow (KubernetesExecutor) orchestrates
+  ingest → dbt → quality gate → retention, with retry, backfill and
+  gate-failure runs documented. A Flink job keeps exactly-once windowed
+  aggregates over the CDC topic (1.26M events/s at p=4 on one node; no
+  duplicates after a TaskManager kill). Spark on spark-operator rebuilds a
+  dbt mart over 47.2M rows with an exact match. Reports are in
+  `orchestration/RUNS.md`, `stream-processing/SCALE-TEST.md` and
+  `batch-processing/SCALE-REPORT.md`.
 - **Gated** — the Snowflake phase is code-complete but not connected
   (needs an account; see `real-time-data-platform/snowflake/README.md`).
   Measured results: `real-time-data-platform/docs/`.
