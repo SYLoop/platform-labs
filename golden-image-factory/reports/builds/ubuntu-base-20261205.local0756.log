@@ -32,4 +32,155 @@ ubuntu-base.qemu.ubuntu: output will be in this color.
 2026-12-05T01:56:32-06:00: ==> ubuntu-base.qemu.ubuntu: Not using a NetBridge -- skipping StepWaitGuestAddress
 2026-12-05T01:56:32-06:00: ==> ubuntu-base.qemu.ubuntu: Using SSH communicator to connect: 127.0.0.1
 2026-12-05T01:56:32-06:00: ==> ubuntu-base.qemu.ubuntu: Waiting for SSH to become available...
+2026-12-05T02:02:30-06:00: ==> ubuntu-base.qemu.ubuntu: Connected to SSH!
+2026-12-05T02:02:30-06:00: ==> ubuntu-base.qemu.ubuntu: Provisioning with shell script: /workspace/platform-labs/golden-image-factory/packer/ubuntu/scripts/bootstrap.sh
+2026-12-05T02:02:35-06:00: ==> ubuntu-base.qemu.ubuntu: bootstrap: Ubuntu 24.04.5 LTS kernel 6.8.0-155-generic
+2026-12-05T02:02:35-06:00: ==> ubuntu-base.qemu.ubuntu: Provisioning with Ansible...
+2026-12-05T02:02:35-06:00: ==> ubuntu-base.qemu.ubuntu: Not using Proxy adapter for Ansible run:
+==> ubuntu-base.qemu.ubuntu: 	Using ssh keys from Packer communicator...
+2026-12-05T02:02:35-06:00: ==> ubuntu-base.qemu.ubuntu: Executing Ansible: ansible-playbook -e packer_build_name="ubuntu" -e packer_builder_type=qemu -e packer_http_addr=10.0.2.2:0 --ssh-extra-args '-o IdentitiesOnly=yes' --extra-vars {"linux_baseline_admin_users": ["packer"]} --extra-vars ansible_python_interpreter=/usr/bin/python3 -e ansible_ssh_private_key_file=.secrets/build_ed25519 -i /tmp/packer-provisioner-ansible2153275454 /workspace/platform-labs/golden-image-factory/ansible/playbooks/linux-baseline.yml
+2026-12-05T02:02:35-06:00: ==> ubuntu-base.qemu.ubuntu: /workspace/gif-venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-05T02:02:35-06:00: ==> ubuntu-base.qemu.ubuntu:   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-05T02:02:36-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:36-06:00: ==> ubuntu-base.qemu.ubuntu: PLAY [Linux baseline] **********************************************************
+2026-12-05T02:02:36-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:36-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [Gathering Facts] *********************************************************
+2026-12-05T02:02:37-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T02:02:37-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:37-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Look for apt package indexes] ***************************
+2026-12-05T02:02:37-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T02:02:37-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:37-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Refresh the apt cache when it is missing or older than an hour] ***
+2026-12-05T02:02:38-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T02:02:38-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:38-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Baseline packages are installed] ************************
+2026-12-05T02:02:46-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T02:02:46-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:46-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Unwanted packages are absent] ***************************
+2026-12-05T02:02:50-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T02:02:50-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:50-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Unattended security upgrades are enabled] ***************
+2026-12-05T02:02:51-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T02:02:51-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:51-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Timezone is set] ****************************************
+2026-12-05T02:02:51-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T02:02:51-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:51-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : /etc/timezone matches] **********************************
+2026-12-05T02:02:52-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T02:02:52-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:52-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Locale is enabled in /etc/locale.gen] *******************
+2026-12-05T02:02:52-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T02:02:52-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:52-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Default locale] *****************************************
+2026-12-05T02:02:52-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T02:02:52-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:52-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : /etc/default/locale points at /etc/locale.conf] *********
+2026-12-05T02:02:53-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T02:02:53-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:53-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Chrony time sync is running] ****************************
+2026-12-05T02:02:53-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T02:02:53-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:53-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : SSH allow group exists] *********************************
+2026-12-05T02:02:54-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T02:02:54-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:54-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Admin users are in the SSH allow group] *****************
+2026-12-05T02:02:54-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default] => (item=packer)
+2026-12-05T02:02:54-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:54-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Hardened sshd drop-in (key-only auth); loaded before cloud-init's drop-in] ***
+2026-12-05T02:02:54-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T02:02:54-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:54-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : No other drop-in re-enables password authentication] ****
+2026-12-05T02:02:55-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T02:02:55-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:55-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Password-auth drop-ins are removed] *********************
+2026-12-05T02:02:55-06:00: ==> ubuntu-base.qemu.ubuntu: skipping: [default]
+2026-12-05T02:02:55-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:55-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : The sshd service is running] ****************************
+2026-12-05T02:02:56-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T02:02:56-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:56-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : The nftables ruleset (default-deny inbound, explicit allows)] ***
+2026-12-05T02:02:56-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T02:02:56-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:56-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : The nftables service is enabled and running] ************
+2026-12-05T02:02:57-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T02:02:57-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:57-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Apply a changed ruleset now] ****************************
+2026-12-05T02:02:57-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:57-06:00: ==> ubuntu-base.qemu.ubuntu: RUNNING HANDLER [linux-baseline : Restart sshd] ********************************
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu: RUNNING HANDLER [linux-baseline : Reload nftables] *****************************
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Read the live ruleset] **********************************
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Read the ruleset recorded at the last load] *************
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Live firewall ruleset matches the managed config] *******
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu: skipping: [default]
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Baseline audit rules] ***********************************
+2026-12-05T02:02:59-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T02:02:59-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:59-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : The auditd service is enabled and running] **************
+2026-12-05T02:02:59-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T02:02:59-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:02:59-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Kernel network hardening settings] **********************
+2026-12-05T02:03:00-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T02:03:00-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:03:00-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Read the running kernel settings] ***********************
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=net.ipv4.conf.all.accept_redirects)
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=net.ipv4.conf.default.accept_redirects)
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=net.ipv4.conf.all.send_redirects)
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=net.ipv4.conf.all.accept_source_route)
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=net.ipv4.conf.all.rp_filter)
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=net.ipv4.conf.all.log_martians)
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=net.ipv4.tcp_syncookies)
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=net.ipv6.conf.all.accept_redirects)
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=kernel.kptr_restrict)
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=kernel.dmesg_restrict)
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Running kernel settings match the baseline] *************
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default] => (item=net.ipv4.conf.all.accept_redirects) =>
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu:     msg: net.ipv4.conf.all.accept_redirects is 1, baseline 0
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default] => (item=net.ipv4.conf.default.accept_redirects) =>
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu:     msg: net.ipv4.conf.default.accept_redirects is 1, baseline 0
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default] => (item=net.ipv4.conf.all.send_redirects) =>
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu:     msg: net.ipv4.conf.all.send_redirects is 1, baseline 0
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: skipping: [default] => (item=net.ipv4.conf.all.accept_source_route)
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default] => (item=net.ipv4.conf.all.rp_filter) =>
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu:     msg: net.ipv4.conf.all.rp_filter is 2, baseline 1
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default] => (item=net.ipv4.conf.all.log_martians) =>
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu:     msg: net.ipv4.conf.all.log_martians is 0, baseline 1
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: skipping: [default] => (item=net.ipv4.tcp_syncookies)
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default] => (item=net.ipv6.conf.all.accept_redirects) =>
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu:     msg: net.ipv6.conf.all.accept_redirects is 1, baseline 0
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default] => (item=kernel.kptr_restrict) =>
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu:     msg: kernel.kptr_restrict is 1, baseline 2
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: skipping: [default] => (item=kernel.dmesg_restrict)
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu: RUNNING HANDLER [linux-baseline : Load audit rules] ****************************
+2026-12-05T02:03:03-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T02:03:03-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:03:03-06:00: ==> ubuntu-base.qemu.ubuntu: RUNNING HANDLER [linux-baseline : Apply sysctl] ********************************
+2026-12-05T02:03:03-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T02:03:03-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:03:03-06:00: ==> ubuntu-base.qemu.ubuntu: PLAY RECAP *********************************************************************
+2026-12-05T02:03:03-06:00: ==> ubuntu-base.qemu.ubuntu: default                    : ok=30   changed=18   unreachable=0    failed=0    skipped=2    rescued=0    ignored=0
+2026-12-05T02:03:03-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T02:03:03-06:00: ==> ubuntu-base.qemu.ubuntu: Provisioning with shell script: /workspace/platform-labs/golden-image-factory/packer/ubuntu/scripts/cleanup.sh
+2026-12-05T02:03:03-06:00: ==> ubuntu-base.qemu.ubuntu: Created symlink /etc/systemd/system/multi-user.target.wants/regen-ssh-host-keys.service → /etc/systemd/system/regen-ssh-host-keys.service.
+2026-12-05T02:03:16-06:00: ==> ubuntu-base.qemu.ubuntu: cleanup: done
+2026-12-05T02:03:16-06:00: ==> ubuntu-base.qemu.ubuntu: Gracefully halting virtual machine...
+2026-12-05T02:03:17-06:00: ==> ubuntu-base.qemu.ubuntu: Converting hard drive...
+2026-12-05T02:04:26-06:00: ==> ubuntu-base.qemu.ubuntu: Running post-processor:  (type manifest)
+2026-12-05T02:04:26-06:00: Build 'ubuntu-base.qemu.ubuntu' finished after 8 minutes 14 seconds.
+
+==> Wait completed after 8 minutes 14 seconds
+
+==> Builds finished. The artifacts of successful builds are:
+--> ubuntu-base.qemu.ubuntu: VM files in directory: /home/box/golden-image-output/ubuntu-base-20261205.local0756
+--> ubuntu-base.qemu.ubuntu: VM files in directory: /home/box/golden-image-output/ubuntu-base-20261205.local0756
 build ubuntu-base 20261205.local0756: exit 0 in 495s

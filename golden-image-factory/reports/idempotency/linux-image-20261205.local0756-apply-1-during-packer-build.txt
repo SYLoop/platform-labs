@@ -1,0 +1,127 @@
+PLAY [Linux baseline] **********************************************************
+2026-12-05T02:02:36-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [Gathering Facts] *********************************************************
+ok: [default]
+2026-12-05T02:02:37-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Look for apt package indexes] ***************************
+ok: [default]
+2026-12-05T02:02:37-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Refresh the apt cache when it is missing or older than an hour] ***
+ok: [default]
+2026-12-05T02:02:38-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Baseline packages are installed] ************************
+changed: [default]
+2026-12-05T02:02:46-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Unwanted packages are absent] ***************************
+changed: [default]
+2026-12-05T02:02:50-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Unattended security upgrades are enabled] ***************
+changed: [default]
+2026-12-05T02:02:51-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Timezone is set] ****************************************
+changed: [default]
+2026-12-05T02:02:51-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : /etc/timezone matches] **********************************
+changed: [default]
+2026-12-05T02:02:52-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Locale is enabled in /etc/locale.gen] *******************
+ok: [default]
+2026-12-05T02:02:52-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Default locale] *****************************************
+ok: [default]
+2026-12-05T02:02:52-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : /etc/default/locale points at /etc/locale.conf] *********
+ok: [default]
+2026-12-05T02:02:53-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Chrony time sync is running] ****************************
+ok: [default]
+2026-12-05T02:02:53-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : SSH allow group exists] *********************************
+changed: [default]
+2026-12-05T02:02:54-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Admin users are in the SSH allow group] *****************
+changed: [default] => (item=packer)
+2026-12-05T02:02:54-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Hardened sshd drop-in (key-only auth); loaded before cloud-init's drop-in] ***
+changed: [default]
+2026-12-05T02:02:54-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : No other drop-in re-enables password authentication] ****
+ok: [default]
+2026-12-05T02:02:55-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Password-auth drop-ins are removed] *********************
+skipping: [default]
+2026-12-05T02:02:55-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : The sshd service is running] ****************************
+changed: [default]
+2026-12-05T02:02:56-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : The nftables ruleset (default-deny inbound, explicit allows)] ***
+changed: [default]
+2026-12-05T02:02:56-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : The nftables service is enabled and running] ************
+changed: [default]
+2026-12-05T02:02:57-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Apply a changed ruleset now] ****************************
+2026-12-05T02:02:57-06:00: ==> ubuntu-base.qemu.ubuntu:
+RUNNING HANDLER [linux-baseline : Restart sshd] ********************************
+changed: [default]
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu:
+RUNNING HANDLER [linux-baseline : Reload nftables] *****************************
+changed: [default]
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Read the live ruleset] **********************************
+ok: [default]
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Read the ruleset recorded at the last load] *************
+ok: [default]
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Live firewall ruleset matches the managed config] *******
+skipping: [default]
+2026-12-05T02:02:58-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Baseline audit rules] ***********************************
+changed: [default]
+2026-12-05T02:02:59-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : The auditd service is enabled and running] **************
+ok: [default]
+2026-12-05T02:02:59-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Kernel network hardening settings] **********************
+changed: [default]
+2026-12-05T02:03:00-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Read the running kernel settings] ***********************
+ok: [default] => (item=net.ipv4.conf.all.accept_redirects)
+ok: [default] => (item=net.ipv4.conf.default.accept_redirects)
+ok: [default] => (item=net.ipv4.conf.all.send_redirects)
+ok: [default] => (item=net.ipv4.conf.all.accept_source_route)
+ok: [default] => (item=net.ipv4.conf.all.rp_filter)
+ok: [default] => (item=net.ipv4.conf.all.log_martians)
+ok: [default] => (item=net.ipv4.tcp_syncookies)
+ok: [default] => (item=net.ipv6.conf.all.accept_redirects)
+ok: [default] => (item=kernel.kptr_restrict)
+ok: [default] => (item=kernel.dmesg_restrict)
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu:
+TASK [linux-baseline : Running kernel settings match the baseline] *************
+changed: [default] => (item=net.ipv4.conf.all.accept_redirects) =>
+    msg: net.ipv4.conf.all.accept_redirects is 1, baseline 0
+changed: [default] => (item=net.ipv4.conf.default.accept_redirects) =>
+    msg: net.ipv4.conf.default.accept_redirects is 1, baseline 0
+changed: [default] => (item=net.ipv4.conf.all.send_redirects) =>
+    msg: net.ipv4.conf.all.send_redirects is 1, baseline 0
+skipping: [default] => (item=net.ipv4.conf.all.accept_source_route)
+changed: [default] => (item=net.ipv4.conf.all.rp_filter) =>
+    msg: net.ipv4.conf.all.rp_filter is 2, baseline 1
+changed: [default] => (item=net.ipv4.conf.all.log_martians) =>
+    msg: net.ipv4.conf.all.log_martians is 0, baseline 1
+skipping: [default] => (item=net.ipv4.tcp_syncookies)
+changed: [default] => (item=net.ipv6.conf.all.accept_redirects) =>
+    msg: net.ipv6.conf.all.accept_redirects is 1, baseline 0
+changed: [default] => (item=kernel.kptr_restrict) =>
+    msg: kernel.kptr_restrict is 1, baseline 2
+skipping: [default] => (item=kernel.dmesg_restrict)
+2026-12-05T02:03:02-06:00: ==> ubuntu-base.qemu.ubuntu:
+RUNNING HANDLER [linux-baseline : Load audit rules] ****************************
+changed: [default]
+2026-12-05T02:03:03-06:00: ==> ubuntu-base.qemu.ubuntu:
+RUNNING HANDLER [linux-baseline : Apply sysctl] ********************************
+changed: [default]
+2026-12-05T02:03:03-06:00: ==> ubuntu-base.qemu.ubuntu:
+PLAY RECAP *********************************************************************
+default                    : ok=30   changed=18   unreachable=0    failed=0    skipped=2    rescued=0    ignored=0

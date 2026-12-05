@@ -30,3 +30,6 @@
 [1;32m2026-12-05T02:00:32-06:00: ==> windows-base.qemu.windows: Not using a NetBridge -- skipping StepWaitGuestAddress[0m
 [1;32m2026-12-05T02:00:32-06:00: ==> windows-base.qemu.windows: Using WinRM communicator to connect: 127.0.0.1[0m
 [1;32m2026-12-05T02:00:32-06:00: ==> windows-base.qemu.windows: Waiting for WinRM to become available...[0m
+[1;32m2026-12-05T02:05:59-06:00: ==> windows-base.qemu.windows: WinRM connected.[0m
+[1;32m2026-12-05T02:05:59-06:00: ==> windows-base.qemu.windows: Connected to WinRM![0m
+[1;32m2026-12-05T02:05:59-06:00: ==> windows-base.qemu.windows: Uploading /workspace/platform-labs/golden-image-factory/packer/windows/../../powershell/provisioning/ => C:/ProgramData/GoldenImage/provisioning[0m

@@ -23,7 +23,8 @@ run() { if [[ -w /dev/kvm ]]; then "$@"; else sg "$kvm_group" -c "$(printf '%q '
 packer init "packer/${image}" >/dev/null
 start=$(date +%s)
 set +e
-run packer build -timestamp-ui -force -var "image_version=${version}" -var "output_root=${GIF_OUTPUT_ROOT}" "$@" "packer/${image}" 2>&1 | tee "$log"
+run packer build -timestamp-ui -force -var "image_version=${version}" -var "output_root=${GIF_OUTPUT_ROOT}" "$@" "packer/${image}" 2>&1 \
+  | sed -u 's/\x1b\[[0-9;]*m//g' | tee "$log"
 rc=${PIPESTATUS[0]}
 set -e
 secs=$(( $(date +%s) - start ))
