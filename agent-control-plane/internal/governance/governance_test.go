@@ -131,7 +131,7 @@ func TestRedactionDetectors(t *testing.T) {
 		{"home path", "/home/alice/.aws/credentials", "user_path", "alice"},
 		{"mac path", "/Users/bob/Documents/x", "user_path", "bob"},
 		{"windows path", `C:\Users\carol\secrets.txt`, "user_path", "carol"},
-		{"acp credential", "acpa.00000000-0000-4000-8000-000000000001.00000000-0000-4000-8000-000000000002.0000000000000000000000000000000000000000000000000000000000fake01", "acp_credential", "0000000000000000"},
+		{"acp credential", "acpa.00000000-0000-4000-8000-000000000001.00000000-0000-4000-8000-000000000002.00000000000000000000000000000000000000000000000000000000000abc01", "acp_credential", "0000000000000000"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

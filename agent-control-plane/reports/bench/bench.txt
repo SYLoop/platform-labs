@@ -1,0 +1,37 @@
+# 2026-12-05T01:19:30Z  go test -run '^$' -bench . -benchmem -count 3 ./internal/governance ./internal/ingest ./internal/protocol  (8 vCPU box)
+goos: linux
+goarch: amd64
+pkg: github.com/yansigit/platform-labs/agent-control-plane/internal/governance
+cpu: Intel(R) Xeon(R) Processor
+BenchmarkEvaluateClean-8          	   35533	     32481 ns/op	    3539 B/op	     147 allocs/op
+BenchmarkEvaluateClean-8          	   37143	     31248 ns/op	    3524 B/op	     147 allocs/op
+BenchmarkEvaluateClean-8          	   37513	     31754 ns/op	    3536 B/op	     147 allocs/op
+BenchmarkEvaluateSecretShadow-8   	   15568	     80287 ns/op	    9427 B/op	     174 allocs/op
+BenchmarkEvaluateSecretShadow-8   	   16124	     76450 ns/op	    9412 B/op	     174 allocs/op
+BenchmarkEvaluateSecretShadow-8   	   16552	     71081 ns/op	    9421 B/op	     174 allocs/op
+BenchmarkAllowlist100-8           	  228384	      5300 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAllowlist100-8           	  224308	      5605 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAllowlist100-8           	  222271	      5730 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/yansigit/platform-labs/agent-control-plane/internal/governance	10.920s
+goos: linux
+goarch: amd64
+pkg: github.com/yansigit/platform-labs/agent-control-plane/internal/ingest
+cpu: Intel(R) Xeon(R) Processor
+BenchmarkPipeline-8   	 3981123	       284.5 ns/op	   3514804 rows/s	     239 B/op	       0 allocs/op
+BenchmarkPipeline-8   	 4717749	       263.2 ns/op	   3799778 rows/s	     238 B/op	       0 allocs/op
+BenchmarkPipeline-8   	 5030778	       289.5 ns/op	   3454630 rows/s	     239 B/op	       0 allocs/op
+PASS
+ok  	github.com/yansigit/platform-labs/agent-control-plane/internal/ingest	4.654s
+goos: linux
+goarch: amd64
+pkg: github.com/yansigit/platform-labs/agent-control-plane/internal/protocol
+cpu: Intel(R) Xeon(R) Processor
+BenchmarkDecodeTelemetry5-8   	  193232	      6387 ns/op	  97.06 MB/s	    2104 B/op	       7 allocs/op
+BenchmarkDecodeTelemetry5-8   	  192595	      6600 ns/op	  93.93 MB/s	    2105 B/op	       7 allocs/op
+BenchmarkDecodeTelemetry5-8   	  179143	      6488 ns/op	  95.41 MB/s	    2105 B/op	       7 allocs/op
+BenchmarkEncodePolicy-8       	  757456	      1581 ns/op	     864 B/op	       6 allocs/op
+BenchmarkEncodePolicy-8       	  805820	      1495 ns/op	     864 B/op	       6 allocs/op
+BenchmarkEncodePolicy-8       	  772522	      1733 ns/op	     864 B/op	       6 allocs/op
+PASS
+ok  	github.com/yansigit/platform-labs/agent-control-plane/internal/protocol	7.417s

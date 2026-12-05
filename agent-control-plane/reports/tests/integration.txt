@@ -1,0 +1,140 @@
+# 2026-12-05T01:19:25Z  scripts/test-integration.sh -v (throwaway pg16 + redis7)
+=== RUN   TestAuditAppendOnlyAndTamperEvident
+    audit_datacontrol_test.go:70: tamper detected: audit entry 4: hash mismatch (row altered)
+--- PASS: TestAuditAppendOnlyAndTamperEvident (0.03s)
+=== RUN   TestRetentionPurgeEvidence
+    audit_datacontrol_test.go:133: short-tenant evidence: rule={"cutoff":"2026-11-28T01:19:26Z","retention_days":7,"rule":"tenant_retention_window","tables":["telemetry_events","tool_call_events","redaction_events","tool_usage_daily"]} removed={"rows":{"redaction_events":0,"telemetry_events":3,"tool_call_events":0,"tool_usage_daily":0}}
+    audit_datacontrol_test.go:134: partition-drop evidence: 30 partitions
+--- PASS: TestRetentionPurgeEvidence (0.04s)
+=== RUN   TestTenantErasureEvidence
+    audit_datacontrol_test.go:170: erasure evidence: {"audit_chain_head_sha256":"af0e2bd039c6fcb1911df5dca5f478b2833d8c3a7c62414f836c6d8193828819","rows":{"agents":1,"api_keys":1,"audit_log":5,"enrollment_tokens":1,"governance_findings":0,"policies":1,"policy_assignments":1,"redaction_events":0,"telemetry_events":1,"tenants":1,"tool_allowlist":0,"tool_call_events":0,"tool_inventory":0,"tool_usage_daily":0}}
+--- PASS: TestTenantErasureEvidence (0.03s)
+=== RUN   TestGovernanceEndToEnd
+    gateway_test.go:106: stored redacted args: {"path": "[REDACTED:user_path]/.aws/credentials", "query": "status of release 65", "content": "aws_access_key_id = [REDACTED:aws_access_key]\nGITHUB_TOKEN=[REDACTED:github_token]"}
+    gateway_test.go:107: findings by kind: map[allowlist_violation:3 sensitive_data:8 shadow_ai:3 tool_result_injection:3]; inventory tools: 6
+--- PASS: TestGovernanceEndToEnd (0.57s)
+=== RUN   TestPolicyPushAndCacheCoherence
+    gateway_test.go:136: push v2 delivery ms: {N:5 Min:6.952 P50:6.967 P90:6.984 P95:6.984 P99:6.984 Max:6.984 Mean:6.967}
+--- PASS: TestPolicyPushAndCacheCoherence (0.12s)
+=== RUN   TestDrainReconnectsElsewhere
+    gateway_test.go:157: drain {Notified:20 LeftOnTime:20 ForceClosed:0 Took:50.256361ms}; reconnect ms {N:20 Min:6.246 P50:168.95 P90:269.638 P95:277.138 P99:284.145 Max:284.145 Mean:176.819}
+--- PASS: TestDrainReconnectsElsewhere (0.47s)
+=== RUN   TestHalfOpenDetected
+    gateway_test.go:184: half-open detected after 1.996s (liveness 2 x 1s heartbeat)
+--- PASS: TestHalfOpenDetected (2.41s)
+=== RUN   TestCrossTenantAccessDenied_RepositoryLayer
+--- PASS: TestCrossTenantAccessDenied_RepositoryLayer (0.02s)
+=== RUN   TestCrossTenantAccessDenied_RowLevelSecurity
+--- PASS: TestCrossTenantAccessDenied_RowLevelSecurity (0.01s)
+=== RUN   TestRLSFlagsOnEveryTenantTable
+--- PASS: TestRLSFlagsOnEveryTenantTable (0.00s)
+=== RUN   TestRBACOverHTTP
+=== RUN   TestRBACOverHTTP/auditor_GET_/v1/agents
+=== RUN   TestRBACOverHTTP/tenant_admin_GET_/v1/agents
+=== RUN   TestRBACOverHTTP/operator_GET_/v1/agents
+=== RUN   TestRBACOverHTTP/viewer_GET_/v1/agents
+=== RUN   TestRBACOverHTTP/operator_GET_/v1/fleet/overview
+=== RUN   TestRBACOverHTTP/viewer_GET_/v1/fleet/overview
+=== RUN   TestRBACOverHTTP/auditor_GET_/v1/fleet/overview
+=== RUN   TestRBACOverHTTP/tenant_admin_GET_/v1/fleet/overview
+=== RUN   TestRBACOverHTTP/tenant_admin_GET_/v1/telemetry/window
+=== RUN   TestRBACOverHTTP/operator_GET_/v1/telemetry/window
+=== RUN   TestRBACOverHTTP/viewer_GET_/v1/telemetry/window
+=== RUN   TestRBACOverHTTP/auditor_GET_/v1/telemetry/window
+=== RUN   TestRBACOverHTTP/tenant_admin_POST_/v1/policies
+=== RUN   TestRBACOverHTTP/operator_POST_/v1/policies
+=== RUN   TestRBACOverHTTP/viewer_POST_/v1/policies
+=== RUN   TestRBACOverHTTP/auditor_POST_/v1/policies
+=== RUN   TestRBACOverHTTP/tenant_admin_POST_/v1/enrollment-tokens
+=== RUN   TestRBACOverHTTP/operator_POST_/v1/enrollment-tokens
+=== RUN   TestRBACOverHTTP/viewer_POST_/v1/enrollment-tokens
+=== RUN   TestRBACOverHTTP/auditor_POST_/v1/enrollment-tokens
+=== RUN   TestRBACOverHTTP/tenant_admin_PUT_/v1/governance/allowlist
+=== RUN   TestRBACOverHTTP/operator_PUT_/v1/governance/allowlist
+=== RUN   TestRBACOverHTTP/viewer_PUT_/v1/governance/allowlist
+=== RUN   TestRBACOverHTTP/auditor_PUT_/v1/governance/allowlist
+=== RUN   TestRBACOverHTTP/viewer_GET_/v1/governance/inventory
+=== RUN   TestRBACOverHTTP/auditor_GET_/v1/governance/inventory
+=== RUN   TestRBACOverHTTP/tenant_admin_GET_/v1/governance/inventory
+=== RUN   TestRBACOverHTTP/operator_GET_/v1/governance/inventory
+=== RUN   TestRBACOverHTTP/tenant_admin_GET_/v1/governance/findings
+=== RUN   TestRBACOverHTTP/operator_GET_/v1/governance/findings
+=== RUN   TestRBACOverHTTP/viewer_GET_/v1/governance/findings
+=== RUN   TestRBACOverHTTP/auditor_GET_/v1/governance/findings
+=== RUN   TestRBACOverHTTP/tenant_admin_GET_/v1/audit
+=== RUN   TestRBACOverHTTP/operator_GET_/v1/audit
+=== RUN   TestRBACOverHTTP/viewer_GET_/v1/audit
+=== RUN   TestRBACOverHTTP/auditor_GET_/v1/audit
+=== RUN   TestRBACOverHTTP/tenant_admin_GET_/v1/audit/export
+=== RUN   TestRBACOverHTTP/operator_GET_/v1/audit/export
+=== RUN   TestRBACOverHTTP/viewer_GET_/v1/audit/export
+=== RUN   TestRBACOverHTTP/auditor_GET_/v1/audit/export
+=== RUN   TestRBACOverHTTP/tenant_admin_GET_/v1/evidence
+=== RUN   TestRBACOverHTTP/operator_GET_/v1/evidence
+=== RUN   TestRBACOverHTTP/viewer_GET_/v1/evidence
+=== RUN   TestRBACOverHTTP/auditor_GET_/v1/evidence
+=== RUN   TestRBACOverHTTP/operator_POST_/v1/api-keys
+=== RUN   TestRBACOverHTTP/viewer_POST_/v1/api-keys
+=== RUN   TestRBACOverHTTP/auditor_POST_/v1/api-keys
+=== RUN   TestRBACOverHTTP/tenant_admin_POST_/v1/api-keys
+=== RUN   TestRBACOverHTTP/tenant_admin_PATCH_/v1/tenant/settings
+=== RUN   TestRBACOverHTTP/operator_PATCH_/v1/tenant/settings
+=== RUN   TestRBACOverHTTP/viewer_PATCH_/v1/tenant/settings
+=== RUN   TestRBACOverHTTP/auditor_PATCH_/v1/tenant/settings
+--- PASS: TestRBACOverHTTP (0.12s)
+    --- PASS: TestRBACOverHTTP/auditor_GET_/v1/agents (0.00s)
+    --- PASS: TestRBACOverHTTP/tenant_admin_GET_/v1/agents (0.00s)
+    --- PASS: TestRBACOverHTTP/operator_GET_/v1/agents (0.00s)
+    --- PASS: TestRBACOverHTTP/viewer_GET_/v1/agents (0.00s)
+    --- PASS: TestRBACOverHTTP/operator_GET_/v1/fleet/overview (0.00s)
+    --- PASS: TestRBACOverHTTP/viewer_GET_/v1/fleet/overview (0.00s)
+    --- PASS: TestRBACOverHTTP/auditor_GET_/v1/fleet/overview (0.00s)
+    --- PASS: TestRBACOverHTTP/tenant_admin_GET_/v1/fleet/overview (0.00s)
+    --- PASS: TestRBACOverHTTP/tenant_admin_GET_/v1/telemetry/window (0.01s)
+    --- PASS: TestRBACOverHTTP/operator_GET_/v1/telemetry/window (0.00s)
+    --- PASS: TestRBACOverHTTP/viewer_GET_/v1/telemetry/window (0.00s)
+    --- PASS: TestRBACOverHTTP/auditor_GET_/v1/telemetry/window (0.00s)
+    --- PASS: TestRBACOverHTTP/tenant_admin_POST_/v1/policies (0.00s)
+    --- PASS: TestRBACOverHTTP/operator_POST_/v1/policies (0.00s)
+    --- PASS: TestRBACOverHTTP/viewer_POST_/v1/policies (0.00s)
+    --- PASS: TestRBACOverHTTP/auditor_POST_/v1/policies (0.00s)
+    --- PASS: TestRBACOverHTTP/tenant_admin_POST_/v1/enrollment-tokens (0.00s)
+    --- PASS: TestRBACOverHTTP/operator_POST_/v1/enrollment-tokens (0.00s)
+    --- PASS: TestRBACOverHTTP/viewer_POST_/v1/enrollment-tokens (0.00s)
+    --- PASS: TestRBACOverHTTP/auditor_POST_/v1/enrollment-tokens (0.00s)
+    --- PASS: TestRBACOverHTTP/tenant_admin_PUT_/v1/governance/allowlist (0.00s)
+    --- PASS: TestRBACOverHTTP/operator_PUT_/v1/governance/allowlist (0.00s)
+    --- PASS: TestRBACOverHTTP/viewer_PUT_/v1/governance/allowlist (0.00s)
+    --- PASS: TestRBACOverHTTP/auditor_PUT_/v1/governance/allowlist (0.00s)
+    --- PASS: TestRBACOverHTTP/viewer_GET_/v1/governance/inventory (0.00s)
+    --- PASS: TestRBACOverHTTP/auditor_GET_/v1/governance/inventory (0.00s)
+    --- PASS: TestRBACOverHTTP/tenant_admin_GET_/v1/governance/inventory (0.00s)
+    --- PASS: TestRBACOverHTTP/operator_GET_/v1/governance/inventory (0.00s)
+    --- PASS: TestRBACOverHTTP/tenant_admin_GET_/v1/governance/findings (0.00s)
+    --- PASS: TestRBACOverHTTP/operator_GET_/v1/governance/findings (0.00s)
+    --- PASS: TestRBACOverHTTP/viewer_GET_/v1/governance/findings (0.00s)
+    --- PASS: TestRBACOverHTTP/auditor_GET_/v1/governance/findings (0.00s)
+    --- PASS: TestRBACOverHTTP/tenant_admin_GET_/v1/audit (0.00s)
+    --- PASS: TestRBACOverHTTP/operator_GET_/v1/audit (0.00s)
+    --- PASS: TestRBACOverHTTP/viewer_GET_/v1/audit (0.00s)
+    --- PASS: TestRBACOverHTTP/auditor_GET_/v1/audit (0.00s)
+    --- PASS: TestRBACOverHTTP/tenant_admin_GET_/v1/audit/export (0.00s)
+    --- PASS: TestRBACOverHTTP/operator_GET_/v1/audit/export (0.00s)
+    --- PASS: TestRBACOverHTTP/viewer_GET_/v1/audit/export (0.00s)
+    --- PASS: TestRBACOverHTTP/auditor_GET_/v1/audit/export (0.00s)
+    --- PASS: TestRBACOverHTTP/tenant_admin_GET_/v1/evidence (0.00s)
+    --- PASS: TestRBACOverHTTP/operator_GET_/v1/evidence (0.00s)
+    --- PASS: TestRBACOverHTTP/viewer_GET_/v1/evidence (0.00s)
+    --- PASS: TestRBACOverHTTP/auditor_GET_/v1/evidence (0.00s)
+    --- PASS: TestRBACOverHTTP/operator_POST_/v1/api-keys (0.00s)
+    --- PASS: TestRBACOverHTTP/viewer_POST_/v1/api-keys (0.00s)
+    --- PASS: TestRBACOverHTTP/auditor_POST_/v1/api-keys (0.00s)
+    --- PASS: TestRBACOverHTTP/tenant_admin_POST_/v1/api-keys (0.00s)
+    --- PASS: TestRBACOverHTTP/tenant_admin_PATCH_/v1/tenant/settings (0.00s)
+    --- PASS: TestRBACOverHTTP/operator_PATCH_/v1/tenant/settings (0.00s)
+    --- PASS: TestRBACOverHTTP/viewer_PATCH_/v1/tenant/settings (0.00s)
+    --- PASS: TestRBACOverHTTP/auditor_PATCH_/v1/tenant/settings (0.00s)
+=== RUN   TestCrossTenantAccessDenied_HTTP
+--- PASS: TestCrossTenantAccessDenied_HTTP (0.06s)
+PASS
+ok  	github.com/yansigit/platform-labs/agent-control-plane/internal/itest	4.137s

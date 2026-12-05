@@ -1,0 +1,215 @@
+# 2026-12-05T01:19:24Z  go test -count=1 -v ./internal/auth ./internal/governance ./internal/ingest ./internal/protocol
+=== RUN   TestTokenRoundTrip
+--- PASS: TestTokenRoundTrip (0.00s)
+=== RUN   TestParseRejects
+--- PASS: TestParseRejects (0.00s)
+=== RUN   TestVerify
+--- PASS: TestVerify (0.00s)
+=== RUN   TestBearer
+--- PASS: TestBearer (0.00s)
+=== RUN   TestRBACMatrix
+=== RUN   TestRBACMatrix/tenant_admin/agents:read
+=== RUN   TestRBACMatrix/operator/agents:read
+=== RUN   TestRBACMatrix/viewer/agents:read
+=== RUN   TestRBACMatrix/auditor/agents:read
+=== RUN   TestRBACMatrix/tenant_admin/agents:write
+=== RUN   TestRBACMatrix/operator/agents:write
+=== RUN   TestRBACMatrix/viewer/agents:write
+=== RUN   TestRBACMatrix/auditor/agents:write
+=== RUN   TestRBACMatrix/tenant_admin/enrollment:create
+=== RUN   TestRBACMatrix/operator/enrollment:create
+=== RUN   TestRBACMatrix/viewer/enrollment:create
+=== RUN   TestRBACMatrix/auditor/enrollment:create
+=== RUN   TestRBACMatrix/tenant_admin/policy:read
+=== RUN   TestRBACMatrix/operator/policy:read
+=== RUN   TestRBACMatrix/viewer/policy:read
+=== RUN   TestRBACMatrix/auditor/policy:read
+=== RUN   TestRBACMatrix/tenant_admin/policy:push
+=== RUN   TestRBACMatrix/operator/policy:push
+=== RUN   TestRBACMatrix/viewer/policy:push
+=== RUN   TestRBACMatrix/auditor/policy:push
+=== RUN   TestRBACMatrix/tenant_admin/telemetry:read
+=== RUN   TestRBACMatrix/operator/telemetry:read
+=== RUN   TestRBACMatrix/viewer/telemetry:read
+=== RUN   TestRBACMatrix/auditor/telemetry:read
+=== RUN   TestRBACMatrix/tenant_admin/governance:read
+=== RUN   TestRBACMatrix/operator/governance:read
+=== RUN   TestRBACMatrix/viewer/governance:read
+=== RUN   TestRBACMatrix/auditor/governance:read
+=== RUN   TestRBACMatrix/tenant_admin/allowlist:write
+=== RUN   TestRBACMatrix/operator/allowlist:write
+=== RUN   TestRBACMatrix/viewer/allowlist:write
+=== RUN   TestRBACMatrix/auditor/allowlist:write
+=== RUN   TestRBACMatrix/tenant_admin/audit:read
+=== RUN   TestRBACMatrix/operator/audit:read
+=== RUN   TestRBACMatrix/viewer/audit:read
+=== RUN   TestRBACMatrix/auditor/audit:read
+=== RUN   TestRBACMatrix/tenant_admin/audit:export
+=== RUN   TestRBACMatrix/operator/audit:export
+=== RUN   TestRBACMatrix/viewer/audit:export
+=== RUN   TestRBACMatrix/auditor/audit:export
+=== RUN   TestRBACMatrix/tenant_admin/evidence:read
+=== RUN   TestRBACMatrix/operator/evidence:read
+=== RUN   TestRBACMatrix/viewer/evidence:read
+=== RUN   TestRBACMatrix/auditor/evidence:read
+=== RUN   TestRBACMatrix/tenant_admin/keys:manage
+=== RUN   TestRBACMatrix/operator/keys:manage
+=== RUN   TestRBACMatrix/viewer/keys:manage
+=== RUN   TestRBACMatrix/auditor/keys:manage
+=== RUN   TestRBACMatrix/tenant_admin/tenant:settings
+=== RUN   TestRBACMatrix/operator/tenant:settings
+=== RUN   TestRBACMatrix/viewer/tenant:settings
+=== RUN   TestRBACMatrix/auditor/tenant:settings
+=== RUN   TestRBACMatrix/tenant_admin/tenant:read
+=== RUN   TestRBACMatrix/operator/tenant:read
+=== RUN   TestRBACMatrix/viewer/tenant:read
+=== RUN   TestRBACMatrix/auditor/tenant:read
+--- PASS: TestRBACMatrix (0.00s)
+    --- PASS: TestRBACMatrix/tenant_admin/agents:read (0.00s)
+    --- PASS: TestRBACMatrix/operator/agents:read (0.00s)
+    --- PASS: TestRBACMatrix/viewer/agents:read (0.00s)
+    --- PASS: TestRBACMatrix/auditor/agents:read (0.00s)
+    --- PASS: TestRBACMatrix/tenant_admin/agents:write (0.00s)
+    --- PASS: TestRBACMatrix/operator/agents:write (0.00s)
+    --- PASS: TestRBACMatrix/viewer/agents:write (0.00s)
+    --- PASS: TestRBACMatrix/auditor/agents:write (0.00s)
+    --- PASS: TestRBACMatrix/tenant_admin/enrollment:create (0.00s)
+    --- PASS: TestRBACMatrix/operator/enrollment:create (0.00s)
+    --- PASS: TestRBACMatrix/viewer/enrollment:create (0.00s)
+    --- PASS: TestRBACMatrix/auditor/enrollment:create (0.00s)
+    --- PASS: TestRBACMatrix/tenant_admin/policy:read (0.00s)
+    --- PASS: TestRBACMatrix/operator/policy:read (0.00s)
+    --- PASS: TestRBACMatrix/viewer/policy:read (0.00s)
+    --- PASS: TestRBACMatrix/auditor/policy:read (0.00s)
+    --- PASS: TestRBACMatrix/tenant_admin/policy:push (0.00s)
+    --- PASS: TestRBACMatrix/operator/policy:push (0.00s)
+    --- PASS: TestRBACMatrix/viewer/policy:push (0.00s)
+    --- PASS: TestRBACMatrix/auditor/policy:push (0.00s)
+    --- PASS: TestRBACMatrix/tenant_admin/telemetry:read (0.00s)
+    --- PASS: TestRBACMatrix/operator/telemetry:read (0.00s)
+    --- PASS: TestRBACMatrix/viewer/telemetry:read (0.00s)
+    --- PASS: TestRBACMatrix/auditor/telemetry:read (0.00s)
+    --- PASS: TestRBACMatrix/tenant_admin/governance:read (0.00s)
+    --- PASS: TestRBACMatrix/operator/governance:read (0.00s)
+    --- PASS: TestRBACMatrix/viewer/governance:read (0.00s)
+    --- PASS: TestRBACMatrix/auditor/governance:read (0.00s)
+    --- PASS: TestRBACMatrix/tenant_admin/allowlist:write (0.00s)
+    --- PASS: TestRBACMatrix/operator/allowlist:write (0.00s)
+    --- PASS: TestRBACMatrix/viewer/allowlist:write (0.00s)
+    --- PASS: TestRBACMatrix/auditor/allowlist:write (0.00s)
+    --- PASS: TestRBACMatrix/tenant_admin/audit:read (0.00s)
+    --- PASS: TestRBACMatrix/operator/audit:read (0.00s)
+    --- PASS: TestRBACMatrix/viewer/audit:read (0.00s)
+    --- PASS: TestRBACMatrix/auditor/audit:read (0.00s)
+    --- PASS: TestRBACMatrix/tenant_admin/audit:export (0.00s)
+    --- PASS: TestRBACMatrix/operator/audit:export (0.00s)
+    --- PASS: TestRBACMatrix/viewer/audit:export (0.00s)
+    --- PASS: TestRBACMatrix/auditor/audit:export (0.00s)
+    --- PASS: TestRBACMatrix/tenant_admin/evidence:read (0.00s)
+    --- PASS: TestRBACMatrix/operator/evidence:read (0.00s)
+    --- PASS: TestRBACMatrix/viewer/evidence:read (0.00s)
+    --- PASS: TestRBACMatrix/auditor/evidence:read (0.00s)
+    --- PASS: TestRBACMatrix/tenant_admin/keys:manage (0.00s)
+    --- PASS: TestRBACMatrix/operator/keys:manage (0.00s)
+    --- PASS: TestRBACMatrix/viewer/keys:manage (0.00s)
+    --- PASS: TestRBACMatrix/auditor/keys:manage (0.00s)
+    --- PASS: TestRBACMatrix/tenant_admin/tenant:settings (0.00s)
+    --- PASS: TestRBACMatrix/operator/tenant:settings (0.00s)
+    --- PASS: TestRBACMatrix/viewer/tenant:settings (0.00s)
+    --- PASS: TestRBACMatrix/auditor/tenant:settings (0.00s)
+    --- PASS: TestRBACMatrix/tenant_admin/tenant:read (0.00s)
+    --- PASS: TestRBACMatrix/operator/tenant:read (0.00s)
+    --- PASS: TestRBACMatrix/viewer/tenant:read (0.00s)
+    --- PASS: TestRBACMatrix/auditor/tenant:read (0.00s)
+=== RUN   TestUnknownRoleDenied
+--- PASS: TestUnknownRoleDenied (0.00s)
+=== RUN   TestSeparationOfDuties
+--- PASS: TestSeparationOfDuties (0.00s)
+=== RUN   TestValidRole
+--- PASS: TestValidRole (0.00s)
+PASS
+ok  	github.com/yansigit/platform-labs/agent-control-plane/internal/auth	0.003s
+=== RUN   TestAllowlistMatching
+--- PASS: TestAllowlistMatching (0.00s)
+=== RUN   TestValidPattern
+--- PASS: TestValidPattern (0.00s)
+=== RUN   TestClassifyTool
+--- PASS: TestClassifyTool (0.00s)
+=== RUN   TestEvaluateVerdicts
+=== RUN   TestEvaluateVerdicts/allowlisted_clean_call
+=== RUN   TestEvaluateVerdicts/shadow_tool,_enforce:_deny_+_violation
+=== RUN   TestEvaluateVerdicts/shadow_tool,_monitor:_allow_+_shadow_finding_only
+=== RUN   TestEvaluateVerdicts/low-risk_shadow_tool_still_at_least_medium
+=== RUN   TestEvaluateVerdicts/secret_in_args:_high_sensitive_data
+=== RUN   TestEvaluateVerdicts/email_only:_medium_sensitive_data
+=== RUN   TestEvaluateVerdicts/injection_in_result:_high
+=== RUN   TestEvaluateVerdicts/injection_via_high-risk_shadow_tool:_critical
+=== RUN   TestEvaluateVerdicts/unknown_mode_defaults_to_enforce
+--- PASS: TestEvaluateVerdicts (0.00s)
+    --- PASS: TestEvaluateVerdicts/allowlisted_clean_call (0.00s)
+    --- PASS: TestEvaluateVerdicts/shadow_tool,_enforce:_deny_+_violation (0.00s)
+    --- PASS: TestEvaluateVerdicts/shadow_tool,_monitor:_allow_+_shadow_finding_only (0.00s)
+    --- PASS: TestEvaluateVerdicts/low-risk_shadow_tool_still_at_least_medium (0.00s)
+    --- PASS: TestEvaluateVerdicts/secret_in_args:_high_sensitive_data (0.00s)
+    --- PASS: TestEvaluateVerdicts/email_only:_medium_sensitive_data (0.00s)
+    --- PASS: TestEvaluateVerdicts/injection_in_result:_high (0.00s)
+    --- PASS: TestEvaluateVerdicts/injection_via_high-risk_shadow_tool:_critical (0.00s)
+    --- PASS: TestEvaluateVerdicts/unknown_mode_defaults_to_enforce (0.00s)
+=== RUN   TestRedactionDetectors
+=== RUN   TestRedactionDetectors/aws_key
+=== RUN   TestRedactionDetectors/github_pat
+=== RUN   TestRedactionDetectors/github_fine-grained
+=== RUN   TestRedactionDetectors/slack
+=== RUN   TestRedactionDetectors/jwt
+=== RUN   TestRedactionDetectors/bearer
+=== RUN   TestRedactionDetectors/password_assignment
+=== RUN   TestRedactionDetectors/api_key_colon
+=== RUN   TestRedactionDetectors/private_key
+=== RUN   TestRedactionDetectors/email
+=== RUN   TestRedactionDetectors/home_path
+=== RUN   TestRedactionDetectors/mac_path
+=== RUN   TestRedactionDetectors/windows_path
+=== RUN   TestRedactionDetectors/acp_credential
+--- PASS: TestRedactionDetectors (0.00s)
+    --- PASS: TestRedactionDetectors/aws_key (0.00s)
+    --- PASS: TestRedactionDetectors/github_pat (0.00s)
+    --- PASS: TestRedactionDetectors/github_fine-grained (0.00s)
+    --- PASS: TestRedactionDetectors/slack (0.00s)
+    --- PASS: TestRedactionDetectors/jwt (0.00s)
+    --- PASS: TestRedactionDetectors/bearer (0.00s)
+    --- PASS: TestRedactionDetectors/password_assignment (0.00s)
+    --- PASS: TestRedactionDetectors/api_key_colon (0.00s)
+    --- PASS: TestRedactionDetectors/private_key (0.00s)
+    --- PASS: TestRedactionDetectors/email (0.00s)
+    --- PASS: TestRedactionDetectors/home_path (0.00s)
+    --- PASS: TestRedactionDetectors/mac_path (0.00s)
+    --- PASS: TestRedactionDetectors/windows_path (0.00s)
+    --- PASS: TestRedactionDetectors/acp_credential (0.00s)
+=== RUN   TestNoFalsePositivesOnCleanText
+--- PASS: TestNoFalsePositivesOnCleanText (0.00s)
+=== RUN   TestRedactJSONStructured
+--- PASS: TestRedactJSONStructured (0.00s)
+=== RUN   TestRedactInvalidJSON
+--- PASS: TestRedactInvalidJSON (0.00s)
+=== RUN   TestStoredPayloadBounded
+--- PASS: TestStoredPayloadBounded (0.01s)
+=== RUN   TestInjectionRules
+--- PASS: TestInjectionRules (0.00s)
+=== RUN   TestDescriptionHash
+--- PASS: TestDescriptionHash (0.00s)
+PASS
+ok  	github.com/yansigit/platform-labs/agent-control-plane/internal/governance	0.009s
+=== RUN   TestCloseFlushesEverything
+--- PASS: TestCloseFlushesEverything (0.01s)
+=== RUN   TestBatchesBySizeAndTime
+--- PASS: TestBatchesBySizeAndTime (0.10s)
+=== RUN   TestBackpressureHonorsContext
+--- PASS: TestBackpressureHonorsContext (0.60s)
+=== RUN   TestRetriesTransientFailure
+--- PASS: TestRetriesTransientFailure (0.60s)
+PASS
+ok  	github.com/yansigit/platform-labs/agent-control-plane/internal/ingest	1.315s
+=== RUN   TestEnvelopeRoundTrip
+--- PASS: TestEnvelopeRoundTrip (0.00s)
+PASS
+ok  	github.com/yansigit/platform-labs/agent-control-plane/internal/protocol	0.002s
