@@ -1,0 +1,28 @@
+[
+  {
+    "dag_id": "lake_ingest_dag",
+    "run": {
+      "dag_id": "lake_ingest_dag",
+      "run_id": "demo_retry_2026-12-03",
+      "state": "success",
+      "run_after": "2026-12-05T02:10:42.737119+00:00",
+      "logical_date": "2026-12-03T00:00:00+00:00",
+      "start_date": "2026-12-05T02:10:43.085730+00:00",
+      "end_date": "2026-12-05T02:11:43.283572+00:00"
+    },
+    "task_instances": [
+      {
+        "dag_id": "lake_ingest_dag",
+        "logical_date": "2026-12-03T00:00:00+00:00",
+        "task_id": "curate",
+        "state": "success",
+        "start_date": "2026-12-05T02:11:33.334348+00:00",
+        "end_date": "2026-12-05T02:11:43.109550+00:00"
+      }
+    ],
+    "log_files": [
+      "lake_ingest_dag__demo_retry_2026-12-03__task_id=curate__attempt=1.log",
+      "lake_ingest_dag__demo_retry_2026-12-03__task_id=curate__attempt=2.log"
+    ]
+  }
+]

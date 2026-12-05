@@ -1,0 +1,178 @@
+[
+  {
+    "dag_id": "lake_ingest_dag",
+    "run": {
+      "dag_id": "lake_ingest_dag",
+      "run_id": "backfill__2026-11-24T00:00:00+00:00",
+      "state": "success",
+      "run_after": "2026-11-24T00:00:00+00:00",
+      "logical_date": "2026-11-24T00:00:00+00:00",
+      "start_date": "2026-12-05T02:11:38.752569+00:00",
+      "end_date": "2026-12-05T02:11:56.862753+00:00"
+    },
+    "task_instances": [
+      {
+        "dag_id": "lake_ingest_dag",
+        "logical_date": "2026-11-24T00:00:00+00:00",
+        "task_id": "curate",
+        "state": "success",
+        "start_date": "2026-12-05T02:11:46.471345+00:00",
+        "end_date": "2026-12-05T02:11:56.615026+00:00"
+      }
+    ],
+    "log_files": [
+      "lake_ingest_dag__backfill__2026-11-24T00_00_00+00_00__task_id=curate__attempt=1.log"
+    ]
+  },
+  {
+    "dag_id": "lake_ingest_dag",
+    "run": {
+      "dag_id": "lake_ingest_dag",
+      "run_id": "backfill__2026-11-25T00:00:00+00:00",
+      "state": "success",
+      "run_after": "2026-11-25T00:00:00+00:00",
+      "logical_date": "2026-11-25T00:00:00+00:00",
+      "start_date": "2026-12-05T02:11:38.757507+00:00",
+      "end_date": "2026-12-05T02:11:56.878089+00:00"
+    },
+    "task_instances": [
+      {
+        "dag_id": "lake_ingest_dag",
+        "logical_date": "2026-11-25T00:00:00+00:00",
+        "task_id": "curate",
+        "state": "success",
+        "start_date": "2026-12-05T02:11:46.402234+00:00",
+        "end_date": "2026-12-05T02:11:56.646382+00:00"
+      }
+    ],
+    "log_files": [
+      "lake_ingest_dag__backfill__2026-11-25T00_00_00+00_00__task_id=curate__attempt=1.log"
+    ]
+  },
+  {
+    "dag_id": "lake_ingest_dag",
+    "run": {
+      "dag_id": "lake_ingest_dag",
+      "run_id": "backfill__2026-11-26T00:00:00+00:00",
+      "state": "success",
+      "run_after": "2026-11-26T00:00:00+00:00",
+      "logical_date": "2026-11-26T00:00:00+00:00",
+      "start_date": "2026-12-05T02:11:38.761320+00:00",
+      "end_date": "2026-12-05T02:11:57.944130+00:00"
+    },
+    "task_instances": [
+      {
+        "dag_id": "lake_ingest_dag",
+        "logical_date": "2026-11-26T00:00:00+00:00",
+        "task_id": "curate",
+        "state": "success",
+        "start_date": "2026-12-05T02:11:47.400355+00:00",
+        "end_date": "2026-12-05T02:11:57.540064+00:00"
+      }
+    ],
+    "log_files": [
+      "lake_ingest_dag__backfill__2026-11-26T00_00_00+00_00__task_id=curate__attempt=1.log"
+    ]
+  },
+  {
+    "dag_id": "lake_ingest_dag",
+    "run": {
+      "dag_id": "lake_ingest_dag",
+      "run_id": "backfill__2026-11-27T00:00:00+00:00",
+      "state": "success",
+      "run_after": "2026-11-27T00:00:00+00:00",
+      "logical_date": "2026-11-27T00:00:00+00:00",
+      "start_date": "2026-12-05T02:13:28.209417+00:00",
+      "end_date": "2026-12-05T02:13:47.295477+00:00"
+    },
+    "task_instances": [
+      {
+        "dag_id": "lake_ingest_dag",
+        "logical_date": "2026-11-27T00:00:00+00:00",
+        "task_id": "curate",
+        "state": "success",
+        "start_date": "2026-12-05T02:13:35.846648+00:00",
+        "end_date": "2026-12-05T02:13:46.290681+00:00"
+      }
+    ],
+    "log_files": [
+      "lake_ingest_dag__backfill__2026-11-27T00_00_00+00_00__task_id=curate__attempt=1.log",
+      "lake_ingest_dag__backfill__2026-11-27T00_00_00+00_00__task_id=curate__attempt=2.log"
+    ]
+  },
+  {
+    "dag_id": "lake_ingest_dag",
+    "run": {
+      "dag_id": "lake_ingest_dag",
+      "run_id": "backfill__2026-11-28T00:00:00+00:00",
+      "state": "success",
+      "run_after": "2026-11-28T00:00:00+00:00",
+      "logical_date": "2026-11-28T00:00:00+00:00",
+      "start_date": "2026-12-05T02:11:57.921663+00:00",
+      "end_date": "2026-12-05T02:12:15.904085+00:00"
+    },
+    "task_instances": [
+      {
+        "dag_id": "lake_ingest_dag",
+        "logical_date": "2026-11-28T00:00:00+00:00",
+        "task_id": "curate",
+        "state": "success",
+        "start_date": "2026-12-05T02:12:05.588432+00:00",
+        "end_date": "2026-12-05T02:12:15.521940+00:00"
+      }
+    ],
+    "log_files": [
+      "lake_ingest_dag__backfill__2026-11-28T00_00_00+00_00__task_id=curate__attempt=1.log"
+    ]
+  },
+  {
+    "dag_id": "lake_ingest_dag",
+    "run": {
+      "dag_id": "lake_ingest_dag",
+      "run_id": "backfill__2026-11-29T00:00:00+00:00",
+      "state": "success",
+      "run_after": "2026-11-29T00:00:00+00:00",
+      "logical_date": "2026-11-29T00:00:00+00:00",
+      "start_date": "2026-12-05T02:11:57.927430+00:00",
+      "end_date": "2026-12-05T02:12:15.913199+00:00"
+    },
+    "task_instances": [
+      {
+        "dag_id": "lake_ingest_dag",
+        "logical_date": "2026-11-29T00:00:00+00:00",
+        "task_id": "curate",
+        "state": "success",
+        "start_date": "2026-12-05T02:12:05.524118+00:00",
+        "end_date": "2026-12-05T02:12:15.363551+00:00"
+      }
+    ],
+    "log_files": [
+      "lake_ingest_dag__backfill__2026-11-29T00_00_00+00_00__task_id=curate__attempt=1.log"
+    ]
+  },
+  {
+    "dag_id": "lake_ingest_dag",
+    "run": {
+      "dag_id": "lake_ingest_dag",
+      "run_id": "backfill__2026-11-30T00:00:00+00:00",
+      "state": "success",
+      "run_after": "2026-11-30T00:00:00+00:00",
+      "logical_date": "2026-11-30T00:00:00+00:00",
+      "start_date": "2026-12-05T02:11:58.051300+00:00",
+      "end_date": "2026-12-05T02:12:15.922376+00:00"
+    },
+    "task_instances": [
+      {
+        "dag_id": "lake_ingest_dag",
+        "logical_date": "2026-11-30T00:00:00+00:00",
+        "task_id": "curate",
+        "state": "success",
+        "start_date": "2026-12-05T02:12:05.654054+00:00",
+        "end_date": "2026-12-05T02:12:15.408660+00:00"
+      }
+    ],
+    "log_files": [
+      "lake_ingest_dag__backfill__2026-11-30T00_00_00+00_00__task_id=curate__attempt=1.log"
+    ]
+  }
+]

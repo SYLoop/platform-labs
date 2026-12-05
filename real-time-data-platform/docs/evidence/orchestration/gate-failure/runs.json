@@ -1,0 +1,105 @@
+[
+  {
+    "dag_id": "dbt_batch_dag",
+    "run": {
+      "dag_id": "dbt_batch_dag",
+      "run_id": "demo_gate_failure",
+      "state": "failed",
+      "run_after": "2026-12-05T02:11:57.962576+00:00",
+      "logical_date": "",
+      "start_date": "2026-12-05T02:11:58.156886+00:00",
+      "end_date": "2026-12-05T02:12:58.466128+00:00"
+    },
+    "task_instances": [
+      {
+        "dag_id": "dbt_batch_dag",
+        "logical_date": "",
+        "task_id": "refresh_raw",
+        "state": "success",
+        "start_date": "2026-12-05T02:12:05.565743+00:00",
+        "end_date": "2026-12-05T02:12:15.438180+00:00"
+      },
+      {
+        "dag_id": "dbt_batch_dag",
+        "logical_date": "",
+        "task_id": "dbt_run",
+        "state": "success",
+        "start_date": "2026-12-05T02:12:23.639180+00:00",
+        "end_date": "2026-12-05T02:12:36.940850+00:00"
+      },
+      {
+        "dag_id": "dbt_batch_dag",
+        "logical_date": "",
+        "task_id": "dbt_test",
+        "state": "failed",
+        "start_date": "2026-12-05T02:12:43.727830+00:00",
+        "end_date": "2026-12-05T02:12:57.390540+00:00"
+      },
+      {
+        "dag_id": "dbt_batch_dag",
+        "logical_date": "",
+        "task_id": "publish",
+        "state": "upstream_failed",
+        "start_date": "2026-12-05T02:12:58.069408+00:00",
+        "end_date": "2026-12-05T02:12:58.069408+00:00"
+      }
+    ],
+    "log_files": [
+      "dbt_batch_dag__demo_gate_failure__task_id=dbt_run__attempt=1.log",
+      "dbt_batch_dag__demo_gate_failure__task_id=dbt_test__attempt=1.log",
+      "dbt_batch_dag__demo_gate_failure__task_id=refresh_raw__attempt=1.log"
+    ]
+  },
+  {
+    "dag_id": "dbt_batch_dag",
+    "run": {
+      "dag_id": "dbt_batch_dag",
+      "run_id": "demo_gate_recovered",
+      "state": "success",
+      "run_after": "2026-12-05T02:13:24.971083+00:00",
+      "logical_date": "",
+      "start_date": "2026-12-05T02:13:26.067266+00:00",
+      "end_date": "2026-12-05T02:14:45.424693+00:00"
+    },
+    "task_instances": [
+      {
+        "dag_id": "dbt_batch_dag",
+        "logical_date": "",
+        "task_id": "dbt_run",
+        "state": "success",
+        "start_date": "2026-12-05T02:13:50.937428+00:00",
+        "end_date": "2026-12-05T02:14:04.183897+00:00"
+      },
+      {
+        "dag_id": "dbt_batch_dag",
+        "logical_date": "",
+        "task_id": "refresh_raw",
+        "state": "success",
+        "start_date": "2026-12-05T02:13:33.912235+00:00",
+        "end_date": "2026-12-05T02:13:43.815278+00:00"
+      },
+      {
+        "dag_id": "dbt_batch_dag",
+        "logical_date": "",
+        "task_id": "dbt_test",
+        "state": "success",
+        "start_date": "2026-12-05T02:14:12.073807+00:00",
+        "end_date": "2026-12-05T02:14:25.506756+00:00"
+      },
+      {
+        "dag_id": "dbt_batch_dag",
+        "logical_date": "",
+        "task_id": "publish",
+        "state": "success",
+        "start_date": "2026-12-05T02:14:34.394823+00:00",
+        "end_date": "2026-12-05T02:14:44.417506+00:00"
+      }
+    ],
+    "log_files": [
+      "dbt_batch_dag__demo_gate_recovered__task_id=dbt_run__attempt=1.log",
+      "dbt_batch_dag__demo_gate_recovered__task_id=dbt_test__attempt=1.log",
+      "dbt_batch_dag__demo_gate_recovered__task_id=publish__attempt=1.log",
+      "dbt_batch_dag__demo_gate_recovered__task_id=refresh_raw__attempt=1.log"
+    ]
+  }
+]

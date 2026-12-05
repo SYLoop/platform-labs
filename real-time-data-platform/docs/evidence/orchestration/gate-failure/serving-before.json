@@ -1,0 +1,14 @@
+{
+ "serving/admin/warehouse.duckdb": {
+  "etag": "\"204ab237d2772d7f058d7abe8966c646\"",
+  "last_modified": "2026-12-05T02:07:27.266000+00:00"
+ },
+ "serving/analyst/warehouse.duckdb": {
+  "etag": "\"7afffebc5e0349137e6e9194de0e9225\"",
+  "last_modified": "2026-12-05T02:07:27.290000+00:00"
+ },
+ "serving/reader/warehouse.duckdb": {
+  "etag": "\"eebbcc95584a9ca992824caafdb6aa94\"",
+  "last_modified": "2026-12-05T02:07:27.316000+00:00"
+ }
+}

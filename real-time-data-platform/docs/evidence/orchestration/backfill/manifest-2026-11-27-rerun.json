@@ -1,0 +1,21 @@
+{
+  "interval_start": "2026-11-27T00:00:00+00:00",
+  "interval_end": "2026-11-28T00:00:00+00:00",
+  "tables": {
+    "customers": {
+      "rows": 24,
+      "checksum": "16749220018309471698",
+      "object": "s3://rtdp-lake/curated/customers/date=2026-11-27/data.parquet"
+    },
+    "orders": {
+      "rows": 410,
+      "checksum": "3534941284418468006",
+      "object": "s3://rtdp-lake/curated/orders/date=2026-11-27/data.parquet"
+    },
+    "payments": {
+      "rows": 410,
+      "checksum": "10078842391945790229",
+      "object": "s3://rtdp-lake/curated/payments/date=2026-11-27/data.parquet"
+    }
+  }
+}
