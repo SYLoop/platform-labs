@@ -1,0 +1,1 @@
+image ubuntu-base 20261205.local0756

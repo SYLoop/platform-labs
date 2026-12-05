@@ -1,0 +1,236 @@
+windows-base.qemu.windows: output will be in this color.
+
+2026-12-05T02:00:17-06:00: ==> windows-base.qemu.windows: Retrieving ISO
+2026-12-05T02:00:17-06:00: ==> windows-base.qemu.windows: Trying iso/SERVER_EVAL_x64FRE_en-us.iso
+2026-12-05T02:00:17-06:00: ==> windows-base.qemu.windows: Trying iso/SERVER_EVAL_x64FRE_en-us.iso?checksum=sha256%3A3e4fa6d8507b554856fc9ca6079cc402df11a8b79344871669f0251535255325
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: iso/SERVER_EVAL_x64FRE_en-us.iso?checksum=sha256%3A3e4fa6d8507b554856fc9ca6079cc402df11a8b79344871669f0251535255325 => /workspace/platform-labs/golden-image-factory/iso/SERVER_EVAL_x64FRE_en-us.iso
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: Creating CD disk...
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: Drive current: -outdev 'stdio:/tmp/packer2186514367.iso'
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: Media current: stdio file, overwriteable
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: Media status : is blank
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: Media summary: 0 sessions, 0 data blocks, 0 data, 77.0g free
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: Added to ISO image: directory '/'='/tmp/packer_to_cdrom3254360426'
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: xorriso : UPDATE :       2 files added in 1 seconds
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: xorriso : UPDATE :       2 files added in 1 seconds
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: ISO image produced: 187 sectors
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: Written to medium : 187 sectors at LBA 0
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: Writing to 'stdio:/tmp/packer2186514367.iso' completed successfully.
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: Done copying paths from CD_dirs
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: Found port for communicator (SSH, WinRM, etc): 2245.
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: Looking for available port between 5900 and 6000 on 127.0.0.1
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: Starting VM, booting from CD-ROM
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: The VM will be run headless, without a GUI. If you want to
+==> windows-base.qemu.windows: view the screen of the VM, connect via VNC without a password to
+==> windows-base.qemu.windows: vnc://127.0.0.1:5957
+2026-12-05T02:00:24-06:00: ==> windows-base.qemu.windows: Overriding default Qemu arguments with qemuargs template option...
+2026-12-05T02:00:26-06:00: ==> windows-base.qemu.windows: Waiting 2s for boot...
+2026-12-05T02:00:28-06:00: ==> windows-base.qemu.windows: Connecting to VM via VNC (127.0.0.1:5957)
+2026-12-05T02:00:28-06:00: ==> windows-base.qemu.windows: Typing the boot commands over VNC...
+2026-12-05T02:00:32-06:00: ==> windows-base.qemu.windows: Not using a NetBridge -- skipping StepWaitGuestAddress
+2026-12-05T02:00:32-06:00: ==> windows-base.qemu.windows: Using WinRM communicator to connect: 127.0.0.1
+2026-12-05T02:00:32-06:00: ==> windows-base.qemu.windows: Waiting for WinRM to become available...
+2026-12-05T02:05:59-06:00: ==> windows-base.qemu.windows: WinRM connected.
+2026-12-05T02:05:59-06:00: ==> windows-base.qemu.windows: Connected to WinRM!
+2026-12-05T02:05:59-06:00: ==> windows-base.qemu.windows: Uploading /workspace/platform-labs/golden-image-factory/packer/windows/../../powershell/provisioning/ => C:/ProgramData/GoldenImage/provisioning
+2026-12-05T02:06:15-06:00: ==> windows-base.qemu.windows: Provisioning with Powershell...
+2026-12-05T02:06:15-06:00: ==> windows-base.qemu.windows: Provisioning with powershell script: /tmp/powershell-provisioner1770772997
+2026-12-05T02:06:26-06:00: ==> windows-base.qemu.windows: [01-post-install] start 2026-12-05T08:06:25.1307528+00:00
+2026-12-05T02:06:26-06:00: ==> windows-base.qemu.windows:   power plan                   set to High performance
+2026-12-05T02:06:26-06:00: ==> windows-base.qemu.windows:   hibernation                  disabled
+2026-12-05T02:06:26-06:00: ==> windows-base.qemu.windows:   SchUseStrongCrypto           set to 1
+2026-12-05T02:06:26-06:00: ==> windows-base.qemu.windows:   SystemDefaultTlsVersions     set to 1
+2026-12-05T02:06:26-06:00: ==> windows-base.qemu.windows:   SchUseStrongCrypto           set to 1
+2026-12-05T02:06:26-06:00: ==> windows-base.qemu.windows:   SystemDefaultTlsVersions     set to 1
+2026-12-05T02:06:26-06:00: ==> windows-base.qemu.windows:   execution policy             already RemoteSigned
+2026-12-05T02:06:26-06:00: ==> windows-base.qemu.windows:   DoNotOpenServerManagerAtLogon set to 1
+2026-12-05T02:06:26-06:00: ==> windows-base.qemu.windows:   Image                        set to windows-base
+2026-12-05T02:06:26-06:00: ==> windows-base.qemu.windows:   ProvisionedBy                set to golden-image-factory
+2026-12-05T02:06:26-06:00: ==> windows-base.qemu.windows: [02-features] start 2026-12-05T08:06:25.5997208+00:00
+2026-12-05T02:06:29-06:00: ==> windows-base.qemu.windows:   PowerShell-V2                already absent
+2026-12-05T02:06:29-06:00: ==> windows-base.qemu.windows:   FS-SMB1                      already absent
+2026-12-05T02:06:29-06:00: ==> windows-base.qemu.windows:   Telnet-Client                already absent
+2026-12-05T02:06:47-06:00: ==> windows-base.qemu.windows:   Windows-Server-Backup        installed (restart needed: No)
+2026-12-05T02:06:53-06:00: ==> windows-base.qemu.windows: Restarting Machine
+2026-12-05T02:06:53-06:00: ==> windows-base.qemu.windows: Waiting for machine to restart...
+2026-12-05T02:06:53-06:00: ==> windows-base.qemu.windows: A system shutdown is in progress.(1115)
+2026-12-05T02:07:32-06:00: ==> windows-base.qemu.windows: win-base restarted.
+2026-12-05T02:07:32-06:00: ==> windows-base.qemu.windows: Machine successfully restarted, moving on
+2026-12-05T02:07:32-06:00: ==> windows-base.qemu.windows: Provisioning with Ansible...
+2026-12-05T02:07:32-06:00: ==> windows-base.qemu.windows: Not using Proxy adapter for Ansible run:
+==> windows-base.qemu.windows: 	Using WinRM Password from Packer communicator...
+2026-12-05T02:07:32-06:00: ==> windows-base.qemu.windows: Executing Ansible: ansible-playbook -e packer_build_name="windows" -e packer_builder_type=qemu -e packer_http_addr=10.0.2.2:0 --extra-vars @/workspace/platform-labs/golden-image-factory/.secrets/windows-ansible.yml --extra-vars ansible_connection=winrm ansible_winrm_transport=ntlm ansible_winrm_server_cert_validation=ignore ansible_winrm_scheme=https -e ansible_password=***** -i /tmp/packer-provisioner-ansible3389668535 /workspace/platform-labs/golden-image-factory/ansible/playbooks/windows-baseline.yml
+2026-12-05T02:07:32-06:00: ==> windows-base.qemu.windows: /workspace/gif-venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-05T02:07:32-06:00: ==> windows-base.qemu.windows:   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-05T02:07:32-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:32-06:00: ==> windows-base.qemu.windows: PLAY [Windows baseline] ********************************************************
+2026-12-05T02:07:32-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:32-06:00: ==> windows-base.qemu.windows: TASK [Gathering Facts] *********************************************************
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows: [WARNING]: The winrm connection plugin should have the shell type of cmd and not powershell. This may result in an error when attempting to run more complex commands. Unset ansible_shell_type or set to cmd to use the required cmd shell.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows: [WARNING]: WSMan OperationTimeout during send input, attempting to continue. If this continues to occur, try increasing the connection_timeout value for this host.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows: [ERROR]: Task failed: Action failed: The following modules failed to execute: ansible.legacy.setup.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows: Task failed: Action failed.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows: <<< caused by >>>
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows: The following modules failed to execute: ansible.legacy.setup.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows: +--[ Sub-Event 1 of 1 ]---
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows: |
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows: | Module result deserialization failed: No start of json char found See stdout/stderr for the returned output.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows: |
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows: +--[ End Sub-Event ]---
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows: fatal: [default]: FAILED! =>
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:     ansible_facts: {}
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:     changed: false
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:     failed_modules:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:         ansible.legacy.setup:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:             ansible_parsed: false
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:             changed: false
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:             deprecations: []
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:             exception: (traceback unavailable)
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:             failed: true
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:             module_stderr: |-
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 Cannot process the command because the value specified with -EncodedCommand is not properly encoded. The value must be Base64 encoded.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:             module_stdout: |4-
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 PowerShell[.exe] [-PSConsoleFile <file> | -Version <version>]
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     [-NoLogo] [-NoExit] [-Sta] [-Mta] [-NoProfile] [-NonInteractive]
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     [-InputFormat {Text | XML}] [-OutputFormat {Text | XML}]
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     [-WindowStyle <style>] [-EncodedCommand <Base64EncodedCommand>]
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     [-ConfigurationName <string>]
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     [-File <filePath> <args>] [-ExecutionPolicy <ExecutionPolicy>]
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     [-Command { - | <script-block> [-args <arg-array>]
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                                   | <string> [<CommandParameters>] } ]
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 PowerShell[.exe] -Help | -? | /?
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -PSConsoleFile
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Loads the specified Windows PowerShell console file. To create a console
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     file, use Export-Console in Windows PowerShell.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -Version
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Starts the specified version of Windows PowerShell.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Enter a version number with the parameter, such as "-version 2.0".
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -NoLogo
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Hides the copyright banner at startup.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -NoExit
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Does not exit after running startup commands.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -Sta
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Starts the shell using a single-threaded apartment.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Single-threaded apartment (STA) is the default.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -Mta
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Start the shell using a multithreaded apartment.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -NoProfile
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Does not load the Windows PowerShell profile.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -NonInteractive
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Does not present an interactive prompt to the user.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -InputFormat
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Describes the format of data sent to Windows PowerShell. Valid values are
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     "Text" (text strings) or "XML" (serialized CLIXML format).
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -OutputFormat
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Determines how output from Windows PowerShell is formatted. Valid values
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     are "Text" (text strings) or "XML" (serialized CLIXML format).
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -WindowStyle
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Sets the window style to Normal, Minimized, Maximized or Hidden.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -EncodedCommand
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Accepts a base-64-encoded string version of a command. Use this parameter
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     to submit commands to Windows PowerShell that require complex quotation
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     marks or curly braces.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -ConfigurationName
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Specifies a configuration endpoint in which Windows PowerShell is run.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     This can be any endpoint registered on the local machine including the
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     default Windows PowerShell remoting endpoints or a custom endpoint having
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     specific user role capabilities.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -File
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Runs the specified script in the local scope ("dot-sourced"), so that the
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     functions and variables that the script creates are available in the
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     current session. Enter the script file path and any parameters.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     File must be the last parameter in the command, because all characters
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     typed after the File parameter name are interpreted
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     as the script file path followed by the script parameters.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -ExecutionPolicy
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Sets the default execution policy for the current session and saves it
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     in the $env:PSExecutionPolicyPreference environment variable.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     This parameter does not change the Windows PowerShell execution policy
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     that is set in the registry.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -Command
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Executes the specified commands (and any parameters) as though they were
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     typed at the Windows PowerShell command prompt, and then exits, unless
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     NoExit is specified. The value of Command can be "-", a string. or a
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     script block.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     If the value of Command is "-", the command text is read from standard
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     input.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     If the value of Command is a script block, the script block must be enclosed
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     in braces ({}). You can specify a script block only when running PowerShell.exe
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     in Windows PowerShell. The results of the script block are returned to the
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     parent shell as deserialized XML objects, not live objects.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     If the value of Command is a string, Command must be the last parameter
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     in the command , because any characters typed after the command are
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     interpreted as the command arguments.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     To write a string that runs a Windows PowerShell command, use the format:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                         "& {<command>}"
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     where the quotation marks indicate a string and the invoke operator (&)
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     causes the command to be executed.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 -Help, -?, /?
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     Shows this message. If you are typing a PowerShell.exe command in Windows
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     PowerShell, prepend the command parameters with a hyphen (-), not a forward
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     slash (/). You can use either a hyphen or forward slash in Cmd.exe.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 EXAMPLES
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     PowerShell -PSConsoleFile SqlSnapIn.Psc1
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     PowerShell -version 2.0 -NoLogo -InputFormat text -OutputFormat XML
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     PowerShell -ConfigurationName AdminRoles
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     PowerShell -Command {Get-EventLog -LogName security}
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     PowerShell -Command "& {Get-EventLog -LogName security}"
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     # To use the -EncodedCommand parameter:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     $command = 'dir "c:\program files" '
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     $bytes = [System.Text.Encoding]::Unicode.GetBytes($command)
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     $encodedCommand = [Convert]::ToBase64String($bytes)
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                     powershell.exe -encodedCommand $encodedCommand
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:             msg: 'Module result deserialization failed: No start of json char found'
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:             rc: 4294770688
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:             warnings:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:             - The winrm connection plugin should have the shell type of cmd and not powershell.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 This may result in an error when attempting to run more complex commands.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:             - WSMan OperationTimeout during send input, attempting to continue. If this
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 continues to occur, try increasing the connection_timeout value for this
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:                 host.
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:     msg: 'The following modules failed to execute: ansible.legacy.setup.'
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows: PLAY RECAP *********************************************************************
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows: default                    : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows:
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows: Provisioning step had errors: Running the cleanup provisioner, if present...
+2026-12-05T02:07:53-06:00: ==> windows-base.qemu.windows: Deleting output directory...
+2026-12-05T02:07:53-06:00: Build 'windows-base.qemu.windows' errored after 7 minutes 35 seconds: Error executing Ansible: Non-zero exit status: exit status 2
+
+==> Wait completed after 7 minutes 35 seconds
+
+==> Some builds didn't complete successfully and had errors:
+--> windows-base.qemu.windows: Error executing Ansible: Non-zero exit status: exit status 2
+
+==> Builds finished but no artifacts were created.
+build windows-base 20261205.local0800: exit 1 in 457s

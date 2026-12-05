@@ -1,0 +1,23 @@
+{
+  "role": "linux-baseline",
+  "mode": "check",
+  "exit_code": 0,
+  "seconds": 13,
+  "recap": {
+    "target": {
+      "ok": 29,
+      "changed": 4,
+      "unreachable": 0,
+      "failed": 0,
+      "skipped": 2,
+      "rescued": 0,
+      "ignored": 0
+    }
+  },
+  "changed_tasks": [
+    "linux-baseline : Apply a changed ruleset now",
+    "linux-baseline : Live firewall ruleset matches the managed config",
+    "linux-baseline : Password-auth drop-ins are removed",
+    "linux-baseline : Running kernel settings match the baseline"
+  ]
+}

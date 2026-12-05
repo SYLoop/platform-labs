@@ -1,0 +1,6 @@
++ echo 'PasswordAuthentication yes'
++ sudo tee /etc/ssh/sshd_config.d/60-temp-debug.conf
+PasswordAuthentication yes
++ sudo nft add rule inet filter input tcp dport 8080 accept comment '"temp-debug"'
++ sudo sysctl -w net.ipv4.conf.all.accept_redirects=1
+net.ipv4.conf.all.accept_redirects = 1
