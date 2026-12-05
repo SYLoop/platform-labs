@@ -63,6 +63,14 @@ with KVM.
 | Check mode, booted image | 0 changed | 0 changed |
 | Smoke | SSH key-only, inbound probe dropped | Pester smoke 16/16 |
 
+Full local pipeline run `local12050934` (`scripts/pipeline-local.sh`, summary in
+[`reports/pipeline/local12050934/summary.json`](reports/pipeline/local12050934/summary.json),
+rendered in [`BUILD-REPORT.md`](BUILD-REPORT.md)): Validate 16 s, SecurityScan
+5 s, BuildImages 1473 s (Ubuntu 490 s, 1.47 GB / 12 GiB; Windows 973 s,
+3.38 GB / 32 GiB), SmokeTest 377 s (check mode 0 changed on both images,
+Pester smoke 16/16), Publish. All five stages succeeded; SmokeTest needed a
+second attempt (see negative results).
+
 - Validate: 4 Packer templates valid and `fmt`-clean, ansible-lint
   (production profile) 0, PSScriptAnalyzer 0 findings, Pester unit 28/28.
 - SecurityScan: the main tree passes (Semgrep 0, Trivy 0). The seeded fixture
@@ -141,5 +149,15 @@ in logs.
   `reports/idempotency/windows-debug-vm-apply-before-changed-fix.*`).
 - Ubuntu `local0656`: a second apply on the booted image changed 1 task
   (locale; `/etc/default/locale` is a symlink on 24.04). Fixed in `local0756`.
+- Ubuntu `local0708`: aborted by hand during the same out-of-memory episode
+  (`…-ABORTED.log`).
+- The committed Ubuntu `local0756` build log was once truncated by an in-place
+  `sed`; it was restored from the full log in `8a8c134`, and
+  `build-image.sh` now strips colour codes in the pipe instead.
+- Pipeline `local12050934`, SmokeTest attempt 1: the Windows Pester run hit
+  Ansible's default 30 s WinRM read timeout while the k3s and RTDP stacks were
+  running (`reports/pipeline/local12050934/SmokeTest-attempt1.log`). The
+  WinRM read/operation timeouts are now 900/880 s (`a817f46`); the stage was
+  rerun alone against the same images and passed.
 - The first security scan hung while walking qcow2 images inside the tree, so
   build output moved outside it.

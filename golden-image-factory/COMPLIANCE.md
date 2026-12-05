@@ -59,6 +59,7 @@ The Ubuntu remediation's 6 changed are 3 tasks (password-auth drop-in removed, l
 
 - Ubuntu 20261205.local0756: check on the booted image ok=25 changed=0 (`reports/idempotency/linux-image-20261205.local0756-check-booted.txt`).
 - Windows 20261205.local0828: check on the booted image ok=16 changed=0 (`reports/idempotency/windows-image-20261205.local0828-check-booted.txt`).
+- Pipeline run `local12050934`: Ubuntu 20261205.local12050934 ok=25 changed=0 (`reports/smoke/ubuntu-base-20261205.local12050934-compliance-check.txt`); Windows 20261205.local12050934 ok=16 changed=0 (`reports/smoke/windows-base-20261205.local12050934-compliance-check.txt`).
 
 ## Limits
 
