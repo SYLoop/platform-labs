@@ -157,7 +157,7 @@ build {
     use_proxy     = false
     extra_arguments = [
       "--extra-vars", "@${abspath(var.ansible_extra_vars_file)}",
-      "--extra-vars", "ansible_connection=winrm ansible_winrm_transport=ntlm ansible_winrm_server_cert_validation=ignore ansible_port=5986 ansible_winrm_scheme=https",
+      "--extra-vars", "ansible_connection=winrm ansible_winrm_transport=ntlm ansible_winrm_server_cert_validation=ignore ansible_winrm_scheme=https",
     ]
     ansible_env_vars = ["ANSIBLE_CONFIG=${abspath(path.root)}/../../ansible/ansible.cfg"]
   }
