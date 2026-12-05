@@ -32,4 +32,4 @@ labels:
 # Image tag updates are applied here (by the CI pipeline or by hand).
 images:
   - name: ghcr.io/yansigit/agent-control-plane
-    newTag: f79e158e52a906ad239fa987a2a853b0e5f2e306
+    newTag: 79308995353109e550def43c94665ee29fa7113a
