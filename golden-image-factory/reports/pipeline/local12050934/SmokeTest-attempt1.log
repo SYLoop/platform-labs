@@ -1,0 +1,12 @@
+== ubuntu-base 20261205.local12050934: booted on port 50903, waiting for ssh
+PLAY RECAP *********************************************************************
+target                     : ok=25   changed=0    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+
+{"image": "ubuntu-base", "version": "20261205.local12050934", "booted": true, "seconds_to_reachable": 17, "compliance_check": {"exit_code": 0, "ok": 25, "changed (drift)": 0, "failed": 0, "drifted_tasks": []}, "extra_checks": "pass", "result": "pass", "at": "2026-12-05T10:00:14+00:00"}
+== windows-base 20261205.local12050934: booted on port 46695, waiting for winrm
+PLAY RECAP *********************************************************************
+target                     : ok=16   changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+{"exit_code": 4}
+{"image": "windows-base", "version": "20261205.local12050934", "booted": true, "seconds_to_reachable": 53, "compliance_check": {"exit_code": 0, "ok": 16, "changed (drift)": 0, "failed": 0, "drifted_tasks": []}, "extra_checks": "fail", "result": "fail", "at": "2026-12-05T10:06:03+00:00", "pester_smoke": {"exit_code": 4}}
+SmokeTest: FAIL

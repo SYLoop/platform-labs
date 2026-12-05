@@ -1,0 +1,423 @@
+ubuntu-base.qemu.ubuntu: output will be in this color.
+
+2026-12-05T03:35:02-06:00: ==> ubuntu-base.qemu.ubuntu: Retrieving ISO
+2026-12-05T03:35:02-06:00: ==> ubuntu-base.qemu.ubuntu: Trying iso/ubuntu-24.04.5-live-server-amd64.iso
+2026-12-05T03:35:02-06:00: ==> ubuntu-base.qemu.ubuntu: Trying iso/ubuntu-24.04.5-live-server-amd64.iso?checksum=sha256%3A97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: iso/ubuntu-24.04.5-live-server-amd64.iso?checksum=sha256%3A97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8 => /workspace/platform-labs/golden-image-factory/iso/ubuntu-24.04.5-live-server-amd64.iso
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: Creating CD disk...
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: Drive current: -outdev 'stdio:/tmp/packer996161040.iso'
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: Media current: stdio file, overwriteable
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: Media status : is blank
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: Media summary: 0 sessions, 0 data blocks, 0 data, 76.6g free
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: xorriso : WARNING : -volid text does not comply to ISO 9660 / ECMA 119 rules
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: Added to ISO image: directory '/'='/tmp/packer_to_cdrom3191493876'
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: xorriso : UPDATE :       2 files added in 1 seconds
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: xorriso : UPDATE :       2 files added in 1 seconds
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: ISO image produced: 184 sectors
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: Written to medium : 184 sectors at LBA 0
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: Writing to 'stdio:/tmp/packer996161040.iso' completed successfully.
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: Done copying paths from CD_dirs
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: Found port for communicator (SSH, WinRM, etc): 3052.
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: Using existing SSH private key
+2026-12-05T03:35:07-06:00: ==> ubuntu-base.qemu.ubuntu: Looking for available port between 5900 and 6000 on 127.0.0.1
+2026-12-05T03:35:08-06:00: ==> ubuntu-base.qemu.ubuntu: Starting VM, booting from CD-ROM
+2026-12-05T03:35:08-06:00: ==> ubuntu-base.qemu.ubuntu: The VM will be run headless, without a GUI. If you want to
+==> ubuntu-base.qemu.ubuntu: view the screen of the VM, connect via VNC without a password to
+==> ubuntu-base.qemu.ubuntu: vnc://127.0.0.1:5959
+2026-12-05T03:35:10-06:00: ==> ubuntu-base.qemu.ubuntu: Waiting 5s for boot...
+2026-12-05T03:35:15-06:00: ==> ubuntu-base.qemu.ubuntu: Connecting to VM via VNC (127.0.0.1:5959)
+2026-12-05T03:35:15-06:00: ==> ubuntu-base.qemu.ubuntu: Typing the boot commands over VNC...
+2026-12-05T03:35:21-06:00: ==> ubuntu-base.qemu.ubuntu: Not using a NetBridge -- skipping StepWaitGuestAddress
+2026-12-05T03:35:21-06:00: ==> ubuntu-base.qemu.ubuntu: Using SSH communicator to connect: 127.0.0.1
+2026-12-05T03:35:21-06:00: ==> ubuntu-base.qemu.ubuntu: Waiting for SSH to become available...
+2026-12-05T03:41:19-06:00: ==> ubuntu-base.qemu.ubuntu: Connected to SSH!
+2026-12-05T03:41:19-06:00: ==> ubuntu-base.qemu.ubuntu: Provisioning with shell script: /workspace/platform-labs/golden-image-factory/packer/ubuntu/scripts/bootstrap.sh
+2026-12-05T03:41:24-06:00: ==> ubuntu-base.qemu.ubuntu: bootstrap: Ubuntu 24.04.5 LTS kernel 6.8.0-155-generic
+2026-12-05T03:41:24-06:00: ==> ubuntu-base.qemu.ubuntu: Provisioning with Ansible...
+2026-12-05T03:41:24-06:00: ==> ubuntu-base.qemu.ubuntu: Not using Proxy adapter for Ansible run:
+==> ubuntu-base.qemu.ubuntu: 	Using ssh keys from Packer communicator...
+2026-12-05T03:41:24-06:00: ==> ubuntu-base.qemu.ubuntu: Executing Ansible: ansible-playbook -e packer_build_name="ubuntu" -e packer_builder_type=qemu -e packer_http_addr=10.0.2.2:0 --ssh-extra-args '-o IdentitiesOnly=yes' --extra-vars {"linux_baseline_admin_users": ["packer"]} --extra-vars ansible_python_interpreter=/usr/bin/python3 -e ansible_ssh_private_key_file=.secrets/build_ed25519 -i /tmp/packer-provisioner-ansible3938481248 /workspace/platform-labs/golden-image-factory/ansible/playbooks/linux-baseline.yml
+2026-12-05T03:41:24-06:00: ==> ubuntu-base.qemu.ubuntu: /workspace/gif-venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-05T03:41:24-06:00: ==> ubuntu-base.qemu.ubuntu:   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-05T03:41:25-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:25-06:00: ==> ubuntu-base.qemu.ubuntu: PLAY [Linux baseline] **********************************************************
+2026-12-05T03:41:25-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:25-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [Gathering Facts] *********************************************************
+2026-12-05T03:41:27-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T03:41:27-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:27-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Look for apt package indexes] ***************************
+2026-12-05T03:41:27-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T03:41:27-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:27-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Refresh the apt cache when it is missing or older than an hour] ***
+2026-12-05T03:41:28-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T03:41:28-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:28-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Baseline packages are installed] ************************
+2026-12-05T03:41:37-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T03:41:37-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:37-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Unwanted packages are absent] ***************************
+2026-12-05T03:41:40-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T03:41:40-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:40-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Unattended security upgrades are enabled] ***************
+2026-12-05T03:41:41-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T03:41:41-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:41-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Timezone is set] ****************************************
+2026-12-05T03:41:41-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T03:41:41-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:41-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : /etc/timezone matches] **********************************
+2026-12-05T03:41:42-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T03:41:42-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:42-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Locale is enabled in /etc/locale.gen] *******************
+2026-12-05T03:41:42-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T03:41:42-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:42-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Default locale] *****************************************
+2026-12-05T03:41:42-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T03:41:42-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:42-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : /etc/default/locale points at /etc/locale.conf] *********
+2026-12-05T03:41:43-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T03:41:43-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:43-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Chrony time sync is running] ****************************
+2026-12-05T03:41:43-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T03:41:43-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:43-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : SSH allow group exists] *********************************
+2026-12-05T03:41:43-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T03:41:43-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:43-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Admin users are in the SSH allow group] *****************
+2026-12-05T03:41:44-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default] => (item=packer)
+2026-12-05T03:41:44-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:44-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Hardened sshd drop-in (key-only auth); loaded before cloud-init's drop-in] ***
+2026-12-05T03:41:44-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T03:41:44-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:44-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : No other drop-in re-enables password authentication] ****
+2026-12-05T03:41:45-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T03:41:45-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:45-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Password-auth drop-ins are removed] *********************
+2026-12-05T03:41:45-06:00: ==> ubuntu-base.qemu.ubuntu: skipping: [default]
+2026-12-05T03:41:45-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:45-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : The sshd service is running] ****************************
+2026-12-05T03:41:46-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T03:41:46-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:46-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : The nftables ruleset (default-deny inbound, explicit allows)] ***
+2026-12-05T03:41:46-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T03:41:46-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:46-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : The nftables service is enabled and running] ************
+2026-12-05T03:41:47-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T03:41:47-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:47-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Apply a changed ruleset now] ****************************
+2026-12-05T03:41:47-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:47-06:00: ==> ubuntu-base.qemu.ubuntu: RUNNING HANDLER [linux-baseline : Restart sshd] ********************************
+2026-12-05T03:41:47-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T03:41:47-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:47-06:00: ==> ubuntu-base.qemu.ubuntu: RUNNING HANDLER [linux-baseline : Reload nftables] *****************************
+2026-12-05T03:41:48-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T03:41:48-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:48-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Read the live ruleset] **********************************
+2026-12-05T03:41:48-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T03:41:48-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:48-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Read the ruleset recorded at the last load] *************
+2026-12-05T03:41:48-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T03:41:48-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:48-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Live firewall ruleset matches the managed config] *******
+2026-12-05T03:41:48-06:00: ==> ubuntu-base.qemu.ubuntu: skipping: [default]
+2026-12-05T03:41:48-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:48-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Baseline audit rules] ***********************************
+2026-12-05T03:41:49-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T03:41:49-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:49-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : The auditd service is enabled and running] **************
+2026-12-05T03:41:49-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default]
+2026-12-05T03:41:49-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:49-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Kernel network hardening settings] **********************
+2026-12-05T03:41:49-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T03:41:49-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:49-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Read the running kernel settings] ***********************
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=net.ipv4.conf.all.accept_redirects)
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=net.ipv4.conf.default.accept_redirects)
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=net.ipv4.conf.all.send_redirects)
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=net.ipv4.conf.all.accept_source_route)
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=net.ipv4.conf.all.rp_filter)
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=net.ipv4.conf.all.log_martians)
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=net.ipv4.tcp_syncookies)
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=net.ipv6.conf.all.accept_redirects)
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=kernel.kptr_restrict)
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: ok: [default] => (item=kernel.dmesg_restrict)
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: TASK [linux-baseline : Running kernel settings match the baseline] *************
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default] => (item=net.ipv4.conf.all.accept_redirects) =>
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu:     msg: net.ipv4.conf.all.accept_redirects is 1, baseline 0
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default] => (item=net.ipv4.conf.default.accept_redirects) =>
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu:     msg: net.ipv4.conf.default.accept_redirects is 1, baseline 0
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default] => (item=net.ipv4.conf.all.send_redirects) =>
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu:     msg: net.ipv4.conf.all.send_redirects is 1, baseline 0
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: skipping: [default] => (item=net.ipv4.conf.all.accept_source_route)
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default] => (item=net.ipv4.conf.all.rp_filter) =>
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu:     msg: net.ipv4.conf.all.rp_filter is 2, baseline 1
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default] => (item=net.ipv4.conf.all.log_martians) =>
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu:     msg: net.ipv4.conf.all.log_martians is 0, baseline 1
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: skipping: [default] => (item=net.ipv4.tcp_syncookies)
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default] => (item=net.ipv6.conf.all.accept_redirects) =>
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu:     msg: net.ipv6.conf.all.accept_redirects is 1, baseline 0
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default] => (item=kernel.kptr_restrict) =>
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu:     msg: kernel.kptr_restrict is 1, baseline 2
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: skipping: [default] => (item=kernel.dmesg_restrict)
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: RUNNING HANDLER [linux-baseline : Load audit rules] ****************************
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: RUNNING HANDLER [linux-baseline : Apply sysctl] ********************************
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: changed: [default]
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: PLAY RECAP *********************************************************************
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: default                    : ok=30   changed=18   unreachable=0    failed=0    skipped=2    rescued=0    ignored=0
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu:
+2026-12-05T03:41:52-06:00: ==> ubuntu-base.qemu.ubuntu: Provisioning with shell script: /workspace/platform-labs/golden-image-factory/packer/ubuntu/scripts/cleanup.sh
+2026-12-05T03:41:53-06:00: ==> ubuntu-base.qemu.ubuntu: Created symlink /etc/systemd/system/multi-user.target.wants/regen-ssh-host-keys.service → /etc/systemd/system/regen-ssh-host-keys.service.
+2026-12-05T03:42:05-06:00: ==> ubuntu-base.qemu.ubuntu: cleanup: done
+2026-12-05T03:42:05-06:00: ==> ubuntu-base.qemu.ubuntu: Gracefully halting virtual machine...
+2026-12-05T03:42:07-06:00: ==> ubuntu-base.qemu.ubuntu: Converting hard drive...
+2026-12-05T03:43:12-06:00: ==> ubuntu-base.qemu.ubuntu: Running post-processor:  (type manifest)
+2026-12-05T03:43:12-06:00: Build 'ubuntu-base.qemu.ubuntu' finished after 8 minutes 9 seconds.
+
+==> Wait completed after 8 minutes 9 seconds
+
+==> Builds finished. The artifacts of successful builds are:
+--> ubuntu-base.qemu.ubuntu: VM files in directory: /home/box/golden-image-output/ubuntu-base-20261205.local12050934
+--> ubuntu-base.qemu.ubuntu: VM files in directory: /home/box/golden-image-output/ubuntu-base-20261205.local12050934
+build ubuntu-base 20261205.local12050934: exit 0 in 490s
+{
+  "name": "ubuntu-base",
+  "version": "20261205.local12050934",
+  "built_at": "2026-12-05T09:43:12+00:00",
+  "builder": "qemu",
+  "artifact": "ubuntu-base-20261205.local12050934.qcow2",
+  "format": "qcow2",
+  "size_bytes": 1467678720,
+  "virtual_size_bytes": 12884901888,
+  "sha256": "a951e9bf655271f3625b37d439386657464b97634edcf46724178999090800d5",
+  "build_seconds": 490,
+  "build_log": "reports/builds/ubuntu-base-20261205.local12050934.log",
+  "pipeline_build": "local12050934",
+  "custom_data": {
+    "image_version": "20261205.local12050934",
+    "provisioner": "ansible"
+  },
+  "provisioners": {
+    "packer": "1.16.3",
+    "ansible-core": "2.22.1",
+    "qemu": "10.0.13",
+    "packer-plugins": {
+      "amazon": "1.8.4",
+      "ansible": "1.1.6",
+      "azure": "2.6.5",
+      "qemu": "1.1.8"
+    }
+  }
+}
+windows-base.qemu.windows: output will be in this color.
+
+2026-12-05T03:43:17-06:00: ==> windows-base.qemu.windows: Retrieving ISO
+2026-12-05T03:43:17-06:00: ==> windows-base.qemu.windows: Trying iso/SERVER_EVAL_x64FRE_en-us.iso
+2026-12-05T03:43:17-06:00: ==> windows-base.qemu.windows: Trying iso/SERVER_EVAL_x64FRE_en-us.iso?checksum=sha256%3A3e4fa6d8507b554856fc9ca6079cc402df11a8b79344871669f0251535255325
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: iso/SERVER_EVAL_x64FRE_en-us.iso?checksum=sha256%3A3e4fa6d8507b554856fc9ca6079cc402df11a8b79344871669f0251535255325 => /workspace/platform-labs/golden-image-factory/iso/SERVER_EVAL_x64FRE_en-us.iso
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: Creating CD disk...
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: Drive current: -outdev 'stdio:/tmp/packer3376555294.iso'
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: Media current: stdio file, overwriteable
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: Media status : is blank
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: Media summary: 0 sessions, 0 data blocks, 0 data, 76.7g free
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: Added to ISO image: directory '/'='/tmp/packer_to_cdrom2937369388'
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: xorriso : UPDATE :       2 files added in 1 seconds
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: xorriso : UPDATE :       2 files added in 1 seconds
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: ISO image produced: 187 sectors
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: Written to medium : 187 sectors at LBA 0
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: Writing to 'stdio:/tmp/packer3376555294.iso' completed successfully.
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: Done copying paths from CD_dirs
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: Found port for communicator (SSH, WinRM, etc): 2291.
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: Looking for available port between 5900 and 6000 on 127.0.0.1
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: Starting VM, booting from CD-ROM
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: The VM will be run headless, without a GUI. If you want to
+==> windows-base.qemu.windows: view the screen of the VM, connect via VNC without a password to
+==> windows-base.qemu.windows: vnc://127.0.0.1:5913
+2026-12-05T03:43:23-06:00: ==> windows-base.qemu.windows: Overriding default Qemu arguments with qemuargs template option...
+2026-12-05T03:43:25-06:00: ==> windows-base.qemu.windows: Waiting 2s for boot...
+2026-12-05T03:43:27-06:00: ==> windows-base.qemu.windows: Connecting to VM via VNC (127.0.0.1:5913)
+2026-12-05T03:43:27-06:00: ==> windows-base.qemu.windows: Typing the boot commands over VNC...
+2026-12-05T03:43:31-06:00: ==> windows-base.qemu.windows: Not using a NetBridge -- skipping StepWaitGuestAddress
+2026-12-05T03:43:31-06:00: ==> windows-base.qemu.windows: Using WinRM communicator to connect: 127.0.0.1
+2026-12-05T03:43:31-06:00: ==> windows-base.qemu.windows: Waiting for WinRM to become available...
+2026-12-05T03:48:45-06:00: ==> windows-base.qemu.windows: WinRM connected.
+2026-12-05T03:48:45-06:00: ==> windows-base.qemu.windows: Connected to WinRM!
+2026-12-05T03:48:45-06:00: ==> windows-base.qemu.windows: Uploading /workspace/platform-labs/golden-image-factory/packer/windows/../../powershell/provisioning/ => C:/ProgramData/GoldenImage/provisioning
+2026-12-05T03:49:00-06:00: ==> windows-base.qemu.windows: Provisioning with Powershell...
+2026-12-05T03:49:00-06:00: ==> windows-base.qemu.windows: Provisioning with powershell script: /tmp/powershell-provisioner3143289337
+2026-12-05T03:49:11-06:00: ==> windows-base.qemu.windows: [01-post-install] start 2026-12-05T09:49:09.1238969+00:00
+2026-12-05T03:49:11-06:00: ==> windows-base.qemu.windows:   power plan                   set to High performance
+2026-12-05T03:49:11-06:00: ==> windows-base.qemu.windows:   hibernation                  disabled
+2026-12-05T03:49:11-06:00: ==> windows-base.qemu.windows:   SchUseStrongCrypto           set to 1
+2026-12-05T03:49:11-06:00: ==> windows-base.qemu.windows:   SystemDefaultTlsVersions     set to 1
+2026-12-05T03:49:11-06:00: ==> windows-base.qemu.windows:   SchUseStrongCrypto           set to 1
+2026-12-05T03:49:11-06:00: ==> windows-base.qemu.windows:   SystemDefaultTlsVersions     set to 1
+2026-12-05T03:49:11-06:00: ==> windows-base.qemu.windows:   execution policy             already RemoteSigned
+2026-12-05T03:49:11-06:00: ==> windows-base.qemu.windows:   DoNotOpenServerManagerAtLogon set to 1
+2026-12-05T03:49:11-06:00: ==> windows-base.qemu.windows:   Image                        set to windows-base
+2026-12-05T03:49:11-06:00: ==> windows-base.qemu.windows:   ProvisionedBy                set to golden-image-factory
+2026-12-05T03:49:11-06:00: ==> windows-base.qemu.windows: [02-features] start 2026-12-05T09:49:09.5767715+00:00
+2026-12-05T03:49:13-06:00: ==> windows-base.qemu.windows:   PowerShell-V2                already absent
+2026-12-05T03:49:13-06:00: ==> windows-base.qemu.windows:   FS-SMB1                      already absent
+2026-12-05T03:49:13-06:00: ==> windows-base.qemu.windows:   Telnet-Client                already absent
+2026-12-05T03:49:30-06:00: ==> windows-base.qemu.windows:   Windows-Server-Backup        installed (restart needed: No)
+2026-12-05T03:49:36-06:00: ==> windows-base.qemu.windows: Restarting Machine
+2026-12-05T03:49:36-06:00: ==> windows-base.qemu.windows: Waiting for machine to restart...
+2026-12-05T03:49:36-06:00: ==> windows-base.qemu.windows: A system shutdown is in progress.(1115)
+2026-12-05T03:50:14-06:00: ==> windows-base.qemu.windows: win-base restarted.
+2026-12-05T03:50:14-06:00: ==> windows-base.qemu.windows: Machine successfully restarted, moving on
+2026-12-05T03:50:14-06:00: ==> windows-base.qemu.windows: Provisioning with Ansible...
+2026-12-05T03:50:14-06:00: ==> windows-base.qemu.windows: Not using Proxy adapter for Ansible run:
+==> windows-base.qemu.windows: 	Using WinRM Password from Packer communicator...
+2026-12-05T03:50:14-06:00: ==> windows-base.qemu.windows: Executing Ansible: ansible-playbook -e packer_build_name="windows" -e packer_builder_type=qemu -e packer_http_addr=10.0.2.2:0 --extra-vars @/workspace/platform-labs/golden-image-factory/.secrets/windows-ansible.yml --extra-vars ansible_connection=winrm ansible_winrm_transport=ntlm ansible_winrm_server_cert_validation=ignore ansible_winrm_scheme=https ansible_shell_type=cmd -e ansible_password=***** -i /tmp/packer-provisioner-ansible2806762411 /workspace/platform-labs/golden-image-factory/ansible/playbooks/windows-baseline.yml
+2026-12-05T03:50:15-06:00: ==> windows-base.qemu.windows: /workspace/gif-venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-05T03:50:15-06:00: ==> windows-base.qemu.windows:   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-05T03:50:15-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:50:15-06:00: ==> windows-base.qemu.windows: PLAY [Windows baseline] ********************************************************
+2026-12-05T03:50:15-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:50:15-06:00: ==> windows-base.qemu.windows: TASK [Gathering Facts] *********************************************************
+2026-12-05T03:50:25-06:00: ==> windows-base.qemu.windows: ok: [default]
+2026-12-05T03:50:25-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:50:25-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Windows Update automatic-update policy] ***************
+2026-12-05T03:50:44-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=NoAutoUpdate=0)
+2026-12-05T03:50:44-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=AUOptions=4)
+2026-12-05T03:50:44-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=ScheduledInstallDay=0)
+2026-12-05T03:50:44-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=ScheduledInstallTime=3)
+2026-12-05T03:50:44-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=NoAutoRebootWithLoggedOnUsers=1)
+2026-12-05T03:50:44-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:50:44-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Firewall profiles are on with default-deny inbound] ***
+2026-12-05T03:50:50-06:00: ==> windows-base.qemu.windows: changed: [default]
+2026-12-05T03:50:50-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:50:50-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : WinRM over HTTPS is allowed inbound] ******************
+2026-12-05T03:50:54-06:00: ==> windows-base.qemu.windows: changed: [default]
+2026-12-05T03:50:54-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:50:54-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Plain-HTTP WinRM inbound rules are disabled] **********
+2026-12-05T03:51:00-06:00: ==> windows-base.qemu.windows: changed: [default]
+2026-12-05T03:51:00-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:51:00-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : WinRM service accepts encrypted, non-Basic sessions only] ***
+2026-12-05T03:51:05-06:00: ==> windows-base.qemu.windows: ok: [default]
+2026-12-05T03:51:05-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:51:05-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Read the services this edition has] *******************
+2026-12-05T03:51:10-06:00: ==> windows-base.qemu.windows: ok: [default]
+2026-12-05T03:51:10-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:51:10-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Unneeded services are disabled and stopped] ***********
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=RemoteRegistry)
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=lltdsvc)
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Required services are automatic and running] **********
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows: skipping: [default] => (item=EventLog)
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows: skipping: [default] => (item=WinRM)
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows: skipping: [default] => (item=mpssvc)
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows: skipping: [default] => (item=W32Time)
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows: skipping: [default]
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Required services exist on this edition] **************
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows: ok: [default] => (item=EventLog)
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows: ok: [default] => (item=WinRM)
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows: ok: [default] => (item=mpssvc)
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows: ok: [default] => (item=W32Time)
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:51:19-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : SMBv1 server protocol is off and signing is required] ***
+2026-12-05T03:51:30-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=SMB1=0)
+2026-12-05T03:51:30-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=RequireSecuritySignature=1)
+2026-12-05T03:51:30-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=EnableSecuritySignature=1)
+2026-12-05T03:51:30-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:51:30-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : SMB client signing is required] ***********************
+2026-12-05T03:51:34-06:00: ==> windows-base.qemu.windows: changed: [default]
+2026-12-05T03:51:34-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:51:34-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Legacy TLS/SSL protocols are disabled (server and client)] ***
+2026-12-05T03:52:18-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=TLS 1.0/Server Enabled=0)
+2026-12-05T03:52:18-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=TLS 1.0/Server DisabledByDefault=1)
+2026-12-05T03:52:18-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=TLS 1.0/Client Enabled=0)
+2026-12-05T03:52:19-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=TLS 1.0/Client DisabledByDefault=1)
+2026-12-05T03:52:19-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=TLS 1.1/Server Enabled=0)
+2026-12-05T03:52:19-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=TLS 1.1/Server DisabledByDefault=1)
+2026-12-05T03:52:19-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=TLS 1.1/Client Enabled=0)
+2026-12-05T03:52:19-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=TLS 1.1/Client DisabledByDefault=1)
+2026-12-05T03:52:19-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=SSL 3.0/Server Enabled=0)
+2026-12-05T03:52:19-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=SSL 3.0/Server DisabledByDefault=1)
+2026-12-05T03:52:19-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=SSL 3.0/Client Enabled=0)
+2026-12-05T03:52:19-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=SSL 3.0/Client DisabledByDefault=1)
+2026-12-05T03:52:19-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:52:19-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : LLMNR is disabled] ************************************
+2026-12-05T03:52:22-06:00: ==> windows-base.qemu.windows: changed: [default]
+2026-12-05T03:52:22-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:52:22-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Password and lockout policy] **************************
+2026-12-05T03:52:42-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=MinimumPasswordLength=14)
+2026-12-05T03:52:42-06:00: ==> windows-base.qemu.windows: ok: [default] => (item=PasswordComplexity=1)
+2026-12-05T03:52:42-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=LockoutBadCount=5)
+2026-12-05T03:52:42-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=ResetLockoutCount=15)
+2026-12-05T03:52:42-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=LockoutDuration=15)
+2026-12-05T03:52:42-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:52:42-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Advanced audit policy subcategories are enforced] *****
+2026-12-05T03:52:46-06:00: ==> windows-base.qemu.windows: changed: [default]
+2026-12-05T03:52:46-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:52:46-06:00: ==> windows-base.qemu.windows: TASK [windows-baseline : Audit policy] *****************************************
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=Credential Validation: success, failure)
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows: ok: [default] => (item=Logon: success, failure)
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows: ok: [default] => (item=Logoff: success)
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=Account Lockout: failure)
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows: ok: [default] => (item=Special Logon: success)
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=User Account Management: success, failure)
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows: ok: [default] => (item=Security Group Management: success)
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=Process Creation: success)
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=Audit Policy Change: success, failure)
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows: ok: [default] => (item=Authentication Policy Change: success)
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows: changed: [default] => (item=Sensitive Privilege Use: success, failure)
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows: ok: [default] => (item=Security State Change: success)
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows: ok: [default] => (item=System Integrity: success, failure)
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows: PLAY RECAP *********************************************************************
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows: default                    : ok=16   changed=12   unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+2026-12-05T03:53:36-06:00: ==> windows-base.qemu.windows:
+2026-12-05T03:53:37-06:00: ==> windows-base.qemu.windows: Provisioning with Powershell...
+2026-12-05T03:53:37-06:00: ==> windows-base.qemu.windows: Provisioning with powershell script: /tmp/powershell-provisioner628584688
+2026-12-05T03:53:47-06:00: ==> windows-base.qemu.windows: [03-generalize] start 2026-12-05T09:53:45.7779253+00:00
+2026-12-05T03:53:47-06:00: ==> windows-base.qemu.windows:   component store              DISM /StartComponentCleanup /ResetBase
+2026-12-05T03:53:54-06:00: ==> windows-base.qemu.windows:   temp files                   removed
+2026-12-05T03:53:54-06:00: ==> windows-base.qemu.windows:   shutdown script              written (sysprep: False)
+2026-12-05T03:56:23-06:00: ==> windows-base.qemu.windows:   free space                   zeroed
+2026-12-05T03:56:30-06:00: ==> windows-base.qemu.windows: Gracefully halting virtual machine...
+2026-12-05T03:56:36-06:00: ==> windows-base.qemu.windows: Converting hard drive...
+2026-12-05T03:59:29-06:00: ==> windows-base.qemu.windows: Running post-processor:  (type manifest)
+2026-12-05T03:59:29-06:00: Build 'windows-base.qemu.windows' finished after 16 minutes 12 seconds.
+
+==> Wait completed after 16 minutes 12 seconds
+
+==> Builds finished. The artifacts of successful builds are:
+--> windows-base.qemu.windows: VM files in directory: /home/box/golden-image-output/windows-base-20261205.local12050934
+--> windows-base.qemu.windows: VM files in directory: /home/box/golden-image-output/windows-base-20261205.local12050934
+build windows-base 20261205.local12050934: exit 0 in 973s
+{
+  "name": "windows-base",
+  "version": "20261205.local12050934",
+  "built_at": "2026-12-05T09:59:29+00:00",
+  "builder": "qemu",
+  "artifact": "windows-base-20261205.local12050934.qcow2",
+  "format": "qcow2",
+  "size_bytes": 3383099392,
+  "virtual_size_bytes": 34359738368,
+  "sha256": "2a6d3d77822e87bbf63bc85a5f752a8b4d3e2476b6f3edab44385c57dd0145c2",
+  "build_seconds": 973,
+  "build_log": "reports/builds/windows-base-20261205.local12050934.log",
+  "pipeline_build": "local12050934",
+  "custom_data": {
+    "image_name": "Windows Server 2022 SERVERSTANDARDCORE",
+    "image_version": "20261205.local12050934"
+  },
+  "provisioners": {
+    "packer": "1.16.3",
+    "ansible-core": "2.22.1",
+    "qemu": "10.0.13",
+    "packer-plugins": {
+      "amazon": "1.8.4",
+      "ansible": "1.1.6",
+      "azure": "2.6.5",
+      "qemu": "1.1.8"
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "image": "windows-base",
+  "version": "20261205.local12050934",
+  "booted": true,
+  "seconds_to_reachable": 57,
+  "compliance_check": {
+    "exit_code": 0,
+    "ok": 16,
+    "changed (drift)": 0,
+    "failed": 0,
+    "drifted_tasks": []
+  },
+  "extra_checks": "pass",
+  "result": "pass",
+  "at": "2026-12-05T10:15:48+00:00",
+  "pester_smoke": {
+    "exit_code": 0,
+    "total": 16,
+    "failures": 0,
+    "errors": 0,
+    "not_run": 0,
+    "cases": [
+      [
+        "Operating system.is Windows Server 2022 (build 20348)",
+        "Success"
+      ],
+      [
+        "Operating system.carries the golden image metadata",
+        "Success"
+      ],
+      [
+        "Operating system.kept the provisioning logs",
+        "Success"
+      ],
+      [
+        "Operating system.has PowerShell 2.0 removed",
+        "Success"
+      ],
+      [
+        "Remote management.listens for WinRM over HTTPS only",
+        "Success"
+      ],
+      [
+        "Remote management.refuses Basic auth and unencrypted traffic",
+        "Success"
+      ],
+      [
+        "Remote management.has no enabled plain-HTTP WinRM firewall rule",
+        "Success"
+      ],
+      [
+        "Firewall.has every profile on with inbound blocked",
+        "Success"
+      ],
+      [
+        "Services and protocols.has the print spooler and remote registry absent or disabled",
+        "Success"
+      ],
+      [
+        "Services and protocols.has SMBv1 off and SMB signing required",
+        "Success"
+      ],
+      [
+        "Services and protocols.has TLS 1.0 and 1.1 disabled for the server side",
+        "Success"
+      ],
+      [
+        "Services and protocols.has LLMNR disabled",
+        "Success"
+      ],
+      [
+        "Account and audit policy.requires 14-character passwords and locks out after 5 failures",
+        "Success"
+      ],
+      [
+        "Account and audit policy.audits logon success and failure",
+        "Success"
+      ],
+      [
+        "Account and audit policy.audits process creation",
+        "Success"
+      ],
+      [
+        "WinAutomation on the image.reports the host healthy (EventLog, WinRM running; disks above 10 percent free)",
+        "Success"
+      ]
+    ]
+  }
+}

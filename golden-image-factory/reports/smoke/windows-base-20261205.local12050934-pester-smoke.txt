@@ -1,0 +1,33 @@
+/workspace/gif-venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+
+PLAY [Windows image smoke suite] ***********************************************
+
+TASK [Smoke folder exists] *****************************************************
+changed: [target]
+
+TASK [Ship Pester, WinAutomation and the smoke suite] **************************
+changed: [target]
+
+TASK [Run the smoke suite] *****************************************************
+ok: [target]
+
+TASK [Fetch the NUnit result] **************************************************
+changed: [target]
+
+TASK [Smoke result] ************************************************************
+ok: [target] => 
+    smoke_run.result:
+        failed: 0
+        failures: []
+        passed: 16
+        total: 16
+
+TASK [Fail the stage on any failed test] ***************************************
+ok: [target] => 
+    changed: false
+    msg: All assertions passed
+
+PLAY RECAP *********************************************************************
+target                     : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

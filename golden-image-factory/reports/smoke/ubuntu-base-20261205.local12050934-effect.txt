@@ -1,0 +1,59 @@
+# linux-baseline in effect on VM smoke-ubuntu (2026-12-05T10:10:02Z)
+
+$ sshd -T (effective settings)
+maxauthtries 3
+permitrootlogin no
+passwordauthentication no
+kbdinteractiveauthentication no
+x11forwarding no
+allowgroups ssh-users
+authenticationmethods publickey
+
+$ password-only login attempt from outside the VM
+packer@127.0.0.1: Permission denied (publickey).
+
+$ nft list ruleset
+table inet filter {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		iif "lo" accept
+		ct state established,related accept
+		ct state invalid drop
+		ip protocol icmp icmp type { destination-unreachable, echo-request, time-exceeded } limit rate 10/second burst 5 packets accept
+		ip6 nexthdr ipv6-icmp accept
+		tcp dport 22 accept comment "ssh"
+		limit rate 5/minute burst 5 packets log prefix "nft-input-drop: " level info
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+	}
+
+	chain output {
+		type filter hook output priority filter; policy accept;
+	}
+}
+
+$ inbound probe: a listener on guest tcp/8080, reached from outside the VM
+guest loopback: 200
+from outside (host -> guest:8080): 000 (000 = no answer: dropped by the default-deny input policy)
+
+$ auditctl -l
+-w /etc/passwd -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/sudoers -p wa -k privilege
+-w /etc/sudoers.d -p wa -k privilege
+-w /etc/ssh/sshd_config -p wa -k sshd
+-w /etc/ssh/sshd_config.d -p wa -k sshd
+-w /etc/nftables.conf -p wa -k firewall
+-a always,exit -F arch=b64 -S adjtimex,settimeofday,clock_settime -F key=time-change
+-a always,exit -F arch=b64 -S sethostname,setdomainname -F key=system-locale
+-a always,exit -F arch=b64 -S init_module,delete_module,finit_module -F key=modules
+-a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=-1 -F key=root-exec
+
+$ time / locale / services
+Timezone=UTC
+LANG=en_US.UTF-8
+active active active active
+ufw+telnet installed: 0

@@ -1,0 +1,11 @@
+== packer fmt -check
+== packer validate
+valid   packer/ubuntu
+valid   packer/windows
+valid   packer/cloud/ubuntu-azure.pkr.hcl
+valid   packer/cloud/ubuntu-aws.pkr.hcl
+== ansible-lint (production profile)
+Passed: 0 failure(s), 0 warning(s) in 28 files processed of 30 encountered. Profile 'production' was required, and it passed.
+== PSScriptAnalyzer + Pester
+PSScriptAnalyzer: 0 finding(s) over 15 file(s); Pester: 28/28 passed
+Validate: PASS

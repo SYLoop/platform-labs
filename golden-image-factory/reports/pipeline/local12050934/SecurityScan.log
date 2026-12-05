@@ -1,0 +1,5 @@
+== Semgrep (main: .)
+semgrep: 0 finding(s), 74 file(s) scanned, 0 error(s)
+== Trivy fs (main: .)
+trivy: 0 HIGH/CRITICAL finding(s)
+SecurityScan gate (main): PASS (semgrep 0, trivy HIGH/CRITICAL 0)

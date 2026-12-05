@@ -1,61 +1,61 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
-<test-results xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="nunit_schema_2.5.xsd" name="Pester" total="28" errors="0" failures="0" not-run="0" inconclusive="0" ignored="0" skipped="0" invalid="0" date="2026-12-05" time="01:55:02">
-  <environment cwd="/workspace/platform-labs/golden-image-factory" platform="Linux" machine-name="grok-bot-vm-406060935" user="box" os-version="6.12.113+" clr-version="11.0.0" user-domain="" nunit-version="2.5.8.0" />
+<test-results xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="nunit_schema_2.5.xsd" name="Pester" total="28" errors="0" failures="0" not-run="0" inconclusive="0" ignored="0" skipped="0" invalid="0" date="2026-12-05" time="03:34:51">
+  <environment cwd="/workspace/platform-labs/golden-image-factory" clr-version="11.0.0" os-version="6.12.113+" machine-name="grok-bot-vm-406060935" nunit-version="2.5.8.0" user-domain="" user="box" platform="Linux" />
   <culture-info current-culture="" current-uiculture="" />
-  <test-suite type="TestFixture" name="Pester" executed="True" result="Success" success="True" time="3.7613" asserts="0" description="Pester">
+  <test-suite type="TestFixture" name="Pester" executed="True" result="Success" success="True" time="3.7679" asserts="0" description="Pester">
     <results>
-      <test-suite type="TestFixture" name="/workspace/platform-labs/golden-image-factory/powershell/tests/WinAutomation.Tests.ps1" executed="True" result="Success" success="True" time="3.7613" asserts="0" description="/workspace/platform-labs/golden-image-factory/powershell/tests/WinAutomation.Tests.ps1">
+      <test-suite type="TestFixture" name="/workspace/platform-labs/golden-image-factory/powershell/tests/WinAutomation.Tests.ps1" executed="True" result="Success" success="True" time="3.7679" asserts="0" description="/workspace/platform-labs/golden-image-factory/powershell/tests/WinAutomation.Tests.ps1">
         <results>
-          <test-suite type="TestFixture" name="Module manifest" executed="True" result="Success" success="True" time="0.2535" asserts="0" description="Module manifest">
+          <test-suite type="TestFixture" name="Module manifest" executed="True" result="Success" success="True" time="0.2232" asserts="0" description="Module manifest">
             <results>
-              <test-case description="is a valid manifest" name="Module manifest.is a valid manifest" time="0.1454" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="exports exactly the documented functions" name="Module manifest.exports exactly the documented functions" time="0.0244" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="every exported function has comment-based help with a synopsis and an example" name="Module manifest.every exported function has comment-based help with a synopsis and an example" time="0.0561" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="is a valid manifest" name="Module manifest.is a valid manifest" time="0.1004" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="exports exactly the documented functions" name="Module manifest.exports exactly the documented functions" time="0.0279" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="every exported function has comment-based help with a synopsis and an example" name="Module manifest.every exported function has comment-based help with a synopsis and an example" time="0.0626" asserts="0" success="True" result="Success" executed="True" />
             </results>
           </test-suite>
-          <test-suite type="TestFixture" name="Get-ServiceHealth" executed="True" result="Success" success="True" time="0.5376" asserts="0" description="Get-ServiceHealth">
+          <test-suite type="TestFixture" name="Get-ServiceHealth" executed="True" result="Success" success="True" time="0.6122" asserts="0" description="Get-ServiceHealth">
             <results>
-              <test-case description="an Automatic service that is Running is healthy" name="Get-ServiceHealth.an Automatic service that is Running is healthy" time="0.1956" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="an Automatic service that is Stopped is unhealthy" name="Get-ServiceHealth.an Automatic service that is Stopped is unhealthy" time="0.0145" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="a Disabled service is healthy only when Stopped" name="Get-ServiceHealth.a Disabled service is healthy only when Stopped" time="0.0184" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="a Manual service has no expectation and is healthy" name="Get-ServiceHealth.a Manual service has no expectation and is healthy" time="0.0114" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="reports a missing service instead of throwing" name="Get-ServiceHealth.reports a missing service instead of throwing" time="0.0098" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="honours -ExpectedStatus" name="Get-ServiceHealth.honours -ExpectedStatus" time="0.0089" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="accepts pipeline input and returns one row per name" name="Get-ServiceHealth.accepts pipeline input and returns one row per name" time="0.021" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="an Automatic service that is Running is healthy" name="Get-ServiceHealth.an Automatic service that is Running is healthy" time="0.2132" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="an Automatic service that is Stopped is unhealthy" name="Get-ServiceHealth.an Automatic service that is Stopped is unhealthy" time="0.0176" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="a Disabled service is healthy only when Stopped" name="Get-ServiceHealth.a Disabled service is healthy only when Stopped" time="0.0992" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="a Manual service has no expectation and is healthy" name="Get-ServiceHealth.a Manual service has no expectation and is healthy" time="0.0134" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="reports a missing service instead of throwing" name="Get-ServiceHealth.reports a missing service instead of throwing" time="0.0119" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="honours -ExpectedStatus" name="Get-ServiceHealth.honours -ExpectedStatus" time="0.0099" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="accepts pipeline input and returns one row per name" name="Get-ServiceHealth.accepts pipeline input and returns one row per name" time="0.0196" asserts="0" success="True" result="Success" executed="True" />
             </results>
           </test-suite>
-          <test-suite type="TestFixture" name="Restart-ManagedService" executed="True" result="Success" success="True" time="2.9353" asserts="0" description="Restart-ManagedService">
+          <test-suite type="TestFixture" name="Restart-ManagedService" executed="True" result="Success" success="True" time="3.0399" asserts="0" description="Restart-ManagedService">
             <results>
-              <test-case description="restarts once and returns when the service is Running" name="Restart-ManagedService.restarts once and returns when the service is Running" time="0.1924" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="does nothing under -WhatIf" name="Restart-ManagedService.does nothing under -WhatIf" time="0.0204" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="refuses a Disabled service" name="Restart-ManagedService.refuses a Disabled service" time="0.0391" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="retries when the first restart never reaches Running" name="Restart-ManagedService.retries when the first restart never reaches Running" time="0.0743" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="throws after the retries are used up" name="Restart-ManagedService.throws after the retries are used up" time="2.0403" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="propagates a missing service as an error" name="Restart-ManagedService.propagates a missing service as an error" time="0.0245" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="restarts once and returns when the service is Running" name="Restart-ManagedService.restarts once and returns when the service is Running" time="0.1309" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="does nothing under -WhatIf" name="Restart-ManagedService.does nothing under -WhatIf" time="0.0277" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="refuses a Disabled service" name="Restart-ManagedService.refuses a Disabled service" time="0.0461" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="retries when the first restart never reaches Running" name="Restart-ManagedService.retries when the first restart never reaches Running" time="0.1523" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="throws after the retries are used up" name="Restart-ManagedService.throws after the retries are used up" time="2.0414" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="propagates a missing service as an error" name="Restart-ManagedService.propagates a missing service as an error" time="0.0235" asserts="0" success="True" result="Success" executed="True" />
             </results>
           </test-suite>
-          <test-suite type="TestFixture" name="Get-EventLogSummary" executed="True" result="Success" success="True" time="3.0605" asserts="0" description="Get-EventLogSummary">
+          <test-suite type="TestFixture" name="Get-EventLogSummary" executed="True" result="Success" success="True" time="3.166" asserts="0" description="Get-EventLogSummary">
             <results>
-              <test-case description="groups by provider and id, newest message first line, highest count first" name="Get-EventLogSummary.groups by provider and id, newest message first line, highest count first" time="0.0485" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="builds the filter from -Hours and -Level" name="Get-EventLogSummary.builds the filter from -Hours and -Level" time="0.0422" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="queries every log it is given" name="Get-EventLogSummary.queries every log it is given" time="0.021" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="rejects an out-of-range -Hours" name="Get-EventLogSummary.rejects an out-of-range -Hours" time="0.0065" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="groups by provider and id, newest message first line, highest count first" name="Get-EventLogSummary.groups by provider and id, newest message first line, highest count first" time="0.0466" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="builds the filter from -Hours and -Level" name="Get-EventLogSummary.builds the filter from -Hours and -Level" time="0.0375" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="queries every log it is given" name="Get-EventLogSummary.queries every log it is given" time="0.0285" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="rejects an out-of-range -Hours" name="Get-EventLogSummary.rejects an out-of-range -Hours" time="0.0069" asserts="0" success="True" result="Success" executed="True" />
             </results>
           </test-suite>
-          <test-suite type="TestFixture" name="Get-DiskSpaceReport" executed="True" result="Success" success="True" time="3.1245" asserts="0" description="Get-DiskSpaceReport">
+          <test-suite type="TestFixture" name="Get-DiskSpaceReport" executed="True" result="Success" success="True" time="3.2526" asserts="0" description="Get-DiskSpaceReport">
             <results>
-              <test-case description="reports fixed, ready drives only" name="Get-DiskSpaceReport.reports fixed, ready drives only" time="0.0157" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="computes percent free and GB" name="Get-DiskSpaceReport.computes percent free and GB" time="0.0163" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="flags drives below the threshold" name="Get-DiskSpaceReport.flags drives below the threshold" time="0.0061" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="reads the real drives of the host when none are given" name="Get-DiskSpaceReport.reads the real drives of the host when none are given" time="0.0218" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="reports fixed, ready drives only" name="Get-DiskSpaceReport.reports fixed, ready drives only" time="0.0146" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="computes percent free and GB" name="Get-DiskSpaceReport.computes percent free and GB" time="0.0156" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="flags drives below the threshold" name="Get-DiskSpaceReport.flags drives below the threshold" time="0.0057" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="reads the real drives of the host when none are given" name="Get-DiskSpaceReport.reads the real drives of the host when none are given" time="0.0469" asserts="0" success="True" result="Success" executed="True" />
             </results>
           </test-suite>
-          <test-suite type="TestFixture" name="Get-HostHealthReport" executed="True" result="Success" success="True" time="3.333" asserts="0" description="Get-HostHealthReport">
+          <test-suite type="TestFixture" name="Get-HostHealthReport" executed="True" result="Success" success="True" time="3.396" asserts="0" description="Get-HostHealthReport">
             <results>
-              <test-case description="is healthy when services run and disks have space" name="Get-HostHealthReport.is healthy when services run and disks have space" time="0.0494" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="is unhealthy when a disk is below the threshold" name="Get-HostHealthReport.is unhealthy when a disk is below the threshold" time="0.0727" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="is unhealthy when a service is down" name="Get-HostHealthReport.is unhealthy when a service is down" time="0.0286" asserts="0" success="True" result="Success" executed="True" />
-              <test-case description="returns valid JSON with -AsJson" name="Get-HostHealthReport.returns valid JSON with -AsJson" time="0.0532" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="is healthy when services run and disks have space" name="Get-HostHealthReport.is healthy when services run and disks have space" time="0.0427" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="is unhealthy when a disk is below the threshold" name="Get-HostHealthReport.is unhealthy when a disk is below the threshold" time="0.025" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="is unhealthy when a service is down" name="Get-HostHealthReport.is unhealthy when a service is down" time="0.0236" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="returns valid JSON with -AsJson" name="Get-HostHealthReport.returns valid JSON with -AsJson" time="0.0486" asserts="0" success="True" result="Success" executed="True" />
             </results>
           </test-suite>
         </results>

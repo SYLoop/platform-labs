@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "images": [
+    {
+      "name": "ubuntu-base",
+      "version": "20261205.local",
+      "built_at": "2026-12-05T06:50:27+00:00",
+      "builder": "qemu",
+      "artifact": "ubuntu-base-20261205.local.qcow2",
+      "format": "qcow2",
+      "size_bytes": 1531838464,
+      "virtual_size_bytes": 12884901888,
+      "sha256": "459caa191b0a21d5bd1d9f4fc49e839a7493890f387b51dab637fa107286e884",
+      "build_seconds": 485,
+      "build_log": "reports/builds/ubuntu-base-20261205.local.log",
+      "pipeline_build": "local",
+      "custom_data": {
+        "image_version": "20261205.local",
+        "provisioner": "shell"
+      },
+      "provisioners": {
+        "packer": "1.16.3",
+        "ansible-core": "2.22.1",
+        "qemu": "10.0.13",
+        "packer-plugins": {
+          "ansible": "1.1.6",
+          "qemu": "1.1.8"
+        }
+      },
+      "note": "build-path proof: shell bootstrap provisioner only (build order step 1)"
+    },
+    {
+      "name": "ubuntu-base",
+      "version": "20261205.local0656",
+      "built_at": "2026-12-05T07:05:20+00:00",
+      "builder": "qemu",
+      "artifact": "ubuntu-base-20261205.local0656.qcow2",
+      "format": "qcow2",
+      "size_bytes": 1469448192,
+      "virtual_size_bytes": 12884901888,
+      "sha256": "761663f0839d8cf6a107ab638ea57c0eefe1ee16a80c78aa39451eaf7fe358df",
+      "build_seconds": 502,
+      "build_log": "reports/builds/ubuntu-base-20261205.local0656.log",
+      "pipeline_build": "local",
+      "custom_data": {
+        "image_version": "20261205.local0656",
+        "provisioner": "ansible"
+      },
+      "provisioners": {
+        "packer": "1.16.3",
+        "ansible-core": "2.22.1",
+        "qemu": "10.0.13",
+        "packer-plugins": {
+          "ansible": "1.1.6",
+          "qemu": "1.1.8"
+        }
+      }
+    },
+    {
+      "name": "ubuntu-base",
+      "version": "20261205.local0756",
+      "built_at": "2026-12-05T08:04:26+00:00",
+      "builder": "qemu",
+      "artifact": "ubuntu-base-20261205.local0756.qcow2",
+      "format": "qcow2",
+      "size_bytes": 1471676416,
+      "virtual_size_bytes": 12884901888,
+      "sha256": "26b3d35cad8907754e3820ce094840ecf1b101bcaae8b76582cd136a0c3406d4",
+      "build_seconds": 495,
+      "build_log": "reports/builds/ubuntu-base-20261205.local0756.log",
+      "pipeline_build": "local",
+      "custom_data": {
+        "image_version": "20261205.local0756",
+        "provisioner": "ansible"
+      },
+      "provisioners": {
+        "packer": "1.16.3",
+        "ansible-core": "2.22.1",
+        "qemu": "10.0.13",
+        "packer-plugins": {
+          "amazon": "1.8.4",
+          "ansible": "1.1.6",
+          "azure": "2.6.5",
+          "qemu": "1.1.8"
+        }
+      }
+    },
+    {
+      "name": "windows-base",
+      "version": "20261205.local0828",
+      "built_at": "2026-12-05T08:45:18+00:00",
+      "builder": "qemu",
+      "artifact": "windows-base-20261205.local0828.qcow2",
+      "format": "qcow2",
+      "size_bytes": 3385065472,
+      "virtual_size_bytes": 34359738368,
+      "sha256": "af3096457a61fc4d98b6abc1c2aa236207cb765d8e3bd1147c18b85c2cd0d8a5",
+      "build_seconds": 988,
+      "build_log": "reports/builds/windows-base-20261205.local0828.log",
+      "pipeline_build": "local",
+      "custom_data": {
+        "image_name": "Windows Server 2022 SERVERSTANDARDCORE",
+        "image_version": "20261205.local0828"
+      },
+      "provisioners": {
+        "packer": "1.16.3",
+        "ansible-core": "2.22.1",
+        "qemu": "10.0.13",
+        "packer-plugins": {
+          "amazon": "1.8.4",
+          "ansible": "1.1.6",
+          "azure": "2.6.5",
+          "qemu": "1.1.8"
+        }
+      }
+    },
+    {
+      "name": "ubuntu-base",
+      "version": "20261205.local12050934",
+      "built_at": "2026-12-05T09:43:12+00:00",
+      "builder": "qemu",
+      "artifact": "ubuntu-base-20261205.local12050934.qcow2",
+      "format": "qcow2",
+      "size_bytes": 1467678720,
+      "virtual_size_bytes": 12884901888,
+      "sha256": "a951e9bf655271f3625b37d439386657464b97634edcf46724178999090800d5",
+      "build_seconds": 490,
+      "build_log": "reports/builds/ubuntu-base-20261205.local12050934.log",
+      "pipeline_build": "local12050934",
+      "custom_data": {
+        "image_version": "20261205.local12050934",
+        "provisioner": "ansible"
+      },
+      "provisioners": {
+        "packer": "1.16.3",
+        "ansible-core": "2.22.1",
+        "qemu": "10.0.13",
+        "packer-plugins": {
+          "amazon": "1.8.4",
+          "ansible": "1.1.6",
+          "azure": "2.6.5",
+          "qemu": "1.1.8"
+        }
+      }
+    },
+    {
+      "name": "windows-base",
+      "version": "20261205.local12050934",
+      "built_at": "2026-12-05T09:59:29+00:00",
+      "builder": "qemu",
+      "artifact": "windows-base-20261205.local12050934.qcow2",
+      "format": "qcow2",
+      "size_bytes": 3383099392,
+      "virtual_size_bytes": 34359738368,
+      "sha256": "2a6d3d77822e87bbf63bc85a5f752a8b4d3e2476b6f3edab44385c57dd0145c2",
+      "build_seconds": 973,
+      "build_log": "reports/builds/windows-base-20261205.local12050934.log",
+      "pipeline_build": "local12050934",
+      "custom_data": {
+        "image_name": "Windows Server 2022 SERVERSTANDARDCORE",
+        "image_version": "20261205.local12050934"
+      },
+      "provisioners": {
+        "packer": "1.16.3",
+        "ansible-core": "2.22.1",
+        "qemu": "10.0.13",
+        "packer-plugins": {
+          "amazon": "1.8.4",
+          "ansible": "1.1.6",
+          "azure": "2.6.5",
+          "qemu": "1.1.8"
+        }
+      }
+    }
+  ]
+}

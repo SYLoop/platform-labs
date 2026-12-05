@@ -1,0 +1,35 @@
+/workspace/gif-venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+
+PLAY [Windows image smoke suite] ***********************************************
+
+TASK [Smoke folder exists] *****************************************************
+changed: [target]
+
+TASK [Ship Pester, WinAutomation and the smoke suite] **************************
+changed: [target]
+
+TASK [Run the smoke suite] *****************************************************
+[ERROR]: Task failed: winrm connection error: HTTPSConnectionPool(host='127.0.0.1', port=46695): Read timed out. (read timeout=30)
+
+Task failed.
+Origin: /workspace/platform-labs/golden-image-factory/ansible/playbooks/windows-smoke.yml:22:7
+
+20         mode: preserve
+21
+22     - name: Run the smoke suite
+         ^ column 7
+
+<<< caused by >>>
+
+winrm connection error: HTTPSConnectionPool(host='127.0.0.1', port=46695): Read timed out. (read timeout=30)
+
+fatal: [target]: UNREACHABLE! => 
+    changed: false
+    msg: 'Task failed: winrm connection error: HTTPSConnectionPool(host=''127.0.0.1'',
+        port=46695): Read timed out. (read timeout=30)'
+    unreachable: true
+
+PLAY RECAP *********************************************************************
+target                     : ok=2    changed=2    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+

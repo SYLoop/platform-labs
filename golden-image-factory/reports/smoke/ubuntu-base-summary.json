@@ -1,0 +1,16 @@
+{
+  "image": "ubuntu-base",
+  "version": "20261205.local12050934",
+  "booted": true,
+  "seconds_to_reachable": 17,
+  "compliance_check": {
+    "exit_code": 0,
+    "ok": 25,
+    "changed (drift)": 0,
+    "failed": 0,
+    "drifted_tasks": []
+  },
+  "extra_checks": "pass",
+  "result": "pass",
+  "at": "2026-12-05T10:10:11+00:00"
+}

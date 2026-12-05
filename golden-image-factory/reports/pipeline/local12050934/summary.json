@@ -1,0 +1,45 @@
+{
+  "run": "local12050934",
+  "commit": "143e24bc39a8473fd46db69bdf7dc6fa70664264",
+  "runner": "scripts/pipeline-local.sh (same stage scripts as azure-pipelines.yml)",
+  "result": "succeeded",
+  "stages": [
+    {
+      "stage": "Validate",
+      "result": "succeeded",
+      "seconds": 16
+    },
+    {
+      "stage": "SecurityScan",
+      "result": "succeeded",
+      "seconds": 5
+    },
+    {
+      "stage": "BuildImages",
+      "result": "succeeded",
+      "seconds": 1473
+    },
+    {
+      "stage": "SmokeTest",
+      "result": "succeeded",
+      "seconds": 377,
+      "attempt": 2,
+      "previous_attempts": [
+        {
+          "attempt": 1,
+          "result": "failed",
+          "seconds": 389,
+          "cause": "Windows Pester run: WinRM read timeout (ansible default 30 s); fixed in a817f46 (read/operation timeouts 900/880 s), stage rerun alone with the same images",
+          "log": "SmokeTest-attempt1.log"
+        }
+      ]
+    },
+    {
+      "stage": "Publish",
+      "result": "succeeded",
+      "seconds": 0
+    }
+  ],
+  "finished_at": "2026-12-05T10:15:57+00:00",
+  "note": "Stages 1-3 and SmokeTest attempt 1 ran in one scripts/pipeline-local.sh invocation at commit 143e24b; SmokeTest attempt 2 and Publish ran stage by stage after a817f46."
+}

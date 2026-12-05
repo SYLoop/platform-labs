@@ -42,7 +42,12 @@ if run:
     L += [f"## Pipeline run `{run.get('run')}`", "",
           f"Commit `{run.get('commit', '')[:12]}`, runner: {run.get('runner')}. Result: **{run.get('result')}**.", "",
           "| Stage | Result | Duration |", "|---|---|---|"]
-    L += [f"| {s['stage']} | {s['result']} | {s['seconds']} s |" for s in run.get("stages", [])]
+    L += [f"| {s['stage']} | {s['result']}" + (f" (attempt {s['attempt']})" if s.get("attempt") else "") + f" | {s['seconds']} s |" for s in run.get("stages", [])]
+    for s in run.get("stages", []):
+        for pa in s.get("previous_attempts", []):
+            L.append(f"\n{s['stage']} attempt {pa['attempt']}: {pa['result']} after {pa['seconds']} s. {pa['cause']} (log: `{pa['log']}`).")
+    if run.get("note"):
+        L.append(f"\n{run['note']}")
     L += [""]
 
 L += ["## Images", "", "| Image | Version | Build time | qcow2 size | Virtual size | SHA-256 | Pipeline build |",

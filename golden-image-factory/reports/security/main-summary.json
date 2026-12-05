@@ -5,5 +5,5 @@
   "gate": "pass",
   "semgrep_version": "1.188.0",
   "trivy_version": "0.76.2",
-  "scanned_at": "2026-12-05T08:03:42+00:00"
+  "scanned_at": "2026-12-05T09:35:01+00:00"
 }
