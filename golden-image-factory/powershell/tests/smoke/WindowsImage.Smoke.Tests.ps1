@@ -51,12 +51,16 @@ Describe 'Firewall' {
 }
 
 Describe 'Services and protocols' {
-    It 'has the print spooler and remote registry disabled' {
+    It 'has the print spooler and remote registry absent or disabled' {
+        # Server Core ships without Spooler; absent is compliant.
         foreach ($s in 'Spooler', 'RemoteRegistry') {
-            $svc = Get-Service -Name $s
-            "$($svc.StartType)" | Should -Be 'Disabled'
-            "$($svc.Status)" | Should -Be 'Stopped'
+            $svc = Get-Service -Name $s -ErrorAction SilentlyContinue
+            if ($null -ne $svc) {
+                "$($svc.StartType)" | Should -Be 'Disabled'
+                "$($svc.Status)" | Should -Be 'Stopped'
+            }
         }
+        Get-Service -Name 'RemoteRegistry' -ErrorAction SilentlyContinue | Should -Not -BeNullOrEmpty
     }
     It 'has SMBv1 off and SMB signing required' {
         $cfg = Get-SmbServerConfiguration

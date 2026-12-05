@@ -1,0 +1,96 @@
+PLAY [Windows baseline] ********************************************************
+2026-12-05T02:35:52-06:00: ==> windows-base.qemu.windows:
+TASK [Gathering Facts] *********************************************************
+ok: [default]
+2026-12-05T02:36:01-06:00: ==> windows-base.qemu.windows:
+TASK [windows-baseline : Windows Update automatic-update policy] ***************
+changed: [default] => (item=NoAutoUpdate=0)
+changed: [default] => (item=AUOptions=4)
+changed: [default] => (item=ScheduledInstallDay=0)
+changed: [default] => (item=ScheduledInstallTime=3)
+changed: [default] => (item=NoAutoRebootWithLoggedOnUsers=1)
+2026-12-05T02:36:20-06:00: ==> windows-base.qemu.windows:
+TASK [windows-baseline : Firewall profiles are on with default-deny inbound] ***
+changed: [default]
+2026-12-05T02:36:26-06:00: ==> windows-base.qemu.windows:
+TASK [windows-baseline : WinRM over HTTPS is allowed inbound] ******************
+changed: [default]
+2026-12-05T02:36:30-06:00: ==> windows-base.qemu.windows:
+TASK [windows-baseline : Plain-HTTP WinRM inbound rules are disabled] **********
+changed: [default]
+2026-12-05T02:36:36-06:00: ==> windows-base.qemu.windows:
+TASK [windows-baseline : WinRM service accepts encrypted, non-Basic sessions only] ***
+ok: [default]
+2026-12-05T02:36:41-06:00: ==> windows-base.qemu.windows:
+TASK [windows-baseline : Read the services this edition has] *******************
+ok: [default]
+2026-12-05T02:36:47-06:00: ==> windows-base.qemu.windows:
+TASK [windows-baseline : Unneeded services are disabled and stopped] ***********
+changed: [default] => (item=RemoteRegistry)
+changed: [default] => (item=lltdsvc)
+2026-12-05T02:36:56-06:00: ==> windows-base.qemu.windows:
+TASK [windows-baseline : Required services are automatic and running] **********
+skipping: [default] => (item=EventLog)
+skipping: [default] => (item=WinRM)
+skipping: [default] => (item=mpssvc)
+skipping: [default] => (item=W32Time)
+skipping: [default]
+2026-12-05T02:36:56-06:00: ==> windows-base.qemu.windows:
+TASK [windows-baseline : Required services exist on this edition] **************
+ok: [default] => (item=EventLog)
+ok: [default] => (item=WinRM)
+ok: [default] => (item=mpssvc)
+ok: [default] => (item=W32Time)
+2026-12-05T02:36:57-06:00: ==> windows-base.qemu.windows:
+TASK [windows-baseline : SMBv1 server protocol is off and signing is required] ***
+changed: [default] => (item=SMB1=0)
+changed: [default] => (item=RequireSecuritySignature=1)
+changed: [default] => (item=EnableSecuritySignature=1)
+2026-12-05T02:37:08-06:00: ==> windows-base.qemu.windows:
+TASK [windows-baseline : SMB client signing is required] ***********************
+changed: [default]
+2026-12-05T02:37:12-06:00: ==> windows-base.qemu.windows:
+TASK [windows-baseline : Legacy TLS/SSL protocols are disabled (server and client)] ***
+changed: [default] => (item=TLS 1.0/Server Enabled=0)
+changed: [default] => (item=TLS 1.0/Server DisabledByDefault=1)
+changed: [default] => (item=TLS 1.0/Client Enabled=0)
+changed: [default] => (item=TLS 1.0/Client DisabledByDefault=1)
+changed: [default] => (item=TLS 1.1/Server Enabled=0)
+changed: [default] => (item=TLS 1.1/Server DisabledByDefault=1)
+changed: [default] => (item=TLS 1.1/Client Enabled=0)
+changed: [default] => (item=TLS 1.1/Client DisabledByDefault=1)
+changed: [default] => (item=SSL 3.0/Server Enabled=0)
+changed: [default] => (item=SSL 3.0/Server DisabledByDefault=1)
+changed: [default] => (item=SSL 3.0/Client Enabled=0)
+changed: [default] => (item=SSL 3.0/Client DisabledByDefault=1)
+2026-12-05T02:37:58-06:00: ==> windows-base.qemu.windows:
+TASK [windows-baseline : LLMNR is disabled] ************************************
+changed: [default]
+2026-12-05T02:38:02-06:00: ==> windows-base.qemu.windows:
+TASK [windows-baseline : Password and lockout policy] **************************
+changed: [default] => (item=MinimumPasswordLength=14)
+ok: [default] => (item=PasswordComplexity=1)
+changed: [default] => (item=LockoutBadCount=5)
+changed: [default] => (item=ResetLockoutCount=15)
+changed: [default] => (item=LockoutDuration=15)
+2026-12-05T02:38:22-06:00: ==> windows-base.qemu.windows:
+TASK [windows-baseline : Advanced audit policy subcategories are enforced] *****
+changed: [default]
+2026-12-05T02:38:26-06:00: ==> windows-base.qemu.windows:
+TASK [windows-baseline : Audit policy] *****************************************
+changed: [default] => (item=Credential Validation: success, failure)
+ok: [default] => (item=Logon: success, failure)
+ok: [default] => (item=Logoff: success)
+changed: [default] => (item=Account Lockout: failure)
+ok: [default] => (item=Special Logon: success)
+changed: [default] => (item=User Account Management: success, failure)
+ok: [default] => (item=Security Group Management: success)
+changed: [default] => (item=Process Creation: success)
+changed: [default] => (item=Audit Policy Change: success, failure)
+ok: [default] => (item=Authentication Policy Change: success)
+changed: [default] => (item=Sensitive Privilege Use: success, failure)
+ok: [default] => (item=Security State Change: success)
+ok: [default] => (item=System Integrity: success, failure)
+2026-12-05T02:39:15-06:00: ==> windows-base.qemu.windows:
+PLAY RECAP *********************************************************************
+default                    : ok=16   changed=12   unreachable=0    failed=0    skipped=1    rescued=0    ignored=0

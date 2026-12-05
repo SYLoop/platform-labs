@@ -84,6 +84,35 @@
           "qemu": "1.1.8"
         }
       }
+    },
+    {
+      "name": "windows-base",
+      "version": "20261205.local0828",
+      "built_at": "2026-12-05T08:45:18+00:00",
+      "builder": "qemu",
+      "artifact": "windows-base-20261205.local0828.qcow2",
+      "format": "qcow2",
+      "size_bytes": 3385065472,
+      "virtual_size_bytes": 34359738368,
+      "sha256": "af3096457a61fc4d98b6abc1c2aa236207cb765d8e3bd1147c18b85c2cd0d8a5",
+      "build_seconds": 988,
+      "build_log": "reports/builds/windows-base-20261205.local0828.log",
+      "pipeline_build": "local",
+      "custom_data": {
+        "image_name": "Windows Server 2022 SERVERSTANDARDCORE",
+        "image_version": "20261205.local0828"
+      },
+      "provisioners": {
+        "packer": "1.16.3",
+        "ansible-core": "2.22.1",
+        "qemu": "10.0.13",
+        "packer-plugins": {
+          "amazon": "1.8.4",
+          "ansible": "1.1.6",
+          "azure": "2.6.5",
+          "qemu": "1.1.8"
+        }
+      }
     }
   ]
 }

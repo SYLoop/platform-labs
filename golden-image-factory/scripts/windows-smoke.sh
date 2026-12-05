@@ -19,9 +19,10 @@ cp -r powershell/WinAutomation "$bundle/WinAutomation"
 cp powershell/tests/smoke/WindowsImage.Smoke.Tests.ps1 "$bundle/"
 rm -f "$bundle.zip"; (cd "$bundle" && python3 -c "import shutil;shutil.make_archive('$bundle','zip','.')")
 scripts/windows-ansible-vars.sh
+mkdir -p "$(dirname "$prefix")"
 export ANSIBLE_CONFIG="$PWD/ansible/ansible.cfg" ANSIBLE_NOCOLOR=1
 inv="$(mktemp)"; trap 'rm -f "$inv"' EXIT
-printf '[targets]\ntarget ansible_host=127.0.0.1 ansible_port=%s ansible_user=Administrator ansible_connection=winrm ansible_winrm_transport=ntlm ansible_winrm_scheme=https ansible_winrm_server_cert_validation=ignore\n' "$port" > "$inv"
+printf '[targets]\ntarget ansible_host=127.0.0.1 ansible_port=%s ansible_user=Administrator ansible_connection=winrm ansible_winrm_transport=ntlm ansible_winrm_scheme=https ansible_winrm_server_cert_validation=ignore ansible_shell_type=cmd\n' "$port" > "$inv"
 ansible-playbook -i "$inv" -e "@$PWD/.secrets/windows-ansible.yml" \
   -e "smoke_bundle_zip=$bundle.zip" -e "smoke_result_dest=$PWD/$prefix.xml" \
   ansible/playbooks/windows-smoke.yml > "$prefix.txt" 2>&1

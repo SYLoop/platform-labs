@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<test-results xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="nunit_schema_2.5.xsd" name="Pester" total="16" errors="0" failures="0" not-run="0" inconclusive="0" ignored="0" skipped="0" invalid="0" date="2026-12-05" time="08:54:57">
+  <environment clr-version="4.0.30319.42000" user-domain="WIN-BASE" cwd="C:\Users\Administrator" platform="Microsoft Windows Server 2022 Standard Evaluation|C:\Windows|\Device\Harddisk0\Partition2" machine-name="WIN-BASE" nunit-version="2.5.8.0" os-version="10.0.20348" user="Administrator" />
+  <culture-info current-culture="en-US" current-uiculture="en-US" />
+  <test-suite type="TestFixture" name="Pester" executed="True" result="Success" success="True" time="7.8197" asserts="0" description="Pester">
+    <results>
+      <test-suite type="TestFixture" name="C:\GoldenImageSmoke\WindowsImage.Smoke.Tests.ps1" executed="True" result="Success" success="True" time="7.8197" asserts="0" description="C:\GoldenImageSmoke\WindowsImage.Smoke.Tests.ps1">
+        <results>
+          <test-suite type="TestFixture" name="Operating system" executed="True" result="Success" success="True" time="1.292" asserts="0" description="Operating system">
+            <results>
+              <test-case description="is Windows Server 2022 (build 20348)" name="Operating system.is Windows Server 2022 (build 20348)" time="0.562" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="carries the golden image metadata" name="Operating system.carries the golden image metadata" time="0.0096" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="kept the provisioning logs" name="Operating system.kept the provisioning logs" time="0.1257" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="has PowerShell 2.0 removed" name="Operating system.has PowerShell 2.0 removed" time="0.3932" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+          <test-suite type="TestFixture" name="Remote management" executed="True" result="Success" success="True" time="2.8297" asserts="0" description="Remote management">
+            <results>
+              <test-case description="listens for WinRM over HTTPS only" name="Remote management.listens for WinRM over HTTPS only" time="0.2303" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="refuses Basic auth and unencrypted traffic" name="Remote management.refuses Basic auth and unencrypted traffic" time="0.0899" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="has no enabled plain-HTTP WinRM firewall rule" name="Remote management.has no enabled plain-HTTP WinRM firewall rule" time="1.2125" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+          <test-suite type="TestFixture" name="Firewall" executed="True" result="Success" success="True" time="3.6299" asserts="0" description="Firewall">
+            <results>
+              <test-case description="has every profile on with inbound blocked" name="Firewall.has every profile on with inbound blocked" time="0.7913" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+          <test-suite type="TestFixture" name="Services and protocols" executed="True" result="Success" success="True" time="5.6494" asserts="0" description="Services and protocols">
+            <results>
+              <test-case description="has the print spooler and remote registry absent or disabled" name="Services and protocols.has the print spooler and remote registry absent or disabled" time="0.168" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="has SMBv1 off and SMB signing required" name="Services and protocols.has SMBv1 off and SMB signing required" time="0.827" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="has TLS 1.0 and 1.1 disabled for the server side" name="Services and protocols.has TLS 1.0 and 1.1 disabled for the server side" time="0.2077" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="has LLMNR disabled" name="Services and protocols.has LLMNR disabled" time="0.8122" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+          <test-suite type="TestFixture" name="Account and audit policy" executed="True" result="Success" success="True" time="5.9549" asserts="0" description="Account and audit policy">
+            <results>
+              <test-case description="requires 14-character passwords and locks out after 5 failures" name="Account and audit policy.requires 14-character passwords and locks out after 5 failures" time="0.0416" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="audits logon success and failure" name="Account and audit policy.audits logon success and failure" time="0.0487" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="audits process creation" name="Account and audit policy.audits process creation" time="0.019" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+          <test-suite type="TestFixture" name="WinAutomation on the image" executed="True" result="Success" success="True" time="6.2482" asserts="0" description="WinAutomation on the image">
+            <results>
+              <test-case description="reports the host healthy (EventLog, WinRM running; disks above 10 percent free)" name="WinAutomation on the image.reports the host healthy (EventLog, WinRM running; disks above 10 percent free)" time="0.2822" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+        </results>
+      </test-suite>
+    </results>
+  </test-suite>
+</test-results>
