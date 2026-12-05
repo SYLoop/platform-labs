@@ -1,0 +1,4 @@
+# Teach the kustomize images transformer where FlinkDeployment keeps its image.
+images:
+  - path: spec/image
+    kind: FlinkDeployment

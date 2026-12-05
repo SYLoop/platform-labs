@@ -30,6 +30,8 @@ concurrency:
 env:
   APP_IMAGE: ghcr.io/yansigit/real-time-data-platform
   CONNECT_IMAGE: ghcr.io/yansigit/real-time-data-platform-connect
+  FLINK_IMAGE: ghcr.io/yansigit/real-time-data-platform-flink-job
+  SPARK_IMAGE: ghcr.io/yansigit/real-time-data-platform-spark-job
 
 jobs:
   verify:
@@ -87,6 +89,51 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Processing layer - Python (DAGs, Spark jobs, scale-test harnesses) compiles
+        run: |
+          python -m py_compile orchestration/dags/*.py orchestration/scripts/*.py \
+            batch-processing/jobs/*.py batch-processing/scale-test/*.py stream-processing/scale-test/*.py
+          python - <<'PY'
+          import ast, pathlib
+          # every DAG file defines a DAG with an explicit schedule and catchup=False
+          for f in pathlib.Path("orchestration/dags").glob("*_dag.py"):
+              src = f.read_text()
+              assert "schedule=" in src and "catchup=False" in src, f
+              ast.parse(src)
+              print("dag ok:", f.name)
+          PY
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Processing layer - Flink job builds (Maven, shaded jar)
+        run: mvn -B -q -f stream-processing/job/pom.xml package
+
+      - name: Processing layer - render + schema-check workloads and operator charts
+        run: |
+          for t in processing/targets/*/; do
+            echo "::group::$t"
+            kubectl kustomize "$t" > /tmp/processing.yaml
+            # FlinkDeployment has no published JSON schema; everything else is checked strictly
+            /tmp/kubeconform -strict -summary -ignore-missing-schemas /tmp/processing.yaml
+            echo "::endgroup::"
+          done
+          helm repo add apache-airflow https://airflow.apache.org >/dev/null
+          helm repo add flink-operator https://downloads.apache.org/flink/flink-kubernetes-operator-1.16.1/ >/dev/null
+          helm repo add spark-operator https://kubeflow.github.io/spark-operator >/dev/null
+          helm template airflow apache-airflow/airflow --version 1.22.0 -n rtdp-processing \
+            -f orchestration/deploy/airflow-values.yaml > /tmp/airflow.yaml
+          helm template flink flink-operator/flink-kubernetes-operator --version 1.16.1 -n rtdp-processing \
+            -f stream-processing/deploy/flink-operator-values.yaml > /tmp/flink-operator.yaml
+          helm template spark spark-operator/spark-operator --version 2.6.0 -n rtdp-processing \
+            -f batch-processing/deploy/spark-operator-values.yaml > /tmp/spark-operator.yaml
+          for f in /tmp/airflow.yaml /tmp/flink-operator.yaml /tmp/spark-operator.yaml; do
+            /tmp/kubeconform -summary -ignore-missing-schemas "$f"
+          done
+
       - name: Did the image inputs change?
         id: changes
         working-directory: .
@@ -95,7 +142,7 @@ jobs:
           if [ "${{ github.event_name }}" != push ] || ! git cat-file -e "${before}^{commit}" 2>/dev/null; then
             echo "image=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          if git diff --name-only "$before" "$GITHUB_SHA" | grep -qE '^real-time-data-platform/(dataplatform/|dbt/|catalog/|connectors/|connect/|Dockerfile|requirements\.txt|\.dockerignore)|^\.github/workflows/real-time-data-platform\.yml'; then
+          if git diff --name-only "$before" "$GITHUB_SHA" | grep -qE '^real-time-data-platform/(dataplatform/|dbt/|catalog/|connectors/|connect/|Dockerfile|requirements\.txt|\.dockerignore|stream-processing/job/|batch-processing/(Dockerfile|jobs/))|^\.github/workflows/real-time-data-platform\.yml'; then
             echo "image=true" >> "$GITHUB_OUTPUT"
           else
             echo "image=false" >> "$GITHUB_OUTPUT"
@@ -133,6 +180,29 @@ jobs:
           load: true
           tags: ${{ env.CONNECT_IMAGE }}:${{ github.sha }}
 
+      - name: Build Flink job image
+        uses: docker/build-push-action@v6
+        with:
+          context: real-time-data-platform/stream-processing/job
+          pull: true
+          load: true
+          tags: ${{ env.FLINK_IMAGE }}:${{ github.sha }}
+
+      - name: Build Spark job image
+        uses: docker/build-push-action@v6
+        with:
+          context: real-time-data-platform/batch-processing
+          pull: true
+          load: true
+          tags: ${{ env.SPARK_IMAGE }}:${{ github.sha }}
+
+      - name: Smoke test processing images (job jar present; s3a connector on the classpath)
+        run: |
+          docker run --rm --entrypoint sh "$FLINK_IMAGE:$GITHUB_SHA" -c \
+            'test -f /opt/flink/usrlib/rtdp-stream.jar && ls /opt/flink/plugins/s3-fs-hadoop | grep -q s3-fs-hadoop && echo flink-ok'
+          docker run --rm --entrypoint sh "$SPARK_IMAGE:$GITHUB_SHA" -c \
+            'ls /opt/spark/jars | grep -q hadoop-aws-3.4.1 && test -f /opt/rtdp/jobs/mart_daily_revenue.py && echo spark-ok'
+
       - name: Smoke test (imports, dbt, DuckDB httpfs offline; read-only rootfs, non-root)
         run: |
           docker run --rm --read-only --tmpfs /tmp --network none "$APP_IMAGE:$GITHUB_SHA" sh -c '
@@ -145,7 +215,7 @@ jobs:
 
       - name: Push
         run: |
-          for img in "$APP_IMAGE" "$CONNECT_IMAGE"; do
+          for img in "$APP_IMAGE" "$CONNECT_IMAGE" "$FLINK_IMAGE" "$SPARK_IMAGE"; do
             docker tag "$img:$GITHUB_SHA" "$img:latest"
             docker push "$img:$GITHUB_SHA"
             docker push "$img:latest"
@@ -155,13 +225,20 @@ jobs:
         run: |
           f=real-time-data-platform/deploy/k8s/kustomization.yaml
           sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" "$f"
-          if git diff --quiet -- "$f"; then
+          # processing layer: Airflow task image (public app image) and the k3s-host
+          # target's Flink/Spark job images (k3s-in-docker runs locally imported :dev tags)
+          v=real-time-data-platform/orchestration/deploy/airflow-values.yaml
+          sed -i "s|ghcr.io/yansigit/real-time-data-platform:[A-Za-z0-9._-]*|ghcr.io/yansigit/real-time-data-platform:${GITHUB_SHA}|" "$v"
+          h=real-time-data-platform/processing/targets/k3s-host/kustomization.yaml
+          sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" "$h"
+          f="$f $v $h"
+          if git diff --quiet -- $f; then
             echo "Image tags already at ${GITHUB_SHA}; nothing to bump."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add "$f"
+          git add $f
           git commit -m "ci: bump real-time-data-platform images to ${GITHUB_SHA} [skip ci]"
           for i in 1 2 3; do
             git pull --rebase origin main && git push && exit 0

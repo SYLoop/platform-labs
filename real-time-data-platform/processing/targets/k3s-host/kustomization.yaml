@@ -17,3 +17,12 @@ configMapGenerator:
     options:
       annotations:
         argocd.argoproj.io/sync-wave: "-2"
+
+# The real server pulls the CI-built job images from GHCR (tag bumped by CI);
+# k3s-in-docker keeps the locally imported :dev tags.
+images:
+  - name: ghcr.io/yansigit/rtdp-flink-job
+    newName: ghcr.io/yansigit/real-time-data-platform-flink-job
+    newTag: dev
+configurations:
+  - flink-images.yaml
