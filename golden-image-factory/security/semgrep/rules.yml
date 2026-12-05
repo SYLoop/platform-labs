@@ -1,0 +1,37 @@
+# Project rules on top of the Semgrep registry packs (p/ci, p/secrets).
+rules:
+  - id: gif-no-plaintext-password-in-hcl
+    languages: [hcl]
+    severity: ERROR
+    message: A password literal in a Packer template; pass it as a sensitive variable generated at build time.
+    patterns:
+      - pattern: $KEY = "..."
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: (?i).*(password|secret|token).*
+      - pattern-not: $KEY = ""
+  - id: gif-winrm-basic-or-unencrypted
+    languages: [generic]
+    paths:
+      include: ["*.ps1", "*.xml", "*.pkrtpl", "*.yml"]
+    severity: ERROR
+    message: WinRM must not allow Basic auth or unencrypted traffic.
+    pattern-either:
+      - pattern: Auth\Basic -Value $true
+      - pattern: AllowUnencrypted -Value $true
+      - pattern: "AllowUnencrypted=\"true\""
+  - id: gif-ssh-password-auth-enabled
+    languages: [generic]
+    paths:
+      include: ["*.j2", "*.conf", "*.pkrtpl"]
+    severity: ERROR
+    message: SSH password authentication must stay disabled.
+    pattern-regex: (?im)^\s*PasswordAuthentication\s+yes
+  - id: gif-pyyaml-unsafe-load
+    languages: [python]
+    severity: ERROR
+    message: yaml.load with a non-safe Loader can execute arbitrary code; use yaml.safe_load.
+    pattern-either:
+      - pattern: yaml.load($X, Loader=yaml.Loader)
+      - pattern: yaml.load($X, Loader=yaml.UnsafeLoader)
+      - pattern: yaml.unsafe_load(...)

@@ -24,13 +24,22 @@
     mode: "0644"
   notify: Generate locales
 
+# On Ubuntu 24.04 /etc/default/locale is a symlink to ../locale.conf that is
+# recreated at boot; manage the target and keep the link.
 - name: Default locale
   ansible.builtin.copy:
-    dest: /etc/default/locale
+    dest: /etc/locale.conf
     content: "LANG={{ linux_baseline_locale }}\n"
     owner: root
     group: root
     mode: "0644"
+
+- name: /etc/default/locale points at /etc/locale.conf
+  ansible.builtin.file:
+    src: ../locale.conf
+    dest: /etc/default/locale
+    state: link
+    force: true
 
 - name: Chrony time sync is running
   ansible.builtin.service:

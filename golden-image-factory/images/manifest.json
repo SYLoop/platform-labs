@@ -28,6 +28,33 @@
         }
       },
       "note": "build-path proof: shell bootstrap provisioner only (build order step 1)"
+    },
+    {
+      "name": "ubuntu-base",
+      "version": "20261205.local0656",
+      "built_at": "2026-12-05T07:05:20+00:00",
+      "builder": "qemu",
+      "artifact": "ubuntu-base-20261205.local0656.qcow2",
+      "format": "qcow2",
+      "size_bytes": 1469448192,
+      "virtual_size_bytes": 12884901888,
+      "sha256": "761663f0839d8cf6a107ab638ea57c0eefe1ee16a80c78aa39451eaf7fe358df",
+      "build_seconds": 502,
+      "build_log": "reports/builds/ubuntu-base-20261205.local0656.log",
+      "pipeline_build": "local",
+      "custom_data": {
+        "image_version": "20261205.local0656",
+        "provisioner": "ansible"
+      },
+      "provisioners": {
+        "packer": "1.16.3",
+        "ansible-core": "2.22.1",
+        "qemu": "10.0.13",
+        "packer-plugins": {
+          "ansible": "1.1.6",
+          "qemu": "1.1.8"
+        }
+      }
     }
   ]
 }

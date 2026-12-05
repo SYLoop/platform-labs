@@ -11,9 +11,10 @@ scripts/gen-build-secrets.sh >/dev/null
 version="$(date -u +%Y%m%d).${BUILD_BUILDID:-local$(date -u +%H%M)}"
 mkdir -p reports/builds .packer-output
 log="reports/builds/${image}-base-${version}.log"
-extra=()
 if [[ "$image" == windows ]]; then
+  # Exported, never put on a command line (it would show in the process list).
   PKR_VAR_admin_password="$(cat .secrets/windows-admin-password)"; export PKR_VAR_admin_password
+  scripts/windows-ansible-vars.sh
 fi
 # /dev/kvm is group-owned; run under that group when this shell lacks it.
 kvm_group="$(stat -c %G /dev/kvm 2>/dev/null || echo kvm)"
@@ -21,8 +22,7 @@ run() { if [[ -w /dev/kvm ]]; then "$@"; else sg "$kvm_group" -c "$(printf '%q '
 packer init "packer/${image}" >/dev/null
 start=$(date +%s)
 set +e
-run env PATH="$PATH" PKR_VAR_admin_password="${PKR_VAR_admin_password:-}" \
-  packer build -timestamp-ui -force -var "image_version=${version}" "$@" "packer/${image}" 2>&1 | tee "$log"
+run packer build -timestamp-ui -force -var "image_version=${version}" "$@" "packer/${image}" 2>&1 | tee "$log"
 rc=${PIPESTATUS[0]}
 set -e
 secs=$(( $(date +%s) - start ))
