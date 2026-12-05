@@ -169,6 +169,27 @@ governance layer (side project).
   risk register.
   Measured results: `agent-control-plane/reports/`.
 
+### Golden Image Factory (`golden-image-factory/`)
+
+A side project: an image pipeline on Packer, Ansible and PowerShell for Ubuntu
+Server 24.04 and Windows Server 2022, built on local QEMU/KVM.
+
+- **Images as code** — Packer HCL2 QEMU templates (Ubuntu autoinstall, Windows
+  Autounattend with WinRM over HTTPS only), one command per image, a versioned
+  and checksummed `images/manifest.json`.
+- **Hardening roles** — Ansible `linux-baseline` (nftables default-deny as
+  code, key-only SSH, auditd, sysctl) and `windows-baseline` over WinRM
+  (firewall, SMB/TLS/LLMNR, services, account and audit policy). A second apply
+  on each booted image reports 0 changed.
+- **PowerShell** — provisioning scripts plus a `WinAutomation` module;
+  PSScriptAnalyzer clean, Pester unit 28/28, smoke 16/16 inside the image.
+- **Gated pipeline** — `azure-pipelines.yml` (Validate, SecurityScan with
+  Semgrep + Trivy, BuildImages, SmokeTest, Publish) for a self-hosted agent, also
+  run locally. A seeded vulnerable fixture fails the gate; the main tree passes.
+- **Compliance** — the roles in check mode report manual drift on a booted image
+  (`COMPLIANCE.md`). Cloud variants (azure-arm, amazon-ebs) are validate-clean
+  only and have never been built live (`CLOUD-BUILDS.md`).
+
 ### Multi-Region GitOps Platform (`multi-region-gitops-platform/`)
 
 A multi-tenant platform across two regions (AKS and EKS) driven by one
