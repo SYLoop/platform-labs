@@ -76,8 +76,8 @@ def emit_lineage(day: date, result: dict, started: float) -> None:
         ns, rest = parent.split("/", 1)
         job, run = rest.rsplit("/", 1)
         facets["parent"] = lineage._facet("ParentRunFacet", job={"namespace": ns, "name": job}, run={"runId": run})
-    run_id = lineage.new_run_id()
     for table, t in result["tables"].items():
+        run_id = lineage.new_run_id()  # one run per job: a shared id would merge the three jobs' runs
         inp = {"namespace": lineage.lake_ns(s), "name": f"raw/{table}"}
         out = {"namespace": lineage.lake_ns(s), "name": f"curated/{table}"}
         for ev, ts in (("START", started), ("COMPLETE", time.time())):
