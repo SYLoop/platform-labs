@@ -30,7 +30,7 @@ import org.apache.kafka.common.serialization.ByteArraySerializer;
  * With startEpochMs = 0 the generator runs live: event time = wall clock, rate limited
  * to 1e6 / stepUs events per second (used for the end-to-end latency phase).
  *
- * args: bootstrap registry topic partitions events seed stepUs startEpochMs
+ * args: bootstrap registry topic partitions events seed stepUs startEpochMs [windowSeconds=60]
  */
 public final class ScaleGenerator {
     private static final String[] METHODS = {"card", "bank_transfer", "wallet"};
@@ -47,7 +47,7 @@ public final class ScaleGenerator {
         long seed = Long.parseLong(a[5]);
         long stepUs = Long.parseLong(a[6]);
         long startMs = Long.parseLong(a[7]);
-        long windowMs = 60_000;
+        long windowMs = (a.length > 8 ? Long.parseLong(a[8]) : 60) * 1000;
 
         ApicurioAvro registry = new ApicurioAvro(registryUrl);
         int contentId = registry.latestContentId("commerce.shop.payments-value");

@@ -1,0 +1,205 @@
+{
+ "label": "p4kill",
+ "parallelism": 4,
+ "input_topic": "rtdp.scale.payments",
+ "output_topic": "rtdp.agg.scale.p4kill",
+ "events": 40000000,
+ "job_id": "215248fe2947f2f43a6401806f412fab",
+ "taskmanagers": 2,
+ "slots_per_tm": 2,
+ "drain_seconds": 55.05,
+ "throughput_events_per_sec": 726597,
+ "drain_seconds_from_first_record": 52.83,
+ "interval_rate_p50": 981484,
+ "interval_rate_max": 1201744,
+ "killed": {
+  "pod": "scale-p4kill-taskmanager-1-1",
+  "at_source_count": 22403668,
+  "t": 55.48
+ },
+ "job_restarts": 1,
+ "seconds_until_source_reports_again_after_kill": 4.83,
+ "checkpoints": {
+  "counts": {
+   "restored": 1,
+   "total": 11,
+   "in_progress": 0,
+   "completed": 9,
+   "failed": 2
+  },
+  "completed_in_history": 9,
+  "duration_ms": {
+   "p50": 102,
+   "max": 414
+  },
+  "checkpointed_size_bytes": {
+   "p50": 19552,
+   "max": 21962
+  },
+  "state_size_bytes": {
+   "p50": 19552,
+   "max": 21962
+  },
+  "latest_completed_path": "s3://rtdp-warehouse/flink/checkpoints/scale-p4kill/215248fe2947f2f43a6401806f412fab/chk-9",
+  "latest_restored": {
+   "id": 3,
+   "restore_timestamp": 1796439993043,
+   "is_savepoint": false,
+   "external_path": "s3://rtdp-warehouse/flink/checkpoints/scale-p4kill/215248fe2947f2f43a6401806f412fab/chk-3"
+  },
+  "summary": {
+   "checkpointed_size": {
+    "min": 17328,
+    "max": 21962,
+    "avg": 19140,
+    "p50": 19552.0,
+    "p90": 21962.0,
+    "p95": 21962.0,
+    "p99": 21962.0,
+    "p999": 21962.0
+   },
+   "state_size": {
+    "min": 17328,
+    "max": 21962,
+    "avg": 19140,
+    "p50": 19552.0,
+    "p90": 21962.0,
+    "p95": 21962.0,
+    "p99": 21962.0,
+    "p999": 21962.0
+   },
+   "end_to_end_duration": {
+    "min": 29,
+    "max": 414,
+    "avg": 144,
+    "p50": 102.0,
+    "p90": 414.0,
+    "p95": 414.0,
+    "p99": 414.0,
+    "p999": 414.0
+   },
+   "alignment_buffered": {
+    "min": 0,
+    "max": 0,
+    "avg": 0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "p999": 0.0
+   },
+   "processed_data": {
+    "min": 0,
+    "max": 290852,
+    "avg": 115940,
+    "p50": 87721.0,
+    "p90": 290852.0,
+    "p95": 290852.0,
+    "p99": 290852.0,
+    "p999": 290852.0
+   },
+   "persisted_data": {
+    "min": 0,
+    "max": 0,
+    "avg": 0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "p999": 0.0
+   }
+  }
+ },
+ "verify": {
+  "topic": "rtdp.agg.scale.p4kill",
+  "isolation": "read_committed",
+  "records": 153,
+  "panes_expected": 153,
+  "panes_final": 153,
+  "late_refirings": 0,
+  "duplicates": 0,
+  "missing_panes": 0,
+  "extra_panes": 0,
+  "mismatched_panes": 0,
+  "expected_events": 40000000,
+  "counted_events": 40000000,
+  "lost_events": 0,
+  "expected_cents": 1001983981613,
+  "counted_cents": 1001983981613,
+  "latency_visible_after_window_close_ms": {
+   "p50": 356315718,
+   "p95": 356795717,
+   "max": 356795717
+  },
+  "latency_fired_after_window_close_ms": {
+   "p50": 356245654,
+   "p95": 356706976,
+   "max": 356707016
+  },
+  "exactly_once_ok": true,
+  "read_uncommitted_records": 162,
+  "read_uncommitted_duplicate_panes": 9
+ },
+ "samples": [
+  [
+   42.72,
+   8275842
+  ],
+  [
+   44.82,
+   10336958
+  ],
+  [
+   46.91,
+   12701265
+  ],
+  [
+   49.08,
+   14954616
+  ],
+  [
+   51.17,
+   17283971
+  ],
+  [
+   53.28,
+   19759831
+  ],
+  [
+   55.48,
+   22403668
+  ],
+  [
+   60.31,
+   25236255
+  ],
+  [
+   65.99,
+   25236255
+  ],
+  [
+   70.59,
+   26810
+  ],
+  [
+   75.49,
+   2528228
+  ],
+  [
+   80.19,
+   7125282
+  ],
+  [
+   84.97,
+   12116235
+  ],
+  [
+   91.08,
+   15399386
+  ],
+  [
+   95.55,
+   15399386
+  ]
+ ]
+}

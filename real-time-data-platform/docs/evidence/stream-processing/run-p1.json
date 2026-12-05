@@ -1,0 +1,293 @@
+{
+ "label": "p1",
+ "parallelism": 1,
+ "input_topic": "rtdp.scale.payments",
+ "output_topic": "rtdp.agg.scale.p1",
+ "events": 40000000,
+ "job_id": "a6dc4a483408cde5401ab727040d2d7f",
+ "taskmanagers": 1,
+ "slots_per_tm": 2,
+ "drain_seconds": 83.73,
+ "throughput_events_per_sec": 477729,
+ "drain_seconds_from_first_record": 81.46,
+ "interval_rate_p50": 452833,
+ "interval_rate_max": 494010,
+ "killed": null,
+ "job_restarts": 0,
+ "checkpoints": {
+  "counts": {
+   "restored": 0,
+   "total": 13,
+   "in_progress": 0,
+   "completed": 12,
+   "failed": 1
+  },
+  "completed_in_history": 10,
+  "duration_ms": {
+   "p50": 31.0,
+   "max": 105
+  },
+  "checkpointed_size_bytes": {
+   "p50": 9883.0,
+   "max": 9919
+  },
+  "state_size_bytes": {
+   "p50": 9883.0,
+   "max": 9919
+  },
+  "latest_completed_path": "s3://rtdp-warehouse/flink/checkpoints/scale-p1/a6dc4a483408cde5401ab727040d2d7f/chk-12",
+  "latest_restored": null,
+  "summary": {
+   "checkpointed_size": {
+    "min": 6937,
+    "max": 9919,
+    "avg": 8924,
+    "p50": 9883.0,
+    "p90": 9919.0,
+    "p95": 9919.0,
+    "p99": 9919.0,
+    "p999": 9919.0
+   },
+   "state_size": {
+    "min": 6937,
+    "max": 9919,
+    "avg": 8924,
+    "p50": 9883.0,
+    "p90": 9919.0,
+    "p95": 9919.0,
+    "p99": 9919.0,
+    "p999": 9919.0
+   },
+   "end_to_end_duration": {
+    "min": 27,
+    "max": 316,
+    "avg": 78,
+    "p50": 46.0,
+    "p90": 252.70000000000022,
+    "p95": 316.0,
+    "p99": 316.0,
+    "p999": 316.0
+   },
+   "alignment_buffered": {
+    "min": 0,
+    "max": 0,
+    "avg": 0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "p999": 0.0
+   },
+   "processed_data": {
+    "min": 0,
+    "max": 0,
+    "avg": 0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "p999": 0.0
+   },
+   "persisted_data": {
+    "min": 0,
+    "max": 0,
+    "avg": 0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "p999": 0.0
+   }
+  }
+ },
+ "verify": {
+  "topic": "rtdp.agg.scale.p1",
+  "isolation": "read_committed",
+  "records": 153,
+  "panes_expected": 153,
+  "panes_final": 153,
+  "late_refirings": 0,
+  "duplicates": 0,
+  "missing_panes": 0,
+  "extra_panes": 0,
+  "mismatched_panes": 0,
+  "expected_events": 40000000,
+  "counted_events": 40000000,
+  "lost_events": 0,
+  "expected_cents": 1001983981613,
+  "counted_cents": 1001983981613,
+  "latency_visible_after_window_close_ms": {
+   "p50": 355915607,
+   "p95": 356395607,
+   "max": 356395607
+  },
+  "latency_fired_after_window_close_ms": {
+   "p50": 355847401,
+   "p95": 356282958,
+   "max": 356282968
+  },
+  "exactly_once_ok": true
+ },
+ "samples": [
+  [
+   42.74,
+   4033987
+  ],
+  [
+   44.82,
+   4978820
+  ],
+  [
+   46.9,
+   5866367
+  ],
+  [
+   48.99,
+   6803015
+  ],
+  [
+   51.07,
+   7733854
+  ],
+  [
+   53.15,
+   8675746
+  ],
+  [
+   55.24,
+   9628900
+  ],
+  [
+   57.33,
+   10436070
+  ],
+  [
+   59.41,
+   11289682
+  ],
+  [
+   61.5,
+   12121584
+  ],
+  [
+   63.58,
+   13012705
+  ],
+  [
+   65.71,
+   13875650
+  ],
+  [
+   67.79,
+   14783930
+  ],
+  [
+   69.87,
+   15607542
+  ],
+  [
+   71.95,
+   16559615
+  ],
+  [
+   74.03,
+   17529855
+  ],
+  [
+   76.11,
+   18529374
+  ],
+  [
+   78.19,
+   19516702
+  ],
+  [
+   80.27,
+   20482504
+  ],
+  [
+   82.35,
+   21361796
+  ],
+  [
+   84.43,
+   22345131
+  ],
+  [
+   86.51,
+   23317303
+  ],
+  [
+   88.58,
+   24303288
+  ],
+  [
+   90.66,
+   25258755
+  ],
+  [
+   92.74,
+   26265426
+  ],
+  [
+   94.83,
+   27154563
+  ],
+  [
+   96.92,
+   28106260
+  ],
+  [
+   99.01,
+   29039773
+  ],
+  [
+   101.09,
+   29941271
+  ],
+  [
+   103.18,
+   30864088
+  ],
+  [
+   105.26,
+   31854210
+  ],
+  [
+   107.42,
+   32733227
+  ],
+  [
+   109.52,
+   33770647
+  ],
+  [
+   111.6,
+   34707837
+  ],
+  [
+   113.73,
+   35692277
+  ],
+  [
+   115.81,
+   36699184
+  ],
+  [
+   117.89,
+   37673868
+  ],
+  [
+   119.98,
+   38554561
+  ],
+  [
+   122.12,
+   39531658
+  ],
+  [
+   124.2,
+   40000000
+  ]
+ ]
+}

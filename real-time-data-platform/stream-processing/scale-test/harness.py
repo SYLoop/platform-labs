@@ -50,7 +50,8 @@ def wait_generator(name: str, timeout: int) -> str:
     raise TimeoutError(name)
 
 
-def generator_job(name: str, topic: str, partitions: int, events: int, seed: int, step_us: int, start_ms: int) -> str:
+def generator_job(name: str, topic: str, partitions: int, events: int, seed: int, step_us: int, start_ms: int,
+                  window_s: int = 60) -> str:
     return json.dumps({
         "apiVersion": "batch/v1", "kind": "Job",
         "metadata": {"name": name, "labels": {"app.kubernetes.io/part-of": "real-time-data-platform",
@@ -61,7 +62,7 @@ def generator_job(name: str, topic: str, partitions: int, events: int, seed: int
                 "name": "generator", "image": IMAGE, "imagePullPolicy": "IfNotPresent",
                 "command": ["java", "-Xmx768m", "-cp", JAR_CP, "dev.platformlabs.rtdp.stream.ScaleGenerator",
                             "kafka:9092", "http://apicurio:8080", topic, str(partitions), str(events),
-                            str(seed), str(step_us), str(start_ms)],
+                            str(seed), str(step_us), str(start_ms), str(window_s)],
                 "resources": {"requests": {"cpu": "1", "memory": "1Gi"}, "limits": {"memory": "1Gi"}},
             }]}}},
     })
@@ -87,6 +88,7 @@ def flink_deployment(name: str, parallelism: int, topic: str, output: str, windo
                 "restart-strategy.fixed-delay.attempts": "100",
                 "restart-strategy.fixed-delay.delay": "5s",
                 "heartbeat.timeout": "20000",
+                "metrics.fetcher.update-interval": "1000",
             },
             "podTemplate": {"spec": {"containers": [{"name": "flink-main-container", "env": [
                 {"name": "AWS_ACCESS_KEY_ID", "value": "rtdp-pipeline"},
@@ -154,14 +156,33 @@ def checkpoint_stats(dep: str, jid: str) -> dict:
     }
 
 
+def verify_cmd(topic: str, expected_dir: Path, expected_name: str, extra: list[str]) -> list[str]:
+    return ["sg", "docker", "-c", " ".join([
+        "docker", "run", "--rm", "--network", "host", "--add-host", "kafka:172.17.0.1",
+        "-v", f"{HERE}:/st", "-v", f"{expected_dir}:/out", "--entrypoint", "python", APP_IMAGE,
+        "/st/verify.py", "--topic", topic, "--expected", f"/out/{expected_name}", *extra])]
+
+
 def verify(topic: str, expected: Path, out: Path, extra: list[str]) -> dict:
     cmd = ["sg", "docker", "-c", " ".join([
         "docker", "run", "--rm", "--network", "host", "--add-host", "kafka:172.17.0.1",
         "-v", f"{HERE}:/st", "-v", f"{out.parent}:/out", "--entrypoint", "python", APP_IMAGE,
-        "/st/verify.py", "--topic", topic, "--expected", f"/out/{expected.name}", "--out", f"/out/{out.name}",
-        *extra])]
-    subprocess.run(cmd, check=True, capture_output=True, text=True)
-    return json.loads(out.read_text())
+        "/st/verify.py", "--topic", topic, "--expected", f"/out/{expected.name}", *extra])]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"verify failed: {r.stderr[-2000:]}")
+    out.write_text(r.stdout)
+    return json.loads(r.stdout)
+
+
+def reset_topic(topic: str) -> None:
+    """Delete a previous run's output topic so every run is verified from an empty topic."""
+    kt = "docker exec real-time-data-platform-kafka-1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092"
+    sh("sg", "docker", "-c", f"{kt} --delete --if-exists --topic {topic}", check=False)
+    for _ in range(30):
+        if topic not in sh("sg", "docker", "-c", f"{kt} --list", check=False).split():
+            return
+        time.sleep(1)
 
 
 def cmd_backlog(a) -> None:
@@ -176,6 +197,21 @@ def cmd_backlog(a) -> None:
     print(json.dumps({k: v for k, v in exp.items() if k != "windows"}))
 
 
+def group_lag(group: str) -> int | None:
+    """Total lag of the job's consumer group (offsets are committed on checkpoint completion)."""
+    out = sh("sg", "docker", "-c", "docker exec real-time-data-platform-kafka-1 /opt/kafka/bin/kafka-consumer-groups.sh "
+             f"--bootstrap-server localhost:9092 --describe --group {group}", check=False)
+    lags = []
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) >= 6 and parts[0] == group:
+            try:
+                lags.append(int(parts[5]))
+            except ValueError:
+                return None
+    return sum(lags) if lags else None
+
+
 def cmd_run(a) -> None:
     out_dir = Path(a.out_dir)
     exp_path = out_dir / a.expected
@@ -184,10 +220,12 @@ def cmd_run(a) -> None:
     dep = f"scale-{a.label}"
     output = f"rtdp.agg.scale.{a.label}"
     kubectl("delete", "flinkdeployment", dep, "--ignore-not-found", "--wait=true")
+    reset_topic(output)
     t_apply = time.time()
     kubectl("apply", "-f", "-", input=flink_deployment(dep, a.parallelism, a.topic, output, a.window_seconds))
     jid, vid = wait_job(dep)
-    samples, killed = [], None
+    t_running = time.time()
+    samples, killed, recovered = [], None, None
     t_first = t_done = None
     deadline = time.time() + a.timeout
     while time.time() < deadline:
@@ -204,9 +242,16 @@ def cmd_run(a) -> None:
                 kubectl("delete", "pod", victim, "--grace-period=0", "--force", check=False)
                 killed = {"pod": victim, "at_source_count": c, "t": round(now - t_apply, 2)}
                 print("killed", killed, flush=True)
-        if killed and c is None:
-            # job restarting: re-resolve (same job id, new attempt)
-            time.sleep(2)
+        if killed:
+            # after a restart the source counter restarts from the restored offsets, so
+            # completion is judged by the committed offsets of the job's consumer group
+            if recovered is None and c is not None and c > 0 and now - t_apply > killed["t"] + 1:
+                recovered = round(now - t_apply - killed["t"], 2)
+            lag = group_lag(dep)
+            if lag is not None and lag <= a.partitions_markers:
+                t_done = now
+                break
+            time.sleep(a.sample_seconds)
             continue
         if c is not None and c >= n:
             t_done = now
@@ -219,6 +264,8 @@ def cmd_run(a) -> None:
     for (t1, c1), (t2, c2) in zip(samples, samples[1:]):
         if t2 > t1 and c2 >= c1 and c1 > 0:
             rates.append((c2 - c1) / (t2 - t1))
+    (out_dir / f"samples-{a.label}.json").write_text(json.dumps({"samples": samples, "killed": killed,
+                                                                "t_first": t_first, "t_done": t_done}))
     time.sleep(25)  # let the final transactions commit (checkpoint interval 10 s)
     cps = checkpoint_stats(dep, jid)
     exceptions = rest(dep, f"/jobs/{jid}/exceptions") or {}
@@ -228,11 +275,13 @@ def cmd_run(a) -> None:
     result = {
         "label": a.label, "parallelism": a.parallelism, "input_topic": a.topic, "output_topic": output,
         "events": n, "job_id": jid, "taskmanagers": -(-a.parallelism // 2), "slots_per_tm": 2,
-        "drain_seconds": round(t_done - t_first, 2),
-        "throughput_events_per_sec": round(n / (t_done - t_first)),
+        # conservative: timed from the moment every vertex reported RUNNING
+        "drain_seconds": round(t_done - t_running, 2),
+        "throughput_events_per_sec": round(n / (t_done - t_running)),
+        "drain_seconds_from_first_record": round(t_done - t_first, 2),
         "interval_rate_p50": round(statistics.median(rates)) if rates else None,
         "interval_rate_max": round(max(rates)) if rates else None,
-        "killed": killed, "job_restarts": restarts,
+        "killed": killed, "job_restarts": restarts, "seconds_until_source_reports_again_after_kill": recovered,
         "checkpoints": cps, "verify": {k: v for k, v in ver.items() if k != "examples"},
         "samples": samples,
     }
@@ -249,6 +298,8 @@ def cmd_live(a) -> None:
     topic = f"rtdp.scale.live.{a.label}"
     output = f"rtdp.agg.scale.{a.label}"
     kubectl("delete", "flinkdeployment", dep, "--ignore-not-found", "--wait=true")
+    reset_topic(output)
+    reset_topic(topic)
     # create the input topic first so the job's source sees all partitions
     sh("sg", "docker", "-c", f"docker exec real-time-data-platform-kafka-1 /opt/kafka/bin/kafka-topics.sh "
        f"--bootstrap-server localhost:9092 --create --if-not-exists --topic {topic} --partitions {a.partitions}")
@@ -256,13 +307,28 @@ def cmd_live(a) -> None:
     jid, _ = wait_job(dep)
     time.sleep(15)
     step_us = int(1_000_000 / a.rate)
+    # The expected file is only known after generation, so the concurrent verifier gets a
+    # placeholder with the expected total and is re-scored against the real file afterwards.
+    exp_path = out_dir / f"expected-{a.label}.json"
+    exp_path.write_text(json.dumps({"windows": {}, "total_count": a.events, "total_cents": 0}))
+    live_out = out_dir / f"verify-{a.label}-live.json"
+    follower = subprocess.Popen(verify_cmd(output, out_dir, exp_path.name, ["--follow", "--idle-seconds", "120"]),
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    time.sleep(10)  # verifier connected and polling before the first event
     name = f"scale-live-{int(time.time())}"
-    kubectl("apply", "-f", "-", input=generator_job(name, topic, a.partitions, a.events, a.seed, step_us, 0))
+    kubectl("apply", "-f", "-", input=generator_job(name, topic, a.partitions, a.events, a.seed, step_us, 0,
+                                                     a.window_seconds))
     logs = wait_generator(name, a.timeout)
     exp = json.loads(next(l for l in logs.splitlines() if l.startswith("EXPECTED "))[len("EXPECTED "):])
-    exp_path = out_dir / f"expected-{a.label}.json"
+    stdout, stderr = follower.communicate(timeout=600)
+    if follower.returncode != 0:
+        raise RuntimeError(stderr[-2000:])
+    live_out.write_text(stdout)
+    live = json.loads(stdout)
     exp_path.write_text(json.dumps(exp, indent=1))
-    ver = verify(output, exp_path, out_dir / f"verify-{a.label}.json", ["--idle-seconds", "45"])
+    ver = verify(output, exp_path, out_dir / f"verify-{a.label}.json", ["--idle-seconds", "30"])
+    ver["latency_visible_after_window_close_ms"] = live["latency_visible_after_window_close_ms"]
+    ver["latency_measured_by"] = "concurrent read_committed consumer (verify-%s-live.json)" % a.label
     cps = checkpoint_stats(dep, jid)
     result = {"label": a.label, "parallelism": a.parallelism, "rate_events_per_sec": a.rate, "events": a.events,
               "generator_measured_rate": exp.get("produce_events_per_sec"), "window_seconds": a.window_seconds,
@@ -294,6 +360,8 @@ def main() -> None:
     r.add_argument("--window-seconds", type=int, default=60)
     r.add_argument("--kill-at", type=int, default=0, help="kill a TaskManager when the source count reaches this")
     r.add_argument("--sample-seconds", type=float, default=2.0)
+    r.add_argument("--partitions-markers", type=int, default=0,
+                   help="lag tolerated at completion in kill mode (0: every record incl. markers committed)")
     r.add_argument("--timeout", type=int, default=3600)
     r.add_argument("--keep", action="store_true")
     lv = sub.add_parser("live")

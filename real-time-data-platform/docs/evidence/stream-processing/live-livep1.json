@@ -1,0 +1,124 @@
+{
+ "label": "livep1",
+ "parallelism": 1,
+ "rate_events_per_sec": 5000,
+ "events": 600000,
+ "generator_measured_rate": 4998,
+ "window_seconds": 10,
+ "job_id": "dc436e7a029e9d5908ff4b386e74c0e6",
+ "checkpoints": {
+  "counts": {
+   "restored": 0,
+   "total": 18,
+   "in_progress": 0,
+   "completed": 17,
+   "failed": 1
+  },
+  "completed_in_history": 10,
+  "duration_ms": {
+   "p50": 29.0,
+   "max": 65
+  },
+  "checkpointed_size_bytes": {
+   "p50": 14211.0,
+   "max": 14211
+  },
+  "state_size_bytes": {
+   "p50": 14211.0,
+   "max": 14211
+  },
+  "latest_completed_path": "s3://rtdp-warehouse/flink/checkpoints/scale-livep1/dc436e7a029e9d5908ff4b386e74c0e6/chk-17",
+  "latest_restored": null,
+  "summary": {
+   "checkpointed_size": {
+    "min": 5902,
+    "max": 14211,
+    "avg": 11432,
+    "p50": 14209.0,
+    "p90": 14211.0,
+    "p95": 14211.0,
+    "p99": 14211.0,
+    "p999": 14211.0
+   },
+   "state_size": {
+    "min": 5902,
+    "max": 14211,
+    "avg": 11432,
+    "p50": 14209.0,
+    "p90": 14211.0,
+    "p95": 14211.0,
+    "p99": 14211.0,
+    "p999": 14211.0
+   },
+   "end_to_end_duration": {
+    "min": 26,
+    "max": 273,
+    "avg": 66,
+    "p50": 31.0,
+    "p90": 206.59999999999994,
+    "p95": 273.0,
+    "p99": 273.0,
+    "p999": 273.0
+   },
+   "alignment_buffered": {
+    "min": 0,
+    "max": 0,
+    "avg": 0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "p999": 0.0
+   },
+   "processed_data": {
+    "min": 0,
+    "max": 0,
+    "avg": 0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "p999": 0.0
+   },
+   "persisted_data": {
+    "min": 0,
+    "max": 0,
+    "avg": 0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "p999": 0.0
+   }
+  }
+ },
+ "verify": {
+  "topic": "rtdp.agg.scale.livep1",
+  "isolation": "read_committed",
+  "records": 117,
+  "panes_expected": 117,
+  "panes_final": 117,
+  "late_refirings": 0,
+  "duplicates": 0,
+  "missing_panes": 0,
+  "extra_panes": 0,
+  "mismatched_panes": 0,
+  "expected_events": 600000,
+  "counted_events": 600000,
+  "lost_events": 0,
+  "expected_cents": 15033710948,
+  "counted_cents": 15033710948,
+  "latency_visible_after_window_close_ms": {
+   "p50": 13149,
+   "p95": 13423,
+   "max": 13423
+  },
+  "latency_fired_after_window_close_ms": {
+   "p50": 5123,
+   "p95": 5285,
+   "max": 5286
+  },
+  "exactly_once_ok": true,
+  "latency_measured_by": "concurrent read_committed consumer (verify-livep1-live.json)"
+ }
+}

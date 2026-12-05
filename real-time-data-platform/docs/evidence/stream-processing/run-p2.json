@@ -1,0 +1,249 @@
+{
+ "label": "p2",
+ "parallelism": 2,
+ "input_topic": "rtdp.scale.payments",
+ "output_topic": "rtdp.agg.scale.p2",
+ "events": 40000000,
+ "job_id": "2df0a905fd040ae0e117c778c46329e1",
+ "taskmanagers": 1,
+ "slots_per_tm": 2,
+ "drain_seconds": 60.6,
+ "throughput_events_per_sec": 660091,
+ "drain_seconds_from_first_record": 58.34,
+ "interval_rate_p50": 641229,
+ "interval_rate_max": 684616,
+ "killed": null,
+ "job_restarts": 0,
+ "checkpoints": {
+  "counts": {
+   "restored": 0,
+   "total": 10,
+   "in_progress": 0,
+   "completed": 10,
+   "failed": 0
+  },
+  "completed_in_history": 10,
+  "duration_ms": {
+   "p50": 49.0,
+   "max": 363
+  },
+  "checkpointed_size_bytes": {
+   "p50": 12379.0,
+   "max": 14548
+  },
+  "state_size_bytes": {
+   "p50": 12379.0,
+   "max": 14548
+  },
+  "latest_completed_path": "s3://rtdp-warehouse/flink/checkpoints/scale-p2/2df0a905fd040ae0e117c778c46329e1/chk-10",
+  "latest_restored": null,
+  "summary": {
+   "checkpointed_size": {
+    "min": 10078,
+    "max": 14548,
+    "avg": 11921,
+    "p50": 12379.0,
+    "p90": 14405.800000000001,
+    "p95": 14548.0,
+    "p99": 14548.0,
+    "p999": 14548.0
+   },
+   "state_size": {
+    "min": 10078,
+    "max": 14548,
+    "avg": 11921,
+    "p50": 12379.0,
+    "p90": 14405.800000000001,
+    "p95": 14548.0,
+    "p99": 14548.0,
+    "p999": 14548.0
+   },
+   "end_to_end_duration": {
+    "min": 27,
+    "max": 363,
+    "avg": 107,
+    "p50": 49.0,
+    "p90": 356.5,
+    "p95": 363.0,
+    "p99": 363.0,
+    "p999": 363.0
+   },
+   "alignment_buffered": {
+    "min": 0,
+    "max": 0,
+    "avg": 0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "p999": 0.0
+   },
+   "processed_data": {
+    "min": 0,
+    "max": 59933,
+    "avg": 14127,
+    "p50": 7383.0,
+    "p90": 56303.000000000015,
+    "p95": 59933.0,
+    "p99": 59933.0,
+    "p999": 59933.0
+   },
+   "persisted_data": {
+    "min": 0,
+    "max": 0,
+    "avg": 0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "p999": 0.0
+   }
+  }
+ },
+ "verify": {
+  "topic": "rtdp.agg.scale.p2",
+  "isolation": "read_committed",
+  "records": 153,
+  "panes_expected": 153,
+  "panes_final": 153,
+  "late_refirings": 0,
+  "duplicates": 0,
+  "missing_panes": 0,
+  "extra_panes": 0,
+  "mismatched_panes": 0,
+  "expected_events": 40000000,
+  "counted_events": 40000000,
+  "lost_events": 0,
+  "expected_cents": 1001983981613,
+  "counted_cents": 1001983981613,
+  "latency_visible_after_window_close_ms": {
+   "p50": 356050905,
+   "p95": 356530904,
+   "max": 356530904
+  },
+  "latency_fired_after_window_close_ms": {
+   "p50": 355993679,
+   "p95": 356441237,
+   "max": 356441250
+  },
+  "exactly_once_ok": true
+ },
+ "samples": [
+  [
+   42.64,
+   4604323
+  ],
+  [
+   44.73,
+   5629233
+  ],
+  [
+   46.81,
+   6842342
+  ],
+  [
+   48.88,
+   8184583
+  ],
+  [
+   50.96,
+   9554896
+  ],
+  [
+   53.03,
+   10919529
+  ],
+  [
+   55.11,
+   12337240
+  ],
+  [
+   57.2,
+   13712224
+  ],
+  [
+   59.28,
+   14984139
+  ],
+  [
+   61.37,
+   16222908
+  ],
+  [
+   63.44,
+   17436447
+  ],
+  [
+   65.55,
+   18730997
+  ],
+  [
+   67.63,
+   20112349
+  ],
+  [
+   69.71,
+   21449953
+  ],
+  [
+   71.79,
+   22750256
+  ],
+  [
+   73.87,
+   24110086
+  ],
+  [
+   75.95,
+   25489525
+  ],
+  [
+   78.05,
+   26755188
+  ],
+  [
+   80.13,
+   28128244
+  ],
+  [
+   82.22,
+   29466064
+  ],
+  [
+   84.3,
+   30696333
+  ],
+  [
+   86.38,
+   32101683
+  ],
+  [
+   88.5,
+   33463470
+  ],
+  [
+   90.59,
+   34894318
+  ],
+  [
+   92.67,
+   36284402
+  ],
+  [
+   94.74,
+   37549533
+  ],
+  [
+   96.82,
+   38801736
+  ],
+  [
+   98.89,
+   39736973
+  ],
+  [
+   100.97,
+   40000000
+  ]
+ ]
+}

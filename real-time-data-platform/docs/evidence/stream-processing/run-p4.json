@@ -1,0 +1,193 @@
+{
+ "label": "p4",
+ "parallelism": 4,
+ "input_topic": "rtdp.scale.payments",
+ "output_topic": "rtdp.agg.scale.p4",
+ "events": 40000000,
+ "job_id": "13827f267d6489d72ae04a744574d53c",
+ "taskmanagers": 2,
+ "slots_per_tm": 2,
+ "drain_seconds": 31.87,
+ "throughput_events_per_sec": 1255258,
+ "drain_seconds_from_first_record": 29.47,
+ "interval_rate_p50": 1164736,
+ "interval_rate_max": 1294258,
+ "killed": null,
+ "job_restarts": 0,
+ "checkpoints": {
+  "counts": {
+   "restored": 0,
+   "total": 7,
+   "in_progress": 0,
+   "completed": 7,
+   "failed": 0
+  },
+  "completed_in_history": 7,
+  "duration_ms": {
+   "p50": 71,
+   "max": 314
+  },
+  "checkpointed_size_bytes": {
+   "p50": 16624,
+   "max": 20998
+  },
+  "state_size_bytes": {
+   "p50": 16624,
+   "max": 20998
+  },
+  "latest_completed_path": "s3://rtdp-warehouse/flink/checkpoints/scale-p4/13827f267d6489d72ae04a744574d53c/chk-7",
+  "latest_restored": null,
+  "summary": {
+   "checkpointed_size": {
+    "min": 15918,
+    "max": 20998,
+    "avg": 18108,
+    "p50": 16624.0,
+    "p90": 20998.0,
+    "p95": 20998.0,
+    "p99": 20998.0,
+    "p999": 20998.0
+   },
+   "state_size": {
+    "min": 15918,
+    "max": 20998,
+    "avg": 18108,
+    "p50": 16624.0,
+    "p90": 20998.0,
+    "p95": 20998.0,
+    "p99": 20998.0,
+    "p999": 20998.0
+   },
+   "end_to_end_duration": {
+    "min": 30,
+    "max": 314,
+    "avg": 129,
+    "p50": 71.0,
+    "p90": 314.0,
+    "p95": 314.0,
+    "p99": 314.0,
+    "p999": 314.0
+   },
+   "alignment_buffered": {
+    "min": 0,
+    "max": 0,
+    "avg": 0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "p999": 0.0
+   },
+   "processed_data": {
+    "min": 0,
+    "max": 340852,
+    "avg": 133978,
+    "p50": 72775.0,
+    "p90": 340852.0,
+    "p95": 340852.0,
+    "p99": 340852.0,
+    "p999": 340852.0
+   },
+   "persisted_data": {
+    "min": 0,
+    "max": 0,
+    "avg": 0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "p999": 0.0
+   }
+  }
+ },
+ "verify": {
+  "topic": "rtdp.agg.scale.p4",
+  "isolation": "read_committed",
+  "records": 153,
+  "panes_expected": 153,
+  "panes_final": 153,
+  "late_refirings": 0,
+  "duplicates": 0,
+  "missing_panes": 0,
+  "extra_panes": 0,
+  "mismatched_panes": 0,
+  "expected_events": 40000000,
+  "counted_events": 40000000,
+  "lost_events": 0,
+  "expected_cents": 1001983981613,
+  "counted_cents": 1001983981613,
+  "latency_visible_after_window_close_ms": {
+   "p50": 356161723,
+   "p95": 356641723,
+   "max": 356641723
+  },
+  "latency_fired_after_window_close_ms": {
+   "p50": 356117647,
+   "p95": 356578989,
+   "max": 356579078
+  },
+  "exactly_once_ok": true
+ },
+ "samples": [
+  [
+   42.93,
+   8743728
+  ],
+  [
+   45.02,
+   10829517
+  ],
+  [
+   47.14,
+   12976902
+  ],
+  [
+   49.23,
+   15340631
+  ],
+  [
+   51.33,
+   17780833
+  ],
+  [
+   53.42,
+   20341245
+  ],
+  [
+   55.51,
+   22821062
+  ],
+  [
+   57.6,
+   25454089
+  ],
+  [
+   59.7,
+   27905777
+  ],
+  [
+   61.79,
+   30458339
+  ],
+  [
+   63.89,
+   33002714
+  ],
+  [
+   65.97,
+   35694771
+  ],
+  [
+   68.07,
+   38037003
+  ],
+  [
+   70.32,
+   39500169
+  ],
+  [
+   72.4,
+   40000000
+  ]
+ ]
+}
