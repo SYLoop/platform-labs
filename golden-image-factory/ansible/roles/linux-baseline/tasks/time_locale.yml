@@ -1,0 +1,39 @@
+- name: Timezone is set
+  ansible.builtin.file:
+    src: "/usr/share/zoneinfo/{{ linux_baseline_timezone }}"
+    dest: /etc/localtime
+    state: link
+    force: true
+
+- name: /etc/timezone matches
+  ansible.builtin.copy:
+    dest: /etc/timezone
+    content: "{{ linux_baseline_timezone }}\n"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Locale is enabled in /etc/locale.gen
+  ansible.builtin.lineinfile:
+    path: /etc/locale.gen
+    regexp: '^#?\s*{{ linux_baseline_locale | regex_escape }}\s'
+    line: "{{ linux_baseline_locale }} {{ linux_baseline_locale.split('.')[1] | default('UTF-8') }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Generate locales
+
+- name: Default locale
+  ansible.builtin.copy:
+    dest: /etc/default/locale
+    content: "LANG={{ linux_baseline_locale }}\n"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Chrony time sync is running
+  ansible.builtin.service:
+    name: chrony
+    state: started
+    enabled: true

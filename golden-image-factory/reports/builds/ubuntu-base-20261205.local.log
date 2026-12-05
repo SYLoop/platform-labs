@@ -1,0 +1,50 @@
+ubuntu-base.qemu.ubuntu: output will be in this color.
+
+2026-12-05T00:42:24-06:00: ==> ubuntu-base.qemu.ubuntu: Retrieving ISO
+2026-12-05T00:42:24-06:00: ==> ubuntu-base.qemu.ubuntu: Trying iso/ubuntu-24.04.5-live-server-amd64.iso
+2026-12-05T00:42:24-06:00: ==> ubuntu-base.qemu.ubuntu: Trying iso/ubuntu-24.04.5-live-server-amd64.iso?checksum=sha256%3A97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: iso/ubuntu-24.04.5-live-server-amd64.iso?checksum=sha256%3A97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8 => /workspace/platform-labs/golden-image-factory/iso/ubuntu-24.04.5-live-server-amd64.iso
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: Creating CD disk...
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: Drive current: -outdev 'stdio:/tmp/packer1473903592.iso'
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: Media current: stdio file, overwriteable
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: Media status : is blank
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: Media summary: 0 sessions, 0 data blocks, 0 data, 77.0g free
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: xorriso : WARNING : -volid text does not comply to ISO 9660 / ECMA 119 rules
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: Added to ISO image: directory '/'='/tmp/packer_to_cdrom2833624645'
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: xorriso : UPDATE :       2 files added in 1 seconds
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: xorriso : UPDATE :       2 files added in 1 seconds
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: ISO image produced: 184 sectors
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: Written to medium : 184 sectors at LBA 0
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: Writing to 'stdio:/tmp/packer1473903592.iso' completed successfully.
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: Done copying paths from CD_dirs
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: Found port for communicator (SSH, WinRM, etc): 3386.
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: Using existing SSH private key
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: Looking for available port between 5900 and 6000 on 127.0.0.1
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: Starting VM, booting from CD-ROM
+2026-12-05T00:42:32-06:00: ==> ubuntu-base.qemu.ubuntu: The VM will be run headless, without a GUI. If you want to
+==> ubuntu-base.qemu.ubuntu: view the screen of the VM, connect via VNC without a password to
+==> ubuntu-base.qemu.ubuntu: vnc://127.0.0.1:5978
+2026-12-05T00:42:34-06:00: ==> ubuntu-base.qemu.ubuntu: Waiting 5s for boot...
+2026-12-05T00:42:39-06:00: ==> ubuntu-base.qemu.ubuntu: Connecting to VM via VNC (127.0.0.1:5978)
+2026-12-05T00:42:39-06:00: ==> ubuntu-base.qemu.ubuntu: Typing the boot commands over VNC...
+2026-12-05T00:42:46-06:00: ==> ubuntu-base.qemu.ubuntu: Not using a NetBridge -- skipping StepWaitGuestAddress
+2026-12-05T00:42:46-06:00: ==> ubuntu-base.qemu.ubuntu: Using SSH communicator to connect: 127.0.0.1
+2026-12-05T00:42:46-06:00: ==> ubuntu-base.qemu.ubuntu: Waiting for SSH to become available...
+2026-12-05T00:48:51-06:00: ==> ubuntu-base.qemu.ubuntu: Connected to SSH!
+2026-12-05T00:48:51-06:00: ==> ubuntu-base.qemu.ubuntu: Provisioning with shell script: /workspace/platform-labs/golden-image-factory/packer/ubuntu/scripts/bootstrap.sh
+2026-12-05T00:48:56-06:00: ==> ubuntu-base.qemu.ubuntu: bootstrap: Ubuntu 24.04.5 LTS kernel 6.8.0-155-generic
+2026-12-05T00:48:56-06:00: ==> ubuntu-base.qemu.ubuntu: Provisioning with shell script: /workspace/platform-labs/golden-image-factory/packer/ubuntu/scripts/cleanup.sh
+2026-12-05T00:48:56-06:00: ==> ubuntu-base.qemu.ubuntu: Created symlink /etc/systemd/system/multi-user.target.wants/regen-ssh-host-keys.service → /etc/systemd/system/regen-ssh-host-keys.service.
+2026-12-05T00:49:12-06:00: ==> ubuntu-base.qemu.ubuntu: cleanup: done
+2026-12-05T00:49:12-06:00: ==> ubuntu-base.qemu.ubuntu: Gracefully halting virtual machine...
+2026-12-05T00:49:13-06:00: ==> ubuntu-base.qemu.ubuntu: Converting hard drive...
+2026-12-05T00:50:27-06:00: ==> ubuntu-base.qemu.ubuntu: Running post-processor:  (type manifest)
+2026-12-05T00:50:27-06:00: Build 'ubuntu-base.qemu.ubuntu' finished after 8 minutes 3 seconds.
+
+==> Wait completed after 8 minutes 3 seconds
+
+==> Builds finished. The artifacts of successful builds are:
+--> ubuntu-base.qemu.ubuntu: VM files in directory: .packer-output/ubuntu-base-20261205.local
+--> ubuntu-base.qemu.ubuntu: VM files in directory: .packer-output/ubuntu-base-20261205.local
+build ubuntu-base 20261205.local: exit 0 in 485s

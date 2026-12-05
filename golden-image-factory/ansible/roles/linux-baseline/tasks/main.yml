@@ -1,0 +1,12 @@
+- name: Packages
+  ansible.builtin.import_tasks: packages.yml
+- name: Time and locale
+  ansible.builtin.import_tasks: time_locale.yml
+- name: Users and SSH hardening
+  ansible.builtin.import_tasks: ssh.yml
+- name: Host firewall (nftables)
+  ansible.builtin.import_tasks: firewall.yml
+- name: Audit logging
+  ansible.builtin.import_tasks: audit.yml
+- name: Kernel network hardening
+  ansible.builtin.import_tasks: sysctl.yml

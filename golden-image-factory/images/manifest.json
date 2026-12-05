@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "images": [
+    {
+      "name": "ubuntu-base",
+      "version": "20261205.local",
+      "built_at": "2026-12-05T06:50:27+00:00",
+      "builder": "qemu",
+      "artifact": "ubuntu-base-20261205.local.qcow2",
+      "format": "qcow2",
+      "size_bytes": 1531838464,
+      "virtual_size_bytes": 12884901888,
+      "sha256": "459caa191b0a21d5bd1d9f4fc49e839a7493890f387b51dab637fa107286e884",
+      "build_seconds": 485,
+      "build_log": "reports/builds/ubuntu-base-20261205.local.log",
+      "pipeline_build": "local",
+      "custom_data": {
+        "image_version": "20261205.local",
+        "provisioner": "shell"
+      },
+      "provisioners": {
+        "packer": "1.16.3",
+        "ansible-core": "2.22.1",
+        "qemu": "10.0.13",
+        "packer-plugins": {
+          "ansible": "1.1.6",
+          "qemu": "1.1.8"
+        }
+      },
+      "note": "build-path proof: shell bootstrap provisioner only (build order step 1)"
+    }
+  ]
+}

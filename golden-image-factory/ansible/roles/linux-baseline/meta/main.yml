@@ -1,0 +1,10 @@
+galaxy_info:
+  role_name: linux_baseline
+  author: yansigit
+  description: Ubuntu Server baseline - SSH hardening, packages, time/locale, nftables host firewall (default-deny inbound), audit logging.
+  license: MIT
+  min_ansible_version: "2.16"
+  platforms:
+    - name: Ubuntu
+      versions: [noble]
+dependencies: []

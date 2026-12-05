@@ -1,0 +1,27 @@
+- name: Kernel network hardening settings
+  ansible.builtin.template:
+    src: sysctl-baseline.conf.j2
+    dest: /etc/sysctl.d/60-baseline.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Apply sysctl
+
+- name: Read the running kernel settings
+  ansible.builtin.command: "/usr/sbin/sysctl -n {{ item.key }}"
+  loop: "{{ linux_baseline_sysctl | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: linux_baseline_sysctl_live
+  check_mode: false
+  changed_when: false
+
+- name: Running kernel settings match the baseline
+  ansible.builtin.debug:
+    msg: "{{ item.item.key }} is {{ item.stdout }}, baseline {{ item.item.value }}"
+  loop: "{{ linux_baseline_sysctl_live.results }}"
+  loop_control:
+    label: "{{ item.item.key }}"
+  when: (item.stdout | string) != (item.item.value | string)
+  changed_when: true
+  notify: Apply sysctl

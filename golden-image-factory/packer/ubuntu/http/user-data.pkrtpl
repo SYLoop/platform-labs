@@ -1,0 +1,33 @@
+#cloud-config
+# Ubuntu Server 24.04 autoinstall for ubuntu-base. ${ssh_public_key} is the
+# build-time key from scripts/gen-build-secrets.sh; there is no password.
+autoinstall:
+  version: 1
+  refresh-installer:
+    update: false
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  storage:
+    layout:
+      name: direct
+  ssh:
+    install-server: true
+    allow-pw: false
+  packages:
+    - qemu-guest-agent
+    - python3
+  updates: security
+  user-data:
+    disable_root: true
+    users:
+      - name: packer
+        lock_passwd: true
+        shell: /bin/bash
+        groups: [sudo]
+        sudo: "ALL=(ALL) NOPASSWD:ALL"
+        ssh_authorized_keys:
+          - ${ssh_public_key}
+  late-commands:
+    - "echo 'packer ALL=(ALL) NOPASSWD:ALL' > /target/etc/sudoers.d/90-packer"
+    - "chmod 0440 /target/etc/sudoers.d/90-packer"

@@ -1,0 +1,18 @@
+# Managed by ansible (linux-baseline). The first value sshd reads wins, and
+# this file sorts before 50-cloud-init.conf.
+Port {{ linux_baseline_ssh_port }}
+PermitRootLogin no
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+AuthenticationMethods publickey
+AllowGroups {{ linux_baseline_ssh_allow_group }}
+MaxAuthTries {{ linux_baseline_ssh_max_auth_tries }}
+LoginGraceTime 30
+X11Forwarding no
+AllowAgentForwarding no
+AllowTcpForwarding no
+ClientAliveInterval {{ linux_baseline_ssh_client_alive_interval }}
+ClientAliveCountMax {{ linux_baseline_ssh_client_alive_count_max }}
+LogLevel VERBOSE

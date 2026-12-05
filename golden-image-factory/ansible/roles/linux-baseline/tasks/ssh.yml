@@ -1,0 +1,43 @@
+- name: SSH allow group exists
+  ansible.builtin.group:
+    name: "{{ linux_baseline_ssh_allow_group }}"
+    system: true
+
+- name: Admin users are in the SSH allow group
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: "{{ linux_baseline_ssh_allow_group }}"
+    append: true
+  loop: "{{ linux_baseline_admin_users }}"
+
+- name: Hardened sshd drop-in (key-only auth); loaded before cloud-init's drop-in
+  ansible.builtin.template:
+    src: sshd-baseline.conf.j2
+    dest: /etc/ssh/sshd_config.d/10-baseline.conf
+    owner: root
+    group: root
+    mode: "0600"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Restart sshd
+
+- name: No other drop-in re-enables password authentication
+  ansible.builtin.find:
+    paths: /etc/ssh/sshd_config.d
+    patterns: "*.conf"
+    contains: '(?i)^\s*PasswordAuthentication\s+yes'
+  register: linux_baseline_pw_dropins
+
+- name: Password-auth drop-ins are removed
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ linux_baseline_pw_dropins.files }}"
+  loop_control:
+    label: "{{ item.path }}"
+  notify: Restart sshd
+
+- name: sshd is running
+  ansible.builtin.service:
+    name: ssh
+    state: started
+    enabled: true

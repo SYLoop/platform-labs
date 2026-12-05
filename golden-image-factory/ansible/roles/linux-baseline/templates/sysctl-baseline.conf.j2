@@ -1,0 +1,4 @@
+# Managed by ansible (linux-baseline)
+{% for k, v in linux_baseline_sysctl.items() %}
+{{ k }} = {{ v }}
+{% endfor %}

@@ -1,0 +1,6 @@
+# Collections used by the windows-baseline role (linux-baseline uses builtin modules only).
+collections:
+  - name: ansible.windows
+    version: ">=3.0.0"
+  - name: community.windows
+    version: ">=3.0.0"

@@ -1,0 +1,27 @@
+- name: Refresh the apt cache when it is older than an hour
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  changed_when: false
+
+- name: Baseline packages are installed
+  ansible.builtin.apt:
+    name: "{{ linux_baseline_packages }}"
+    state: present
+
+- name: Unwanted packages are absent
+  ansible.builtin.apt:
+    name: "{{ linux_baseline_absent_packages }}"
+    state: absent
+    purge: true
+
+- name: Unattended security upgrades are enabled
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      // managed by ansible (linux-baseline)
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+    owner: root
+    group: root
+    mode: "0644"

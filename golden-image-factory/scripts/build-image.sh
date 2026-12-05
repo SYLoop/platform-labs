@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# One command per image:  scripts/build-image.sh ubuntu|windows [extra packer args]
+# Version = <UTC date>.<build number> (BUILD_BUILDID in Azure Pipelines,
+# "local" otherwise). The full build log is kept under reports/builds/ and the
+# result is appended to images/manifest.json.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+image="${1:?usage: build-image.sh ubuntu|windows [packer args]}"; shift || true
+case "$image" in ubuntu|windows) ;; *) echo "unknown image $image" >&2; exit 2;; esac
+scripts/gen-build-secrets.sh >/dev/null
+version="$(date -u +%Y%m%d).${BUILD_BUILDID:-local$(date -u +%H%M)}"
+mkdir -p reports/builds .packer-output
+log="reports/builds/${image}-base-${version}.log"
+extra=()
+if [[ "$image" == windows ]]; then
+  PKR_VAR_admin_password="$(cat .secrets/windows-admin-password)"; export PKR_VAR_admin_password
+fi
+# /dev/kvm is group-owned; run under that group when this shell lacks it.
+kvm_group="$(stat -c %G /dev/kvm 2>/dev/null || echo kvm)"
+run() { if [[ -w /dev/kvm ]]; then "$@"; else sg "$kvm_group" -c "$(printf '%q ' "$@")"; fi; }
+packer init "packer/${image}" >/dev/null
+start=$(date +%s)
+set +e
+run env PATH="$PATH" PKR_VAR_admin_password="${PKR_VAR_admin_password:-}" \
+  packer build -timestamp-ui -force -var "image_version=${version}" "$@" "packer/${image}" 2>&1 | tee "$log"
+rc=${PIPESTATUS[0]}
+set -e
+secs=$(( $(date +%s) - start ))
+echo "build ${image}-base ${version}: exit ${rc} in ${secs}s" | tee -a "$log"
+[[ $rc -eq 0 ]] || exit $rc
+python3 scripts/manifest.py add --image "${image}-base" --version "$version" \
+  --packer-manifest ".packer-output/packer-manifest-${image}.json" --build-seconds "$secs" --log "$log"

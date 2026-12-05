@@ -1,0 +1,61 @@
+# linux-baseline role variables. Every variable is documented in README.md.
+
+# --- time / locale
+linux_baseline_timezone: UTC
+linux_baseline_locale: en_US.UTF-8
+
+# --- packages
+linux_baseline_packages:
+  - nftables
+  - auditd
+  - audispd-plugins
+  - chrony
+  - unattended-upgrades
+  - ca-certificates
+  - openssh-server
+linux_baseline_absent_packages:
+  - telnet
+  - rsh-client
+  - ftp
+  - ufw            # nftables is the one firewall; ufw would manage the same hooks
+
+# --- users / SSH
+linux_baseline_admin_users: []          # existing users that must be in the SSH allow group
+linux_baseline_ssh_allow_group: ssh-users
+linux_baseline_ssh_port: 22
+linux_baseline_ssh_max_auth_tries: 3
+linux_baseline_ssh_client_alive_interval: 300
+linux_baseline_ssh_client_alive_count_max: 2
+
+# --- host firewall (nftables): default-deny inbound, explicit allows
+linux_baseline_firewall_allowed_tcp:
+  - { port: 22, comment: "ssh" }
+linux_baseline_firewall_allowed_udp: []
+linux_baseline_firewall_allowed_sources: []   # empty = any source for the allows above; else list of CIDRs
+linux_baseline_firewall_allow_icmp: true
+linux_baseline_firewall_log_drops: true
+
+# --- audit logging
+linux_baseline_audit_watch_paths:
+  - { path: /etc/passwd, key: identity }
+  - { path: /etc/group, key: identity }
+  - { path: /etc/shadow, key: identity }
+  - { path: /etc/sudoers, key: privilege }
+  - { path: /etc/sudoers.d, key: privilege }
+  - { path: /etc/ssh/sshd_config, key: sshd }
+  - { path: /etc/ssh/sshd_config.d, key: sshd }
+  - { path: /etc/nftables.conf, key: firewall }
+linux_baseline_audit_log_exec_as_root: true
+
+# --- kernel network hardening
+linux_baseline_sysctl:
+  net.ipv4.conf.all.accept_redirects: 0
+  net.ipv4.conf.default.accept_redirects: 0
+  net.ipv4.conf.all.send_redirects: 0
+  net.ipv4.conf.all.accept_source_route: 0
+  net.ipv4.conf.all.rp_filter: 1
+  net.ipv4.conf.all.log_martians: 1
+  net.ipv4.tcp_syncookies: 1
+  net.ipv6.conf.all.accept_redirects: 0
+  kernel.kptr_restrict: 2
+  kernel.dmesg_restrict: 1

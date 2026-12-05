@@ -1,0 +1,42 @@
+- name: nftables ruleset (default-deny inbound, explicit allows)
+  ansible.builtin.template:
+    src: nftables.conf.j2
+    dest: /etc/nftables.conf
+    owner: root
+    group: root
+    mode: "0600"
+    validate: /usr/sbin/nft -c -f %s
+  notify: Reload nftables
+
+- name: nftables is enabled and running
+  ansible.builtin.service:
+    name: nftables
+    state: started
+    enabled: true
+
+- name: Apply a changed ruleset now
+  ansible.builtin.meta: flush_handlers
+
+# Drift in the running kernel ruleset (a rule added by hand) does not touch
+# /etc/nftables.conf, so compare the live ruleset with the one recorded when
+# the managed config was last loaded.
+- name: Read the live ruleset
+  ansible.builtin.command: /usr/sbin/nft list ruleset
+  register: linux_baseline_nft_live
+  check_mode: false
+  changed_when: false
+
+- name: Read the ruleset recorded at the last load
+  ansible.builtin.slurp:
+    src: /var/lib/linux-baseline/nftables.loaded
+  register: linux_baseline_nft_loaded
+  failed_when: false
+
+- name: Live firewall ruleset matches the managed config
+  ansible.builtin.debug:
+    msg: "live nftables ruleset differs from /etc/nftables.conf; reloading"
+  when: >-
+    linux_baseline_nft_loaded.content is not defined or
+    (linux_baseline_nft_loaded.content | b64decode) != (linux_baseline_nft_live.stdout + '\n')
+  changed_when: true
+  notify: Reload nftables
