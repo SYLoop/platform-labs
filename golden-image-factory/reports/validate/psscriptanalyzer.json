@@ -1,0 +1,2004 @@
+[
+  {
+    "RuleName": "PSAvoidUsingConvertToSecureStringWithPlainText",
+    "Severity": 2,
+    "ScriptName": "task_scheduler_runner_tests.ps1",
+    "Line": 15,
+    "Message": "File 'task_scheduler_runner_tests.ps1' uses ConvertTo-SecureString with plaintext. This will expose secure information. Encrypted standard strings should be used instead."
+  },
+  {
+    "RuleName": "PSAvoidUsingConvertToSecureStringWithPlainText",
+    "Severity": 2,
+    "ScriptName": "win_make_appx.ps1",
+    "Line": 103,
+    "Message": "File 'win_make_appx.ps1' uses ConvertTo-SecureString with plaintext. This will expose secure information. Encrypted standard strings should be used instead."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "web_request_test.ps1",
+    "Line": 160,
+    "Message": "The parameter 'Stream' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "web_request_test.ps1",
+    "Line": 171,
+    "Message": "The parameter 'Stream' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "web_request_test.ps1",
+    "Line": 186,
+    "Message": "The parameter 'Stream' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "web_request_test.ps1",
+    "Line": 201,
+    "Message": "The parameter 'Stream' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "web_request_test.ps1",
+    "Line": 217,
+    "Message": "The parameter 'Stream' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "web_request_test.ps1",
+    "Line": 233,
+    "Message": "The parameter 'Stream' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "web_request_test.ps1",
+    "Line": 248,
+    "Message": "The parameter 'Stream' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "web_request_test.ps1",
+    "Line": 264,
+    "Message": "The parameter 'Stream' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "web_request_test.ps1",
+    "Line": 280,
+    "Message": "The parameter 'Stream' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "web_request_test.ps1",
+    "Line": 295,
+    "Message": "The parameter 'Stream' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "web_request_test.ps1",
+    "Line": 335,
+    "Message": "The parameter 'Stream' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "web_request_test.ps1",
+    "Line": 351,
+    "Message": "The parameter 'Stream' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "regressions.ps1",
+    "Line": 138,
+    "Message": "The parameter 'InputObject' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "regressions.ps1",
+    "Line": 150,
+    "Message": "The parameter 'ClassName' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "regressions.ps1",
+    "Line": 152,
+    "Message": "The parameter 'ResultClassName' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "regressions.ps1",
+    "Line": 364,
+    "Message": "The parameter 'LiteralPath' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "regressions.ps1",
+    "Line": 365,
+    "Message": "The parameter 'ImagePath' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "regressions.ps1",
+    "Line": 367,
+    "Message": "The parameter 'ImagePath' has been declared but not used."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "regressions.ps1",
+    "Line": 41,
+    "Message": "Function 'New-AuditObject' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "regressions.ps1",
+    "Line": 47,
+    "Message": "Function 'Reset-AuditData' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "regressions.ps1",
+    "Line": 342,
+    "Message": "Function 'Reset-AuditFixture' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseBOMForUnicodeEncodedFile",
+    "Severity": 1,
+    "ScriptName": "process_pwsh_tests.ps1",
+    "Line": null,
+    "Message": "Missing BOM encoding for non-ASCII encoded file 'process_pwsh_tests.ps1'"
+  },
+  {
+    "RuleName": "PSUseBOMForUnicodeEncodedFile",
+    "Severity": 1,
+    "ScriptName": "process_cs_tests.ps1",
+    "Line": null,
+    "Message": "Missing BOM encoding for non-ASCII encoded file 'process_cs_tests.ps1'"
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "regressions.ps1",
+    "Line": 138,
+    "Message": "The parameter 'Force' has been declared but not used."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "regressions.ps1",
+    "Line": 66,
+    "Message": "Function 'Reset-AuditDnsState' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xSetReboot.psm1",
+    "Line": 13,
+    "Message": "The parameter 'KeyParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xSetReboot.psm1",
+    "Line": 24,
+    "Message": "The parameter 'KeyParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xSetReboot.psm1",
+    "Line": 37,
+    "Message": "The parameter 'KeyParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xSetReboot.psm1",
+    "Line": 38,
+    "Message": "The parameter 'Value' has been declared but not used."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xSetReboot.psm1",
+    "Line": 19,
+    "Message": "Function 'Set-TargetResource' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 176,
+    "Message": "The parameter 'DefaultParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 177,
+    "Message": "The parameter 'StringParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 178,
+    "Message": "The parameter 'StringArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 179,
+    "Message": "The parameter 'Int8Param' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 180,
+    "Message": "The parameter 'Int8ArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 181,
+    "Message": "The parameter 'UInt8Param' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 182,
+    "Message": "The parameter 'UInt8ArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 183,
+    "Message": "The parameter 'Int16Param' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 184,
+    "Message": "The parameter 'Int16ArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 185,
+    "Message": "The parameter 'UInt16Param' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 186,
+    "Message": "The parameter 'UInt16ArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 187,
+    "Message": "The parameter 'Int32Param' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 188,
+    "Message": "The parameter 'Int32ArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 189,
+    "Message": "The parameter 'UInt32Param' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 190,
+    "Message": "The parameter 'UInt32ArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 191,
+    "Message": "The parameter 'Int64Param' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 192,
+    "Message": "The parameter 'Int64ArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 193,
+    "Message": "The parameter 'UInt64Param' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 194,
+    "Message": "The parameter 'UInt64ArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 195,
+    "Message": "The parameter 'BooleanParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 196,
+    "Message": "The parameter 'BooleanArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 197,
+    "Message": "The parameter 'CharParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 198,
+    "Message": "The parameter 'CharArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 199,
+    "Message": "The parameter 'SingleParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 200,
+    "Message": "The parameter 'SingleArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 201,
+    "Message": "The parameter 'DoubleParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 202,
+    "Message": "The parameter 'DoubleArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 203,
+    "Message": "The parameter 'DateTimeParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 204,
+    "Message": "The parameter 'DateTimeArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 205,
+    "Message": "The parameter 'PSCredentialParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 206,
+    "Message": "The parameter 'HashtableParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 207,
+    "Message": "The parameter 'CimInstanceParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 208,
+    "Message": "The parameter 'CimInstanceArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 209,
+    "Message": "The parameter 'NestedCimInstanceParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 210,
+    "Message": "The parameter 'NestedCimInstanceArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 82,
+    "Message": "Function 'Set-TargetResource' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 82,
+    "Message": "Function 'Set-TargetResource' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 176,
+    "Message": "The parameter 'DefaultParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 177,
+    "Message": "The parameter 'StringParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 178,
+    "Message": "The parameter 'StringArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 179,
+    "Message": "The parameter 'Int8Param' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 180,
+    "Message": "The parameter 'Int8ArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 181,
+    "Message": "The parameter 'UInt8Param' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 182,
+    "Message": "The parameter 'UInt8ArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 183,
+    "Message": "The parameter 'Int16Param' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 184,
+    "Message": "The parameter 'Int16ArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 185,
+    "Message": "The parameter 'UInt16Param' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 186,
+    "Message": "The parameter 'UInt16ArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 187,
+    "Message": "The parameter 'Int32Param' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 188,
+    "Message": "The parameter 'Int32ArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 189,
+    "Message": "The parameter 'UInt32Param' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 190,
+    "Message": "The parameter 'UInt32ArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 191,
+    "Message": "The parameter 'Int64Param' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 192,
+    "Message": "The parameter 'Int64ArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 193,
+    "Message": "The parameter 'UInt64Param' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 194,
+    "Message": "The parameter 'UInt64ArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 195,
+    "Message": "The parameter 'BooleanParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 196,
+    "Message": "The parameter 'BooleanArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 197,
+    "Message": "The parameter 'CharParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 198,
+    "Message": "The parameter 'CharArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 199,
+    "Message": "The parameter 'SingleParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 200,
+    "Message": "The parameter 'SingleArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 201,
+    "Message": "The parameter 'DoubleParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 202,
+    "Message": "The parameter 'DoubleArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 203,
+    "Message": "The parameter 'DateTimeParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 204,
+    "Message": "The parameter 'DateTimeArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 205,
+    "Message": "The parameter 'PSCredentialParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 206,
+    "Message": "The parameter 'HashtableParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 207,
+    "Message": "The parameter 'CimInstanceParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 208,
+    "Message": "The parameter 'CimInstanceArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 209,
+    "Message": "The parameter 'NestedCimInstanceParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "ANSIBLE_xTestResource.psm1",
+    "Line": 210,
+    "Message": "The parameter 'NestedCimInstanceArrayParam' has been declared but not used."
+  },
+  {
+    "RuleName": "PSUseCompatibleSyntax",
+    "Severity": 2,
+    "ScriptName": "New-AnsiblePowerShellSignature.ps1",
+    "Line": 206,
+    "Message": "The ternary expression syntax '<test> ? <exp1> : <exp2>' is not available by default in PowerShell versions 3,4,5,6"
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "New-AnsiblePowerShellSignature.ps1",
+    "Line": 27,
+    "Message": "Function 'New-AnsiblePowerShellSignature' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "New-AnsiblePowerShellSignature.ps1",
+    "Line": 181,
+    "Message": "Function 'New-HashEntry' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "New-AnsiblePowerShellSignature.ps1",
+    "Line": 351,
+    "Message": "The cmdlet 'New-AnsiblePowerShellSignature' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseBOMForUnicodeEncodedFile",
+    "Severity": 1,
+    "ScriptName": "test-script.ps1",
+    "Line": null,
+    "Message": "Missing BOM encoding for non-ASCII encoded file 'test-script.ps1'"
+  },
+  {
+    "RuleName": "PSUseBOMForUnicodeEncodedFile",
+    "Severity": 1,
+    "ScriptName": "test-script.ps1",
+    "Line": null,
+    "Message": "Missing BOM encoding for non-ASCII encoded file 'test-script.ps1'"
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "Volume.psm1",
+    "Line": 47,
+    "Message": "The cmdlet 'Get-AnsibleWinFormatVolume' returns an object of type 'System.Array' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "Volume.psm1",
+    "Line": 55,
+    "Message": "The cmdlet 'Get-AnsibleWinFormatVolume' returns an object of type 'System.Array' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "Volume.psm1",
+    "Line": 58,
+    "Message": "The cmdlet 'Get-AnsibleWinFormatVolume' returns an object of type 'System.Array' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "Volume.psm1",
+    "Line": 61,
+    "Message": "The cmdlet 'Get-AnsibleWinFormatVolume' returns an object of type 'System.Array' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "Disk.psm1",
+    "Line": 254,
+    "Message": "The cmdlet 'ConvertTo-AnsibleWindowsDiskInfo' returns an object of type 'System.Collections.Specialized.OrderedDictionary' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSAvoidUsingUsernameAndPasswordParams",
+    "Severity": 2,
+    "ScriptName": "WebRequest.psm1",
+    "Line": 160,
+    "Message": "Function 'Get-AnsibleWindowsWebRequest' has both Username and Password parameters. Either set the type of the Password parameter to SecureString or replace the Username and Password parameters with a Credential parameter of type PSCredential. If using a Credential parameter in PowerShell 4.0 or earlier, please define a credential transformation attribute after the PSCredential type attribute."
+  },
+  {
+    "RuleName": "PSAvoidUsingPlainTextForPassword",
+    "Severity": 1,
+    "ScriptName": "WebRequest.psm1",
+    "Line": 131,
+    "Message": "Parameter '$ClientCertPassword' should not use String type but either SecureString or PSCredential, otherwise it increases the chance to expose this sensitive information."
+  },
+  {
+    "RuleName": "PSAvoidUsingPlainTextForPassword",
+    "Severity": 1,
+    "ScriptName": "WebRequest.psm1",
+    "Line": 143,
+    "Message": "Parameter '$UrlPassword' should not use String type but either SecureString or PSCredential, otherwise it increases the chance to expose this sensitive information."
+  },
+  {
+    "RuleName": "PSAvoidUsingPlainTextForPassword",
+    "Severity": 1,
+    "ScriptName": "WebRequest.psm1",
+    "Line": 164,
+    "Message": "Parameter '$ProxyPassword' should not use String type but either SecureString or PSCredential, otherwise it increases the chance to expose this sensitive information."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "Process.psm1",
+    "Line": 119,
+    "Message": "Function 'Start-AnsibleWindowsProcess' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "_TaskSchedulerRunner.psm1",
+    "Line": 11,
+    "Message": "Function 'New-ScheduledTaskSession' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseBOMForUnicodeEncodedFile",
+    "Severity": 1,
+    "ScriptName": "win_acl.ps1",
+    "Line": null,
+    "Message": "Missing BOM encoding for non-ASCII encoded file 'win_acl.ps1'"
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_get_url.ps1",
+    "Line": 52,
+    "Message": "The parameter 'SourceUri' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_get_url.ps1",
+    "Line": 56,
+    "Message": "The parameter 'Response' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_get_url.ps1",
+    "Line": 109,
+    "Message": "The parameter 'Stream' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_get_url.ps1",
+    "Line": 153,
+    "Message": "The parameter 'Checksum' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_get_url.ps1",
+    "Line": 154,
+    "Message": "The parameter 'DestChecksum' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_get_url.ps1",
+    "Line": 155,
+    "Message": "The parameter 'ChecksumAlgorithm' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_get_url.ps1",
+    "Line": 169,
+    "Message": "The parameter 'Response' has been declared but not used."
+  },
+  {
+    "RuleName": "PSAvoidUsingPlainTextForPassword",
+    "Severity": 1,
+    "ScriptName": "win_certificate_store.ps1",
+    "Line": 196,
+    "Message": "Parameter '$password' should not use String type but either SecureString or PSCredential, otherwise it increases the chance to expose this sensitive information."
+  },
+  {
+    "RuleName": "PSAvoidUsingPlainTextForPassword",
+    "Severity": 1,
+    "ScriptName": "win_certificate_store.ps1",
+    "Line": 227,
+    "Message": "Parameter '$password' should not use String type but either SecureString or PSCredential, otherwise it increases the chance to expose this sensitive information."
+  },
+  {
+    "RuleName": "PSAvoidUsingPlainTextForPassword",
+    "Severity": 1,
+    "ScriptName": "win_certificate_store.ps1",
+    "Line": 281,
+    "Message": "Parameter '$password' should not use String type but either SecureString or PSCredential, otherwise it increases the chance to expose this sensitive information."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_certificate_store.ps1",
+    "Line": 227,
+    "Message": "Function 'New-CertFile' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_tempfile.ps1",
+    "Line": 8,
+    "Message": "Function 'New-TempFile' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSAvoidUsingConvertToSecureStringWithPlainText",
+    "Severity": 2,
+    "ScriptName": "win_powershell.ps1",
+    "Line": 919,
+    "Message": "File 'win_powershell.ps1' uses ConvertTo-SecureString with plaintext. This will expose secure information. Encrypted standard strings should be used instead."
+  },
+  {
+    "RuleName": "PSAvoidUsingConvertToSecureStringWithPlainText",
+    "Severity": 2,
+    "ScriptName": "win_powershell.ps1",
+    "Line": 927,
+    "Message": "File 'win_powershell.ps1' uses ConvertTo-SecureString with plaintext. This will expose secure information. Encrypted standard strings should be used instead."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_powershell.ps1",
+    "Line": 483,
+    "Message": "The cmdlet 'Convert-OutputObject' returns an object of type 'System.Management.Automation.PowerShell' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_powershell.ps1",
+    "Line": 488,
+    "Message": "The cmdlet 'Convert-OutputObject' returns an object of type 'System.Collections.Hashtable' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_powershell.ps1",
+    "Line": 520,
+    "Message": "The cmdlet 'Convert-OutputObject' returns an object of type 'System.Collections.Hashtable' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_powershell.ps1",
+    "Line": 546,
+    "Message": "The cmdlet 'Convert-OutputObject' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_powershell.ps1",
+    "Line": 549,
+    "Message": "The cmdlet 'Convert-OutputObject' returns an object of type 'System.Array' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_powershell.ps1",
+    "Line": 567,
+    "Message": "The cmdlet 'Convert-OutputObject' returns an object of type 'System.Collections.Hashtable' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_powershell.ps1",
+    "Line": 574,
+    "Message": "The cmdlet 'Convert-OutputObject' returns an object of type 'System.Collections.Hashtable' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_powershell.ps1",
+    "Line": 588,
+    "Message": "The cmdlet 'Format-Exception' returns an object of type 'System.Management.Automation.PowerShell' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_powershell.ps1",
+    "Line": 604,
+    "Message": "The cmdlet 'Format-Exception' returns an object of type 'System.Collections.Hashtable' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_powershell.ps1",
+    "Line": 627,
+    "Message": "The cmdlet 'Test-AnsiblePath' returns an object of type 'System.Boolean' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_powershell.ps1",
+    "Line": 630,
+    "Message": "The cmdlet 'Test-AnsiblePath' returns an object of type 'System.Boolean' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_partition.ps1",
+    "Line": 140,
+    "Message": "The parameter 'SizeMax' has been declared but not used."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_partition.ps1",
+    "Line": 136,
+    "Message": "Function 'New-AnsiblePartition' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_partition.ps1",
+    "Line": 185,
+    "Message": "Function 'Set-AnsiblePartitionState' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_package.ps1",
+    "Line": 517,
+    "Message": "The cmdlet 'Format-PackageStatus' returns an object of type 'System.Collections.Hashtable' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_package.ps1",
+    "Line": 634,
+    "Message": "The parameter 'WaitChildren' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_package.ps1",
+    "Line": 1221,
+    "Message": "The parameter 'State' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_timezone.ps1",
+    "Line": 38,
+    "Message": "The parameter 'ArgumentList' has been declared but not used."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_region.ps1",
+    "Line": 226,
+    "Message": "Function 'Set-UserLocale' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_region.ps1",
+    "Line": 294,
+    "Message": "Function 'Set-SystemLocaleLegacy' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSAvoidUsingUsernameAndPasswordParams",
+    "Severity": 2,
+    "ScriptName": "win_service.ps1",
+    "Line": 288,
+    "Message": "Function 'Set-ServiceAccount' has both Username and Password parameters. Either set the type of the Password parameter to SecureString or replace the Username and Password parameters with a Credential parameter of type PSCredential. If using a Credential parameter in PowerShell 4.0 or earlier, please define a credential transformation attribute after the PSCredential type attribute."
+  },
+  {
+    "RuleName": "PSAvoidUsingPlainTextForPassword",
+    "Severity": 1,
+    "ScriptName": "win_service.ps1",
+    "Line": 291,
+    "Message": "Parameter '$Password' should not use String type but either SecureString or PSCredential, otherwise it increases the chance to expose this sensitive information."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 106,
+    "Message": "The cmdlet 'ConvertTo-SecurityIdentifier' returns an object of type 'System.Security.Principal.SecurityIdentifier' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 140,
+    "Message": "The cmdlet 'ConvertTo-ServiceFailureActionsDiff' returns an object of type 'System.Collections.Specialized.OrderedDictionary' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 162,
+    "Message": "The cmdlet 'ConvertTo-ServiceStartModeDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 163,
+    "Message": "The cmdlet 'ConvertTo-ServiceStartModeDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 164,
+    "Message": "The cmdlet 'ConvertTo-ServiceStartModeDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 165,
+    "Message": "The cmdlet 'ConvertTo-ServiceStartModeDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 166,
+    "Message": "The cmdlet 'ConvertTo-ServiceStartModeDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 167,
+    "Message": "The cmdlet 'ConvertTo-ServiceStartModeDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 181,
+    "Message": "The cmdlet 'ConvertTo-ServiceStateDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 182,
+    "Message": "The cmdlet 'ConvertTo-ServiceStateDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 183,
+    "Message": "The cmdlet 'ConvertTo-ServiceStateDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 184,
+    "Message": "The cmdlet 'ConvertTo-ServiceStateDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 185,
+    "Message": "The cmdlet 'ConvertTo-ServiceStateDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 186,
+    "Message": "The cmdlet 'ConvertTo-ServiceStateDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 187,
+    "Message": "The cmdlet 'ConvertTo-ServiceStateDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 203,
+    "Message": "The cmdlet 'ConvertTo-ServiceTypeDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 204,
+    "Message": "The cmdlet 'ConvertTo-ServiceTypeDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 205,
+    "Message": "The cmdlet 'ConvertTo-ServiceTypeDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 206,
+    "Message": "The cmdlet 'ConvertTo-ServiceTypeDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 207,
+    "Message": "The cmdlet 'ConvertTo-ServiceTypeDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 208,
+    "Message": "The cmdlet 'ConvertTo-ServiceTypeDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 209,
+    "Message": "The cmdlet 'ConvertTo-ServiceTypeDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 210,
+    "Message": "The cmdlet 'ConvertTo-ServiceTypeDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 211,
+    "Message": "The cmdlet 'ConvertTo-ServiceTypeDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_service.ps1",
+    "Line": 223,
+    "Message": "The cmdlet 'Get-ServiceDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_service.ps1",
+    "Line": 285,
+    "Message": "Function 'Set-ServiceAccount' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_service.ps1",
+    "Line": 344,
+    "Message": "Function 'Set-ServiceDependency' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_service.ps1",
+    "Line": 399,
+    "Message": "Function 'Set-ServiceDescription' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_service.ps1",
+    "Line": 432,
+    "Message": "Function 'Set-ServiceDisplayName' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_service.ps1",
+    "Line": 459,
+    "Message": "Function 'Set-ServiceErrorControl' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_service.ps1",
+    "Line": 486,
+    "Message": "Function 'Set-ServiceFailureAction' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_service.ps1",
+    "Line": 614,
+    "Message": "Function 'Set-ServiceLoadOrderGroup' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_service.ps1",
+    "Line": 643,
+    "Message": "Function 'Set-ServicePath' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_service.ps1",
+    "Line": 671,
+    "Message": "Function 'Set-ServicePreShutdownTimeout' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_service.ps1",
+    "Line": 698,
+    "Message": "Function 'Set-ServiceRequiredPrivilege' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_service.ps1",
+    "Line": 731,
+    "Message": "Function 'Set-ServiceSidInfo' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_service.ps1",
+    "Line": 758,
+    "Message": "Function 'Set-ServiceStartMode' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_service.ps1",
+    "Line": 801,
+    "Message": "Function 'Set-ServiceState' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_service.ps1",
+    "Line": 871,
+    "Message": "Function 'Set-ServiceType' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_updates.ps1",
+    "Line": 1650,
+    "Message": "The cmdlet 'Format-UpdateInfo' returns an object of type 'System.Collections.Specialized.OrderedDictionary' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_updates.ps1",
+    "Line": 38,
+    "Message": "Function 'Set-CancelEvent' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_updates.ps1",
+    "Line": 141,
+    "Message": "Function 'New-AnonPipe' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_updates.ps1",
+    "Line": 171,
+    "Message": "Function 'Start-EphemeralTask' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_updates.ps1",
+    "Line": 358,
+    "Message": "The parameter 'Module' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_updates.ps1",
+    "Line": 607,
+    "Message": "The parameter 'Parameters' has been declared but not used."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_hosts.ps1",
+    "Line": 84,
+    "Message": "Function 'Remove-HostEntry' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_hosts.ps1",
+    "Line": 95,
+    "Message": "Function 'Remove-HostnamesFromEntry' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_regedit.ps1",
+    "Line": 200,
+    "Message": "Function 'Set-StateAbsent' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_regedit.ps1",
+    "Line": 266,
+    "Message": "Function 'Set-StatePresent' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSAvoidUsingConvertToSecureStringWithPlainText",
+    "Severity": 2,
+    "ScriptName": "win_dsc.ps1",
+    "Line": 231,
+    "Message": "File 'win_dsc.ps1' uses ConvertTo-SecureString with plaintext. This will expose secure information. Encrypted standard strings should be used instead."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_group_membership.ps1",
+    "Line": 34,
+    "Message": "The cmdlet 'Get-InputMember' returns an object of type 'System.Collections.Hashtable' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_initialize_disk.ps1",
+    "Line": 100,
+    "Message": "Function 'Set-AnsibleDiskOnline' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_lineinfile.ps1",
+    "Line": 218,
+    "Message": "Function 'Set-TargetLine' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_lineinfile.ps1",
+    "Line": 418,
+    "Message": "Function 'Remove-TargetLine' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSAvoidUsingUsernameAndPasswordParams",
+    "Severity": 2,
+    "ScriptName": "win_user.ps1",
+    "Line": 229,
+    "Message": "Function 'Test-LocalCredential' has both Username and Password parameters. Either set the type of the Password parameter to SecureString or replace the Username and Password parameters with a Credential parameter of type PSCredential. If using a Credential parameter in PowerShell 4.0 or earlier, please define a credential transformation attribute after the PSCredential type attribute."
+  },
+  {
+    "RuleName": "PSAvoidUsingPlainTextForPassword",
+    "Severity": 1,
+    "ScriptName": "win_user.ps1",
+    "Line": 233,
+    "Message": "Parameter '$Password' should not use String type but either SecureString or PSCredential, otherwise it increases the chance to expose this sensitive information."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_user.ps1",
+    "Line": 185,
+    "Message": "The cmdlet 'Get-UserDiff' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_user.ps1",
+    "Line": 207,
+    "Message": "The cmdlet 'Get-UserDiff' returns an object of type 'System.Collections.Hashtable' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseBOMForUnicodeEncodedFile",
+    "Severity": 1,
+    "ScriptName": "win_user.ps1",
+    "Line": null,
+    "Message": "Missing BOM encoding for non-ASCII encoded file 'win_user.ps1'"
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_path.ps1",
+    "Line": 72,
+    "Message": "Function 'Remove-Element' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_path.ps1",
+    "Line": 103,
+    "Message": "Function 'Set-RawPathVar' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_dns_client.ps1",
+    "Line": 235,
+    "Message": "The cmdlet 'Get-RegistryNameServerInfo' returns an object of type 'System.Collections.Hashtable' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_dns_client.ps1",
+    "Line": 242,
+    "Message": "Function 'Set-DnsClientServerAddressLegacy' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_dns_client.ps1",
+    "Line": 346,
+    "Message": "Function 'Set-DnsClientAddress' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_dns_client.ps1",
+    "Line": 362,
+    "Message": "Function 'Set-DnsClientSuffixSearchList' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_uri.ps1",
+    "Line": 75,
+    "Message": "The cmdlet 'ConvertFrom-SafeJson' returns an object of type 'System.Array' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSAvoidAssignmentToAutomaticVariable",
+    "Severity": 1,
+    "ScriptName": "win_firewall.ps1",
+    "Line": 46,
+    "Message": "The Variable 'profile' is an automatic variable that is built into PowerShell, assigning to it might have undesired side effects. If assignment is not by design, please use a different name."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_copy.ps1",
+    "Line": 181,
+    "Message": "The cmdlet 'Get-FileSize' returns an object of type 'System.Int32' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSAvoidUsingPlainTextForPassword",
+    "Severity": 1,
+    "ScriptName": "win_credential.ps1",
+    "Line": 516,
+    "Message": "Parameter '$AnsibleCredential' should not use String type but either SecureString or PSCredential, otherwise it increases the chance to expose this sensitive information."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_acl_inheritance.ps1",
+    "Line": 27,
+    "Message": "The cmdlet 'Get-AclEx' returns an object of type 'System.Security.AccessControl.RegistrySecurity' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_scheduled_task.ps1",
+    "Line": 204,
+    "Message": "Function 'Set-PropertyForComObject' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_file.ps1",
+    "Line": 194,
+    "Message": "The cmdlet 'Test-FileAppearsBinary' returns an object of type 'System.Boolean' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_file.ps1",
+    "Line": 117,
+    "Message": "Function 'Remove-File' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_file.ps1",
+    "Line": 145,
+    "Message": "Function 'Remove-Directory' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_file.ps1",
+    "Line": 152,
+    "Message": "Function 'Update-Timestamp' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "test04.tests.ps1",
+    "Line": 2,
+    "Message": "The parameter 'Service' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "test04.tests.ps1",
+    "Line": 3,
+    "Message": "The parameter 'Process' has been declared but not used."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "test_get_webbindings.ps1",
+    "Line": 19,
+    "Message": "Function 'New-BindingInfo' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseBOMForUnicodeEncodedFile",
+    "Severity": 1,
+    "ScriptName": "win_iis_website.ps1",
+    "Line": null,
+    "Message": "Missing BOM encoding for non-ASCII encoded file 'win_iis_website.ps1'"
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_psrepository_copy.ps1",
+    "Line": 170,
+    "Message": "The cmdlet 'ConvertTo-ComparableObject' returns an object of type 'System.Collections.Generic.SortedDictionary`2[[System.String, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Object, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_psrepository_copy.ps1",
+    "Line": 174,
+    "Message": "The cmdlet 'ConvertTo-ComparableObject' returns an object of type 'System.Array' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSAvoidUsingConvertToSecureStringWithPlainText",
+    "Severity": 2,
+    "ScriptName": "win_unzip.ps1",
+    "Line": 221,
+    "Message": "File 'win_unzip.ps1' uses ConvertTo-SecureString with plaintext. This will expose secure information. Encrypted standard strings should be used instead."
+  },
+  {
+    "RuleName": "PSUseBOMForUnicodeEncodedFile",
+    "Severity": 1,
+    "ScriptName": "win_iis_webbinding.ps1",
+    "Line": null,
+    "Message": "Missing BOM encoding for non-ASCII encoded file 'win_iis_webbinding.ps1'"
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_iis_webbinding.ps1",
+    "Line": 29,
+    "Message": "Function 'New-BindingInfo' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseBOMForUnicodeEncodedFile",
+    "Severity": 1,
+    "ScriptName": "win_iis_webapppool.ps1",
+    "Line": null,
+    "Message": "Missing BOM encoding for non-ASCII encoded file 'win_iis_webapppool.ps1'"
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_psscript_info.ps1",
+    "Line": 63,
+    "Message": "The cmdlet 'Convert-ObjectToSnakeCase' returns an object of type 'System.Collections.Specialized.OrderedDictionary' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_partition.ps1",
+    "Line": 131,
+    "Message": "Function 'New-AnsiblePartition' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_partition.ps1",
+    "Line": 180,
+    "Message": "Function 'Set-AnsiblePartitionState' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_partition.ps1",
+    "Line": 135,
+    "Message": "The parameter 'SizeMax' has been declared but not used."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_data_deduplication.ps1",
+    "Line": 38,
+    "Message": "Function 'Set-DataDeduplication' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_data_deduplication.ps1",
+    "Line": 73,
+    "Message": "Function 'Set-DataDedupJobSetting' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSAvoidUsingConvertToSecureStringWithPlainText",
+    "Severity": 2,
+    "ScriptName": "win_psscript.ps1",
+    "Line": 110,
+    "Message": "File 'win_psscript.ps1' uses ConvertTo-SecureString with plaintext. This will expose secure information. Encrypted standard strings should be used instead."
+  },
+  {
+    "RuleName": "PSUseBOMForUnicodeEncodedFile",
+    "Severity": 1,
+    "ScriptName": "win_iis_virtualdirectory.ps1",
+    "Line": null,
+    "Message": "Missing BOM encoding for non-ASCII encoded file 'win_iis_virtualdirectory.ps1'"
+  },
+  {
+    "RuleName": "PSUseBOMForUnicodeEncodedFile",
+    "Severity": 1,
+    "ScriptName": "win_iis_webapplication.ps1",
+    "Line": null,
+    "Message": "Missing BOM encoding for non-ASCII encoded file 'win_iis_webapplication.ps1'"
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_webpicmd.ps1",
+    "Line": 56,
+    "Message": "The cmdlet 'Test-IsInstalledFromWebPI' returns an object of type 'System.Boolean' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_webpicmd.ps1",
+    "Line": 59,
+    "Message": "The cmdlet 'Test-IsInstalledFromWebPI' returns an object of type 'System.Boolean' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_initialize_disk.ps1",
+    "Line": 112,
+    "Message": "Function 'Set-AnsibleDisk' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_wait_for_process.ps1",
+    "Line": 126,
+    "Message": "The cmdlet 'Get-FilteredProcess' returns an object of type 'System.Object[]' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_nssm.ps1",
+    "Line": 205,
+    "Message": "The cmdlet 'Test-NssmServiceExist' returns an object of type 'System.Boolean' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_nssm.ps1",
+    "Line": 353,
+    "Message": "The cmdlet 'ConvertTo-NormalizedUser' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_nssm.ps1",
+    "Line": 102,
+    "Message": "Function 'Set-NssmServiceParameter' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_nssm.ps1",
+    "Line": 117,
+    "Message": "Function 'Reset-NssmServiceParameter' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_psmodule_info.ps1",
+    "Line": 93,
+    "Message": "The cmdlet 'Convert-ObjectToSnakeCase' returns an object of type 'System.Collections.Specialized.OrderedDictionary' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_psmodule_info.ps1",
+    "Line": 269,
+    "Message": "The cmdlet 'Select-ModuleProperty' returns an object of type 'System.Collections.Specialized.OrderedDictionary' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseBOMForUnicodeEncodedFile",
+    "Severity": 1,
+    "ScriptName": "win_net_adapter_feature.ps1",
+    "Line": null,
+    "Message": "Missing BOM encoding for non-ASCII encoded file 'win_net_adapter_feature.ps1'"
+  },
+  {
+    "RuleName": "PSAvoidUsingConvertToSecureStringWithPlainText",
+    "Severity": 2,
+    "ScriptName": "win_psmodule.ps1",
+    "Line": 413,
+    "Message": "File 'win_psmodule.ps1' uses ConvertTo-SecureString with plaintext. This will expose secure information. Encrypted standard strings should be used instead."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_psmodule.ps1",
+    "Line": 287,
+    "Message": "Function 'Remove-PsModule' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_psmodule.ps1",
+    "Line": 58,
+    "Message": "The parameter 'AllowClobber' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_psmodule.ps1",
+    "Line": 60,
+    "Message": "The parameter 'AcceptLicense' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_psmodule.ps1",
+    "Line": 61,
+    "Message": "The parameter 'Repository' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_psmodule.ps1",
+    "Line": 222,
+    "Message": "The parameter 'Repository' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_psmodule.ps1",
+    "Line": 223,
+    "Message": "The parameter 'Credential' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_psmodule.ps1",
+    "Line": 224,
+    "Message": "The parameter 'AllowClobber' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_psmodule.ps1",
+    "Line": 225,
+    "Message": "The parameter 'SkipPublisherCheck' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_psmodule.ps1",
+    "Line": 226,
+    "Message": "The parameter 'AllowPrerelease' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_psmodule.ps1",
+    "Line": 339,
+    "Message": "The parameter 'Repository' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_psmodule.ps1",
+    "Line": 340,
+    "Message": "The parameter 'Credential' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_psmodule.ps1",
+    "Line": 341,
+    "Message": "The parameter 'AllowPrerelease' has been declared but not used."
+  },
+  {
+    "RuleName": "PSReviewUnusedParameter",
+    "Severity": 1,
+    "ScriptName": "win_psmodule.ps1",
+    "Line": 342,
+    "Message": "The parameter 'CheckMode' has been declared but not used."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_psrepository_info.ps1",
+    "Line": 63,
+    "Message": "The cmdlet 'Convert-ObjectToSnakeCase' returns an object of type 'System.Collections.Specialized.OrderedDictionary' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_scheduled_task.ps1",
+    "Line": 188,
+    "Message": "Function 'Set-PropertyForComObject' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSAvoidUsingConvertToSecureStringWithPlainText",
+    "Severity": 2,
+    "ScriptName": "win_psrepository.ps1",
+    "Line": 55,
+    "Message": "File 'win_psrepository.ps1' uses ConvertTo-SecureString with plaintext. This will expose secure information. Encrypted standard strings should be used instead."
+  },
+  {
+    "RuleName": "PSUseShouldProcessForStateChangingFunctions",
+    "Severity": 1,
+    "ScriptName": "win_psrepository.ps1",
+    "Line": 90,
+    "Message": "Function 'Update-NuGetPackageProvider' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+    "RuleName": "PSAvoidUsingConvertToSecureStringWithPlainText",
+    "Severity": 2,
+    "ScriptName": "win_pssession_configuration.ps1",
+    "Line": 180,
+    "Message": "File 'win_pssession_configuration.ps1' uses ConvertTo-SecureString with plaintext. This will expose secure information. Encrypted standard strings should be used instead."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_pssession_configuration.ps1",
+    "Line": 202,
+    "Message": "The cmdlet 'ConvertFrom-AnsibleOption' returns an object of type 'System.Collections.Hashtable' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_pssession_configuration.ps1",
+    "Line": 246,
+    "Message": "The cmdlet 'ConvertTo-PsNative' returns an object of type 'System.Collections.Hashtable' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_pssession_configuration.ps1",
+    "Line": 250,
+    "Message": "The cmdlet 'ConvertTo-PsNative' returns an object of type 'System.Object[]' but this type is not declared in the OutputType attribute."
+  },
+  {
+    "RuleName": "PSUseOutputTypeCorrectly",
+    "Severity": 0,
+    "ScriptName": "win_pssession_configuration.ps1",
+    "Line": 260,
+    "Message": "The cmdlet 'ConvertTo-PsNative' returns an object of type 'System.String' but this type is not declared in the OutputType attribute."
+  }
+]

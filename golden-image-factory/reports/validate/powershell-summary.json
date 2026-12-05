@@ -1,0 +1,10 @@
+{
+  "pssa_findings": 0,
+  "pssa_files": 15,
+  "pssa_version": "1.25.0",
+  "pester_total": 28,
+  "pester_passed": 28,
+  "pester_failed": 0,
+  "pester_version": "6.2.0",
+  "pwsh": "7.7.0"
+}

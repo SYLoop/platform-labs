@@ -1,0 +1,57 @@
+# SmokeTest stage, Windows half: run the Pester smoke suite inside a booted
+# windows-base image and fetch the NUnit result. Pester 5 is shipped as a zip
+# saved by scripts/stage-smoketest.sh (the image has only the inbox Pester 3.4).
+- name: Windows image smoke suite
+  hosts: all
+  gather_facts: false
+  vars:
+    smoke_dir: C:\GoldenImageSmoke
+    project_root: "{{ playbook_dir }}/../.."
+  tasks:
+    - name: Smoke folder exists
+      ansible.windows.win_file:
+        path: "{{ smoke_dir }}"
+        state: directory
+
+    - name: Ship Pester, WinAutomation and the smoke suite
+      ansible.windows.win_copy:
+        src: "{{ smoke_bundle_zip }}"
+        dest: "{{ smoke_dir }}\\bundle.zip"
+        mode: preserve
+
+    - name: Run the smoke suite
+      ansible.windows.win_powershell:
+        script: |
+          $ErrorActionPreference = 'Stop'
+          $dir = '{{ smoke_dir }}'
+          Expand-Archive -Path "$dir\bundle.zip" -DestinationPath $dir -Force
+          Import-Module "$dir\Pester\Pester.psd1" -Force
+          $c = New-PesterConfiguration
+          $c.Run.Path = "$dir\WindowsImage.Smoke.Tests.ps1"
+          $c.Run.PassThru = $true
+          $c.TestResult.Enabled = $true
+          $c.TestResult.OutputFormat = 'NUnitXml'
+          $c.TestResult.OutputPath = "$dir\smoke-results.xml"
+          $c.Output.Verbosity = 'Detailed'
+          $r = Invoke-Pester -Configuration $c
+          $Ansible.Result = @{ total = $r.TotalCount; passed = $r.PassedCount; failed = $r.FailedCount
+                               failures = @($r.Failed | ForEach-Object { "$($_.ExpandedPath): $($_.ErrorRecord[0])" }) }
+          $Ansible.Changed = $false
+          if ($r.FailedCount -gt 0) { $Ansible.Failed = $true }
+      register: smoke_run
+      ignore_errors: true
+
+    - name: Fetch the NUnit result
+      ansible.builtin.fetch:
+        src: "{{ smoke_dir }}\\smoke-results.xml"
+        dest: "{{ smoke_result_dest }}"
+        flat: true
+
+    - name: Smoke result
+      ansible.builtin.debug:
+        var: smoke_run.result
+
+    - name: Fail the stage on any failed test
+      ansible.builtin.assert:
+        that: smoke_run.result.failed | int == 0
+        fail_msg: "{{ smoke_run.result.failures | default([]) }}"

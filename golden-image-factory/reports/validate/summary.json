@@ -1,0 +1,15 @@
+{
+  "stage": "Validate",
+  "result": "pass",
+  "packer_validate": 4,
+  "ansible_lint": "Passed: 0 failure(s), 0 warning(s) in 28 files processed of 30 encountered. Profile 'production' was required, and it passed.",
+  "pssa_findings": 0,
+  "pssa_files": 15,
+  "pssa_version": "1.25.0",
+  "pester_total": 28,
+  "pester_passed": 28,
+  "pester_failed": 0,
+  "pester_version": "6.2.0",
+  "pwsh": "7.7.0",
+  "at": "2026-12-05T07:55:07+00:00"
+}

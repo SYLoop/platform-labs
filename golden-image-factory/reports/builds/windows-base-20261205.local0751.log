@@ -1,0 +1,32 @@
+[1;32mwindows-base.qemu.windows: output will be in this color.[0m
+
+[1;32m2026-12-05T01:51:20-06:00: ==> windows-base.qemu.windows: Retrieving ISO[0m
+[1;32m2026-12-05T01:51:20-06:00: ==> windows-base.qemu.windows: Trying iso/SERVER_EVAL_x64FRE_en-us.iso[0m
+[1;32m2026-12-05T01:51:20-06:00: ==> windows-base.qemu.windows: Trying iso/SERVER_EVAL_x64FRE_en-us.iso?checksum=sha256%3A3e4fa6d8507b554856fc9ca6079cc402df11a8b79344871669f0251535255325[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: iso/SERVER_EVAL_x64FRE_en-us.iso?checksum=sha256%3A3e4fa6d8507b554856fc9ca6079cc402df11a8b79344871669f0251535255325 => /workspace/platform-labs/golden-image-factory/iso/SERVER_EVAL_x64FRE_en-us.iso[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: Creating CD disk...[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: Drive current: -outdev 'stdio:/tmp/packer2113616247.iso'[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: Media current: stdio file, overwriteable[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: Media status : is blank[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: Media summary: 0 sessions, 0 data blocks, 0 data, 77.0g free[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: Added to ISO image: directory '/'='/tmp/packer_to_cdrom1832083041'[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: xorriso : UPDATE :       2 files added in 1 seconds[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: xorriso : UPDATE :       2 files added in 1 seconds[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: ISO image produced: 187 sectors[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: Written to medium : 187 sectors at LBA 0[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: Writing to 'stdio:/tmp/packer2113616247.iso' completed successfully.[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: Done copying paths from CD_dirs[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: Found port for communicator (SSH, WinRM, etc): 3549.[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: Looking for available port between 5900 and 6000 on 127.0.0.1[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: Starting VM, booting from CD-ROM[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: The VM will be run headless, without a GUI. If you want to
+==> windows-base.qemu.windows: view the screen of the VM, connect via VNC without a password to
+==> windows-base.qemu.windows: vnc://127.0.0.1:5927[0m
+[1;32m2026-12-05T01:51:26-06:00: ==> windows-base.qemu.windows: Overriding default Qemu arguments with qemuargs template option...[0m
+[1;32m2026-12-05T01:51:28-06:00: ==> windows-base.qemu.windows: Waiting 2s for boot...[0m
+[1;32m2026-12-05T01:51:30-06:00: ==> windows-base.qemu.windows: Connecting to VM via VNC (127.0.0.1:5927)[0m
+[1;32m2026-12-05T01:51:30-06:00: ==> windows-base.qemu.windows: Typing the boot commands over VNC...[0m
+[1;32m2026-12-05T01:51:34-06:00: ==> windows-base.qemu.windows: Not using a NetBridge -- skipping StepWaitGuestAddress[0m
+[1;32m2026-12-05T01:51:34-06:00: ==> windows-base.qemu.windows: Using WinRM communicator to connect: 127.0.0.1[0m
+[1;32m2026-12-05T01:51:34-06:00: ==> windows-base.qemu.windows: Waiting for WinRM to become available...[0m

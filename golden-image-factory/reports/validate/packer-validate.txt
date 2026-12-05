@@ -1,0 +1,8 @@
+The configuration is valid.
+valid   packer/ubuntu
+The configuration is valid.
+valid   packer/windows
+The configuration is valid.
+valid   packer/cloud/ubuntu-azure.pkr.hcl
+The configuration is valid.
+valid   packer/cloud/ubuntu-aws.pkr.hcl

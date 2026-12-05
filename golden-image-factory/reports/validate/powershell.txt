@@ -1,0 +1,48 @@
+Pester v6.2.0
+
+Running tests from 1 files.
+
+Running tests from '/workspace/platform-labs/golden-image-factory/powershell/tests/WinAutomation.Tests.ps1'
+Describing Module manifest
+  [+] is a valid manifest 121ms
+  [+] exports exactly the documented functions 23ms
+  [+] every exported function has comment-based help with a synopsis and an example 54ms
+
+Describing Get-ServiceHealth
+  [+] an Automatic service that is Running is healthy 186ms
+  [+] an Automatic service that is Stopped is unhealthy 13ms
+  [+] a Disabled service is healthy only when Stopped 17ms
+  [+] a Manual service has no expectation and is healthy 10ms
+  [+] reports a missing service instead of throwing 9ms
+  [+] honours -ExpectedStatus 8ms
+  [+] accepts pipeline input and returns one row per name 18ms
+
+Describing Restart-ManagedService
+  [+] restarts once and returns when the service is Running 190ms
+What if: Performing the operation "Restart service" on target "Spooler".
+  [+] does nothing under -WhatIf 19ms
+  [+] refuses a Disabled service 37ms
+  [+] retries when the first restart never reaches Running 72ms
+  [+] throws after the retries are used up 2.03s
+  [+] propagates a missing service as an error 22ms
+
+Describing Get-EventLogSummary
+  [+] groups by provider and id, newest message first line, highest count first 45ms
+  [+] builds the filter from -Hours and -Level 40ms
+  [+] queries every log it is given 19ms
+  [+] rejects an out-of-range -Hours 5ms
+
+Describing Get-DiskSpaceReport
+  [+] reports fixed, ready drives only 14ms
+  [+] computes percent free and GB 15ms
+  [+] flags drives below the threshold 5ms
+  [+] reads the real drives of the host when none are given 20ms
+
+Describing Get-HostHealthReport
+  [+] is healthy when services run and disks have space 47ms
+  [+] is unhealthy when a disk is below the threshold 70ms
+  [+] is unhealthy when a service is down 26ms
+  [+] returns valid JSON with -AsJson 50ms
+Tests completed in 3.76s
+Tests Passed: 28, Failed: 0, Skipped: 0, Inconclusive: 0, NotRun: 0
+PSScriptAnalyzer: 0 finding(s) over 15 file(s); Pester: 28/28 passed
