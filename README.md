@@ -283,6 +283,7 @@ deployment is Argo CD's job.
 ├── real-time-data-platform/          CDC -> Kafka -> parquet lake -> dbt/DuckDB, lineage, governance
 ├── applied-ml-platform/              sklearn/XGBoost + MLflow champion/challenger retraining; LoRA track
 ├── agent-control-plane/              Go control plane: agent gateway, PgBouncer/replica/Redis, RBAC+audit, MCP governance
+├── fleet-reliability-lab/            WP5 fleet reliability lab (design stage; build not started)
 ├── shared-services/                  Postgres+pgvector, Redis, MinIO, Traefik
 │                                     (one shared Docker stack for all projects)
 └── infra/                            OpenTofu (provider APIs) + Ansible (servers)
