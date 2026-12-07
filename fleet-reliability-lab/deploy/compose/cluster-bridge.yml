@@ -1,0 +1,7 @@
+# Publish EMQX MQTT on CLUSTER_BRIDGE_ADDR so a single-node K3s pod can reach
+# it. Loopback-equivalent: the address is the host bridge, not a public bind.
+# Same pattern as shared-services/docker-compose.cluster-bridge.yml.
+services:
+  emqx:
+    ports:
+      - "${CLUSTER_BRIDGE_ADDR:?set CLUSTER_BRIDGE_ADDR}:1883:1883"
