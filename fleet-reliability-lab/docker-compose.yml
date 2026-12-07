@@ -1,0 +1,72 @@
+# Core lab path. Shared services (postgres, redis, minio, traefik) are not
+# started here; make up-core joins the external shared-net when it exists.
+# EMQX is a single node under the BSL 1.1 additional-use grant. No HA.
+name: fleetlab
+
+services:
+  emqx:
+    image: emqx/emqx:6.3.3
+    profiles: ["core", "full"]
+    restart: unless-stopped
+    environment:
+      EMQX_DASHBOARD__DEFAULT_PASSWORD: ${EMQX_DASHBOARD_PASSWORD}
+    volumes:
+      - ./deploy/compose/emqx.conf:/opt/emqx/etc/emqx.conf:ro
+      - ./deploy/compose/acl.conf:/opt/emqx/etc/acl.conf:ro
+    ports:
+      - "127.0.0.1:${EMQX_MQTT_PORT:-1883}:1883"
+      - "127.0.0.1:${EMQX_DASHBOARD_PORT:-18083}:18083"
+    healthcheck:
+      test: ["CMD", "emqx", "ctl", "status"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 768M
+    networks: [fleetlab]
+
+  nats:
+    image: nats:2.15.2-alpine
+    profiles: ["core", "full"]
+    restart: unless-stopped
+    command: ["-js", "-m", "8222"]
+    ports:
+      - "127.0.0.1:${NATS_PORT:-4222}:4222"
+      - "127.0.0.1:${NATS_MONITOR_PORT:-8222}:8222"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 384M
+    networks: [fleetlab]
+
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.13.0
+    profiles: ["core", "full"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${TOXIPROXY_API_PORT:-8474}:8474"
+      - "127.0.0.1:${TOXIPROXY_MQTT_PORT:-1884}:1884"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8474/version"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          cpus: "0.10"
+          memory: 64M
+    networks: [fleetlab]
+
+networks:
+  fleetlab:
+    name: fleetlab

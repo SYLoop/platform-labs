@@ -1,0 +1,15 @@
+apiVersion: pyrra.dev/v1alpha1
+kind: ServiceLevelObjective
+metadata:
+    name: device-freshness
+    namespace: fleetlab
+spec:
+    target: "99"
+    window: 7d
+    description: Share of enabled devices seen in the last 30s. Game-day window.
+    indicator:
+        ratio:
+            errors:
+                metric: fleetlab_freshness_checks_total{job="state-writer",result="stale"}
+            total:
+                metric: fleetlab_freshness_checks_total{job="state-writer"}

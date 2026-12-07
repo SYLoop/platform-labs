@@ -1,0 +1,109 @@
+groups:
+- interval: 2m30s
+  name: telemetry-ingest-success-increase
+  rules:
+  - expr: sum by (outcome) (increase(fleetlab_ingest_messages_total{job="ingest-bridge"}[4w]))
+    labels:
+      job: ingest-bridge
+      slo: telemetry-ingest-success
+    record: fleetlab_ingest_messages:increase4w
+  - alert: SLOMetricAbsent
+    expr: absent(fleetlab_ingest_messages_total{job="ingest-bridge"}) == 1
+    for: 6m
+    labels:
+      job: ingest-bridge
+      severity: critical
+      slo: telemetry-ingest-success
+- interval: 30s
+  name: telemetry-ingest-success
+  rules:
+  - expr: sum(rate(fleetlab_ingest_messages_total{job="ingest-bridge",outcome=~"invalid|error"}[5m]))
+      / sum(rate(fleetlab_ingest_messages_total{job="ingest-bridge"}[5m]))
+    labels:
+      job: ingest-bridge
+      slo: telemetry-ingest-success
+    record: fleetlab_ingest_messages:burnrate5m
+  - expr: sum(rate(fleetlab_ingest_messages_total{job="ingest-bridge",outcome=~"invalid|error"}[30m]))
+      / sum(rate(fleetlab_ingest_messages_total{job="ingest-bridge"}[30m]))
+    labels:
+      job: ingest-bridge
+      slo: telemetry-ingest-success
+    record: fleetlab_ingest_messages:burnrate30m
+  - expr: sum(rate(fleetlab_ingest_messages_total{job="ingest-bridge",outcome=~"invalid|error"}[1h]))
+      / sum(rate(fleetlab_ingest_messages_total{job="ingest-bridge"}[1h]))
+    labels:
+      job: ingest-bridge
+      slo: telemetry-ingest-success
+    record: fleetlab_ingest_messages:burnrate1h
+  - expr: sum(rate(fleetlab_ingest_messages_total{job="ingest-bridge",outcome=~"invalid|error"}[2h]))
+      / sum(rate(fleetlab_ingest_messages_total{job="ingest-bridge"}[2h]))
+    labels:
+      job: ingest-bridge
+      slo: telemetry-ingest-success
+    record: fleetlab_ingest_messages:burnrate2h
+  - expr: sum(rate(fleetlab_ingest_messages_total{job="ingest-bridge",outcome=~"invalid|error"}[6h]))
+      / sum(rate(fleetlab_ingest_messages_total{job="ingest-bridge"}[6h]))
+    labels:
+      job: ingest-bridge
+      slo: telemetry-ingest-success
+    record: fleetlab_ingest_messages:burnrate6h
+  - expr: sum(rate(fleetlab_ingest_messages_total{job="ingest-bridge",outcome=~"invalid|error"}[1d]))
+      / sum(rate(fleetlab_ingest_messages_total{job="ingest-bridge"}[1d]))
+    labels:
+      job: ingest-bridge
+      slo: telemetry-ingest-success
+    record: fleetlab_ingest_messages:burnrate1d
+  - expr: sum(rate(fleetlab_ingest_messages_total{job="ingest-bridge",outcome=~"invalid|error"}[4d]))
+      / sum(rate(fleetlab_ingest_messages_total{job="ingest-bridge"}[4d]))
+    labels:
+      job: ingest-bridge
+      slo: telemetry-ingest-success
+    record: fleetlab_ingest_messages:burnrate4d
+  - alert: ErrorBudgetBurn
+    expr: fleetlab_ingest_messages:burnrate5m{job="ingest-bridge",slo="telemetry-ingest-success"}
+      > (14 * (1-0.995)) and fleetlab_ingest_messages:burnrate1h{job="ingest-bridge",slo="telemetry-ingest-success"}
+      > (14 * (1-0.995))
+    for: 2m0s
+    labels:
+      exhaustion: 2d
+      job: ingest-bridge
+      long: 1h
+      severity: critical
+      short: 5m
+      slo: telemetry-ingest-success
+  - alert: ErrorBudgetBurn
+    expr: fleetlab_ingest_messages:burnrate30m{job="ingest-bridge",slo="telemetry-ingest-success"}
+      > (7 * (1-0.995)) and fleetlab_ingest_messages:burnrate6h{job="ingest-bridge",slo="telemetry-ingest-success"}
+      > (7 * (1-0.995))
+    for: 15m0s
+    labels:
+      exhaustion: 4d
+      job: ingest-bridge
+      long: 6h
+      severity: critical
+      short: 30m
+      slo: telemetry-ingest-success
+  - alert: ErrorBudgetBurn
+    expr: fleetlab_ingest_messages:burnrate2h{job="ingest-bridge",slo="telemetry-ingest-success"}
+      > (2 * (1-0.995)) and fleetlab_ingest_messages:burnrate1d{job="ingest-bridge",slo="telemetry-ingest-success"}
+      > (2 * (1-0.995))
+    for: 1h0m0s
+    labels:
+      exhaustion: 2w
+      job: ingest-bridge
+      long: 1d
+      severity: warning
+      short: 2h
+      slo: telemetry-ingest-success
+  - alert: ErrorBudgetBurn
+    expr: fleetlab_ingest_messages:burnrate6h{job="ingest-bridge",slo="telemetry-ingest-success"}
+      > (1 * (1-0.995)) and fleetlab_ingest_messages:burnrate4d{job="ingest-bridge",slo="telemetry-ingest-success"}
+      > (1 * (1-0.995))
+    for: 3h0m0s
+    labels:
+      exhaustion: 4w
+      job: ingest-bridge
+      long: 4d
+      severity: warning
+      short: 6h
+      slo: telemetry-ingest-success

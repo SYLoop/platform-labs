@@ -1,0 +1,25 @@
+# EdgeX 4.0.2 values for a later `make up-edge`. Not applied in this build.
+# OpenBao is off. No app-service. Images are the 4.0.2 tags checked in the design.
+edgex:
+  security:
+    enabled: false
+core-metadata:
+  image:
+    repository: edgexfoundry/core-metadata
+    tag: "4.0.2"
+core-data:
+  image:
+    repository: edgexfoundry/core-data
+    tag: "4.0.2"
+core-command:
+  image:
+    repository: edgexfoundry/core-command
+    tag: "4.0.2"
+core-keeper:
+  image:
+    repository: edgexfoundry/core-keeper
+    tag: "4.0.2"
+device-mqtt:
+  image:
+    repository: edgexfoundry/device-mqtt
+    tag: "4.0.2"

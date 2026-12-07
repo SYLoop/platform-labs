@@ -1,0 +1,60 @@
+{
+  "devices": 200,
+  "duration_flag": "30m",
+  "wall_s": 1803.3,
+  "profile": "lan-good",
+  "dedupe": "fresh streams; one fleetsim process; seq monotonic per device; no prior run in the 2-minute NATS duplicate window",
+  "accepted": 372000.0,
+  "duplicate": 0,
+  "dropped": 0,
+  "invalid": 0,
+  "error": 0,
+  "ingest_outcomes": {
+    "outcome=\"accepted\"": 372000.0
+  },
+  "jetstream_delta": {
+    "FLEET_CFG": 0,
+    "FLEET_CMD": 0,
+    "FLEET_CMDACK": 0,
+    "FLEET_DLQ": 0,
+    "FLEET_EVENTS": 0,
+    "FLEET_STATE": 12200,
+    "FLEET_TS": 359800
+  },
+  "accepted_equals_jetstream": true,
+  "telemetry_messages": 359800,
+  "telemetry_per_device": 1799.0,
+  "state_and_status_messages": 12200,
+  "ingest_per_s": 206.29,
+  "telemetry_per_s": 199.52,
+  "freshness_mean_s": 0.16976490294400487,
+  "freshness_p50_bucket_upper_s": 0.25,
+  "freshness_p95_bucket_upper_s": 0.5,
+  "freshness_p99_bucket_upper_s": 1,
+  "freshness_buckets": {
+    "0.05": 90446.0,
+    "0.1": 149683.0,
+    "0.25": 277649.0,
+    "0.5": 360398.0,
+    "1": 369443.0,
+    "2": 371915.0,
+    "5": 372000.0,
+    "10": 372000.0,
+    "+Inf": 372000.0
+  },
+  "within_2s": 371915.0,
+  "fleetsim_max_rss_kib": 128372,
+  "fleetsim_last_scrape_published": 366400.0,
+  "fleetsim_by_label": {
+    "channel=\"state\",outcome=\"ok\"": 11800.0,
+    "channel=\"status\",outcome=\"ok\"": 200.0,
+    "channel=\"telemetry\",outcome=\"ok\"": 354400.0
+  },
+  "gap_last_scrape_vs_ingest": -5600.0,
+  "emqx_max_mem_sample": "380.8MiB / 768MiB",
+  "emqx_max_cpu_sample_pct": 48.64,
+  "emqx_max_cpu_line": "fleetlab-emqx-1 cpu=48.64% mem=338.8MiB / 768MiB",
+  "emqx_last": "333.7MiB / 768MiB",
+  "nats_max_mem_mib": 91.7,
+  "note": "The last fleetsim scrape is about half a minute before exit, so it misses 5400 telemetry publishes and the 200 shutdown status messages. Ingest accepted 372000 and JetStream stored 372000. Duplicate, invalid, and error outcomes were absent. Streams started at 0."
+}

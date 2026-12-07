@@ -1,0 +1,10 @@
+{
+  "broker": "emqx/emqx:6.3.3",
+  "latency": "748.716µs",
+  "latency_us": 748,
+  "nats": "nats:2.15.2-alpine",
+  "note": "one message on localhost; not a percentile from a soak",
+  "path": "mqtt-to-nats",
+  "single_shot": true,
+  "slo_limit_s": 2
+}

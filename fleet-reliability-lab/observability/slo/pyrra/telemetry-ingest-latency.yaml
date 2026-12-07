@@ -1,0 +1,14 @@
+apiVersion: pyrra.dev/v1alpha1
+kind: ServiceLevelObjective
+metadata:
+    name: telemetry-ingest-latency
+    namespace: fleetlab
+spec:
+    target: "99"
+    window: 28d
+    indicator:
+        latency:
+            success:
+                metric: fleetlab_ingest_freshness_seconds_bucket{job="ingest-bridge",le="2"}
+            total:
+                metric: fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}

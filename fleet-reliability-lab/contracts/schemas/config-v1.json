@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yansigit/platform-labs/raw/main/fleet-reliability-lab/contracts/schemas/config-v1.json",
+  "title": "config-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "config_version", "patch"],
+  "anyOf": [
+    { "required": ["desired_at"] },
+    { "required": ["reported_at"] }
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "config_version": { "type": "integer", "minimum": 0 },
+    "patch": { "type": "object", "maxProperties": 16 },
+    "desired_at": { "type": "string", "format": "date-time" },
+    "reported_at": { "type": "string", "format": "date-time" }
+  }
+}

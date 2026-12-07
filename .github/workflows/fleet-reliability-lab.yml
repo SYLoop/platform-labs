@@ -1,0 +1,108 @@
+# Path-filtered checks for the fleet reliability lab.
+#
+# Reduced on purpose for a GitHub-hosted runner:
+#   - unit, contract, race, image build, oslo, pyrra generate, promtool
+#   - integration brings up EMQX 6.3.3 and NATS only and checks one
+#     MQTT -> NATS message, a duplicate, and a DLQ publish
+# Gazebo, EdgeX, the 30-minute soak, and a live Prometheus burn are lab-box
+# checks. The injected burn is promtool test rules, not a 15-minute clock.
+name: fleet-reliability-lab
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "fleet-reliability-lab/**"
+      - ".github/workflows/fleet-reliability-lab.yml"
+  pull_request:
+    paths:
+      - "fleet-reliability-lab/**"
+      - ".github/workflows/fleet-reliability-lab.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fleet-reliability-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fleet-reliability-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: fleet-reliability-lab/go.mod
+          cache: false
+      - name: gofmt
+        run: test -z "$(gofmt -l .)"
+      - name: vet and race
+        run: |
+          go vet ./...
+          go test -race -count=1 ./...
+      - name: ros2 mapper
+        run: python3 -m unittest discover -s ros2/src/ros2_mqtt_gateway -p 'test_*.py'
+
+  slo:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fleet-reliability-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: fleet-reliability-lab/go.mod
+          cache: false
+      - name: Install oslo, pyrra, promtool
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/bin"
+          curl -fsSL -o "$HOME/bin/oslo" https://github.com/OpenSLO/oslo/releases/download/v0.13.0/oslo-0.13.0-linux-amd64
+          chmod +x "$HOME/bin/oslo"
+          curl -fsSL -o /tmp/pyrra.tgz https://github.com/prometheus-community/pyrra/releases/download/v0.10.2/pyrra_0.10.2_Linux_x86_64.tar.gz
+          tar -xzf /tmp/pyrra.tgz -C "$HOME/bin" pyrra
+          curl -fsSL -o /tmp/prom.tgz https://github.com/prometheus/prometheus/releases/download/v3.13.6/prometheus-3.13.6.linux-amd64.tar.gz
+          tar -xzf /tmp/prom.tgz -C /tmp
+          install -m 755 /tmp/prometheus-3.13.6.linux-amd64/promtool "$HOME/bin/promtool"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Validate OpenSLO and regenerate Pyrra
+        run: |
+          set -euo pipefail
+          oslo validate -f observability/slo/openslo -R
+          mkdir -p /tmp/pyrra-objects /tmp/pyrra-rules
+          go run ./tools/openslo2pyrra/cmd -in observability/slo/openslo -out /tmp/pyrra-objects
+          pyrra generate --config-files=/tmp/pyrra-objects/*.yaml --prometheus-folder=/tmp/pyrra-rules --enable-prometheus-3-migration=false
+          promtool check rules /tmp/pyrra-rules/*.yaml
+          promtool check rules observability/slo/pyrra/rules/*.yaml
+          promtool test rules tests/promtool/freshness_burn.test.yml
+          diff -u observability/slo/pyrra/rules/device-freshness.yaml /tmp/pyrra-rules/device-freshness.yaml
+
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: fleet-reliability-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: fleet-reliability-lab/go.mod
+          cache: false
+      - name: MQTT to NATS
+        run: go test -tags integration -count=1 -timeout 15m ./tests/integration
+
+  image:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fleet-reliability-lab
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ingest-bridge image
+        run: docker build -t fleetlab-ingest:ci .

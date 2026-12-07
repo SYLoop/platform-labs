@@ -1,0 +1,109 @@
+groups:
+- interval: 2m30s
+  name: fleet-api-availability-increase
+  rules:
+  - expr: sum by (status_code) (increase(http_server_request_duration_seconds_count{job="fleet-api"}[4w]))
+    labels:
+      job: fleet-api
+      slo: fleet-api-availability
+    record: http_server_request_duration_seconds:increase4w
+  - alert: SLOMetricAbsent
+    expr: absent(http_server_request_duration_seconds_count{job="fleet-api"}) == 1
+    for: 3m
+    labels:
+      job: fleet-api
+      severity: critical
+      slo: fleet-api-availability
+- interval: 30s
+  name: fleet-api-availability
+  rules:
+  - expr: sum(rate(http_server_request_duration_seconds_count{job="fleet-api",status_code=~"5.."}[5m]))
+      / sum(rate(http_server_request_duration_seconds_count{job="fleet-api"}[5m]))
+    labels:
+      job: fleet-api
+      slo: fleet-api-availability
+    record: http_server_request_duration_seconds:burnrate5m
+  - expr: sum(rate(http_server_request_duration_seconds_count{job="fleet-api",status_code=~"5.."}[30m]))
+      / sum(rate(http_server_request_duration_seconds_count{job="fleet-api"}[30m]))
+    labels:
+      job: fleet-api
+      slo: fleet-api-availability
+    record: http_server_request_duration_seconds:burnrate30m
+  - expr: sum(rate(http_server_request_duration_seconds_count{job="fleet-api",status_code=~"5.."}[1h]))
+      / sum(rate(http_server_request_duration_seconds_count{job="fleet-api"}[1h]))
+    labels:
+      job: fleet-api
+      slo: fleet-api-availability
+    record: http_server_request_duration_seconds:burnrate1h
+  - expr: sum(rate(http_server_request_duration_seconds_count{job="fleet-api",status_code=~"5.."}[2h]))
+      / sum(rate(http_server_request_duration_seconds_count{job="fleet-api"}[2h]))
+    labels:
+      job: fleet-api
+      slo: fleet-api-availability
+    record: http_server_request_duration_seconds:burnrate2h
+  - expr: sum(rate(http_server_request_duration_seconds_count{job="fleet-api",status_code=~"5.."}[6h]))
+      / sum(rate(http_server_request_duration_seconds_count{job="fleet-api"}[6h]))
+    labels:
+      job: fleet-api
+      slo: fleet-api-availability
+    record: http_server_request_duration_seconds:burnrate6h
+  - expr: sum(rate(http_server_request_duration_seconds_count{job="fleet-api",status_code=~"5.."}[1d]))
+      / sum(rate(http_server_request_duration_seconds_count{job="fleet-api"}[1d]))
+    labels:
+      job: fleet-api
+      slo: fleet-api-availability
+    record: http_server_request_duration_seconds:burnrate1d
+  - expr: sum(rate(http_server_request_duration_seconds_count{job="fleet-api",status_code=~"5.."}[4d]))
+      / sum(rate(http_server_request_duration_seconds_count{job="fleet-api"}[4d]))
+    labels:
+      job: fleet-api
+      slo: fleet-api-availability
+    record: http_server_request_duration_seconds:burnrate4d
+  - alert: ErrorBudgetBurn
+    expr: http_server_request_duration_seconds:burnrate5m{job="fleet-api",slo="fleet-api-availability"}
+      > (14 * (1-0.9990000000000001)) and http_server_request_duration_seconds:burnrate1h{job="fleet-api",slo="fleet-api-availability"}
+      > (14 * (1-0.9990000000000001))
+    for: 2m0s
+    labels:
+      exhaustion: 2d
+      job: fleet-api
+      long: 1h
+      severity: critical
+      short: 5m
+      slo: fleet-api-availability
+  - alert: ErrorBudgetBurn
+    expr: http_server_request_duration_seconds:burnrate30m{job="fleet-api",slo="fleet-api-availability"}
+      > (7 * (1-0.9990000000000001)) and http_server_request_duration_seconds:burnrate6h{job="fleet-api",slo="fleet-api-availability"}
+      > (7 * (1-0.9990000000000001))
+    for: 15m0s
+    labels:
+      exhaustion: 4d
+      job: fleet-api
+      long: 6h
+      severity: critical
+      short: 30m
+      slo: fleet-api-availability
+  - alert: ErrorBudgetBurn
+    expr: http_server_request_duration_seconds:burnrate2h{job="fleet-api",slo="fleet-api-availability"}
+      > (2 * (1-0.9990000000000001)) and http_server_request_duration_seconds:burnrate1d{job="fleet-api",slo="fleet-api-availability"}
+      > (2 * (1-0.9990000000000001))
+    for: 1h0m0s
+    labels:
+      exhaustion: 2w
+      job: fleet-api
+      long: 1d
+      severity: warning
+      short: 2h
+      slo: fleet-api-availability
+  - alert: ErrorBudgetBurn
+    expr: http_server_request_duration_seconds:burnrate6h{job="fleet-api",slo="fleet-api-availability"}
+      > (1 * (1-0.9990000000000001)) and http_server_request_duration_seconds:burnrate4d{job="fleet-api",slo="fleet-api-availability"}
+      > (1 * (1-0.9990000000000001))
+    for: 3h0m0s
+    labels:
+      exhaustion: 4w
+      job: fleet-api
+      long: 4d
+      severity: warning
+      short: 6h
+      slo: fleet-api-availability

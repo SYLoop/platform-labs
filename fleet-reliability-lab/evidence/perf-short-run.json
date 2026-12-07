@@ -1,0 +1,39 @@
+{
+  "host": "lab VM, short runs on 2026-12-07, not a 30-minute soak",
+  "rtf": "not measured; Gazebo was not started",
+  "e2e_one_message": {
+    "file": "evidence/mqtt-nats-latency.json",
+    "latency": "748.716µs",
+    "slo_limit_s": 2
+  },
+  "runs": [
+    {
+      "devices": 50,
+      "duration_flag": "12s",
+      "wall_s": 14.03,
+      "fleetsim_max_rss_kib": 17852,
+      "fleetsim_published": {"telemetry_ok": 550, "status_ok": 50},
+      "jetstream_delta": {"FLEET_TS": 550, "FLEET_STATE": 100},
+      "emqx": "cpu=0.17% mem=293MiB / 768MiB",
+      "nats": "cpu=0.12% mem=7.254MiB / 384MiB",
+      "note": "FLEET_TS matched the 550 telemetry publishes. The extra 50 FLEET_STATE messages are the offline status published when the process stopped, after the metrics sample."
+    },
+    {
+      "devices": 200,
+      "duration_flag": "12s",
+      "wall_s": 14.03,
+      "fleetsim_max_rss_kib": 32440,
+      "fleetsim_published": {"telemetry_ok": 2200, "status_ok": 200},
+      "jetstream_delta": {"FLEET_TS": 1650, "FLEET_STATE": 300},
+      "emqx": "cpu=48.31% mem=324.3MiB / 768MiB (one sample, not an average)",
+      "nats": "cpu=1.54% mem=11.5MiB / 384MiB",
+      "note": "This run reused vdev-001..050 inside the 2-minute dedupe window, so those seqs were duplicates. FLEET_TS +1650 equals 2200 minus the 550 telemetry messages the first 50 devices had already published. It is not a loss measurement."
+    }
+  ],
+  "ingest_totals_both_runs": {
+    "accepted": 2600,
+    "duplicate": 650,
+    "clock_skew": 0,
+    "note": "accepted equals the sum of the JetStream deltas above"
+  }
+}

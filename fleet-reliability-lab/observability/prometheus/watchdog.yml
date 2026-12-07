@@ -1,0 +1,9 @@
+groups:
+  - name: fleetlab-watchdog
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels:
+          severity: none
+        annotations:
+          summary: Always firing. A missing Watchdog means the alert path is down.

@@ -1,0 +1,132 @@
+groups:
+- interval: 2m30s
+  name: telemetry-ingest-latency-increase
+  rules:
+  - expr: sum(increase(fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}[4w]))
+    labels:
+      job: ingest-bridge
+      slo: telemetry-ingest-latency
+    record: fleetlab_ingest_freshness_seconds:increase4w
+  - expr: sum(increase(fleetlab_ingest_freshness_seconds_bucket{job="ingest-bridge",le="2"}[4w]))
+    labels:
+      job: ingest-bridge
+      le: "2"
+      slo: telemetry-ingest-latency
+    record: fleetlab_ingest_freshness_seconds:increase4w
+  - alert: SLOMetricAbsent
+    expr: absent(fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}) ==
+      1
+    for: 10m
+    labels:
+      job: ingest-bridge
+      severity: critical
+      slo: telemetry-ingest-latency
+  - alert: SLOMetricAbsent
+    expr: absent(fleetlab_ingest_freshness_seconds_bucket{job="ingest-bridge",le="2"})
+      == 1
+    for: 10m
+    labels:
+      job: ingest-bridge
+      le: "2"
+      severity: critical
+      slo: telemetry-ingest-latency
+- interval: 30s
+  name: telemetry-ingest-latency
+  rules:
+  - expr: (sum(rate(fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}[5m]))
+      - sum(rate(fleetlab_ingest_freshness_seconds_bucket{job="ingest-bridge",le="2"}[5m])))
+      / sum(rate(fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}[5m]))
+    labels:
+      job: ingest-bridge
+      slo: telemetry-ingest-latency
+    record: fleetlab_ingest_freshness_seconds:burnrate5m
+  - expr: (sum(rate(fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}[30m]))
+      - sum(rate(fleetlab_ingest_freshness_seconds_bucket{job="ingest-bridge",le="2"}[30m])))
+      / sum(rate(fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}[30m]))
+    labels:
+      job: ingest-bridge
+      slo: telemetry-ingest-latency
+    record: fleetlab_ingest_freshness_seconds:burnrate30m
+  - expr: (sum(rate(fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}[1h]))
+      - sum(rate(fleetlab_ingest_freshness_seconds_bucket{job="ingest-bridge",le="2"}[1h])))
+      / sum(rate(fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}[1h]))
+    labels:
+      job: ingest-bridge
+      slo: telemetry-ingest-latency
+    record: fleetlab_ingest_freshness_seconds:burnrate1h
+  - expr: (sum(rate(fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}[2h]))
+      - sum(rate(fleetlab_ingest_freshness_seconds_bucket{job="ingest-bridge",le="2"}[2h])))
+      / sum(rate(fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}[2h]))
+    labels:
+      job: ingest-bridge
+      slo: telemetry-ingest-latency
+    record: fleetlab_ingest_freshness_seconds:burnrate2h
+  - expr: (sum(rate(fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}[6h]))
+      - sum(rate(fleetlab_ingest_freshness_seconds_bucket{job="ingest-bridge",le="2"}[6h])))
+      / sum(rate(fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}[6h]))
+    labels:
+      job: ingest-bridge
+      slo: telemetry-ingest-latency
+    record: fleetlab_ingest_freshness_seconds:burnrate6h
+  - expr: (sum(rate(fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}[1d]))
+      - sum(rate(fleetlab_ingest_freshness_seconds_bucket{job="ingest-bridge",le="2"}[1d])))
+      / sum(rate(fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}[1d]))
+    labels:
+      job: ingest-bridge
+      slo: telemetry-ingest-latency
+    record: fleetlab_ingest_freshness_seconds:burnrate1d
+  - expr: (sum(rate(fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}[4d]))
+      - sum(rate(fleetlab_ingest_freshness_seconds_bucket{job="ingest-bridge",le="2"}[4d])))
+      / sum(rate(fleetlab_ingest_freshness_seconds_count{job="ingest-bridge"}[4d]))
+    labels:
+      job: ingest-bridge
+      slo: telemetry-ingest-latency
+    record: fleetlab_ingest_freshness_seconds:burnrate4d
+  - alert: ErrorBudgetBurn
+    expr: fleetlab_ingest_freshness_seconds:burnrate5m{job="ingest-bridge",slo="telemetry-ingest-latency"}
+      > (14 * (1-0.99)) and fleetlab_ingest_freshness_seconds:burnrate1h{job="ingest-bridge",slo="telemetry-ingest-latency"}
+      > (14 * (1-0.99))
+    for: 2m
+    labels:
+      exhaustion: 2d
+      job: ingest-bridge
+      long: 1h
+      severity: critical
+      short: 5m
+      slo: telemetry-ingest-latency
+  - alert: ErrorBudgetBurn
+    expr: fleetlab_ingest_freshness_seconds:burnrate30m{job="ingest-bridge",slo="telemetry-ingest-latency"}
+      > (7 * (1-0.99)) and fleetlab_ingest_freshness_seconds:burnrate6h{job="ingest-bridge",slo="telemetry-ingest-latency"}
+      > (7 * (1-0.99))
+    for: 15m
+    labels:
+      exhaustion: 4d
+      job: ingest-bridge
+      long: 6h
+      severity: critical
+      short: 30m
+      slo: telemetry-ingest-latency
+  - alert: ErrorBudgetBurn
+    expr: fleetlab_ingest_freshness_seconds:burnrate2h{job="ingest-bridge",slo="telemetry-ingest-latency"}
+      > (2 * (1-0.99)) and fleetlab_ingest_freshness_seconds:burnrate1d{job="ingest-bridge",slo="telemetry-ingest-latency"}
+      > (2 * (1-0.99))
+    for: 1h
+    labels:
+      exhaustion: 2w
+      job: ingest-bridge
+      long: 1d
+      severity: warning
+      short: 2h
+      slo: telemetry-ingest-latency
+  - alert: ErrorBudgetBurn
+    expr: fleetlab_ingest_freshness_seconds:burnrate6h{job="ingest-bridge",slo="telemetry-ingest-latency"}
+      > (1 * (1-0.99)) and fleetlab_ingest_freshness_seconds:burnrate4d{job="ingest-bridge",slo="telemetry-ingest-latency"}
+      > (1 * (1-0.99))
+    for: 3h
+    labels:
+      exhaustion: 4w
+      job: ingest-bridge
+      long: 4d
+      severity: warning
+      short: 6h
+      slo: telemetry-ingest-latency
