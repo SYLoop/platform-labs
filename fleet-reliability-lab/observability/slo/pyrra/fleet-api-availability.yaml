@@ -1,0 +1,14 @@
+apiVersion: pyrra.dev/v1alpha1
+kind: ServiceLevelObjective
+metadata:
+    name: fleet-api-availability
+    namespace: fleetlab
+spec:
+    target: "99.9"
+    window: 28d
+    indicator:
+        ratio:
+            errors:
+                metric: http_server_request_duration_seconds_count{job="fleet-api",status_code=~"5.."}
+            total:
+                metric: http_server_request_duration_seconds_count{job="fleet-api"}

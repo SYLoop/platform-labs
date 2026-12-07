@@ -1,0 +1,27 @@
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: telemetry-ingest-latency
+spec:
+  service: ingest-bridge
+  budgetingMethod: Occurrences
+  timeWindow:
+    - duration: 28d
+      isRolling: true
+  indicator:
+    metadata:
+      name: telemetry-ingest-latency-ratio
+    spec:
+      ratioMetric:
+        good:
+          metricSource:
+            type: Prometheus
+            spec:
+              query: 'sum(rate(fleetlab_ingest_freshness_seconds_bucket{job="ingest-bridge",le="2"}[5m]))'
+        total:
+          metricSource:
+            type: Prometheus
+            spec:
+              query: 'sum(rate(fleetlab_ingest_freshness_seconds_bucket{job="ingest-bridge",le="+Inf"}[5m]))'
+  objectives:
+    - target: 0.99

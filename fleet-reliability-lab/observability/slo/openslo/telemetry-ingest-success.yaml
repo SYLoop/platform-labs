@@ -1,0 +1,29 @@
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: telemetry-ingest-success
+spec:
+  service: ingest-bridge
+  budgetingMethod: Occurrences
+  timeWindow:
+    - duration: 28d
+      isRolling: true
+  indicator:
+    metadata:
+      name: telemetry-ingest-success-ratio
+    spec:
+      # accepted|duplicate is the complement of this bad selector.
+      # OpenSLO v1 rejects good and bad together (oslo v0.13.0).
+      ratioMetric:
+        bad:
+          metricSource:
+            type: Prometheus
+            spec:
+              query: 'sum(rate(fleetlab_ingest_messages_total{job="ingest-bridge",outcome=~"invalid|error"}[5m]))'
+        total:
+          metricSource:
+            type: Prometheus
+            spec:
+              query: 'sum(rate(fleetlab_ingest_messages_total{job="ingest-bridge"}[5m]))'
+  objectives:
+    - target: 0.995

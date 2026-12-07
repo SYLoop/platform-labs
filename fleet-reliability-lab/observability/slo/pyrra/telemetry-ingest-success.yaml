@@ -1,0 +1,14 @@
+apiVersion: pyrra.dev/v1alpha1
+kind: ServiceLevelObjective
+metadata:
+    name: telemetry-ingest-success
+    namespace: fleetlab
+spec:
+    target: "99.5"
+    window: 28d
+    indicator:
+        ratio:
+            errors:
+                metric: fleetlab_ingest_messages_total{job="ingest-bridge",outcome=~"invalid|error"}
+            total:
+                metric: fleetlab_ingest_messages_total{job="ingest-bridge"}

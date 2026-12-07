@@ -1,0 +1,41 @@
+# Injected FI-01: 20 of every 100 freshness checks are stale.
+# A 99% objective has a 1% budget, so a 20% error ratio is a 20x burn.
+# The 7d 14x page is the short=1m / long=15m critical ErrorBudgetBurn.
+rule_files:
+  - ../../observability/slo/pyrra/rules/device-freshness.yaml
+
+evaluation_interval: 15s
+
+tests:
+  - interval: 15s
+    # +5 stale and +20 fresh every 15s is +20/+80 per minute: a 20% error ratio.
+    input_series:
+      - series: 'fleetlab_freshness_checks_total{job="state-writer",result="stale"}'
+        values: '0+5x120'
+      - series: 'fleetlab_freshness_checks_total{job="state-writer",result="fresh"}'
+        values: '0+20x120'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ErrorBudgetBurn
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              slo: device-freshness
+              short: 1m
+              long: 15m
+              exhaustion: 12h
+              job: state-writer
+          - exp_labels:
+              severity: critical
+              slo: device-freshness
+              short: 8m
+              long: 1h30m
+              exhaustion: 1d
+              job: state-writer
+          - exp_labels:
+              severity: warning
+              slo: device-freshness
+              short: 30m
+              long: 6h
+              exhaustion: 3d12h
+              job: state-writer

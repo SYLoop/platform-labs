@@ -1,0 +1,28 @@
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: device-freshness
+spec:
+  service: state-writer
+  description: Share of enabled devices seen in the last 30s. Game-day window.
+  budgetingMethod: Occurrences
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  indicator:
+    metadata:
+      name: device-freshness-ratio
+    spec:
+      ratioMetric:
+        bad:
+          metricSource:
+            type: Prometheus
+            spec:
+              query: 'sum(rate(fleetlab_freshness_checks_total{job="state-writer",result="stale"}[5m]))'
+        total:
+          metricSource:
+            type: Prometheus
+            spec:
+              query: 'sum(rate(fleetlab_freshness_checks_total{job="state-writer"}[5m]))'
+  objectives:
+    - target: 0.99

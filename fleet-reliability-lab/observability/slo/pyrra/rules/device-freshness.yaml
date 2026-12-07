@@ -1,0 +1,109 @@
+groups:
+- interval: 1m
+  name: device-freshness-increase
+  rules:
+  - expr: sum by (result) (increase(fleetlab_freshness_checks_total{job="state-writer"}[1w]))
+    labels:
+      job: state-writer
+      slo: device-freshness
+    record: fleetlab_freshness_checks:increase1w
+  - alert: SLOMetricAbsent
+    expr: absent(fleetlab_freshness_checks_total{job="state-writer"}) == 1
+    for: 3m
+    labels:
+      job: state-writer
+      severity: critical
+      slo: device-freshness
+- interval: 30s
+  name: device-freshness
+  rules:
+  - expr: sum(rate(fleetlab_freshness_checks_total{job="state-writer",result="stale"}[1m]))
+      / sum(rate(fleetlab_freshness_checks_total{job="state-writer"}[1m]))
+    labels:
+      job: state-writer
+      slo: device-freshness
+    record: fleetlab_freshness_checks:burnrate1m
+  - expr: sum(rate(fleetlab_freshness_checks_total{job="state-writer",result="stale"}[8m]))
+      / sum(rate(fleetlab_freshness_checks_total{job="state-writer"}[8m]))
+    labels:
+      job: state-writer
+      slo: device-freshness
+    record: fleetlab_freshness_checks:burnrate8m
+  - expr: sum(rate(fleetlab_freshness_checks_total{job="state-writer",result="stale"}[15m]))
+      / sum(rate(fleetlab_freshness_checks_total{job="state-writer"}[15m]))
+    labels:
+      job: state-writer
+      slo: device-freshness
+    record: fleetlab_freshness_checks:burnrate15m
+  - expr: sum(rate(fleetlab_freshness_checks_total{job="state-writer",result="stale"}[30m]))
+      / sum(rate(fleetlab_freshness_checks_total{job="state-writer"}[30m]))
+    labels:
+      job: state-writer
+      slo: device-freshness
+    record: fleetlab_freshness_checks:burnrate30m
+  - expr: sum(rate(fleetlab_freshness_checks_total{job="state-writer",result="stale"}[1h30m]))
+      / sum(rate(fleetlab_freshness_checks_total{job="state-writer"}[1h30m]))
+    labels:
+      job: state-writer
+      slo: device-freshness
+    record: fleetlab_freshness_checks:burnrate1h30m
+  - expr: sum(rate(fleetlab_freshness_checks_total{job="state-writer",result="stale"}[6h]))
+      / sum(rate(fleetlab_freshness_checks_total{job="state-writer"}[6h]))
+    labels:
+      job: state-writer
+      slo: device-freshness
+    record: fleetlab_freshness_checks:burnrate6h
+  - expr: sum(rate(fleetlab_freshness_checks_total{job="state-writer",result="stale"}[1d]))
+      / sum(rate(fleetlab_freshness_checks_total{job="state-writer"}[1d]))
+    labels:
+      job: state-writer
+      slo: device-freshness
+    record: fleetlab_freshness_checks:burnrate1d
+  - alert: ErrorBudgetBurn
+    expr: fleetlab_freshness_checks:burnrate1m{job="state-writer",slo="device-freshness"}
+      > (14 * (1-0.99)) and fleetlab_freshness_checks:burnrate15m{job="state-writer",slo="device-freshness"}
+      > (14 * (1-0.99))
+    for: 1m0s
+    labels:
+      exhaustion: 12h
+      job: state-writer
+      long: 15m
+      severity: critical
+      short: 1m
+      slo: device-freshness
+  - alert: ErrorBudgetBurn
+    expr: fleetlab_freshness_checks:burnrate8m{job="state-writer",slo="device-freshness"}
+      > (7 * (1-0.99)) and fleetlab_freshness_checks:burnrate1h30m{job="state-writer",slo="device-freshness"}
+      > (7 * (1-0.99))
+    for: 4m0s
+    labels:
+      exhaustion: 1d
+      job: state-writer
+      long: 1h30m
+      severity: critical
+      short: 8m
+      slo: device-freshness
+  - alert: ErrorBudgetBurn
+    expr: fleetlab_freshness_checks:burnrate30m{job="state-writer",slo="device-freshness"}
+      > (2 * (1-0.99)) and fleetlab_freshness_checks:burnrate6h{job="state-writer",slo="device-freshness"}
+      > (2 * (1-0.99))
+    for: 15m0s
+    labels:
+      exhaustion: 3d12h
+      job: state-writer
+      long: 6h
+      severity: warning
+      short: 30m
+      slo: device-freshness
+  - alert: ErrorBudgetBurn
+    expr: fleetlab_freshness_checks:burnrate1h30m{job="state-writer",slo="device-freshness"}
+      > (1 * (1-0.99)) and fleetlab_freshness_checks:burnrate1d{job="state-writer",slo="device-freshness"}
+      > (1 * (1-0.99))
+    for: 45m0s
+    labels:
+      exhaustion: 1w
+      job: state-writer
+      long: 1d
+      severity: warning
+      short: 1h30m
+      slo: device-freshness
