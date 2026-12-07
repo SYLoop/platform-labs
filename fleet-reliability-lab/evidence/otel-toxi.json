@@ -1,0 +1,10 @@
+{
+  "otel_image": "otel/opentelemetry-collector-contrib:0.136.0",
+  "otel_ready": "2026-12-07T21:33:31Z Everything is ready",
+  "tempo": "lookup tempo:4317 failed; the collector stayed up",
+  "otlp_http": "POST /v1/metrics returned 200",
+  "exported": "fleetlab_otel_smoke_total{job=\"fleetlab/fleetlab-smoke\"} 1",
+  "device_id_labels": "absent on the prometheus exporter after fleet.device_id and device_id were set on the OTLP metric",
+  "toxiproxy_image": "ghcr.io/shopify/toxiproxy:2.13.0",
+  "toxiproxy_version": "GET http://127.0.0.1:8474/version returned {\"version\":\"2.13.0\"}"
+}

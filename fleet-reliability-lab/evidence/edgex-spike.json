@@ -1,0 +1,39 @@
+{
+  "k3s": "not installed; pid 1 is not systemd, so the chart was not applied",
+  "compose": "edgex-compose v4.0.2 docker-compose-no-secty.yml",
+  "host_ports": {"mqtt": 1885, "postgres": 5433},
+  "images": "edgexfoundry/*:4.0.2, postgres:16.3-alpine, eclipse-mosquitto:2.0.22, lfedge/ekuiper:2.3.1-alpine",
+  "network_note": "Compose containers could not dial each other until the legacy iptables FORWARD chain accepted the compose bridge. The nft table already had that accept. After the legacy rule, core-metadata GET /api/v3/ping returned 200.",
+  "s_e1": {
+    "profile": "virtual-robot",
+    "registered_vdev": 200,
+    "metadata_totalCount": 210,
+    "other_devices": "10 device-virtual and device-rest examples that ship with the compose file",
+    "list_samples": 30,
+    "list_p50_s": 0.0022,
+    "list_p99_s": 0.003,
+    "list_max_s": 0.003,
+    "pass_line": "200 registered and p99 under 2s"
+  },
+  "s_e2": {
+    "design_sql": "400 lex_error illegal {",
+    "foreach_value_list": "201. One telemetry message, actions.success 4. Payloads were 90.0, {\"x\":-2}, [31.2], [\"obstacle_stuck\"].",
+    "tokens_topic_inside_foreach": "matched 1, failed.exception 1, passed 0. tokens() received an undefined topic.",
+    "core_data": "POST /api/v3/event/device-virtual/virtual-robot/vdev-001/battery returned 201. GET showed battery, position, motor_temp, error_flags.",
+    "device_mqtt": "not in the no-secty compose and not started"
+  },
+  "s_e3": {
+    "pause": 404,
+    "reroute": 404,
+    "config_push": 404,
+    "error": "DeviceResource not found",
+    "writeInt8_status": 200,
+    "writeInt8_seconds": [0.002, 0.002, 0.0019, 0.0018, 0.002],
+    "desired_version": "not observed; the lab twin writer does not consume EdgeX"
+  },
+  "s_e4": {
+    "rss_sum_mib": 181,
+    "edgex_core_limit_mib": 1280,
+    "gate_12gib": "not approached"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "image": "fleetlab-gz:8.16.0",
+  "packages": "gz-harmonic 1.0.0-1~noble, gz-sim8-cli 8.16.0-1~noble, libgz-sim8 8.16.0-1~noble, libgz-sim8-plugins 8.16.0-1~noble, libgz-sensors8 8.4.0-1~noble",
+  "ros_jazzy": "not installed; Jazzy vendor gz-sim is 8.15.0 and has no CpuLidar",
+  "world": "ros2/worlds/lab_2robots.sdf",
+  "robots": 2,
+  "robots_4": "not run",
+  "host": "4 vCPU, 15 GiB, no swap, no GPU",
+  "window_start": "2026-12-07T21:42:36Z",
+  "window_end": "2026-12-07T21:58:15Z",
+  "buckets_60s": 15,
+  "mean_rtf_sim_over_wall": 0.999976,
+  "min_rtf_sim_over_wall": 0.998255,
+  "max_rtf_sim_over_wall": 1.001371,
+  "cumulative_rtf": 0.9987622838397516,
+  "container_mem": "67.89MiB / 15.63GiB 10.46%",
+  "lidar_frames": 199,
+  "lidar_window_s": 20,
+  "lidar_hz": 9.95,
+  "lidar_topic": "/world/lab_2robots/model/robot_01/link/base_link/sensor/lidar/lidar",
+  "ros_scan": "not measured; no ROS graph in this image",
+  "t1": "not fired (2-robot mean RTF above 0.85; 4-robot case not run)",
+  "t2": "gz lidar topic about 10 Hz; ROS /scan not measured",
+  "t3": "container about 68 MiB; Nav2 not started; no OOM and no swap",
+  "t4": "5 of 5 clean restarts reached lidar and imu topics; no exit and no OOM",
+  "t4_restarts": [
+    {
+      "n": 1,
+      "ok": true,
+      "seconds": 3.32,
+      "state": "running 0 false"
+    },
+    {
+      "n": 2,
+      "ok": true,
+      "seconds": 3.29,
+      "state": "running 0 false"
+    },
+    {
+      "n": 3,
+      "ok": true,
+      "seconds": 3.29,
+      "state": "running 0 false"
+    },
+    {
+      "n": 4,
+      "ok": true,
+      "seconds": 3.29,
+      "state": "running 0 false"
+    },
+    {
+      "n": 5,
+      "ok": true,
+      "seconds": 3.29,
+      "state": "running 0 false"
+    }
+  ],
+  "webots": "not started; no trigger fired"
+}

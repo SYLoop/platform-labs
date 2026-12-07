@@ -1,0 +1,19 @@
+{
+  "prometheus": "3.13.6 host binary",
+  "listen": "127.0.0.1:9090",
+  "rules": "observability/slo/pyrra/rules/device-freshness.yaml",
+  "scrape": "127.0.0.1:9105 job state-writer every 15s",
+  "injection": "every 15s, +80 fresh and +20 stale (ratio 0.20)",
+  "series_start": "2026-12-07T21:32:41Z",
+  "rules_loaded": "2026-12-07T21:43:35Z",
+  "rules_note": "The first config pointed at /etc/prometheus/rules, which was not on this host, so rules did not load until a SIGHUP. The TSDB already held the scrapes.",
+  "threshold_14x": 0.14,
+  "observed_at_22_12": [
+    {"state": "firing", "short": "1m", "long": "15m", "severity": "critical", "activeAt": "2026-12-07T21:43:51Z", "for": "1m"},
+    {"state": "firing", "short": "8m", "long": "1h30m", "severity": "critical", "activeAt": "2026-12-07T21:43:51Z", "for": "4m"},
+    {"state": "firing", "short": "30m", "long": "6h", "severity": "warning", "activeAt": "2026-12-07T21:43:51Z", "for": "15m"},
+    {"state": "pending", "short": "1h30m", "long": "1d", "severity": "warning", "activeAt": "2026-12-07T21:43:51Z", "for": "45m"}
+  ],
+  "alert_value": 0.2,
+  "long_window_note": "rate() returned 0.20 for the 1h30m, 6h, and 1d lookbacks from the samples that existed. Those lookbacks were not full. The 15m lookback was full after 21:47:41Z and the 14x alert was still firing."
+}

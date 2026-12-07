@@ -1,17 +1,7 @@
 <?xml version="1.0" ?>
-<!-- Not executed. Gazebo was not started in this build, so T1-T4 were not
-     evaluated and this file is not a measured world.
-
-     OSRF Noble amd64 stable (Packages index fetched 2026-12-07) has
-     libgz-sim8 8.16.0-1~noble and libgz-sensors8 8.4.0-1~noble, which is
-     the CpuLidar release. The ROS Jazzy vendor package
-     ros-jazzy-gz-sim-vendor 0.0.13 describes gz-sim8 8.15.0 and does not
-     ship CpuLidar. A later sim image has to add the OSRF Noble apt repo
-     (or use gpu_lidar on llvmpipe). Webots stays off until a T1-T4 trigger.
-
-     Plugin names only: filename gz-sim-cpu-lidar-system,
-     name gz::sim::systems::CpuLidar, sensor type lidar, physics dart+bullet.
-     This is not a copy of the upstream example world. -->
+<!-- Two-robot lab world for gz-sim 8.16 CpuLidar (OSRF Noble packages).
+     Sensor type lidar is handled by gz::sim::systems::CpuLidar.
+     This is not a copy of the upstream cpu_lidar example. -->
 <sdf version="1.9">
   <world name="lab_2robots">
     <physics name="lab_physics" type="ignored">
@@ -23,15 +13,117 @@
         <filename>libgz-physics-dartsim-plugin.so</filename>
       </engine>
     </plugin>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
     <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
     <plugin filename="gz-sim-cpu-lidar-system" name="gz::sim::systems::CpuLidar"/>
-    <light type="directional" name="sun"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+    </light>
+
     <model name="ground">
       <static>true</static>
       <link name="link">
         <collision name="collision">
-          <geometry><plane><normal>0 0 1</normal></plane></geometry>
+          <geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry>
         </collision>
+      </link>
+    </model>
+
+    <model name="wall_north">
+      <static>true</static>
+      <pose>0 8 1 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>16 0.2 2</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <model name="robot_01">
+      <pose>-2 0 0.25 0 0 0</pose>
+      <link name="base_link">
+        <inertial>
+          <mass>8</mass>
+          <inertia>
+            <ixx>0.2</ixx><iyy>0.2</iyy><izz>0.2</izz>
+            <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <collision name="body">
+          <geometry><box><size>0.6 0.4 0.3</size></box></geometry>
+        </collision>
+        <sensor name="lidar" type="lidar">
+          <always_on>1</always_on>
+          <update_rate>10</update_rate>
+          <pose>0.3 0 0.1 0 0 0</pose>
+          <visualize>false</visualize>
+          <lidar>
+            <scan>
+              <horizontal>
+                <samples>360</samples>
+                <resolution>1</resolution>
+                <min_angle>-3.14159</min_angle>
+                <max_angle>3.14159</max_angle>
+              </horizontal>
+            </scan>
+            <range>
+              <min>0.12</min>
+              <max>12</max>
+              <resolution>0.01</resolution>
+            </range>
+          </lidar>
+        </sensor>
+        <sensor name="imu" type="imu">
+          <always_on>1</always_on>
+          <update_rate>50</update_rate>
+          <pose>0 0 0.05 0 0 0</pose>
+        </sensor>
+      </link>
+    </model>
+
+    <model name="robot_02">
+      <pose>2 1 0.25 0 0 1.57</pose>
+      <link name="base_link">
+        <inertial>
+          <mass>8</mass>
+          <inertia>
+            <ixx>0.2</ixx><iyy>0.2</iyy><izz>0.2</izz>
+            <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <collision name="body">
+          <geometry><box><size>0.6 0.4 0.3</size></box></geometry>
+        </collision>
+        <sensor name="lidar" type="lidar">
+          <always_on>1</always_on>
+          <update_rate>10</update_rate>
+          <pose>0.3 0 0.1 0 0 0</pose>
+          <visualize>false</visualize>
+          <lidar>
+            <scan>
+              <horizontal>
+                <samples>360</samples>
+                <resolution>1</resolution>
+                <min_angle>-3.14159</min_angle>
+                <max_angle>3.14159</max_angle>
+              </horizontal>
+            </scan>
+            <range>
+              <min>0.12</min>
+              <max>12</max>
+              <resolution>0.01</resolution>
+            </range>
+          </lidar>
+        </sensor>
+        <sensor name="imu" type="imu">
+          <always_on>1</always_on>
+          <update_rate>50</update_rate>
+          <pose>0 0 0.05 0 0 0</pose>
+        </sensor>
       </link>
     </model>
   </world>

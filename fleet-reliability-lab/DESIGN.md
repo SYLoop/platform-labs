@@ -41,7 +41,7 @@ Corrections to the plan that matter: EMQX is BSL 1.1 from 5.9.0, not open-source
 
 Build corrections (verified 2026-12-07, also in the verification record below):
 
-- OSRF Noble amd64 stable has `libgz-sim8` 8.16.0-1~noble and `libgz-sensors8` 8.4.0-1~noble. The ROS Jazzy vendor package `ros-jazzy-gz-sim-vendor` 0.0.13 describes gz-sim8 8.15.0, and stock `ros-jazzy-ros-gz` does not install CpuLidar. T1–T4 were not evaluated because Gazebo was not started. Webots stays off.
+- OSRF Noble amd64 stable has `libgz-sim8` 8.16.0-1~noble and `libgz-sensors8` 8.4.0-1~noble. The ROS Jazzy vendor package `ros-jazzy-gz-sim-vendor` 0.0.13 describes gz-sim8 8.15.0, and stock `ros-jazzy-ros-gz` does not install CpuLidar. The lab image `fleetlab-gz:8.16.0` uses the OSRF Noble packages and does not install ROS 2 Jazzy. A 2-robot run measured mean RTF 1.000 over 15 one-minute buckets. T1–T4 did not fire. Four robots were not run. Webots stays off. Numbers are in TEST-REPORT.md.
 - Grafana Cloud IRM free tier is 3 active IRM users per month (`grafana.com/pricing`, fetched 2026-12-07).
 - Pyrra v0.10.2 renders the 7d 1× warning short window as **1h30m**, not 2h. The other 7d rows match this note (90m is written `1h30m`). The 28d table matches.
 - Pyrra v0.10.2 duplicates latency rules when `total` is the `le="+Inf"` bucket. The generated latency total is `fleetlab_ingest_freshness_seconds_count`. A histogram `_count` equals the `+Inf` bucket.
@@ -119,7 +119,7 @@ xvfb-run -a -s "-screen 0 1024x768x24" gz sim -s -r --headless-rendering worlds/
 
 Sensors: 2D LiDAR (360 samples, 10 Hz, tightened range, `<visualize>false`) + IMU (50 Hz). **No cameras, no 3D LiDAR.** Nav2: `use_composition:=True`, `headless:=True`. Ramp: 2 robots, then 4. Never more than 4 in Gazebo.
 
-**LiDAR implementation (S-G1 step 0).** `CpuLidarSensor` landed in gz-sensors **8.4.0** (2026-12-02, PR #725) and the `CpuLidar` system in gz-sim **8.16.0** (2026-12-03, PR #4327, backport to gz-sim8). The OSRF Noble amd64 stable Packages index fetched 2026-12-07 lists `libgz-sim8` 8.16.0-1~noble, `libgz-sim8-plugins` 8.16.0-1~noble, `gz-sim8-cli` 8.16.0-1~noble, and `libgz-sensors8` 8.4.0-1~noble. Jammy amd64 `libgz-sim8` was still 8.15.0-1~jammy. ROS Jazzy's `ros-jazzy-gz-sim-vendor` 0.0.13-1noble.20261031.125555 describes gz-sim8 8.15.0, so `osrf/ros:jazzy-ros-base` plus `ros-jazzy-ros-gz` does not install CpuLidar. A sim image has to add the OSRF Noble apt repo, or use `gpu_lidar` on `llvmpipe`. T1–T4 were not evaluated; this apt fact alone does not switch the lab to Webots.
+**LiDAR implementation (S-G1 step 0).** `CpuLidarSensor` landed in gz-sensors **8.4.0** (2026-12-02, PR #725) and the `CpuLidar` system in gz-sim **8.16.0** (2026-12-03, PR #4327, backport to gz-sim8). The OSRF Noble amd64 stable Packages index fetched 2026-12-07 lists `libgz-sim8` 8.16.0-1~noble, `libgz-sim8-plugins` 8.16.0-1~noble, `gz-sim8-cli` 8.16.0-1~noble, and `libgz-sensors8` 8.4.0-1~noble. Jammy amd64 `libgz-sim8` was still 8.15.0-1~jammy. ROS Jazzy's `ros-jazzy-gz-sim-vendor` 0.0.13-1noble.20261031.125555 describes gz-sim8 8.15.0, so `osrf/ros:jazzy-ros-base` plus `ros-jazzy-ros-gz` does not install CpuLidar. A sim image has to add the OSRF Noble apt repo, or use `gpu_lidar` on `llvmpipe`. The image that was run did the first of those. T1–T4 did not fire on the 2-robot run recorded in TEST-REPORT.md. That apt fact alone was never the Webots switch, and the measured run did not switch either. Four robots were not started.
 
 ### 3.2 `ros2-mqtt-gateway`
 
@@ -720,5 +720,5 @@ Checked while building `wp5-build`. These replace the unverified rows above.
 | oslo rejects good and bad together | oslo v0.13.0: "[bad, good] properties are mutually exclusive" |
 | Grafana IRM free tier | grafana.com/pricing fetched 2026-12-07: "Limited to 3 active IRM users per month" |
 | EdgeX 4.0 LTS end date | Still **UNVERIFIED** |
-| Toxiproxy image | Compose pins `ghcr.io/shopify/toxiproxy:2.13.0` from the GitHub release tag. The integration test does not start it, so the manifest was not pulled in this build |
-| RTF and T1–T4 | Not measured. Gazebo was not started |
+| Toxiproxy image | `ghcr.io/shopify/toxiproxy:2.13.0` started. `GET /version` returned `{"version":"2.13.0"}` |
+| RTF and T1–T4 | 2 robots, OSRF gz-sim 8.16.0. Mean RTF 1.000 over 15 one-minute buckets. Triggers did not fire. 4 robots not run. Webots not started |

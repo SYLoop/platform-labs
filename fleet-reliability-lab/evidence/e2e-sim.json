@@ -1,0 +1,24 @@
+{
+  "ack_status": "completed",
+  "battery_pct": 90,
+  "battery_voltage": 24.1,
+  "command_id": "92287b30-a116-4ecd-8731-0eed11883ab8",
+  "devices": [
+    "sim-robot-01",
+    "sim-robot-02"
+  ],
+  "downlink": "this process republished the NATS command payload to MQTT as ingest-bridge",
+  "nav2": "not running; the gateway ack is the command-ack-v1 contract status",
+  "ok": true,
+  "pause_to_ack": "1.094227ms",
+  "pause_to_ack_ms": 1,
+  "position": {
+    "x": -2,
+    "y": -1.5829677146987907e-18,
+    "heading": 2.6159072933362252e-18
+  },
+  "postgres": "not on this path",
+  "robot_class": "sim",
+  "state_writer": "in-process Apply of the NATS envelope the running ingest-bridge published",
+  "twin_class": "sim"
+}

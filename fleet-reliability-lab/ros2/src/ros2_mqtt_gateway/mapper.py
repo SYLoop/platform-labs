@@ -1,7 +1,7 @@
 """Pure mapping from a ROS-shaped dict to telemetry-v1.
 
-This module does not import rclpy. It is the contract the gateway will call
-once a Jazzy process exists. Nothing here was run against Gazebo.
+This module does not import rclpy. gz_bridge calls it with pose text from
+`gz topic` on the lab world. Battery in that path is a fixed lab value.
 """
 
 
