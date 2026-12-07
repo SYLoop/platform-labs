@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 15s
+
+rule_files:
+  - /etc/prometheus/pyrra/*.yaml
+
+scrape_configs:
+  - job_name: ingest-bridge
+    static_configs:
+      - targets: ["ingest-bridge:9097"]
+  - job_name: fleet-api
+    static_configs:
+      - targets: ["fleet-api:8080"]
+  - job_name: state-writer
+    static_configs:
+      - targets: ["state-writer:9096"]
+  - job_name: fleetsim
+    static_configs:
+      - targets: ["fleetsim:9098"]
+  - job_name: otel-collector
+    static_configs:
+      - targets: ["otel-collector:8889"]

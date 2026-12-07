@@ -1,0 +1,33 @@
+# Until gate G-2 opens, pagerduty-page points at local pd-sink.
+# The URL and the routing_key_file are the two things that change when a
+# PagerDuty Free routing key is mounted. Do not commit that key.
+# pd-sink responses are labelled not-pagerduty and are not G-2 evidence.
+route:
+  receiver: ticket
+  group_by: [slo, severity]
+  routes:
+    - matchers:
+        - alertname="Watchdog"
+      receiver: dead-end
+    - matchers:
+        - severity="critical"
+      receiver: pagerduty-page
+
+inhibit_rules:
+  - source_matchers:
+      - severity="critical"
+    target_matchers:
+      - severity="warning"
+    equal: [slo]
+
+receivers:
+  - name: dead-end
+  - name: pagerduty-page
+    pagerduty_configs:
+      - routing_key_file: /etc/alertmanager/pd-routing-key
+        url: http://pd-sink:8082/v2/enqueue
+        send_resolved: true
+  - name: ticket
+    webhook_configs:
+      - url: http://pd-sink:8082/v2/enqueue
+        send_resolved: true

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | **Draft for approval** — design only; nothing built yet |
-| Date | 2026-12-06 (America/Resolute) |
+| Status | **Lab built on `wp5-build`** — contracts, fleetsim, ingest, compose, SLOs, and the promtool burn drill exist. Gazebo, EdgeX, and gates G-1 and G-2 were not exercised. |
+| Date | 2026-12-06 design; build corrections 2026-12-07 |
 | Package | WP5 (`docs/design-serve-gaps-plan.md` in `yansigit/agent-governance`, gaps 5–8). Neighbours: WP3 (OTel), WP4-GCP (Pub/Sub). |
 | Target path | `yansigit/platform-labs/fleet-reliability-lab/` (directory did not exist on `main` when checked 2026-12-06) |
 | Build start | After WP0.5 wave 2 merges |
@@ -37,7 +37,20 @@ Canonical names (this table wins any later conflict):
 | Pyrra alert | `ErrorBudgetBurn{slo=…, severity=critical\|warning}` → Alertmanager: `critical` pages, `warning` tickets |
 | Site / ids | lab site `lab`; `{site}` `^[a-z0-9][a-z0-9-]{1,15}$`; `{device_id}` `^[a-z0-9][a-z0-9-]{1,31}$` |
 
-Corrections to the plan that matter: EMQX is BSL 1.1 from 5.9.0, not open-source (D-06); official new-user ROS/Gazebo pairing is now Lyrical+Jetty, we keep Jazzy+Harmonic to May 2029 (D-01); Pyrra cannot ingest OpenSLO (D-09); PagerDuty Free has no PIR and no native heartbeat (D-10, §14); Grafana OnCall OSS is archived; CpuLidar just landed in gz-sim 8.16.0, apt availability UNVERIFIED (S-G1).
+Corrections to the plan that matter: EMQX is BSL 1.1 from 5.9.0, not open-source (D-06); official new-user ROS/Gazebo pairing is now Lyrical+Jetty, we keep Jazzy+Harmonic to May 2029 (D-01); Pyrra cannot ingest OpenSLO (D-09); PagerDuty Free has no PIR and no native heartbeat (D-10, §14); Grafana OnCall OSS is archived.
+
+Build corrections (verified 2026-12-07, also in the verification record below):
+
+- OSRF Noble amd64 stable has `libgz-sim8` 8.16.0-1~noble and `libgz-sensors8` 8.4.0-1~noble. The ROS Jazzy vendor package `ros-jazzy-gz-sim-vendor` 0.0.13 describes gz-sim8 8.15.0, and stock `ros-jazzy-ros-gz` does not install CpuLidar. T1–T4 were not evaluated because Gazebo was not started. Webots stays off.
+- Grafana Cloud IRM free tier is 3 active IRM users per month (`grafana.com/pricing`, fetched 2026-12-07).
+- Pyrra v0.10.2 renders the 7d 1× warning short window as **1h30m**, not 2h. The other 7d rows match this note (90m is written `1h30m`). The 28d table matches.
+- Pyrra v0.10.2 duplicates latency rules when `total` is the `le="+Inf"` bucket. The generated latency total is `fleetlab_ingest_freshness_seconds_count`. A histogram `_count` equals the `+Inf` bucket.
+- `oslo` v0.13.0 rejects an OpenSLO ratio that sets both `good` and `bad`. `telemetry-ingest-success` is authored as `bad` + `total` only.
+- EMQX 6.3.3 file authorization matches a shared subscription after stripping `$share/{group}/`. The lab ACL allows `ingest-bridge` to subscribe to `fleet/v1/+/+/#`. The client still subscribes with `$share/ingest/`.
+- EMQX 6.3.3 starts with the community single-node licence and no licence file. That is a boot check, not a 30-minute soak.
+- The `high-latency` profile implements "rare" dropout as 5 s every 30 min.
+- Compose uses a network named `fleetlab` so CI does not need `shared-services`. `deploy/compose/cluster-bridge.yml` is the overlay that publishes MQTT on `CLUSTER_BRIDGE_ADDR`.
+- EdgeX 4.0 LTS end date remains **UNVERIFIED**.
 
 ## 1. Purpose, scope and claim boundary
 
@@ -106,7 +119,7 @@ xvfb-run -a -s "-screen 0 1024x768x24" gz sim -s -r --headless-rendering worlds/
 
 Sensors: 2D LiDAR (360 samples, 10 Hz, tightened range, `<visualize>false`) + IMU (50 Hz). **No cameras, no 3D LiDAR.** Nav2: `use_composition:=True`, `headless:=True`. Ramp: 2 robots, then 4. Never more than 4 in Gazebo.
 
-**LiDAR implementation (S-G1 step 0).** `CpuLidarSensor` landed in gz-sensors **8.4.0** (2026-12-02, PR #725) and the `CpuLidar` system in gz-sim **8.16.0** (2026-12-03, PR #4327, backport to gz-sim8). Apt availability on Noble is **UNVERIFIED**. If `apt-cache policy libgz-sim8 libgz-sensors8` shows those versions (or the image builds them from the release branch), use CPU LiDAR. Otherwise use `gpu_lidar` on `llvmpipe` with the mitigations above.
+**LiDAR implementation (S-G1 step 0).** `CpuLidarSensor` landed in gz-sensors **8.4.0** (2026-12-02, PR #725) and the `CpuLidar` system in gz-sim **8.16.0** (2026-12-03, PR #4327, backport to gz-sim8). The OSRF Noble amd64 stable Packages index fetched 2026-12-07 lists `libgz-sim8` 8.16.0-1~noble, `libgz-sim8-plugins` 8.16.0-1~noble, `gz-sim8-cli` 8.16.0-1~noble, and `libgz-sensors8` 8.4.0-1~noble. Jammy amd64 `libgz-sim8` was still 8.15.0-1~jammy. ROS Jazzy's `ros-jazzy-gz-sim-vendor` 0.0.13-1noble.20261031.125555 describes gz-sim8 8.15.0, so `osrf/ros:jazzy-ros-base` plus `ros-jazzy-ros-gz` does not install CpuLidar. A sim image has to add the OSRF Noble apt repo, or use `gpu_lidar` on `llvmpipe`. T1–T4 were not evaluated; this apt fact alone does not switch the lab to Webots.
 
 ### 3.2 `ros2-mqtt-gateway`
 
@@ -214,7 +227,9 @@ Device credentials: username = client id = `device_id`, provisioned by `fleetsim
                          "fleet/v1/+/${username}/status"]}.
 {allow, all, subscribe, ["fleet/v1/+/${username}/cmd",
                          "fleet/v1/+/${username}/config/desired"]}.
-{allow, {user, "ingest-bridge"}, subscribe, ["$share/ingest/fleet/v1/+/+/#"]}.
+%% EMQX 6.3.3 authorizes the filter after removing `$share/{group}/`.
+%% The client still subscribes to `$share/ingest/...`. The ACL match is:
+{allow, {user, "ingest-bridge"}, subscribe, ["fleet/v1/+/+/#"]}.
 {allow, {user, "ingest-bridge"}, publish,   ["fleet/v1/+/+/cmd",
                                             "fleet/v1/+/+/config/desired"]}.
 {allow, {user, "edgex-device-mqtt"}, subscribe, ["edgex/incoming/data/#",
@@ -427,7 +442,7 @@ Network profiles are an in-process `net.Conn` shim (plus toxiproxy between proce
 | `lan-good` | 5 ms / 2 ms | 0% | none | none / none |
 | `wifi-warehouse` | 40 ms / 20 ms | 1% | 2 Mbit/s | 2 s every 5 min / exp backoff 1–16 s |
 | `lte-marginal` | 120 ms / 80 ms | 3% | 500 kbit/s | 10 s every 3 min / exp backoff 1–32 s |
-| `high-latency` | 600 ms / 100 ms | 0.5% | 250 kbit/s | rare / 2–16 s |
+| `high-latency` | 600 ms / 100 ms | 0.5% | 250 kbit/s | 5 s every 30 min (the lab's "rare") / 2–16 s |
 | `flaky-dropout` | 80 ms / 40 ms | 2% | 1 Mbit/s | 30–90 s every 2 min / 1–64 s |
 
 Reconnect-storm mode: N% of devices drop together, then reconnect with or without jitter; the sim records reconnect time as a histogram (`fleetsim_reconnect_seconds`). Commands: validate `command-v1`, ack `received` → `accepted` → `completed` (or `rejected`/`expired`/`failed`); idempotent on `command_id`. `ota_stage` simulates download progress, a configurable failure %, and rollback. Determinism: scenario `seed` plus shard-derived subseeds; events fire on logical ticks.
@@ -436,7 +451,7 @@ OTel metrics (no `device_id` label): `fleetsim_devices_connected`, `fleetsim_mes
 
 ## 9. Topology
 
-Shared services come from `platform-labs/shared-services` and are never started by WP5. Compose is primary; K3s is EdgeX only. Tempo is the trace store; Jaeger and Loki are not in v1 (logs: Docker `json-file`, 3×50 MB). Shared-services Traefik has the dashboard **off** and does **not** publish `:8080`.
+Shared services come from `platform-labs/shared-services` and are never started by WP5. The checked-in compose file uses its own network, `fleetlab`, so the MQTT-to-NATS test does not require `shared-net`. Compose is primary; K3s is EdgeX only. Tempo is the trace store; Jaeger and Loki are not in v1 (logs: Docker `json-file`, 3×50 MB). Shared-services Traefik has the dashboard **off** and does **not** publish `:8080`.
 
 | Service | Image / pin | Host bind (127.0.0.1) | Health |
 |---|---|---|---|
@@ -539,7 +554,7 @@ spec:
   objectives: [{ target: 0.999 }]
 ```
 
-`telemetry-ingest-success` (target 0.995): `good` = `outcome=~"accepted|duplicate"`, `bad` = `outcome=~"invalid|error"`, `total` = all, metric `fleetlab_ingest_messages_total{job="ingest-bridge"}`. `telemetry-ingest-latency` (target 0.99): `good` = `fleetlab_ingest_freshness_seconds_bucket{job="ingest-bridge",le="2"}`, `total` = `le="+Inf"`. Game-day copies use `duration: 7d`.
+`telemetry-ingest-success` (target 0.995): `bad` = `outcome=~"invalid|error"`, `total` = all, metric `fleetlab_ingest_messages_total{job="ingest-bridge"}`. `accepted|duplicate` is the complement of that bad selector. `oslo` v0.13.0 rejects a file that sets both `good` and `bad`. `telemetry-ingest-latency` (target 0.99): `good` = `fleetlab_ingest_freshness_seconds_bucket{job="ingest-bridge",le="2"}`. The OpenSLO total is the `le="+Inf"` bucket; `openslo2pyrra` rewrites that to `fleetlab_ingest_freshness_seconds_count` because Pyrra v0.10.2 emits duplicate rules for a `+Inf` total. A histogram `_count` equals the `+Inf` bucket. The game-day freshness SLO uses `duration: 7d`.
 
 Converter: Prometheus + single-objective ratio SLOs only; refuses composites, thresholdMetric, windows other than 7d/28d, and non-canonical PromQL. Target `0.999` becomes Pyrra `spec.target: "99.9"` (string). Field names are verified against the v0.10.2 CRD at spike S-P1. For ingest-success, `indicator.ratio.errors.metric` is the `bad` selector (not an inversion of `good`).
 
@@ -551,10 +566,10 @@ Pyrra `Windows()` in v0.10.2 `slo/rules.go` (verified), scaled by `sloWindow/28d
 | 28d | critical | 7× | 6 h | 30 m | 15 m |
 | 28d | warning | 2× | 1 d | 2 h | 1 h |
 | 28d | warning | 1× | 4 d | 6 h | 3 h |
-| 7d (computed; confirm with `pyrra generate`) | critical | 14× | 15 m | 1 m | 1 m |
-| 7d | critical | 7× | 90 m | 8 m | 4 m |
+| 7d (pyrra generate v0.10.2) | critical | 14× | 15 m | 1 m | 1 m |
+| 7d | critical | 7× | 1h30m | 8 m | 4 m |
 | 7d | warning | 2× | 6 h | 30 m | 15 m |
-| 7d | warning | 1× | 1 d | 2 h | 45 m |
+| 7d | warning | 1× | 1 d | 1h30m | 45 m |
 
 Windows ≤ 1 d collapse short windows to 0 m and are forbidden. Alertmanager routes `severity=critical` to page and `severity=warning` to ticket, inhibiting the ticket while a page for the same `slo` is firing.
 
@@ -570,7 +585,7 @@ Escalation, stated honestly: one human, one level, push + email first; SMS used 
 
 Dead-man's switch: Prometheus `Watchdog` (`expr: vector(1)`) is sent every 50 s to an **external** heartbeat (Healthchecks.io or equivalent) which POSTs `trigger` to Events API v2 on a missed ping. Verify by silencing Watchdog and confirming a PD (or pd-sink) incident, then restoring.
 
-Compared alternative: Grafana Cloud IRM Free — OnCall + Incident + PIR + a native heartbeat, reported as 3 active IRM users/month (**UNVERIFIED** by this box; vendor billing docs were not fetched). Grafana OnCall OSS entered maintenance 2025-03-11 and the repo was archived 2026-03-24; **do not use it**. If G-2 does not open: use IRM if the user creates that account; otherwise `pd-sink` only, and the BUILD-REPORT says PagerDuty was not exercised.
+Compared alternative: Grafana Cloud IRM Free — OnCall + Incident + PIR + a native heartbeat. The pricing page fetched 2026-12-07 lists the free tier as **3 active IRM users per month** (https://grafana.com/pricing/, Incident Response & Management). Grafana OnCall OSS entered maintenance 2025-03-11 and the repo was archived 2026-03-24; **do not use it**. If G-2 does not open: use IRM if the user creates that account; otherwise `pd-sink` only, and the BUILD-REPORT says PagerDuty was not exercised.
 
 ## 15. Failure injection and game-day
 
@@ -678,7 +693,7 @@ Checked by the orchestrator against upstream sources, not against model memory:
 |---|---|
 | ROS 2 Jazzy May 2024–May 2029; Kilted May 2025–Nov 2026 | REP-2000 (`ros-infrastructure/rep`) |
 | Gazebo Harmonic LTS EOL May 2029; Jetty LTS May 2031; Ionic EOL Dec 2026; Jazzy↔Harmonic recommended, Jazzy+Jetty incompatible; new-user rec is Lyrical+Jetty | gazebosim.org/docs/harmonic/releases and ros_installation |
-| CpuLidar in gz-sensors 8.4.0 (2026-12-02) and gz-sim 8.16.0 (2026-12-03) | project changelogs and GitHub PR #725 / #4327. Apt presence UNVERIFIED (OSRF apt index unreachable from this box) |
+| CpuLidar in gz-sensors 8.4.0 (2026-12-02) and gz-sim 8.16.0 (2026-12-03) | project changelogs and GitHub PR #725 / #4327. Apt presence was unverified on 2026-12-06 and is corrected below |
 | EMQX BSL 1.1 from 5.9.0, single-node grant, no clustering; 6.3.3 / 5.9.4 / 5.8.9 tags | `emqx/emqx` LICENSE and Docker Hub |
 | EdgeX edgex-go v4.0.2 (2026-05-29); images `*:4.0.2` on Docker Hub | GitHub releases + Docker Hub |
 | KubeEdge v1.23.1 (2026-07-15) | GitHub releases |
@@ -688,7 +703,22 @@ Checked by the orchestrator against upstream sources, not against model memory:
 | Grafana OnCall OSS archived 2026-03-24 | GitHub API `archived=true` |
 | Shared-services images and limits; loopback publishing; cluster-bridge | `platform-labs/shared-services/docker-compose.yml` |
 | `nats:2.15.2-alpine` exists | Docker Hub |
-| Grafana Cloud IRM free-tier user cap | **UNVERIFIED** (secondary research only) |
+| Grafana Cloud IRM free-tier user cap | Verified 2026-12-07: 3 active IRM users per month (grafana.com/pricing). The 2026-12-06 row had this as UNVERIFIED. |
 | EdgeX 4.0 LTS end date | **UNVERIFIED** |
 
-This note was not pushed; the box has no GitHub write credentials for that step.
+## Verification record (2026-12-07, build)
+
+Checked while building `wp5-build`. These replace the unverified rows above.
+
+| Claim | What was checked |
+|---|---|
+| OSRF Noble amd64 `libgz-sim8` 8.16.0-1~noble, plugins and cli the same, `libgz-sensors8` 8.4.0-1~noble | packages.osrfoundation.org stable Packages index, 2026-12-07. Jammy `libgz-sim8` was 8.15.0-1~jammy |
+| ROS Jazzy vendor is gz-sim 8.15.0 and does not ship CpuLidar | `ros-jazzy-gz-sim-vendor` 0.0.13-1noble.20261031.125555 description: "Vendor package for: gz-sim8 8.15.0" |
+| EMQX 6.3.3 file ACL strips `$share/{group}/` before the match | A subscribe to `$share/ingest/fleet/v1/+/+/telemetry` was checked as `fleet/v1/+/+/telemetry` (SUBACK reason 135 until the ACL used the stripped filter) |
+| EMQX 6.3.3 boots without a licence file | Container log: community single-node licence. Image name is EMQX Enterprise 6.3.3. No HA claim |
+| Pyrra 7d 1× short window is 1h30m | `pyrra generate` v0.10.2 on `device-freshness`, label `short: 1h30m`, `for: 45m0s` |
+| oslo rejects good and bad together | oslo v0.13.0: "[bad, good] properties are mutually exclusive" |
+| Grafana IRM free tier | grafana.com/pricing fetched 2026-12-07: "Limited to 3 active IRM users per month" |
+| EdgeX 4.0 LTS end date | Still **UNVERIFIED** |
+| Toxiproxy image | Compose pins `ghcr.io/shopify/toxiproxy:2.13.0` from the GitHub release tag. The integration test does not start it, so the manifest was not pulled in this build |
+| RTF and T1–T4 | Not measured. Gazebo was not started |

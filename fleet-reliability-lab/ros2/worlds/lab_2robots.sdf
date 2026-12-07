@@ -1,0 +1,38 @@
+<?xml version="1.0" ?>
+<!-- Not executed. Gazebo was not started in this build, so T1-T4 were not
+     evaluated and this file is not a measured world.
+
+     OSRF Noble amd64 stable (Packages index fetched 2026-12-07) has
+     libgz-sim8 8.16.0-1~noble and libgz-sensors8 8.4.0-1~noble, which is
+     the CpuLidar release. The ROS Jazzy vendor package
+     ros-jazzy-gz-sim-vendor 0.0.13 describes gz-sim8 8.15.0 and does not
+     ship CpuLidar. A later sim image has to add the OSRF Noble apt repo
+     (or use gpu_lidar on llvmpipe). Webots stays off until a T1-T4 trigger.
+
+     Plugin names only: filename gz-sim-cpu-lidar-system,
+     name gz::sim::systems::CpuLidar, sensor type lidar, physics dart+bullet.
+     This is not a copy of the upstream example world. -->
+<sdf version="1.9">
+  <world name="lab_2robots">
+    <physics name="lab_physics" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics">
+      <engine>
+        <filename>libgz-physics-dartsim-plugin.so</filename>
+      </engine>
+    </plugin>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-cpu-lidar-system" name="gz::sim::systems::CpuLidar"/>
+    <light type="directional" name="sun"/>
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal></plane></geometry>
+        </collision>
+      </link>
+    </model>
+  </world>
+</sdf>

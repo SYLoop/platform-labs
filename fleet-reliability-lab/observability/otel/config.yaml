@@ -1,0 +1,45 @@
+# One collector. Metrics are scraped from the Prometheus exporter on :8889.
+# fleet.device_id is deleted on the metrics pipeline and may remain on traces.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+  batch:
+  resource:
+    attributes:
+      - key: service.namespace
+        value: fleetlab
+        action: upsert
+  attributes/drop_device:
+    actions:
+      - key: fleet.device_id
+        action: delete
+      - key: device_id
+        action: delete
+
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch, resource]
+      exporters: [otlp/tempo]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch, resource, attributes/drop_device]
+      exporters: [prometheus]
