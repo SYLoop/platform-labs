@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yansigit/platform-labs/raw/main/fleet-reliability-lab/contracts/schemas/status-v1.json",
+  "title": "status-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "device_id", "state", "ts"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "device_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,31}$" },
+    "state": { "enum": ["online", "offline"] },
+    "reason": { "enum": ["lwt", "graceful"] },
+    "ts": { "type": "string", "format": "date-time" }
+  }
+}

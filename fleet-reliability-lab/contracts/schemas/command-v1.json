@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yansigit/platform-labs/raw/main/fleet-reliability-lab/contracts/schemas/command-v1.json",
+  "title": "command-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "command_id", "type", "params", "issued_at", "ttl_ms", "traceparent"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "command_id": { "type": "string", "format": "uuid" },
+    "type": { "enum": ["pause", "resume", "reroute", "config_push", "reboot", "ota_stage"] },
+    "params": { "type": "object", "maxProperties": 16 },
+    "issued_at": { "type": "string", "format": "date-time" },
+    "ttl_ms": { "type": "integer", "minimum": 1000, "maximum": 3600000 },
+    "traceparent": { "type": "string", "pattern": "^[0-9a-f]{2}-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$" }
+  }
+}

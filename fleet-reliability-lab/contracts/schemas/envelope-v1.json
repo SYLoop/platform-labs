@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yansigit/platform-labs/raw/main/fleet-reliability-lab/contracts/schemas/envelope-v1.json",
+  "title": "envelope-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "envelope_version",
+    "source",
+    "received_at",
+    "mqtt_topic",
+    "site",
+    "device_id",
+    "channel",
+    "seq",
+    "payload"
+  ],
+  "properties": {
+    "envelope_version": { "const": "1" },
+    "source": { "type": "string", "minLength": 1 },
+    "received_at": { "type": "string", "format": "date-time" },
+    "mqtt_topic": { "type": "string", "minLength": 1 },
+    "site": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,15}$" },
+    "device_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,31}$" },
+    "channel": {
+      "enum": [
+        "telemetry",
+        "state",
+        "events",
+        "cmd",
+        "cmdack",
+        "config.desired",
+        "config.reported",
+        "status"
+      ]
+    },
+    "seq": { "type": "integer", "minimum": 0 },
+    "payload": { "type": "object" },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["traceparent"],
+      "properties": {
+        "traceparent": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{2}-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$"
+        }
+      }
+    }
+  }
+}

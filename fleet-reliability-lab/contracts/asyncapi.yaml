@@ -1,0 +1,49 @@
+asyncapi: 2.6.0
+info:
+  title: fleet-reliability-lab MQTT
+  version: 1.0.0
+  description: >
+    Topic names for the lab contract. Payloads are the JSON Schemas in
+    contracts/schemas. This file is the topic index, not a second schema.
+servers:
+  emqx:
+    url: mqtt://127.0.0.1:1883
+    protocol: mqtt
+    protocolVersion: "5"
+channels:
+  fleet/v1/{site}/{deviceId}/telemetry:
+    publish:
+      message:
+        name: telemetry-v1
+        payload:
+          $ref: "./schemas/telemetry-v1.json"
+  fleet/v1/{site}/{deviceId}/state:
+    publish:
+      message:
+        name: state-v1
+        payload:
+          $ref: "./schemas/state-v1.json"
+  fleet/v1/{site}/{deviceId}/events:
+    publish:
+      message:
+        name: event-v1
+  fleet/v1/{site}/{deviceId}/cmd:
+    subscribe:
+      message:
+        name: command-v1
+  fleet/v1/{site}/{deviceId}/cmd-ack:
+    publish:
+      message:
+        name: command-ack-v1
+  fleet/v1/{site}/{deviceId}/config/desired:
+    subscribe:
+      message:
+        name: config-v1
+  fleet/v1/{site}/{deviceId}/config/reported:
+    publish:
+      message:
+        name: config-v1
+  fleet/v1/{site}/{deviceId}/status:
+    publish:
+      message:
+        name: status-v1

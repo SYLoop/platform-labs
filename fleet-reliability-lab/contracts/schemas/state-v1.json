@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yansigit/platform-labs/raw/main/fleet-reliability-lab/contracts/schemas/state-v1.json",
+  "title": "state-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "device_id",
+    "robot_class",
+    "seq",
+    "ts",
+    "uptime_ms",
+    "position",
+    "battery",
+    "motor_temp_c",
+    "error_flags",
+    "link",
+    "fw_version",
+    "config_version",
+    "last_seq"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "device_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,31}$" },
+    "robot_class": { "enum": ["sim", "virtual"] },
+    "seq": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "ts": { "type": "string", "format": "date-time" },
+    "uptime_ms": { "type": "integer", "minimum": 0 },
+    "position": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x", "y", "heading"],
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" },
+            "heading": { "type": "number", "minimum": 0, "maximum": 360 }
+          }
+        }
+      ]
+    },
+    "battery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pct", "voltage"],
+      "properties": {
+        "pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "voltage": { "type": "number" }
+      }
+    },
+    "motor_temp_c": { "type": "array", "maxItems": 8, "items": { "type": "number" } },
+    "error_flags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "battery_low",
+          "motor_overtemp",
+          "imu_fault",
+          "link_degraded",
+          "estop",
+          "obstacle_stuck",
+          "ota_failed",
+          "watchdog_reset"
+        ]
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rssi", "latency_ms_hint"],
+      "properties": {
+        "rssi": { "type": ["number", "null"] },
+        "latency_ms_hint": { "type": "number" }
+      }
+    },
+    "fw_version": { "type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "config_version": { "type": "integer", "minimum": 0 },
+    "last_seq": { "type": "integer", "minimum": 0 }
+  }
+}

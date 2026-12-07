@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yansigit/platform-labs/raw/main/fleet-reliability-lab/contracts/schemas/command-ack-v1.json",
+  "title": "command-ack-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "command_id", "status", "ts"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "command_id": { "type": "string", "format": "uuid" },
+    "status": { "enum": ["received", "accepted", "rejected", "completed", "failed", "expired"] },
+    "reason": { "type": "string", "maxLength": 256 },
+    "ts": { "type": "string", "format": "date-time" }
+  }
+}
