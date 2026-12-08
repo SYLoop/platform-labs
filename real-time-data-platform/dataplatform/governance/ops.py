@@ -18,6 +18,7 @@ from minio.commonconfig import CopySource
 
 from dataplatform.config import settings
 from dataplatform.governance import enforce
+from dataplatform.lake.zones import erasure_prefixes
 from dataplatform.warehouse.duck import connect, init_raw
 
 
@@ -65,22 +66,30 @@ def rewrite_lake(table: str, drop_predicate: str, keys_sql: str | None = None) -
     if keys_sql:
         con.execute(keys_sql)
     changed = []
-    for obj in client.list_objects(s.lake_bucket, prefix=f"raw/{table}/", recursive=True):
-        if not obj.object_name.endswith(".parquet"):
-            continue
-        url = f"s3://{s.lake_bucket}/{obj.object_name}"
-        src = f"read_parquet('{url}', hive_partitioning = false) AS t"
-        hit = con.execute(f"SELECT count(*) FROM {src} WHERE {drop_predicate}").fetchone()[0]
-        if not hit:
-            continue
-        before = con.execute(f"SELECT count(*) FROM {src}").fetchone()[0]
-        tmp = obj.object_name + ".rewrite"
-        con.execute(f"COPY (SELECT t.* FROM {src} WHERE NOT ({drop_predicate})) TO 's3://{s.lake_bucket}/{tmp}' "
-                    "(FORMAT parquet, COMPRESSION zstd)")
-        new = client.copy_object(s.lake_bucket, obj.object_name, CopySource(s.lake_bucket, tmp))
-        client.remove_object(s.lake_bucket, tmp)
-        changed.append({"object": obj.object_name, "rows_before": before, "rows_dropped": hit,
-                        "rows_after": before - hit, "etag_before": obj.etag, "etag_after": new.etag})
+    # raw/ is the CDC landing zone. landing/, both curated prefixes, and marts/
+    # are the zones this amendment added; a file without the subject column is skipped.
+    for prefix in erasure_prefixes(table):
+        for obj in client.list_objects(s.lake_bucket, prefix=prefix, recursive=True):
+            if not obj.object_name or not obj.object_name.endswith(".parquet"):
+                continue
+            url = f"s3://{s.lake_bucket}/{obj.object_name}"
+            src = f"read_parquet('{url}', hive_partitioning = false) AS t"
+            try:
+                hit = con.execute(f"SELECT count(*) FROM {src} WHERE {drop_predicate}").fetchone()[0]
+            except Exception as exc:  # noqa: BLE001 - marts files that do not carry this key
+                if "not found" in str(exc).lower() or "binder" in str(exc).lower():
+                    continue
+                raise
+            if not hit:
+                continue
+            before = con.execute(f"SELECT count(*) FROM {src}").fetchone()[0]
+            tmp = obj.object_name + ".rewrite"
+            con.execute(f"COPY (SELECT t.* FROM {src} WHERE NOT ({drop_predicate})) TO 's3://{s.lake_bucket}/{tmp}' "
+                        "(FORMAT parquet, COMPRESSION zstd)")
+            new = client.copy_object(s.lake_bucket, obj.object_name, CopySource(s.lake_bucket, tmp))
+            client.remove_object(s.lake_bucket, tmp)
+            changed.append({"object": obj.object_name, "zone": prefix, "rows_before": before, "rows_dropped": hit,
+                            "rows_after": before - hit, "etag_before": obj.etag, "etag_after": new.etag})
     return changed
 
 
