@@ -35,7 +35,8 @@ env:
 
 jobs:
   verify:
-    runs-on: ${{ (vars.SYPRODS_CI == 'hosted' || github.event.pull_request.head.repo.fork) && 'ubuntu-latest' || 'syprods-local' }}
+    # moved back: kubectl (kustomize step) is missing on syprods-local, and the pip install step stalled there
+    runs-on: ubuntu-latest
     outputs:
       image: ${{ steps.changes.outputs.image }}
     defaults:
