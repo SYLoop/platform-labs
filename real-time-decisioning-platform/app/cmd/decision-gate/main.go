@@ -27,9 +27,9 @@ import (
 	"github.com/redis/go-redis/v9"
 	"github.com/twmb/franz-go/pkg/kgo"
 
-	"github.com/yansigit/platform-labs/real-time-decisioning-platform/internal/gate"
-	"github.com/yansigit/platform-labs/real-time-decisioning-platform/internal/metrics"
-	"github.com/yansigit/platform-labs/real-time-decisioning-platform/internal/rules"
+	"github.com/SYProds/platform-labs/real-time-decisioning-platform/internal/gate"
+	"github.com/SYProds/platform-labs/real-time-decisioning-platform/internal/metrics"
+	"github.com/SYProds/platform-labs/real-time-decisioning-platform/internal/rules"
 )
 
 var (

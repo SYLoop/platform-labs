@@ -1,7 +1,7 @@
 # Everything below the first block is injected by scripts/bootstrap.sh from
 # the tofu outputs when it creates the root Application; nothing here is a
 # credential. Required values have no default on purpose.
-repoURL: https://github.com/yansigit/platform-labs.git
+repoURL: https://github.com/SYProds/platform-labs.git
 targetRevision: main
 region: us-west-2
 clusterName: eks-drill

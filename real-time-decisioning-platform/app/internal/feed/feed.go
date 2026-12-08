@@ -12,8 +12,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/yansigit/platform-labs/real-time-decisioning-platform/internal/event"
-	"github.com/yansigit/platform-labs/real-time-decisioning-platform/internal/rules"
+	"github.com/SYProds/platform-labs/real-time-decisioning-platform/internal/event"
+	"github.com/SYProds/platform-labs/real-time-decisioning-platform/internal/rules"
 )
 
 // Generator is deterministic for a given seed and sequence of Next calls.

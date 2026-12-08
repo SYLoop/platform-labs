@@ -9,13 +9,13 @@ import (
 	"github.com/google/uuid"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/auth"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/gateway"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/governance"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/metrics"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/protocol"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/sim"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/store"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/auth"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/gateway"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/governance"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/metrics"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/protocol"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/sim"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/store"
 )
 
 func agents(t *testing.T, s *stack, tn store.Tenant, n int) []sim.Identity {

@@ -21,10 +21,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/auth"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/metrics"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/service"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/store"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/auth"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/metrics"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/service"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/store"
 )
 
 type API struct {

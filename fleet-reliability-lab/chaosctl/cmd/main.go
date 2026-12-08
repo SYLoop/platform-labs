@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/chaosctl"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/chaosctl"
 )
 
 func main() {

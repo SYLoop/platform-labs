@@ -35,7 +35,7 @@ configMapGenerator:
 
 # Image tag updates are applied here (by the CI pipeline or by hand).
 images:
-  - name: ghcr.io/yansigit/real-time-data-platform
+  - name: ghcr.io/syprods/real-time-data-platform
     newTag: f9d52c6baf7d508991e0ceb937c79184a06b329e
-  - name: ghcr.io/yansigit/real-time-data-platform-connect
+  - name: ghcr.io/syprods/real-time-data-platform-connect
     newTag: f9d52c6baf7d508991e0ceb937c79184a06b329e

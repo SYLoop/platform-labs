@@ -99,10 +99,10 @@ jobs:
           context: agent-control-plane
           pull: true
           load: true
-          tags: ghcr.io/yansigit/agent-control-plane:${{ github.sha }}
+          tags: ghcr.io/syprods/agent-control-plane:${{ github.sha }}
       - name: Smoke test (read-only rootfs, non-root; usage, migrate refuses without a DSN, simulator present)
         run: |
-          img=ghcr.io/yansigit/agent-control-plane:${{ github.sha }}
+          img=ghcr.io/syprods/agent-control-plane:${{ github.sha }}
           docker run --rm --read-only "$img" help 2>&1 | tee /tmp/help.txt || true
           grep -q 'serve|migrate' /tmp/help.txt
           docker run --rm --read-only "$img" migrate 2>&1 | tee /tmp/migrate.txt || true
@@ -115,8 +115,8 @@ jobs:
           pull: true
           push: true
           tags: |
-            ghcr.io/yansigit/agent-control-plane:latest
-            ghcr.io/yansigit/agent-control-plane:${{ github.sha }}
+            ghcr.io/syprods/agent-control-plane:latest
+            ghcr.io/syprods/agent-control-plane:${{ github.sha }}
       - name: Bump image tag in kustomization
         # Re-applied on top of the latest main on every attempt: an earlier
         # run's bump commit can land after this checkout (two queued runs).

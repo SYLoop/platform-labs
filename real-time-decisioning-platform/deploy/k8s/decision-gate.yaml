@@ -60,7 +60,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: decision-gate
-          image: ghcr.io/yansigit/real-time-decisioning-platform:placeholder
+          image: ghcr.io/syprods/real-time-decisioning-platform:placeholder
           command: ["/decision-gate"]
           env:
             - name: POD_NAME

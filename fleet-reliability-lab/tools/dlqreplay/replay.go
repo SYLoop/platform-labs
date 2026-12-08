@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/sink"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/sink"
 )
 
 // Line is one DLQ record. Body is the original payload bytes as a JSON string.

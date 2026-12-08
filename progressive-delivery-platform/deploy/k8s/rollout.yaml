@@ -55,7 +55,7 @@ spec:
         - name: api
           # Placeholder tag. CI bumps the kustomization newTag to the
           # immutable commit-SHA tag built by GitHub Actions (GHCR).
-          image: ghcr.io/yansigit/progressive-delivery-platform:latest
+          image: ghcr.io/syprods/progressive-delivery-platform:latest
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

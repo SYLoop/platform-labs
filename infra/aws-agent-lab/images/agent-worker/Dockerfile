@@ -8,11 +8,11 @@
 # runtime (bundled Python, browser, env). The OpenCode CLI binary is
 # added from the official GitHub release.
 #
-# Arch note: ghcr.io/yansigit/zephyr is currently amd64-only, so this
+# Arch note: ghcr.io/syprods/zephyr is currently amd64-only, so this
 # image is amd64 until Zephyr publishes an arm64 variant. The OpenCode
 # asset is selected by TARGETARCH, so the same Dockerfile builds arm64
 # unchanged once the base image does.
-FROM ghcr.io/yansigit/zephyr:0.11.0
+FROM ghcr.io/syprods/zephyr:0.11.0
 
 ARG OPENCODE_VERSION=v1.19.6
 

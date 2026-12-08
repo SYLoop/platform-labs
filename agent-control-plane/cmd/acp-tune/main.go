@@ -27,8 +27,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/db"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/store"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/db"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/store"
 )
 
 const dbName = "acp_tuning"

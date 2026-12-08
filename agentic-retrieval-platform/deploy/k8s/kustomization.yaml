@@ -16,5 +16,5 @@ resources:
 # the placeholder tag in the Deployment and seed Job is replaced at
 # sync time. CI's sed targets this file, so it stays at this path.
 images:
-  - name: ghcr.io/yansigit/agentic-retrieval-platform
+  - name: ghcr.io/syprods/agentic-retrieval-platform
     newTag: dfbffed97a56e7620435b40d25223094d39d2160

@@ -91,7 +91,7 @@ credentials.
 
 ```
 push to main (agentic-retrieval-platform/**)
-  -> GitHub Actions: build image, push ghcr.io/yansigit/agentic-retrieval-platform:<sha>
+  -> GitHub Actions: build image, push ghcr.io/syprods/agentic-retrieval-platform:<sha>
   -> CI commits newTag=<sha> to deploy/k8s/kustomization.yaml [skip ci]
   -> Argo CD (agentic-retrieval-platform Application) syncs deploy/targets/<target>/
        wave -2/-1: ConfigMap + forwarder Deployment + Service `postgres` (bridge to shared Postgres)

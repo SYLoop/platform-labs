@@ -31,7 +31,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE: ghcr.io/yansigit/real-time-decisioning-platform
+  IMAGE: ghcr.io/syprods/real-time-decisioning-platform
 
 jobs:
   verify:

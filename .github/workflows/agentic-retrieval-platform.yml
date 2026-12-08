@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.SYPRODS_CI == 'hosted' || github.event.pull_request.head.repo.fork) && 'ubuntu-latest' || 'syprods-local' }}
     defaults:
       run:
         working-directory: agentic-retrieval-platform
@@ -75,15 +75,15 @@ jobs:
           file: agentic-retrieval-platform/Dockerfile
           pull: true
           load: true
-          tags: ghcr.io/yansigit/agentic-retrieval-platform:${{ github.sha }}
+          tags: ghcr.io/syprods/agentic-retrieval-platform:${{ github.sha }}
 
       - name: Smoke test (imports + graph compile, read-only rootfs, no DB)
         run: |
           docker run --rm --read-only \
-            ghcr.io/yansigit/agentic-retrieval-platform:${{ github.sha }} \
+            ghcr.io/syprods/agentic-retrieval-platform:${{ github.sha }} \
             python -c "import app.main"
           docker run --rm --read-only \
-            ghcr.io/yansigit/agentic-retrieval-platform:${{ github.sha }} \
+            ghcr.io/syprods/agentic-retrieval-platform:${{ github.sha }} \
             python eval/provider_parity.py
 
       - name: Push
@@ -94,8 +94,8 @@ jobs:
           pull: true
           push: true
           tags: |
-            ghcr.io/yansigit/agentic-retrieval-platform:latest
-            ghcr.io/yansigit/agentic-retrieval-platform:${{ github.sha }}
+            ghcr.io/syprods/agentic-retrieval-platform:latest
+            ghcr.io/syprods/agentic-retrieval-platform:${{ github.sha }}
 
       - name: Bump image tag in kustomization
         run: |

@@ -1,4 +1,4 @@
-module github.com/yansigit/platform-labs/real-time-decisioning-platform
+module github.com/SYProds/platform-labs/real-time-decisioning-platform
 
 go 1.26.0
 

@@ -30,7 +30,7 @@ spec:
     spec:
       project: agent-control-plane
       source:
-        repoURL: https://github.com/yansigit/platform-labs.git
+        repoURL: https://github.com/SYProds/platform-labs.git
         targetRevision: main
         path: 'agent-control-plane/deploy/targets/{{ index .metadata.labels "platform-labs.dev/target" }}'
       destination:

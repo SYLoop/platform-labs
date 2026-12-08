@@ -20,7 +20,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/google/uuid"
 
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/protocol"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/protocol"
 )
 
 // Identity is an enrolled agent's credentials.

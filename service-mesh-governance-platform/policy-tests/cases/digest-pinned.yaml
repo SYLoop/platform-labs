@@ -14,5 +14,5 @@ spec:
     spec:
       containers:
         - name: app
-          image: ghcr.io/yansigit/service-mesh-governance-platform@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          image: ghcr.io/syprods/service-mesh-governance-platform@sha256:0000000000000000000000000000000000000000000000000000000000000000
           resources: {limits: {cpu: 100m, memory: 64Mi}}

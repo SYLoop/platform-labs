@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 
 import requests
 
-PRODUCER = "https://github.com/yansigit/platform-labs/tree/main/real-time-data-platform"
+PRODUCER = "https://github.com/SYProds/platform-labs/tree/main/real-time-data-platform"
 SCHEMA_URL = "https://openlineage.io/spec/2-0-2/OpenLineage.json#/definitions/RunEvent"
 FACET = "https://openlineage.io/spec/facets/1-0-0/"
 

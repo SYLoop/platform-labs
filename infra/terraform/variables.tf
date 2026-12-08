@@ -4,7 +4,7 @@
 variable "github_owner" {
   type        = string
   description = "GitHub user/org that owns the project and GitOps repos."
-  default     = "yansigit"
+  default     = "SYProds"
 }
 
 variable "github_token" {

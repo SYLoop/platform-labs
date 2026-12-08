@@ -46,7 +46,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE: ghcr.io/yansigit/service-mesh-governance-platform
+  IMAGE: ghcr.io/syprods/service-mesh-governance-platform
   TRIVY_VERSION: 0.76.2
   GATOR_VERSION: v3.23.1
   ISTIO_VERSION: 1.32.0
@@ -54,7 +54,7 @@ env:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.SYPRODS_CI == 'hosted' || github.event.pull_request.head.repo.fork) && 'ubuntu-latest' || 'syprods-local' }}
     outputs:
       image: ${{ steps.changes.outputs.image }}
     defaults:
@@ -192,7 +192,7 @@ jobs:
     # Report-only: the same gate over the other projects' published images,
     # so new CVEs in them show up here without failing their own pipelines.
     needs: verify
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.SYPRODS_CI == 'hosted' || github.event.pull_request.head.repo.fork) && 'ubuntu-latest' || 'syprods-local' }}
     continue-on-error: true
     permissions:
       contents: read
@@ -204,12 +204,12 @@ jobs:
     steps:
       - name: Install trivy
         run: curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin "v${TRIVY_VERSION}"
-      - name: Scan ghcr.io/yansigit/${{ matrix.project }}:latest (report only)
+      - name: Scan ghcr.io/syprods/${{ matrix.project }}:latest (report only)
         env:
           TRIVY_USERNAME: ${{ github.actor }}
           TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          img="ghcr.io/yansigit/${{ matrix.project }}:latest"
+          img="ghcr.io/syprods/${{ matrix.project }}:latest"
           if trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --format table "$img" > report.txt 2>&1; then
             verdict="PASS"
           else

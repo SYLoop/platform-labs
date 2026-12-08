@@ -18,7 +18,7 @@ spec:
       labels:
         app: agentic-retrieval-platform
     spec:
-      # No imagePullSecrets: the GHCR package ghcr.io/yansigit/agentic-retrieval-platform is
+      # No imagePullSecrets: the GHCR package ghcr.io/syprods/agentic-retrieval-platform is
       # public, so the cluster pulls it anonymously.
       automountServiceAccountToken: false
       securityContext:
@@ -31,7 +31,7 @@ spec:
         - name: api
           # Placeholder tag. CI bumps the kustomization newTag to the
           # immutable commit-SHA tag built by GitHub Actions (GHCR).
-          image: ghcr.io/yansigit/agentic-retrieval-platform:latest
+          image: ghcr.io/syprods/agentic-retrieval-platform:latest
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

@@ -30,7 +30,7 @@ spec:
     spec:
       project: real-time-decisioning-platform
       source:
-        repoURL: https://github.com/yansigit/platform-labs.git
+        repoURL: https://github.com/SYProds/platform-labs.git
         targetRevision: main
         path: 'real-time-decisioning-platform/deploy/targets/{{ index .metadata.labels "platform-labs.dev/target" }}'
       destination:

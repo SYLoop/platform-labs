@@ -25,7 +25,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: bootstrap
-          image: ghcr.io/yansigit/applied-ml-platform:latest
+          image: ghcr.io/syprods/applied-ml-platform:latest
           command: ["python", "-m", "mlplatform.bootstrap"]
           env:
             - name: ADMIN_PG_DSN
@@ -84,7 +84,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: ingest
-          image: ghcr.io/yansigit/applied-ml-platform:latest
+          image: ghcr.io/syprods/applied-ml-platform:latest
           command: ["python", "-m", "mlplatform.data", "ingest"]
           env:
             - {name: MLFLOW_TRACKING_URI, value: "http://mlflow:5000"}
@@ -131,7 +131,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: initial-training
-          image: ghcr.io/yansigit/applied-ml-platform:latest
+          image: ghcr.io/syprods/applied-ml-platform:latest
           command: ["python", "-m", "mlplatform.train", "initial"]
           env:
             - {name: MLFLOW_TRACKING_URI, value: "http://mlflow:5000"}

@@ -9,7 +9,7 @@ name: agent-control-plane
 
 x-cp: &cp
   build: .
-  image: ghcr.io/yansigit/agent-control-plane:dev
+  image: ghcr.io/syprods/agent-control-plane:dev
   restart: unless-stopped
   read_only: true
   stop_grace_period: 40s
@@ -77,7 +77,7 @@ services:
   # One-shot jobs: bootstrap roles/database (shared-services admin DSN),
   # migrations (owner role), retention purge (platform role).
   jobs:
-    image: ghcr.io/yansigit/agent-control-plane:dev
+    image: ghcr.io/syprods/agent-control-plane:dev
     profiles: [jobs]
     read_only: true
     environment:

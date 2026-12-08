@@ -20,9 +20,9 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"github.com/twmb/franz-go/pkg/kgo"
 
-	"github.com/yansigit/platform-labs/real-time-decisioning-platform/internal/event"
-	"github.com/yansigit/platform-labs/real-time-decisioning-platform/internal/feed"
-	"github.com/yansigit/platform-labs/real-time-decisioning-platform/internal/metrics"
+	"github.com/SYProds/platform-labs/real-time-decisioning-platform/internal/event"
+	"github.com/SYProds/platform-labs/real-time-decisioning-platform/internal/feed"
+	"github.com/SYProds/platform-labs/real-time-decisioning-platform/internal/metrics"
 )
 
 var (

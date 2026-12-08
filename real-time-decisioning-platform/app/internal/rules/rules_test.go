@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yansigit/platform-labs/real-time-decisioning-platform/internal/event"
+	"github.com/SYProds/platform-labs/real-time-decisioning-platform/internal/event"
 )
 
 var t0 = time.Date(2026, 11, 29, 12, 0, 0, 0, time.UTC)

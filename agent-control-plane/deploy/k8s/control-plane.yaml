@@ -67,7 +67,7 @@ spec:
                     app.kubernetes.io/name: control-plane
       containers:
         - name: control-plane
-          image: ghcr.io/yansigit/agent-control-plane
+          image: ghcr.io/syprods/agent-control-plane
           args: ["serve"]
           env:
             - name: ACP_GATEWAY_ID

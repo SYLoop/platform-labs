@@ -40,7 +40,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: seed
-          image: ghcr.io/yansigit/agentic-retrieval-platform:latest
+          image: ghcr.io/syprods/agentic-retrieval-platform:latest
           command: ["python", "-m", "app.seed"]
           env:
             - name: DATABASE_URL

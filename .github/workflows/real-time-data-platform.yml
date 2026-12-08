@@ -28,14 +28,14 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APP_IMAGE: ghcr.io/yansigit/real-time-data-platform
-  CONNECT_IMAGE: ghcr.io/yansigit/real-time-data-platform-connect
-  FLINK_IMAGE: ghcr.io/yansigit/real-time-data-platform-flink-job
-  SPARK_IMAGE: ghcr.io/yansigit/real-time-data-platform-spark-job
+  APP_IMAGE: ghcr.io/syprods/real-time-data-platform
+  CONNECT_IMAGE: ghcr.io/syprods/real-time-data-platform-connect
+  FLINK_IMAGE: ghcr.io/syprods/real-time-data-platform-flink-job
+  SPARK_IMAGE: ghcr.io/syprods/real-time-data-platform-spark-job
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.SYPRODS_CI == 'hosted' || github.event.pull_request.head.repo.fork) && 'ubuntu-latest' || 'syprods-local' }}
     outputs:
       image: ${{ steps.changes.outputs.image }}
     defaults:
@@ -233,7 +233,7 @@ jobs:
           h=real-time-data-platform/processing/targets/k3s-host/kustomization.yaml
           bump() {
             sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" "$f" "$h"
-            sed -i "s|ghcr.io/yansigit/real-time-data-platform:[A-Za-z0-9._-]*|ghcr.io/yansigit/real-time-data-platform:${GITHUB_SHA}|" "$v"
+            sed -i "s|ghcr.io/syprods/real-time-data-platform:[A-Za-z0-9._-]*|ghcr.io/syprods/real-time-data-platform:${GITHUB_SHA}|" "$v"
           }
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

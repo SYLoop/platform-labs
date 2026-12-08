@@ -45,7 +45,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: reverse-etl
-          image: ghcr.io/yansigit/real-time-data-platform:latest
+          image: ghcr.io/syprods/real-time-data-platform:latest
           command: ["python", "-m", "dataplatform.reverse_etl", "serve"]
           env:
             - name: COMMERCE_DB_PASSWORD
@@ -128,7 +128,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: worker
-              image: ghcr.io/yansigit/real-time-data-platform:latest
+              image: ghcr.io/syprods/real-time-data-platform:latest
               command: ["python", "-m", "dataplatform.reverse_etl", "drain"]
               env:
                 - name: COMMERCE_DB_PASSWORD

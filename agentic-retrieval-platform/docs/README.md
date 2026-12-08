@@ -5,7 +5,7 @@ throwaway single-node k3s v1.37.2 running in Docker
 (`infra/local/agentic-retrieval-platform.sh up`, deploy target
 `k3s-in-docker`) with Argo CD v3.6.3. Everything inside the cluster
 was created by Argo CD from this repository at `e945493`; the image
-`ghcr.io/yansigit/agentic-retrieval-platform:b32de36…` was built by
+`ghcr.io/syprods/agentic-retrieval-platform:b32de36…` was built by
 GitHub Actions and its tag committed by CI (`c302691`), then pulled
 anonymously from GHCR. The shared-services stack (PostgreSQL 16 +
 pgvector, Redis, MinIO, Traefik) ran once in Docker; the cluster

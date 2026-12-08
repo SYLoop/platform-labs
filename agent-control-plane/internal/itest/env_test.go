@@ -28,14 +28,14 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/api"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/auth"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/cache"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/db"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/gateway"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/ingest"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/service"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/store"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/api"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/auth"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/cache"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/db"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/gateway"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/ingest"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/service"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/store"
 )
 
 type env struct {

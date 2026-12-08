@@ -7,7 +7,7 @@ set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 need aws kubectl helm jq
 ARGOCD_VERSION=${ARGOCD_VERSION:-v3.6.3}  # same version as infra/local/cluster.sh
-REPO_URL=${REPO_URL:-https://github.com/yansigit/platform-labs.git}
+REPO_URL=${REPO_URL:-https://github.com/SYProds/platform-labs.git}
 REVISION=${REVISION:-main}
 
 T0=$(now_ms)

@@ -40,7 +40,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: ghcr.io/yansigit/real-time-data-platform:latest
+          image: ghcr.io/syprods/real-time-data-platform:latest
           command: ["uvicorn", "dataplatform.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
           env:
             - name: COMMERCE_DB_PASSWORD

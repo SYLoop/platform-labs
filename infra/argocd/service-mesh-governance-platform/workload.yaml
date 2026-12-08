@@ -10,7 +10,7 @@ metadata:
 spec:
   project: service-mesh-governance-platform
   source:
-    repoURL: https://github.com/yansigit/platform-labs.git
+    repoURL: https://github.com/SYProds/platform-labs.git
     targetRevision: main
     path: service-mesh-governance-platform/deploy/workload
   destination:

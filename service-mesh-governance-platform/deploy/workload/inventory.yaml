@@ -38,7 +38,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: app
-        image: ghcr.io/yansigit/service-mesh-governance-platform:dev
+        image: ghcr.io/syprods/service-mesh-governance-platform:dev
         args:
         - serve
         env:

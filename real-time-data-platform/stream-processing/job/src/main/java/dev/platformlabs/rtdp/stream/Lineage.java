@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
 public final class Lineage {
     private static final Logger LOG = LoggerFactory.getLogger(Lineage.class);
     private static final String PRODUCER =
-            "https://github.com/yansigit/platform-labs/tree/main/real-time-data-platform/stream-processing";
+            "https://github.com/SYProds/platform-labs/tree/main/real-time-data-platform/stream-processing";
 
     private Lineage() {}
 

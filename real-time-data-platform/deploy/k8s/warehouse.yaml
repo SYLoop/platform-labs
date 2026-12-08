@@ -43,7 +43,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: warehouse-build
-              image: ghcr.io/yansigit/real-time-data-platform:latest
+              image: ghcr.io/syprods/real-time-data-platform:latest
               command: ["sh", "-c", "python -m dataplatform.warehouse.duck init && cd /app/dbt && dbt-ol build && python -m dataplatform.governance.enforce publish"]
               env:
                 - name: COMMERCE_DB_PASSWORD
@@ -140,7 +140,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: retention
-              image: ghcr.io/yansigit/real-time-data-platform:latest
+              image: ghcr.io/syprods/real-time-data-platform:latest
               command: ["sh", "-c", "python -m dataplatform.governance.retention"]
               env:
                 - name: COMMERCE_DB_PASSWORD

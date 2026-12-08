@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yansigit/platform-labs/real-time-decisioning-platform/internal/event"
-	"github.com/yansigit/platform-labs/real-time-decisioning-platform/internal/rules"
+	"github.com/SYProds/platform-labs/real-time-decisioning-platform/internal/event"
+	"github.com/SYProds/platform-labs/real-time-decisioning-platform/internal/rules"
 )
 
 func TestSeededAndDeterministic(t *testing.T) {

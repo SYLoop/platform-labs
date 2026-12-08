@@ -24,7 +24,7 @@ spec:
           - matrix:
               generators:
                 - git:
-                    repoURL: https://github.com/yansigit/platform-labs.git
+                    repoURL: https://github.com/SYProds/platform-labs.git
                     revision: main
                     files:
                       - path: multi-region-gitops-platform/deploy/failover/primary.yaml
@@ -57,7 +57,7 @@ spec:
     spec:
       project: '{{ .appProject }}'
       source:
-        repoURL: https://github.com/yansigit/platform-labs.git
+        repoURL: https://github.com/SYProds/platform-labs.git
         targetRevision: main
         path: 'multi-region-gitops-platform/deploy/charts/{{ .chart }}'
         helm:

@@ -36,7 +36,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/sim"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/sim"
 )
 
 type tenantState struct {

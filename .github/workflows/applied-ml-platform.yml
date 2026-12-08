@@ -30,12 +30,12 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APP_IMAGE: ghcr.io/yansigit/applied-ml-platform
-  FINETUNE_IMAGE: ghcr.io/yansigit/applied-ml-platform-finetune
+  APP_IMAGE: ghcr.io/syprods/applied-ml-platform
+  FINETUNE_IMAGE: ghcr.io/syprods/applied-ml-platform-finetune
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.SYPRODS_CI == 'hosted' || github.event.pull_request.head.repo.fork) && 'ubuntu-latest' || 'syprods-local' }}
     outputs:
       image: ${{ steps.changes.outputs.image }}
     defaults:

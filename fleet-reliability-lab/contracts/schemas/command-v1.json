@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/yansigit/platform-labs/raw/main/fleet-reliability-lab/contracts/schemas/command-v1.json",
+  "$id": "https://github.com/SYProds/platform-labs/raw/main/fleet-reliability-lab/contracts/schemas/command-v1.json",
   "title": "command-v1",
   "type": "object",
   "additionalProperties": false,

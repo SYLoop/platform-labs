@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: lake-sink
-          image: ghcr.io/yansigit/real-time-data-platform:latest
+          image: ghcr.io/syprods/real-time-data-platform:latest
           command: ["python", "-m", "dataplatform.sink.lake_sink"]
           env:
             - name: COMMERCE_DB_PASSWORD

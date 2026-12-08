@@ -28,7 +28,7 @@ spec:
             seccompProfile: {type: RuntimeDefault}
           containers:
             - name: retrain
-              image: ghcr.io/yansigit/applied-ml-platform:latest
+              image: ghcr.io/syprods/applied-ml-platform:latest
               command: ["python", "-m", "mlplatform.retrain"]
               env:
                 - {name: MLFLOW_TRACKING_URI, value: "http://mlflow:5000"}

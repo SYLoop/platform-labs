@@ -8,8 +8,8 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/fleetstore"
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/state-writer"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/fleetstore"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/state-writer"
 )
 
 func main() {

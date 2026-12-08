@@ -8,8 +8,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/compliance"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/store"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/compliance"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/store"
 )
 
 func verifyChain(t *testing.T, tn uuid.UUID) error {

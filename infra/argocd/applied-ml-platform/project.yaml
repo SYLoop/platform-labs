@@ -11,7 +11,7 @@ metadata:
 spec:
   description: Applied ML Platform (scikit-learn/XGBoost pipeline, MLflow champion/challenger, scheduled retraining, prediction API)
   sourceRepos:
-    - https://github.com/yansigit/platform-labs.git
+    - https://github.com/SYProds/platform-labs.git
   destinations:
     - server: "*"
       namespace: applied-ml-platform

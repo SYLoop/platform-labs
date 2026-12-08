@@ -23,8 +23,8 @@ import time
 from pathlib import Path
 
 NS = "rtdp-processing"
-IMAGE = os.environ.get("FLINK_JOB_IMAGE", "ghcr.io/yansigit/rtdp-flink-job:dev")
-APP_IMAGE = os.environ.get("RTDP_APP_IMAGE", "ghcr.io/yansigit/real-time-data-platform:dev")
+IMAGE = os.environ.get("FLINK_JOB_IMAGE", "ghcr.io/syprods/rtdp-flink-job:dev")
+APP_IMAGE = os.environ.get("RTDP_APP_IMAGE", "ghcr.io/syprods/real-time-data-platform:dev")
 HERE = Path(__file__).resolve().parent
 JAR_CP = "/opt/flink/usrlib/rtdp-stream.jar:/opt/flink/lib/*"
 

@@ -1,3 +1,3 @@
-module github.com/yansigit/platform-labs/service-mesh-governance-platform
+module github.com/SYProds/platform-labs/service-mesh-governance-platform
 
 go 1.26.0

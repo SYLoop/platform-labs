@@ -17,11 +17,11 @@ import (
 
 	"github.com/nats-io/nats.go"
 
-	ingestbridge "github.com/yansigit/platform-labs/fleet-reliability-lab/ingest-bridge"
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/contract"
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/labpass"
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/mqttx"
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/sink"
+	ingestbridge "github.com/SYProds/platform-labs/fleet-reliability-lab/ingest-bridge"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/contract"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/labpass"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/mqttx"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/sink"
 )
 
 func TestMQTTToNATS(t *testing.T) {

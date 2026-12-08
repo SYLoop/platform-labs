@@ -41,7 +41,7 @@ def app(name: str, main: str, args: list[str], executors: int, cores: int, memor
         "metadata": {"name": name, "namespace": NS, "labels": {"rtdp/scale-test": "spark"}},
         "spec": {
             "type": "Python", "pythonVersion": "3", "mode": "cluster",
-            "image": "ghcr.io/yansigit/rtdp-spark-job:dev", "imagePullPolicy": "IfNotPresent",
+            "image": "ghcr.io/syprods/rtdp-spark-job:dev", "imagePullPolicy": "IfNotPresent",
             "mainApplicationFile": f"local:///opt/rtdp/jobs/{main}", "arguments": args,
             "sparkVersion": "4.0.1", "sparkConf": conf,
             "restartPolicy": {"type": "Never"},
