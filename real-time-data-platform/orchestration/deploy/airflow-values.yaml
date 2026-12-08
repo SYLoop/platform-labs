@@ -62,6 +62,8 @@ env:
   # together with deploy/k8s/kustomization.yaml.
   - name: RTDP_APP_IMAGE
     value: ghcr.io/yansigit/real-time-data-platform:79308995353109e550def43c94665ee29fa7113a
+  - name: RTDP_SPARK_IMAGE
+    value: ghcr.io/yansigit/real-time-data-platform-spark-job:latest
 # Connection URI for remote logging (rtdp-pipeline credential on the shared MinIO).
 secret:
   - envName: AIRFLOW_CONN_LAKE_S3

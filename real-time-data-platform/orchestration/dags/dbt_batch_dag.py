@@ -30,5 +30,7 @@ with DAG(
     # task, so it is not retried.
     dbt_test = pod_task("dbt_test", ["sh", "-c", "cd /app/dbt && dbt-ol test"], warehouse=True, retries=0)
     publish = pod_task("publish", ["sh", "-c", "python -m dataplatform.governance.enforce check && "
-                                               "python -m dataplatform.governance.enforce publish"], warehouse=True)
+                                               "python -m dataplatform.governance.enforce publish && "
+                                               "python -m dataplatform.lake.publish_mart --run-id {{ ts_nodash }}"],
+                        warehouse=True)
     refresh_raw >> dbt_run >> dbt_test >> publish
