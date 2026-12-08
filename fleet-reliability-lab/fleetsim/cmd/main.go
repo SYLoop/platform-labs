@@ -14,9 +14,9 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/fleetsim"
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/labpass"
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/mqttx"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/fleetsim"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/labpass"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/mqttx"
 )
 
 func main() {

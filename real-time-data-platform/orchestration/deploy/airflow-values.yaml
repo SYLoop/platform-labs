@@ -43,7 +43,7 @@ migrateDatabaseJob:
 dags:
   gitSync:
     enabled: true
-    repo: https://github.com/yansigit/platform-labs.git
+    repo: https://github.com/SYProds/platform-labs.git
     branch: main
     rev: HEAD
     ref: main
@@ -61,9 +61,9 @@ env:
   # Image the DAG tasks run (KubernetesPodOperator); CI bumps the tag
   # together with deploy/k8s/kustomization.yaml.
   - name: RTDP_APP_IMAGE
-    value: ghcr.io/yansigit/real-time-data-platform:f9d52c6baf7d508991e0ceb937c79184a06b329e
+    value: ghcr.io/syprods/real-time-data-platform:f9d52c6baf7d508991e0ceb937c79184a06b329e
   - name: RTDP_SPARK_IMAGE
-    value: ghcr.io/yansigit/real-time-data-platform-spark-job:latest
+    value: ghcr.io/syprods/real-time-data-platform-spark-job:latest
 # Connection URI for remote logging (rtdp-pipeline credential on the shared MinIO).
 secret:
   - envName: AIRFLOW_CONN_LAKE_S3

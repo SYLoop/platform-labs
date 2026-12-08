@@ -30,11 +30,12 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APP_IMAGE: ghcr.io/yansigit/applied-ml-platform
-  FINETUNE_IMAGE: ghcr.io/yansigit/applied-ml-platform-finetune
+  APP_IMAGE: ghcr.io/syprods/applied-ml-platform
+  FINETUNE_IMAGE: ghcr.io/syprods/applied-ml-platform-finetune
 
 jobs:
   verify:
+    # moved back: kubectl (kustomize step) is missing on syprods-local, and the pip install step stalled there
     runs-on: ubuntu-latest
     outputs:
       image: ${{ steps.changes.outputs.image }}

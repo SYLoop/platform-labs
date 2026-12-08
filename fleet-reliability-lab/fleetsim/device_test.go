@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/contract"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/contract"
 )
 
 func TestStateMachineAndBattery(t *testing.T) {

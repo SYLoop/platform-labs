@@ -36,7 +36,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: mlflow
-          image: ghcr.io/yansigit/applied-ml-platform:latest
+          image: ghcr.io/syprods/applied-ml-platform:latest
           command: ["/app/mlplatform/mlflow_server.sh"]
           env:
             - {name: PGHOST, value: postgres}

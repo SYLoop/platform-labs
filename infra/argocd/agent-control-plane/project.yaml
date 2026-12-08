@@ -11,7 +11,7 @@ metadata:
 spec:
   description: Agent Control Plane (Go control plane for endpoint-agent fleets, WebSocket gateway, MCP tool-call governance)
   sourceRepos:
-    - https://github.com/yansigit/platform-labs.git
+    - https://github.com/SYProds/platform-labs.git
   destinations:
     - server: "*"
       namespace: agent-control-plane

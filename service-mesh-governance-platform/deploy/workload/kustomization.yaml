@@ -8,5 +8,5 @@ resources:
   - intruder.yaml
   - legacy-client.yaml
 images:
-  - name: ghcr.io/yansigit/service-mesh-governance-platform
+  - name: ghcr.io/syprods/service-mesh-governance-platform
     newTag: 2cc2a6cc9dcc2a30d9cbc2f75a8b0056ea587158

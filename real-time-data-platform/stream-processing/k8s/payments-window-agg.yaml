@@ -6,7 +6,7 @@ kind: FlinkDeployment
 metadata:
   name: payments-window-agg
 spec:
-  image: ghcr.io/yansigit/rtdp-flink-job:dev
+  image: ghcr.io/syprods/rtdp-flink-job:dev
   imagePullPolicy: IfNotPresent
   flinkVersion: v2_2
   serviceAccount: flink

@@ -1,4 +1,4 @@
-module github.com/yansigit/platform-labs/progressive-delivery-platform
+module github.com/SYProds/platform-labs/progressive-delivery-platform
 
 go 1.26.0
 

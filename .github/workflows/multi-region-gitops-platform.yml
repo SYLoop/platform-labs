@@ -52,7 +52,7 @@ env:
 
 jobs:
   iac:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.SYPRODS_CI == 'hosted' || github.event.pull_request.head.repo.fork) && 'ubuntu-latest' || 'syprods-local' }}
     defaults:
       run:
         working-directory: multi-region-gitops-platform/infra/tofu
@@ -155,6 +155,7 @@ jobs:
         run: bash -n scripts/*.sh ../infra/local/multi-region.sh ../infra/local/cluster.sh
 
   eks-drill:
+    # moved back: pip install fails on syprods-local (externally-managed-environment, PEP 668)
     runs-on: ubuntu-latest
     defaults:
       run:

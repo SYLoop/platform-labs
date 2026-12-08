@@ -152,5 +152,5 @@ spec:
     - gatekeeper-system
   parameters:
     repos:
-    - ghcr.io/yansigit/
+    - ghcr.io/syprods/
     - docker.io/istio/

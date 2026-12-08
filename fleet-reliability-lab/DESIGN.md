@@ -5,7 +5,7 @@
 | Status | **Lab built on `wp5-build`** — contracts, fleetsim, ingest, compose, SLOs, and the promtool burn drill exist. Gazebo, EdgeX, and gates G-1 and G-2 were not exercised. |
 | Date | 2026-12-06 design; build corrections 2026-12-07 |
 | Package | WP5 (`docs/design-serve-gaps-plan.md` in `yansigit/agent-governance`, gaps 5–8). Neighbours: WP3 (OTel), WP4-GCP (Pub/Sub). |
-| Target path | `yansigit/platform-labs/fleet-reliability-lab/` (directory did not exist on `main` when checked 2026-12-06) |
+| Target path | `SYProds/platform-labs/fleet-reliability-lab/` (directory did not exist on `main` when checked 2026-12-06) |
 | Build start | After WP0.5 wave 2 merges |
 | Provenance | Drafted on this box by OpenCode (glm-5.3, deepseek-v4.1-flash) and agy (`gemini-4-hydrogen`). Version/EOL/licence/limit claims re-checked 2026-12-06 (Verification record). Unverified items are **UNVERIFIED** and spiked. |
 
@@ -293,7 +293,7 @@ A reconnecting device catches up via retained `config/desired` and the next live
 
 ### 6.2 Schemas (JSON Schema 2020-12)
 
-Stored under `contracts/schemas/`, `additionalProperties: false`, `schema_version` const 1. `$id` base: `https://github.com/yansigit/platform-labs/raw/main/fleet-reliability-lab/contracts/schemas/`. `ts` and `issued_at` are RFC3339 date-time strings (clock-skew is tolerated; ordering is by `seq`).
+Stored under `contracts/schemas/`, `additionalProperties: false`, `schema_version` const 1. `$id` base: `https://github.com/SYProds/platform-labs/raw/main/fleet-reliability-lab/contracts/schemas/`. `ts` and `issued_at` are RFC3339 date-time strings (clock-skew is tolerated; ordering is by `seq`).
 
 **`telemetry-v1`** required: `schema_version`, `device_id`, `robot_class` (`sim`\|`virtual`), `seq` (uint32), `ts`, `uptime_ms`, `position` (null or `{x,y,heading}` with heading degrees `[0,360]`), `battery` `{pct,voltage}`, `motor_temp_c` (≤8 numbers), `error_flags` (subset of `battery_low`, `motor_overtemp`, `imu_fault`, `link_degraded`, `estop`, `obstacle_stuck`, `ota_failed`, `watchdog_reset`), `link` `{rssi, latency_ms_hint}` (`rssi` nullable), `fw_version` (`^v[0-9]+\.[0-9]+\.[0-9]+$`). Virtual devices set `position: null` and `motor_temp_c: []`.
 

@@ -10,7 +10,7 @@ metadata:
 spec:
   description: Agentic Retrieval Platform agent platform (LangGraph + pgvector/FTS hybrid retrieval)
   sourceRepos:
-    - https://github.com/yansigit/platform-labs.git
+    - https://github.com/SYProds/platform-labs.git
   destinations:
     - server: "*"
       namespace: agentic-retrieval-platform

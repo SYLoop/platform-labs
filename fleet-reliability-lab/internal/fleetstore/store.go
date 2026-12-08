@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/contract"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/contract"
 )
 
 // Device is the last accepted shadow for one device.

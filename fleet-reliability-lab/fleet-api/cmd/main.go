@@ -7,10 +7,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/fleet-api"
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/contract"
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/fleetstore"
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/sink"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/fleet-api"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/contract"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/fleetstore"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/sink"
 )
 
 func main() {

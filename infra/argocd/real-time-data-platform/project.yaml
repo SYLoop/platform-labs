@@ -12,7 +12,7 @@ metadata:
 spec:
   description: Real-Time Data Platform (Debezium CDC, parquet lake + DuckDB/dbt warehouse, lineage, governance)
   sourceRepos:
-    - https://github.com/yansigit/platform-labs.git
+    - https://github.com/SYProds/platform-labs.git
   destinations:
     - server: "*"
       namespace: real-time-data-platform

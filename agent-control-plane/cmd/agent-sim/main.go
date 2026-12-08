@@ -19,7 +19,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/sim"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/sim"
 )
 
 func main() {

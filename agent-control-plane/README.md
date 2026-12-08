@@ -157,7 +157,7 @@ scripts/promote-demo.sh                   # failover rehearsal on throwaway cont
 1. GitHub Actions (`.github/workflows/agent-control-plane.yml`) runs vet,
    unit tests, integration tests against Postgres and Redis service
    containers, and a bench smoke.
-2. It then builds `ghcr.io/yansigit/agent-control-plane`, smoke-runs the
+2. It then builds `ghcr.io/syprods/agent-control-plane`, smoke-runs the
    image read-only, pushes it, and bumps `deploy/k8s/kustomization.yaml`.
 3. Argo CD (`infra/argocd/agent-control-plane-root.yaml`, then AppProject and
    ApplicationSet) syncs `deploy/targets/<target>/`. That includes the bridge

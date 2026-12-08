@@ -8,8 +8,8 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/contract"
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/fleetstore"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/contract"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/fleetstore"
 )
 
 // Writer is the state-writer core.

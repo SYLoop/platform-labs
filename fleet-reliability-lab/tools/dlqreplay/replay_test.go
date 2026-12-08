@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/sink"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/sink"
 )
 
 func TestReplaySkipsDuplicateMsgID(t *testing.T) {

@@ -34,7 +34,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: api
-          image: ghcr.io/yansigit/applied-ml-platform:latest
+          image: ghcr.io/syprods/applied-ml-platform:latest
           env:
             - {name: MLFLOW_TRACKING_URI, value: "http://mlflow:5000"}
             - {name: MODEL_REFRESH_S, value: "60"}

@@ -10,7 +10,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/yansigit/platform-labs/real-time-decisioning-platform/internal/event"
+	"github.com/SYProds/platform-labs/real-time-decisioning-platform/internal/event"
 )
 
 // Reason codes. Stable identifiers; downstream systems key on them.

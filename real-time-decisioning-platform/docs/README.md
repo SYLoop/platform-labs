@@ -7,7 +7,7 @@ a throwaway local cluster: `infra/local/shared-services.sh up`, then
 (k3s v1.37.2 in Docker, Argo CD v3.6.3, deploy target `k3s-in-docker`).
 Nothing was applied by hand beyond those roots; every workload object
 came from git through Argo CD, at image
-`ghcr.io/yansigit/real-time-decisioning-platform:31bbfa907ac0df60d64439d3e6e13b494f3fddb8`
+`ghcr.io/syprods/real-time-decisioning-platform:31bbfa907ac0df60d64439d3e6e13b494f3fddb8`
 (built and tag-bumped by CI). Output is trimmed only where marked.
 
 | File | Shows |

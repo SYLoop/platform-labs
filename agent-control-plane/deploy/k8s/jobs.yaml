@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: bootstrap
-          image: ghcr.io/yansigit/agent-control-plane
+          image: ghcr.io/syprods/agent-control-plane
           args: ["bootstrap"]
           env:
             - name: ACP_ADMIN_DATABASE_URL
@@ -46,7 +46,7 @@ spec:
             limits: {cpu: 500m, memory: 128Mi}
       containers:
         - name: migrate
-          image: ghcr.io/yansigit/agent-control-plane
+          image: ghcr.io/syprods/agent-control-plane
           args: ["migrate"]
           env:
             - name: ACP_OWNER_PASSWORD

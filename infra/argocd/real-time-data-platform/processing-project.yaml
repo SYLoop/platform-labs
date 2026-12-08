@@ -12,7 +12,7 @@ metadata:
 spec:
   description: Real-Time Data Platform batch & stream processing (Airflow, Flink, Spark on Kubernetes)
   sourceRepos:
-    - https://github.com/yansigit/platform-labs.git
+    - https://github.com/SYProds/platform-labs.git
     - https://airflow.apache.org
     - https://downloads.apache.org/flink/flink-kubernetes-operator-1.16.1/
     - https://kubeflow.github.io/spark-operator

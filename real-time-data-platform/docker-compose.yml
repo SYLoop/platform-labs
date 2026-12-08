@@ -12,7 +12,7 @@
 name: real-time-data-platform
 
 x-app: &app
-  image: ${APP_IMAGE:-ghcr.io/yansigit/real-time-data-platform:dev}
+  image: ${APP_IMAGE:-ghcr.io/syprods/real-time-data-platform:dev}
   build: .
   environment: &app-env
     SOURCE_DSN: postgresql://commerce_app:${COMMERCE_DB_PASSWORD:?}@postgres:5432/commerce
@@ -98,7 +98,7 @@ services:
     networks: [shared-net, data-net]
 
   connect:
-    image: ${CONNECT_IMAGE:-ghcr.io/yansigit/real-time-data-platform-connect:dev}
+    image: ${CONNECT_IMAGE:-ghcr.io/syprods/real-time-data-platform-connect:dev}
     build: connect
     restart: unless-stopped
     depends_on:

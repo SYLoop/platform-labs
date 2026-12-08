@@ -183,8 +183,8 @@ Out-of-band Secrets in `rtdp-processing` (never in git):
 
 1. `infra/local/cluster.sh up` (k3s-in-docker with Argo CD).
 2. `infra/local/cluster.sh processing`.
-3. Build and import the job images: `cluster.sh import ghcr.io/yansigit/rtdp-flink-job:dev`
-   and `cluster.sh import ghcr.io/yansigit/rtdp-spark-job:dev`.
+3. Build and import the job images: `cluster.sh import ghcr.io/syprods/rtdp-flink-job:dev`
+   and `cluster.sh import ghcr.io/syprods/rtdp-spark-job:dev`.
 4. Unpause the DAGs:
    `kubectl -n rtdp-processing exec deploy/airflow-scheduler -c scheduler -- airflow dags unpause <dag>`.
 

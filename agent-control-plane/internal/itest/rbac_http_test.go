@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/auth"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/gateway"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/auth"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/gateway"
 )
 
 func call(t *testing.T, method, url, key, body string) (int, []byte) {

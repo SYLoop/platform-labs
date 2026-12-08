@@ -51,7 +51,7 @@ showed a cached value surviving a flagd restart (see `docs/02a-*`).
 - A code push to `main` under `progressive-delivery-platform/` runs the build workflow
   (`.github/workflows/progressive-delivery-platform.yml`, same shape as
   `.github/workflows/agentic-retrieval-platform.yml`): `go vet`, image
-  build, push to `ghcr.io/yansigit/progressive-delivery-platform:<sha>`,
+  build, push to `ghcr.io/syprods/progressive-delivery-platform:<sha>`,
   then a `[skip ci]` commit bumping `deploy/k8s/kustomization.yaml`
   `newTag`. The first local verification ran those same steps by hand.
 - Argo CD syncs the new tag; the Rollout starts a canary:
@@ -78,8 +78,8 @@ is in [`docs/`](docs/README.md).
 ```sh
 infra/local/cluster.sh up observability progressive-delivery-platform   # k3s + Argo CD + shared Prometheus + its root app
 docker build --build-arg VERSION=$(git rev-parse HEAD) \
-  -t ghcr.io/yansigit/progressive-delivery-platform:$(git rev-parse HEAD) progressive-delivery-platform
-infra/local/cluster.sh import ghcr.io/yansigit/progressive-delivery-platform:$(git rev-parse HEAD)
+  -t ghcr.io/syprods/progressive-delivery-platform:$(git rev-parse HEAD) progressive-delivery-platform
+infra/local/cluster.sh import ghcr.io/syprods/progressive-delivery-platform:$(git rev-parse HEAD)
 export KUBECONFIG=~/.kube/platform-labs.yaml
 kubectl argo rollouts get rollout progressive-delivery-platform -n progressive-delivery-platform --watch
 infra/local/cluster.sh down

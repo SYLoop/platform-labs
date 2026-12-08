@@ -62,8 +62,8 @@ jobs:
           build-args: |
             VERSION=${{ github.sha }}
           tags: |
-            ghcr.io/yansigit/progressive-delivery-platform:latest
-            ghcr.io/yansigit/progressive-delivery-platform:${{ github.sha }}
+            ghcr.io/syprods/progressive-delivery-platform:latest
+            ghcr.io/syprods/progressive-delivery-platform:${{ github.sha }}
 
       - name: Bump image tag in kustomization
         run: |

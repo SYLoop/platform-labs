@@ -10,10 +10,10 @@ import (
 	"github.com/google/uuid"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/auth"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/compliance"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/governance"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/store"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/auth"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/compliance"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/governance"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/store"
 )
 
 // ---- platform ----

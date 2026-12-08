@@ -166,7 +166,7 @@ def compaction_lineage_event(namespace: str, run_id: str, table: str, landing: s
     return {
         "eventType": event_type,
         "eventTime": when,
-        "producer": "https://github.com/yansigit/platform-labs/tree/main/real-time-data-platform",
+        "producer": "https://github.com/SYProds/platform-labs/tree/main/real-time-data-platform",
         "schemaURL": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/definitions/RunEvent",
         "run": {"runId": run_id, "facets": {}},
         "job": {"namespace": namespace, "name": f"lake_ingest.compact.{table}", "facets": {}},

@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   unit:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.SYPRODS_CI == 'hosted' || github.event.pull_request.head.repo.fork) && 'ubuntu-latest' || 'syprods-local' }}
     defaults:
       run:
         working-directory: fleet-reliability-lab
@@ -48,7 +48,7 @@ jobs:
         run: python3 -m unittest discover -s ros2/src/ros2_mqtt_gateway -p 'test_*.py'
 
   slo:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.SYPRODS_CI == 'hosted' || github.event.pull_request.head.repo.fork) && 'ubuntu-latest' || 'syprods-local' }}
     defaults:
       run:
         working-directory: fleet-reliability-lab

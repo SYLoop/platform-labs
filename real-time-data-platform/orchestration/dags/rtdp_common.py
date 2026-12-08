@@ -15,8 +15,8 @@ from kubernetes.client import models as k8s
 from airflow.providers.cncf.kubernetes.operators.pod import KubernetesPodOperator
 
 NAMESPACE = os.environ.get("RTDP_NAMESPACE", "rtdp-processing")
-IMAGE = os.environ.get("RTDP_APP_IMAGE", "ghcr.io/yansigit/real-time-data-platform:latest")
-SPARK_IMAGE = os.environ.get("RTDP_SPARK_IMAGE", "ghcr.io/yansigit/real-time-data-platform-spark-job:latest")
+IMAGE = os.environ.get("RTDP_APP_IMAGE", "ghcr.io/syprods/real-time-data-platform:latest")
+SPARK_IMAGE = os.environ.get("RTDP_SPARK_IMAGE", "ghcr.io/syprods/real-time-data-platform-spark-job:latest")
 SECRET = "rtdp-processing-secrets"
 
 

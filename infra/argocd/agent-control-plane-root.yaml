@@ -13,7 +13,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/yansigit/platform-labs.git
+    repoURL: https://github.com/SYProds/platform-labs.git
     targetRevision: main
     path: infra/argocd/agent-control-plane
   destination:

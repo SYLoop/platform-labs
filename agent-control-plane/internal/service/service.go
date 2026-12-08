@@ -10,10 +10,10 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/auth"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/cache"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/protocol"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/store"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/auth"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/cache"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/protocol"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/store"
 )
 
 type Service struct {

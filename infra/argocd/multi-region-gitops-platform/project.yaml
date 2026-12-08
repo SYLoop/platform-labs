@@ -12,7 +12,7 @@ metadata:
 spec:
   description: Multi-Region GitOps Platform — fleet and tenant foundations (platform team)
   sourceRepos:
-    - https://github.com/yansigit/platform-labs.git
+    - https://github.com/SYProds/platform-labs.git
     - https://vmware-tanzu.github.io/helm-charts
   destinations:
     - server: https://kubernetes.default.svc

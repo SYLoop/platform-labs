@@ -13,9 +13,9 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/contract"
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/fleetstore"
-	"github.com/yansigit/platform-labs/fleet-reliability-lab/internal/sink"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/contract"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/fleetstore"
+	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/sink"
 )
 
 // Command is one accepted command-v1.

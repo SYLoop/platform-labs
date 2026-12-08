@@ -26,14 +26,14 @@ import (
 	"github.com/coder/websocket"
 	"github.com/google/uuid"
 
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/auth"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/cache"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/governance"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/ingest"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/metrics"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/protocol"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/service"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/store"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/auth"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/cache"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/governance"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/ingest"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/metrics"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/protocol"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/service"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/store"
 )
 
 // Close code for agents of an erased tenant.

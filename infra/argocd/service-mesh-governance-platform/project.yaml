@@ -12,7 +12,7 @@ metadata:
 spec:
   description: Service Mesh Governance Platform (Istio STRICT mTLS + AuthorizationPolicies, OPA Gatekeeper)
   sourceRepos:
-    - https://github.com/yansigit/platform-labs.git
+    - https://github.com/SYProds/platform-labs.git
     - https://blob.istio.io/istio-release/charts
     - https://open-policy-agent.github.io/gatekeeper/charts
   destinations:

@@ -27,8 +27,8 @@ Until then, every stage runs locally with the same scripts:
      (7 days is enough), used once by `config.sh` below and then revoked; or
    - a one-time registration through the "New agent" dialog of the pool.
 5. **Pipeline source**: Project settings → Service connections → New →
-   *GitHub* (OAuth or GitHub App, scoped to `yansigit/platform-labs`), then
-   Pipelines → New pipeline → GitHub → `yansigit/platform-labs` → existing YAML
+   *GitHub* (OAuth or GitHub App, scoped to `SYProds/platform-labs`), then
+   Pipelines → New pipeline → GitHub → `SYProds/platform-labs` → existing YAML
    `golden-image-factory/azure-pipelines.yml`.
 
 Hand the organization URL and the PAT to the builder through a secret channel

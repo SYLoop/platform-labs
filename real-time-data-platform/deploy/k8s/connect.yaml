@@ -36,7 +36,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: connect
-          image: ghcr.io/yansigit/real-time-data-platform-connect:latest
+          image: ghcr.io/syprods/real-time-data-platform-connect:latest
           env:
             - {name: BOOTSTRAP_SERVERS, value: "kafka:9092"}
             - {name: GROUP_ID, value: rtdp-connect}

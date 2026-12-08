@@ -9,7 +9,7 @@ spec:
   goTemplateOptions: ["missingkey=error"]
   generators:
     - git:
-        repoURL: https://github.com/yansigit/platform-labs.git
+        repoURL: https://github.com/SYProds/platform-labs.git
         revision: main
         files:
           - path: multi-region-gitops-platform/deploy/tenants/*/tenant.yaml
@@ -22,7 +22,7 @@ spec:
     spec:
       project: multi-region-platform
       source:
-        repoURL: https://github.com/yansigit/platform-labs.git
+        repoURL: https://github.com/SYProds/platform-labs.git
         targetRevision: main
         path: multi-region-gitops-platform/deploy/charts/tenant-project
         helm:

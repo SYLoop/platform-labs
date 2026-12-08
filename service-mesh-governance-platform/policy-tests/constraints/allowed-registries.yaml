@@ -27,5 +27,5 @@ spec:
       - Job
   parameters:
     repos:
-    - ghcr.io/yansigit/
+    - ghcr.io/syprods/
     - docker.io/istio/

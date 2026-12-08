@@ -13,7 +13,7 @@
 name: applied-ml-platform
 
 x-app: &app
-  image: ${APP_IMAGE:-ghcr.io/yansigit/applied-ml-platform:dev}
+  image: ${APP_IMAGE:-ghcr.io/syprods/applied-ml-platform:dev}
   build: .
   read_only: true
   tmpfs: [/tmp]

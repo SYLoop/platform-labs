@@ -17,8 +17,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/metrics"
-	"github.com/yansigit/platform-labs/agent-control-plane/internal/store"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/metrics"
+	"github.com/SYProds/platform-labs/agent-control-plane/internal/store"
 )
 
 var ErrClosed = errors.New("ingest: pipeline closed")

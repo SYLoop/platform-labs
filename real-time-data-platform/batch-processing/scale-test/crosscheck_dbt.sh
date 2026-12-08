@@ -7,7 +7,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 RTDP="$(cd "$HERE/../.." && pwd)"
 OUT="$RTDP/docs/evidence/batch-processing"
 set -a; . ~/.config/platform-labs/real-time-data-platform.env; set +a
-IMAGE="${RTDP_APP_IMAGE:-ghcr.io/yansigit/real-time-data-platform:dev}"
+IMAGE="${RTDP_APP_IMAGE:-ghcr.io/syprods/real-time-data-platform:dev}"
 WORK=/tmp/rtdp-scale-dbt; mkdir -p "$WORK"; chmod 777 "$WORK"
 sg docker -c "docker run --rm --network host --add-host minio:172.17.0.1 -e TZ=UTC \
   -e S3_ENDPOINT=http://172.17.0.1:9000 -e S3_ACCESS_KEY=rtdp-pipeline -e S3_SECRET_KEY='$PIPELINE_S3_SECRET' \
