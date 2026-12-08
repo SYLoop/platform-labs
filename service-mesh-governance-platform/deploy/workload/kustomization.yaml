@@ -9,4 +9,4 @@ resources:
   - legacy-client.yaml
 images:
   - name: ghcr.io/syprods/service-mesh-governance-platform
-    newTag: 2cc2a6cc9dcc2a30d9cbc2f75a8b0056ea587158
+    newTag: 1740d4187d564181b024cd58b1f77f9f7f7f6a09
