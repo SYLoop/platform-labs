@@ -23,6 +23,6 @@ configMapGenerator:
 images:
   - name: ghcr.io/syprods/rtdp-flink-job
     newName: ghcr.io/syprods/real-time-data-platform-flink-job
-    newTag: f9d52c6baf7d508991e0ceb937c79184a06b329e
+    newTag: 1740d4187d564181b024cd58b1f77f9f7f7f6a09
 configurations:
   - flink-images.yaml

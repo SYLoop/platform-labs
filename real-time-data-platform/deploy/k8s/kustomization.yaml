@@ -36,6 +36,6 @@ configMapGenerator:
 # Image tag updates are applied here (by the CI pipeline or by hand).
 images:
   - name: ghcr.io/syprods/real-time-data-platform
-    newTag: f9d52c6baf7d508991e0ceb937c79184a06b329e
+    newTag: 1740d4187d564181b024cd58b1f77f9f7f7f6a09
   - name: ghcr.io/syprods/real-time-data-platform-connect
-    newTag: f9d52c6baf7d508991e0ceb937c79184a06b329e
+    newTag: 1740d4187d564181b024cd58b1f77f9f7f7f6a09
