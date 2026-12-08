@@ -1,0 +1,39 @@
+--- partitioned EXPLAIN ANALYZE ---
+╭─ Summary ───────────╮
+│ Total Time: 0.0024s │
+│ Data Read:   2.1 kB │
+╰─────────────────────╯
+╭─ Ungrouped Aggregate ────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Aggregates: count_star()                                                                                                         │
+│ 1 row                                                                                                                        0µs │
+╰─────────────────────────────────────────────────────────────────┒┎───────────────────────────────────────────────────────────────╯
+╭─ Table Scan ────────────────────────────────────────────────────┚┖───────────────────────────────────────────────────────────────╮
+│ Function: READ_PARQUET                                                                                                           │
+│ File Filters: date = '2026-12-01'::DATE                                                                                          │
+│ Scanning Files: 2/8                                                                                                              │
+│ Total Files Read: 2                                                                                                              │
+│ Filename(s):                                                                                                                     │
+│ /tmp/rtdp-amendment/prune/partitioned/date=2026-12-01/a.parquet, /tmp/rtdp-amendment/prune/partitioned/date=2026-12-01/b.parquet │
+│ Row Groups Scanned: 2 / 2                                                                                                        │
+│ 100 rows                                                                                                                     0µs │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+--- flat EXPLAIN ANALYZE ---
+╭─ Summary ───────────╮
+│ Total Time: 0.0020s │
+│ Data Read:   8.4 kB │
+╰─────────────────────╯
+╭─ Ungrouped Aggregate ─────────────────────────╮
+│ Aggregates: count_star()                      │
+│ 1 row                                     0µs │
+╰───────────────────────┒┎──────────────────────╯
+╭─ Table Scan ──────────┚┖──────────────────────╮
+│ Function: READ_PARQUET                        │
+│ Filters: date = '2026-12-01'::DATE            │
+│ Total Files Read: 8                           │
+│ Filename(s):                                  │
+│ /tmp/rtdp-amendment/prune/flat/*.parquet, ... │
+│ Row Groups Scanned: 2 / 8                     │
+│ 100 rows                                  0µs │
+╰───────────────────────────────────────────────╯
+

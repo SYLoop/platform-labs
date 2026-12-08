@@ -1,0 +1,41 @@
+{
+  "run_id": "erasure-20261208T030049Z-b2700e",
+  "verified": true,
+  "verification": [
+    {
+      "store": "source",
+      "check": "shop.customers rows of subject",
+      "remaining": 0
+    },
+    {
+      "store": "source",
+      "check": "shop.orders rows of subject",
+      "remaining": 0
+    },
+    {
+      "store": "source",
+      "check": "shop.payments rows of subject",
+      "remaining": 0
+    },
+    {
+      "store": "lake",
+      "check": "filesystem parquet customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "lake",
+      "check": "filesystem parquet subject's order_id",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "marts.mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    }
+  ],
+  "notes": [
+    "Filesystem lake: MinIO was not used for this run. Prefixes are the layout standard's relative paths.",
+    "CDC was not running, so this run does not wait for a Debezium transaction.",
+    "The report identifies the subject only by a salted SHA-256 fingerprint."
+  ]
+}

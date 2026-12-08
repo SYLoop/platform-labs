@@ -1,0 +1,41 @@
+{
+  "run_id": "compact-evidence-1",
+  "rows_in": 505,
+  "rows_out": 502,
+  "partitions": [
+    {
+      "table": "payments",
+      "date": "2026-12-01",
+      "files": [
+        "table=payments/date=2026-12-01/part-00000-d40d0667-004a-49e4-bb9f-01b970dcc8f6.c000.zstd.parquet"
+      ],
+      "bytes": 4892
+    },
+    {
+      "table": "payments",
+      "date": "2026-12-02",
+      "files": [
+        "table=payments/date=2026-12-02/part-00000-d40d0667-004a-49e4-bb9f-01b970dcc8f6.c000.zstd.parquet"
+      ],
+      "bytes": 3382
+    }
+  ],
+  "file_size_gate": {
+    "file_count": 2,
+    "over_max": [],
+    "under_target": [
+      {
+        "path": "/tmp/rtdp-amendment/curated/table=payments/date=2026-12-01/part-00000-d40d0667-004a-49e4-bb9f-01b970dcc8f6.c000.zstd.parquet",
+        "bytes": 4892
+      },
+      {
+        "path": "/tmp/rtdp-amendment/curated/table=payments/date=2026-12-02/part-00000-d40d0667-004a-49e4-bb9f-01b970dcc8f6.c000.zstd.parquet",
+        "bytes": 3382
+      }
+    ],
+    "pass": true
+  },
+  "seconds": 7.79,
+  "status": "ok",
+  "exit": 0
+}

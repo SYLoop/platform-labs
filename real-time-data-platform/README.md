@@ -190,6 +190,18 @@ Out-of-band Secrets in `rtdp-processing` (never in git):
 
 The Airflow UI and API have no ingress; reach them with `kubectl port-forward`.
 
+## Reverse ETL and the Parquet lakehouse
+
+An amendment, not a second platform. The layout is `lake/LAKE-LAYOUT.md`.
+`lake_ingest_dag` still curates `curated/<table>/date=`, then runs the PySpark
+compaction job (`batch-processing/jobs/compact_lake.py`) into
+`curated/table=<table>/date=`. dbt publish also copies marts to
+`marts/<mart>/run_id=<id>/`. Reverse ETL
+(`python -m dataplatform.reverse_etl`) upserts `mart_customer_risk` into
+`product.account_risk`, which `GET /v1/accounts/{id}/activation` serves.
+The Hadoop mapping and the Iceberg decision are `lake/HADOOP-MAPPING.md` and
+`lake/ICEBERG-NOTE.md`. Measured runs: `BUILD-REPORT.md`.
+
 ## Results
 
 Measured on the verification host; see [`docs/README.md`](docs/README.md)
