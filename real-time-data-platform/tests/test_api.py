@@ -26,6 +26,18 @@ def test_auth_required(monkeypatch):
     assert c.get("/v1/customers/1", headers={"X-API-Key": "nope"}).status_code == 401
 
 
+def test_activation_reads_the_product_table(monkeypatch):
+    c = client(monkeypatch)
+    monkeypatch.setattr(api, "fetch_activation", lambda customer_id, dsn: {
+        "customer_id": customer_id, "risk_flag": "high", "segment": "consumer",
+    } if customer_id == 1 else None)
+    body = c.get("/v1/accounts/1/activation", headers={"X-API-Key": "kr"}).json()
+    assert body["source"] == "product.account_risk"
+    assert body["row"]["risk_flag"] == "high"
+    assert c.get("/v1/accounts/2/activation", headers={"X-API-Key": "kr"}).status_code == 404
+    assert c.get("/v1/accounts/1/activation").status_code == 401
+
+
 def test_role_routing(monkeypatch):
     c = client(monkeypatch)
     r = c.get("/v1/customers/1", headers={"X-API-Key": "kr"}).json()

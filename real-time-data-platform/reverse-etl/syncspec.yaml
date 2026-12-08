@@ -1,0 +1,23 @@
+# Reverse ETL: mart_customer_risk -> product.account_risk.
+# The service role is activation. The reader role is refused.
+# PII columns (email, full_name, phone) are not in this list. At run time
+# every column is looked up in catalog/classification.yaml and must be one
+# of allow_classes. A later reclassification to pii fails the sync.
+mart: mart_customer_risk
+mart_relation: marts.mart_customer_risk
+target_schema: product
+target_table: account_risk
+key: customer_id
+watermark_column: updated_at
+service_role: activation
+allow_classes: [public, financial]
+batch_size: 500
+columns:
+  - customer_id
+  - segment
+  - risk_flag
+  - max_risk_score
+  - lifetime_orders
+  - lifetime_captured
+  - failed_payments
+  - updated_at
