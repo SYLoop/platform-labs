@@ -1,0 +1,14 @@
+{
+  "rows": {
+    "partitioned": 100,
+    "flat": 100
+  },
+  "partitioned_counts": {
+    "scanning_files": 2,
+    "scanning_files_total": 8,
+    "total_files_read": 2
+  },
+  "flat_counts": {
+    "total_files_read": 8
+  }
+}

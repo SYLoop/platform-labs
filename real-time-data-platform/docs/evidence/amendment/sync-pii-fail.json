@@ -1,0 +1,18 @@
+{
+  "run_id": "sync-20261208T030024Z-5e8eaa12",
+  "mart": "mart_customer_risk",
+  "mart_run_id": "dbt-evidence-1",
+  "mode": "apply",
+  "service_role": "activation",
+  "writes_applied": false,
+  "rows_read": 0,
+  "rows_inserted": 0,
+  "rows_updated": 0,
+  "rows_skipped": 0,
+  "rows_quarantined": 0,
+  "rejected": [],
+  "status": "failed",
+  "reason": "risk_flag: class pii is not in allow_classes ['financial', 'public']",
+  "duration_seconds": 0.0001,
+  "finished_at": "2026-12-08T03:00:24.583031+00:00"
+}

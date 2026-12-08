@@ -73,7 +73,7 @@ jobs:
       - name: OpenTofu (Snowflake, phase 2) fmt + validate, offline
         run: |
           curl -fsSL https://get.opentofu.org/install-opentofu.sh -o /tmp/install-opentofu.sh
-          sh /tmp/install-opentofu.sh --install-method standalone --skip-verify >/dev/null
+          sh /tmp/install-opentofu.sh --install-method standalone --skip-verify --opentofu-version 1.13.11 >/dev/null
           cd infra/tofu/snowflake
           tofu fmt -check -recursive
           tofu init -backend=false -input=false >/dev/null

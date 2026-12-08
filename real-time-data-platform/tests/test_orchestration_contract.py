@@ -28,6 +28,11 @@ def test_lake_ingest_is_scheduled_and_can_fail_once():
     assert "--fail-on-try" in src
     assert "--try-number" in src
     assert "dataplatform.orchestration.lake_ingest" in src
+    assert "compact_lake.py" in src
+    assert "s3a://rtdp-lake/landing" in src
+    assert "s3a://rtdp-lake/raw" in src
+    assert "s3a://rtdp-lake/curated" in src
+    assert "curate >> compact" in src
 
 
 def test_quality_gate_blocks_publish():
@@ -38,6 +43,7 @@ def test_quality_gate_blocks_publish():
     assert "refresh_raw >> dbt_run >> dbt_test >> publish" in src
     assert "dbt-ol test" in src
     assert "governance.enforce publish" in src
+    assert "dataplatform.lake.publish_mart" in src
 
 
 def test_retention_dag_runs_the_catalog_job():

@@ -20,6 +20,7 @@ select
     c.phone,
     c.country,
     c.segment,
+    c.updated_at,
     coalesce(pay.lifetime_orders, 0)    as lifetime_orders,
     coalesce(pay.lifetime_captured, 0)  as lifetime_captured,
     coalesce(pay.failed_payments, 0)    as failed_payments,

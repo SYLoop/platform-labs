@@ -21,6 +21,7 @@ resources:
   - marquez.yaml
   - lake-sink.yaml
   - api.yaml
+  - reverse-etl.yaml
   - warehouse.yaml
 
 labels:

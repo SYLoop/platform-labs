@@ -1,0 +1,251 @@
+[
+  {
+    "path": "/tmp/rtdp-amendment/curated/table=payments/date=2026-12-01/part-00000-8d96c481-f687-42d3-84ee-3f1ca2b8d977.c000.zstd.parquet",
+    "rows": 501,
+    "row_groups": 1,
+    "row_group_bytes": [
+      8820
+    ],
+    "file_bytes": 5124,
+    "columns": [
+      {
+        "name": "payment_id",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 592
+      },
+      {
+        "name": "order_id",
+        "compression": "ZSTD",
+        "dictionary_pages": true,
+        "compressed_bytes": 95
+      },
+      {
+        "name": "method",
+        "compression": "ZSTD",
+        "dictionary_pages": true,
+        "compressed_bytes": 85
+      },
+      {
+        "name": "amount",
+        "compression": "ZSTD",
+        "dictionary_pages": true,
+        "compressed_bytes": 96
+      },
+      {
+        "name": "status",
+        "compression": "ZSTD",
+        "dictionary_pages": true,
+        "compressed_bytes": 111
+      },
+      {
+        "name": "risk_score",
+        "compression": "ZSTD",
+        "dictionary_pages": true,
+        "compressed_bytes": 87
+      },
+      {
+        "name": "created_at",
+        "compression": "ZSTD",
+        "dictionary_pages": true,
+        "compressed_bytes": 89
+      },
+      {
+        "name": "updated_at",
+        "compression": "ZSTD",
+        "dictionary_pages": true,
+        "compressed_bytes": 89
+      },
+      {
+        "name": "_op",
+        "compression": "ZSTD",
+        "dictionary_pages": true,
+        "compressed_bytes": 89
+      },
+      {
+        "name": "_lsn",
+        "compression": "ZSTD",
+        "dictionary_pages": true,
+        "compressed_bytes": 95
+      },
+      {
+        "name": "_kafka_offset",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 592
+      },
+      {
+        "name": "note",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 43
+      }
+    ]
+  },
+  {
+    "path": "/tmp/rtdp-amendment/curated/table=payments/date=2026-12-02/part-00000-8d96c481-f687-42d3-84ee-3f1ca2b8d977.c000.zstd.parquet",
+    "rows": 1,
+    "row_groups": 1,
+    "row_group_bytes": [
+      485
+    ],
+    "file_bytes": 3605,
+    "columns": [
+      {
+        "name": "payment_id",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 49
+      },
+      {
+        "name": "order_id",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 49
+      },
+      {
+        "name": "method",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 51
+      },
+      {
+        "name": "amount",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 49
+      },
+      {
+        "name": "status",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 53
+      },
+      {
+        "name": "risk_score",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 45
+      },
+      {
+        "name": "created_at",
+        "compression": "ZSTD",
+        "dictionary_pages": true,
+        "compressed_bytes": 86
+      },
+      {
+        "name": "updated_at",
+        "compression": "ZSTD",
+        "dictionary_pages": true,
+        "compressed_bytes": 86
+      },
+      {
+        "name": "_op",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 46
+      },
+      {
+        "name": "_lsn",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 49
+      },
+      {
+        "name": "_kafka_offset",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 49
+      },
+      {
+        "name": "note",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 41
+      }
+    ]
+  },
+  {
+    "path": "/tmp/rtdp-amendment/curated/table=payments/date=2026-12-03/part-00000-8d96c481-f687-42d3-84ee-3f1ca2b8d977.c000.zstd.parquet",
+    "rows": 1,
+    "row_groups": 1,
+    "row_group_bytes": [
+      492
+    ],
+    "file_bytes": 3638,
+    "columns": [
+      {
+        "name": "payment_id",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 49
+      },
+      {
+        "name": "order_id",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 49
+      },
+      {
+        "name": "method",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 49
+      },
+      {
+        "name": "amount",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 49
+      },
+      {
+        "name": "status",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 53
+      },
+      {
+        "name": "risk_score",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 45
+      },
+      {
+        "name": "created_at",
+        "compression": "ZSTD",
+        "dictionary_pages": true,
+        "compressed_bytes": 86
+      },
+      {
+        "name": "updated_at",
+        "compression": "ZSTD",
+        "dictionary_pages": true,
+        "compressed_bytes": 86
+      },
+      {
+        "name": "_op",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 46
+      },
+      {
+        "name": "_lsn",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 49
+      },
+      {
+        "name": "_kafka_offset",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 49
+      },
+      {
+        "name": "note",
+        "compression": "ZSTD",
+        "dictionary_pages": false,
+        "compressed_bytes": 50
+      }
+    ]
+  }
+]

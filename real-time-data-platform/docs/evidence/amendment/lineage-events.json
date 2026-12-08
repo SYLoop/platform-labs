@@ -1,0 +1,272 @@
+[
+  {
+    "eventType": "START",
+    "eventTime": "2026-12-08T03:00:49.847716+00:00",
+    "producer": "https://github.com/yansigit/platform-labs/tree/main/real-time-data-platform",
+    "schemaURL": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/definitions/RunEvent",
+    "run": {
+      "runId": "sync-20261208T030024Z-544a0ae4",
+      "facets": {}
+    },
+    "job": {
+      "namespace": "real-time-data-platform",
+      "name": "reverse-etl.mart_customer_risk",
+      "facets": {}
+    },
+    "inputs": [
+      {
+        "namespace": "duckdb:///tmp/rtdp-amendment/warehouse.duckdb",
+        "name": "warehouse.marts.mart_customer_risk",
+        "facets": {
+          "schema": {
+            "_producer": "https://github.com/yansigit/platform-labs/tree/main/real-time-data-platform",
+            "_schemaURL": "https://openlineage.io/spec/facets/1-0-0/SchemaDatasetFacet.json",
+            "fields": [
+              {
+                "name": "risk_flag",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "long"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "namespace": "postgres://commerce",
+        "name": "product.account_risk",
+        "facets": {
+          "schema": {
+            "_producer": "https://github.com/yansigit/platform-labs/tree/main/real-time-data-platform",
+            "_schemaURL": "https://openlineage.io/spec/facets/1-0-0/SchemaDatasetFacet.json",
+            "fields": [
+              {
+                "name": "risk_flag",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "long"
+              }
+            ]
+          },
+          "columnLineage": {
+            "_producer": "https://github.com/yansigit/platform-labs/tree/main/real-time-data-platform",
+            "_schemaURL": "https://openlineage.io/spec/facets/1-0-0/ColumnLineageDatasetFacet.json",
+            "fields": {
+              "risk_flag": {
+                "inputFields": [
+                  {
+                    "namespace": "duckdb:///tmp/rtdp-amendment/warehouse.duckdb",
+                    "name": "warehouse.marts.mart_customer_risk",
+                    "field": "risk_flag",
+                    "transformations": [
+                      {
+                        "type": "DIRECT",
+                        "subtype": "IDENTITY",
+                        "description": "activation sync dbt-evidence-1"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "eventType": "COMPLETE",
+    "eventTime": "2026-12-08T03:00:49.847716+00:00",
+    "producer": "https://github.com/yansigit/platform-labs/tree/main/real-time-data-platform",
+    "schemaURL": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/definitions/RunEvent",
+    "run": {
+      "runId": "sync-20261208T030024Z-544a0ae4",
+      "facets": {}
+    },
+    "job": {
+      "namespace": "real-time-data-platform",
+      "name": "reverse-etl.mart_customer_risk",
+      "facets": {}
+    },
+    "inputs": [
+      {
+        "namespace": "duckdb:///tmp/rtdp-amendment/warehouse.duckdb",
+        "name": "warehouse.marts.mart_customer_risk",
+        "facets": {
+          "schema": {
+            "_producer": "https://github.com/yansigit/platform-labs/tree/main/real-time-data-platform",
+            "_schemaURL": "https://openlineage.io/spec/facets/1-0-0/SchemaDatasetFacet.json",
+            "fields": [
+              {
+                "name": "risk_flag",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "long"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "namespace": "postgres://commerce",
+        "name": "product.account_risk",
+        "facets": {
+          "schema": {
+            "_producer": "https://github.com/yansigit/platform-labs/tree/main/real-time-data-platform",
+            "_schemaURL": "https://openlineage.io/spec/facets/1-0-0/SchemaDatasetFacet.json",
+            "fields": [
+              {
+                "name": "risk_flag",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "long"
+              }
+            ]
+          },
+          "columnLineage": {
+            "_producer": "https://github.com/yansigit/platform-labs/tree/main/real-time-data-platform",
+            "_schemaURL": "https://openlineage.io/spec/facets/1-0-0/ColumnLineageDatasetFacet.json",
+            "fields": {
+              "risk_flag": {
+                "inputFields": [
+                  {
+                    "namespace": "duckdb:///tmp/rtdp-amendment/warehouse.duckdb",
+                    "name": "warehouse.marts.mart_customer_risk",
+                    "field": "risk_flag",
+                    "transformations": [
+                      {
+                        "type": "DIRECT",
+                        "subtype": "IDENTITY",
+                        "description": "activation sync dbt-evidence-1"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "eventType": "COMPLETE",
+    "eventTime": "2026-12-08T03:00:49.847772+00:00",
+    "producer": "https://github.com/yansigit/platform-labs/tree/main/real-time-data-platform",
+    "schemaURL": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/definitions/RunEvent",
+    "run": {
+      "runId": "sync-20261208T030024Z-544a0ae4",
+      "facets": {}
+    },
+    "job": {
+      "namespace": "real-time-data-platform",
+      "name": "warehouse.build.mart_customer_risk",
+      "facets": {}
+    },
+    "inputs": [
+      {
+        "namespace": "postgres://commerce",
+        "name": "commerce.shop.customers",
+        "facets": {
+          "schema": {
+            "_producer": "https://github.com/yansigit/platform-labs/tree/main/real-time-data-platform",
+            "_schemaURL": "https://openlineage.io/spec/facets/1-0-0/SchemaDatasetFacet.json",
+            "fields": [
+              {
+                "name": "customer_id",
+                "type": "long"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "namespace": "postgres://commerce",
+        "name": "commerce.shop.payments",
+        "facets": {
+          "schema": {
+            "_producer": "https://github.com/yansigit/platform-labs/tree/main/real-time-data-platform",
+            "_schemaURL": "https://openlineage.io/spec/facets/1-0-0/SchemaDatasetFacet.json",
+            "fields": [
+              {
+                "name": "risk_score",
+                "type": "int"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "namespace": "duckdb:///tmp/rtdp-amendment/warehouse.duckdb",
+        "name": "warehouse.marts.mart_customer_risk",
+        "facets": {
+          "schema": {
+            "_producer": "https://github.com/yansigit/platform-labs/tree/main/real-time-data-platform",
+            "_schemaURL": "https://openlineage.io/spec/facets/1-0-0/SchemaDatasetFacet.json",
+            "fields": [
+              {
+                "name": "customer_id",
+                "type": "long"
+              },
+              {
+                "name": "risk_flag",
+                "type": "string"
+              }
+            ]
+          },
+          "columnLineage": {
+            "_producer": "https://github.com/yansigit/platform-labs/tree/main/real-time-data-platform",
+            "_schemaURL": "https://openlineage.io/spec/facets/1-0-0/ColumnLineageDatasetFacet.json",
+            "fields": {
+              "customer_id": {
+                "inputFields": [
+                  {
+                    "namespace": "postgres://commerce",
+                    "name": "commerce.shop.customers",
+                    "field": "customer_id",
+                    "transformations": [
+                      {
+                        "type": "DIRECT",
+                        "subtype": "IDENTITY"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "risk_flag": {
+                "inputFields": [
+                  {
+                    "namespace": "postgres://commerce",
+                    "name": "commerce.shop.payments",
+                    "field": "risk_score",
+                    "transformations": [
+                      {
+                        "type": "INDIRECT",
+                        "subtype": "AGGREGATION",
+                        "description": "high when max(risk_score) >= 90 or failed payments >= 3"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+]

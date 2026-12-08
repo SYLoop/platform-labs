@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "body": {
+    "role": "reader",
+    "source": "product.account_risk",
+    "row": {
+      "customer_id": 1,
+      "segment": "consumer",
+      "risk_flag": "high",
+      "max_risk_score": 95,
+      "lifetime_orders": 2,
+      "lifetime_captured": "40.00",
+      "failed_payments": 3,
+      "updated_at": "2026-12-01T12:00:00+00:00",
+      "mart_run_id": "dbt-evidence-1"
+    }
+  }
+}

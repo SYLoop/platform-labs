@@ -12,6 +12,7 @@ Files are re-fetched when their ETag changes (checked at most every REFRESH_S).
   GET /v1/daily-revenue?days=30&currency=CAD
   GET /v1/customers/risk?flag=high&limit=50
   GET /v1/customers/{customer_id}
+  GET /v1/accounts/{customer_id}/activation   product.account_risk written by reverse ETL
 """
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from minio import Minio
 
 from dataplatform.config import settings
+from dataplatform.reverse_etl.postgres import fetch_activation
 
 REFRESH_S = float(os.environ.get("SERVING_REFRESH_S", "30"))
 app = FastAPI(title="Real-Time Data Platform read API", version="1.0.0")
@@ -126,6 +128,18 @@ def customers_risk(flag: str = Query("high", pattern="^(none|watch|high)$"), lim
     rows = _rows(con.execute("SELECT * FROM mart_customer_risk WHERE risk_flag = ? "
                              "ORDER BY max_risk_score DESC, customer_id LIMIT ?", [flag, limit]))
     return {"role": role, "rows": rows}
+
+
+@app.get("/v1/accounts/{customer_id}/activation")
+def account_activation(customer_id: int, role: str = Depends(role_of)):
+    """Values the reverse ETL sync wrote into PostgreSQL, not the warehouse mart."""
+    try:
+        row = fetch_activation(customer_id, settings().source_dsn)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=503, detail=f"product table unavailable: {type(exc).__name__}") from exc
+    if row is None:
+        raise HTTPException(status_code=404, detail="not found")
+    return {"role": role, "source": "product.account_risk", "row": row}
 
 
 @app.get("/v1/customers/{customer_id}")

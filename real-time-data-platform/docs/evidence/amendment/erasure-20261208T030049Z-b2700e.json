@@ -1,0 +1,106 @@
+{
+  "title": "Erasure (right to be forgotten) run evidence",
+  "kind": "erasure",
+  "run_id": "erasure-20261208T030049Z-b2700e",
+  "started_at": "2026-12-08T03:00:49.590+00:00",
+  "finished_at": "2026-12-08T03:00:49.794+00:00",
+  "catalog_sha256": "966c811f1e350af4161d610afff40cb37de4d16cc49e15924b9fe80f07394905",
+  "request": {
+    "request_id": "REQ-AMENDMENT-1",
+    "subject_table": "customers",
+    "subject_fingerprint": "eaffd0ddc7a069cc",
+    "scope": "source, filesystem lake zones, warehouse file"
+  },
+  "actions": {
+    "source (PostgreSQL commerce.shop)": {
+      "deleted": {
+        "customers": 1,
+        "orders": 1,
+        "payments": 1
+      }
+    },
+    "lake (filesystem)": [
+      {
+        "object": "curated/customers/date=2026-12-01/1.parquet",
+        "rows_before": 1,
+        "rows_dropped": 1,
+        "rows_after": 0
+      },
+      {
+        "object": "curated/table=customers/date=2026-12-01/1.parquet",
+        "rows_before": 1,
+        "rows_dropped": 1,
+        "rows_after": 0
+      },
+      {
+        "object": "landing/table=customers/date=2026-12-01/hour=01/1.parquet",
+        "rows_before": 1,
+        "rows_dropped": 1,
+        "rows_after": 0
+      },
+      {
+        "object": "marts/mart_customer_risk/run_id=evidence/1.parquet",
+        "rows_before": 1,
+        "rows_dropped": 1,
+        "rows_after": 0
+      },
+      {
+        "object": "raw/customers/date=2026-12-01/1.parquet",
+        "rows_before": 1,
+        "rows_dropped": 1,
+        "rows_after": 0
+      },
+      {
+        "object": "raw/payments/date=2026-12-01/100.parquet",
+        "rows_before": 1,
+        "rows_dropped": 1,
+        "rows_after": 0
+      }
+    ],
+    "warehouse": [
+      {
+        "relation": "marts.mart_customer_risk",
+        "deleted_rows": 1
+      }
+    ]
+  },
+  "verification": [
+    {
+      "store": "source",
+      "check": "shop.customers rows of subject",
+      "remaining": 0
+    },
+    {
+      "store": "source",
+      "check": "shop.orders rows of subject",
+      "remaining": 0
+    },
+    {
+      "store": "source",
+      "check": "shop.payments rows of subject",
+      "remaining": 0
+    },
+    {
+      "store": "lake",
+      "check": "filesystem parquet customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "lake",
+      "check": "filesystem parquet subject's order_id",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "marts.mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    }
+  ],
+  "verified": true,
+  "notes": [
+    "Filesystem lake: MinIO was not used for this run. Prefixes are the layout standard's relative paths.",
+    "CDC was not running, so this run does not wait for a Debezium transaction.",
+    "The report identifies the subject only by a salted SHA-256 fingerprint."
+  ],
+  "evidence": {}
+}

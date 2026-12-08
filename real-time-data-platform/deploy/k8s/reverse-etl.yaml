@@ -1,0 +1,176 @@
+# Reverse ETL. The Deployment is the control API. It queues a sync when the
+# warehouse file is not on this pod. The CronJob is the worker: it mounts the
+# warehouse PVC and drains the queue. The PVC is ReadWriteOnce and is also
+# mounted by the warehouse CronJobs, so this job is Forbid and off their
+# */15 schedule. Schema product is outside the CDC publication.
+# Secrets stay in real-time-data-platform-secrets; this file has no credentials.
+apiVersion: v1
+kind: Service
+metadata:
+  name: reverse-etl
+spec:
+  selector:
+    app.kubernetes.io/name: reverse-etl
+  ports:
+    - {name: http, port: 80, targetPort: http}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reverse-etl
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: reverse-etl
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: reverse-etl
+        app.kubernetes.io/part-of: real-time-data-platform
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: reverse-etl
+          image: ghcr.io/yansigit/real-time-data-platform:latest
+          command: ["python", "-m", "dataplatform.reverse_etl", "serve"]
+          env:
+            - name: COMMERCE_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: real-time-data-platform-secrets
+                  key: commerce-db-password
+            - name: SOURCE_DSN
+              value: postgresql://commerce_app:$(COMMERCE_DB_PASSWORD)@postgres:5432/commerce
+            - name: KAFKA_BOOTSTRAP
+              value: kafka:9092
+            - name: S3_ENDPOINT
+              value: http://minio:9000
+            - name: S3_ACCESS_KEY
+              value: rtdp-pipeline
+            - name: S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: real-time-data-platform-secrets
+                  key: pipeline-s3-secret
+            - name: OPENLINEAGE_URL
+              value: http://marquez:5000
+            - name: WAREHOUSE_PATH
+              value: /tmp/warehouse-absent.duckdb
+            - name: REVERSE_ETL_ROLE
+              value: activation
+            - name: PORT
+              value: "8000"
+          ports:
+            - {name: http, containerPort: 8000}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+          resources:
+            requests: {cpu: 50m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: reverse-etl-worker
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  schedule: "7,22,37,52 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: reverse-etl-worker
+            app.kubernetes.io/part-of: real-time-data-platform
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: worker
+              image: ghcr.io/yansigit/real-time-data-platform:latest
+              command: ["python", "-m", "dataplatform.reverse_etl", "drain"]
+              env:
+                - name: COMMERCE_DB_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: real-time-data-platform-secrets
+                      key: commerce-db-password
+                - name: SOURCE_DSN
+                  value: postgresql://commerce_app:$(COMMERCE_DB_PASSWORD)@postgres:5432/commerce
+                - name: KAFKA_BOOTSTRAP
+                  value: kafka:9092
+                - name: S3_ENDPOINT
+                  value: http://minio:9000
+                - name: S3_ACCESS_KEY
+                  value: rtdp-pipeline
+                - name: S3_SECRET_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: real-time-data-platform-secrets
+                      key: pipeline-s3-secret
+                - name: OPENLINEAGE_URL
+                  value: http://marquez:5000
+                - name: WAREHOUSE_PATH
+                  value: /data/warehouse.duckdb
+                - name: MART_DUCKDB
+                  value: /data/warehouse.duckdb
+                - name: REVERSE_ETL_ROLE
+                  value: activation
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - {name: tmp, mountPath: /tmp}
+                - {name: warehouse, mountPath: /data}
+              resources:
+                requests: {cpu: 100m, memory: 256Mi}
+                limits: {cpu: "1", memory: 1Gi}
+          volumes:
+            - name: tmp
+              emptyDir: {}
+            - name: warehouse
+              persistentVolumeClaim:
+                claimName: warehouse

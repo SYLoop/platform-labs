@@ -16,6 +16,7 @@ from airflow.providers.cncf.kubernetes.operators.pod import KubernetesPodOperato
 
 NAMESPACE = os.environ.get("RTDP_NAMESPACE", "rtdp-processing")
 IMAGE = os.environ.get("RTDP_APP_IMAGE", "ghcr.io/yansigit/real-time-data-platform:latest")
+SPARK_IMAGE = os.environ.get("RTDP_SPARK_IMAGE", "ghcr.io/yansigit/real-time-data-platform-spark-job:latest")
 SECRET = "rtdp-processing-secrets"
 
 
@@ -55,6 +56,7 @@ DEFAULT_ARGS = {
 
 
 def pod_task(task_id: str, cmd: list[str], *, warehouse: bool = False, lineage_parent: bool = True,
+             image: str | None = None, security_context=None, resources=None,
              **kw) -> KubernetesPodOperator:
     env = list(ENV)
     if lineage_parent:
@@ -67,17 +69,17 @@ def pod_task(task_id: str, cmd: list[str], *, warehouse: bool = False, lineage_p
         task_id=task_id,
         name=task_id.replace("_", "-"),
         namespace=NAMESPACE,
-        image=IMAGE,
+        image=image or IMAGE,
         image_pull_policy="IfNotPresent",
         cmds=cmd[:1],
         arguments=cmd[1:],
         env_vars=env,
         volumes=[WAREHOUSE] if warehouse else [],
         volume_mounts=[WAREHOUSE_MOUNT] if warehouse else [],
-        security_context=k8s.V1PodSecurityContext(run_as_non_root=True, run_as_user=10001, run_as_group=10001,
-                                                   fs_group=10001),
-        container_resources=k8s.V1ResourceRequirements(requests={"cpu": "100m", "memory": "256Mi"},
-                                                       limits={"memory": "2Gi"}),
+        security_context=security_context or k8s.V1PodSecurityContext(
+            run_as_non_root=True, run_as_user=10001, run_as_group=10001, fs_group=10001),
+        container_resources=resources or k8s.V1ResourceRequirements(requests={"cpu": "100m", "memory": "256Mi"},
+                                                                    limits={"memory": "2Gi"}),
         get_logs=True,
         on_finish_action="delete_succeeded_pod",
         **kw,

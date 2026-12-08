@@ -1,0 +1,161 @@
+{
+  "dry_run": {
+    "status": "ok",
+    "rows_read": 4,
+    "rows_inserted": 3,
+    "rows_updated": 0,
+    "rows_skipped": 0,
+    "rows_quarantined": 1,
+    "writes_applied": false,
+    "mart_run_id": "dbt-evidence-1"
+  },
+  "apply": {
+    "status": "ok",
+    "rows_read": 4,
+    "rows_inserted": 3,
+    "rows_updated": 0,
+    "rows_skipped": 0,
+    "rows_quarantined": 1,
+    "writes_applied": true,
+    "mart_run_id": "dbt-evidence-1",
+    "run_id": "sync-20261208T030024Z-544a0ae4"
+  },
+  "rerun": {
+    "status": "ok",
+    "rows_read": 4,
+    "rows_inserted": 0,
+    "rows_updated": 0,
+    "rows_skipped": 4,
+    "rows_quarantined": 0,
+    "writes_applied": true
+  },
+  "counts_match": true,
+  "activation_api": {
+    "status": 200,
+    "body": {
+      "role": "reader",
+      "source": "product.account_risk",
+      "row": {
+        "customer_id": 1,
+        "segment": "consumer",
+        "risk_flag": "high",
+        "max_risk_score": 95,
+        "lifetime_orders": 2,
+        "lifetime_captured": "40.00",
+        "failed_payments": 3,
+        "updated_at": "2026-12-01T12:00:00+00:00",
+        "mart_run_id": "dbt-evidence-1"
+      }
+    }
+  },
+  "pii_fail_status": "failed",
+  "pii_fail_reason": "risk_flag: class pii is not in allow_classes ['financial', 'public']",
+  "account_rows_unchanged_after_pii_fail": true,
+  "account_rows_after_apply": [
+    {
+      "customer_id": 1,
+      "risk_flag": "high",
+      "content_hash": "12bfeb63af8adcfffab174156c3e13522f8fedac53042c6e5f6b86b8d7417041"
+    },
+    {
+      "customer_id": 2,
+      "risk_flag": "none",
+      "content_hash": "ca171efec411ab5c9dd09381a0a7e70fd3be83315f166f034421c5c068a1a626"
+    },
+    {
+      "customer_id": 3,
+      "risk_flag": "watch",
+      "content_hash": "02fd68def7182cee47ae1bf81bdd4c9d39c446f3e6532f9893e7974fb4020027"
+    }
+  ],
+  "compact_exit": 0,
+  "compact": {
+    "rows_in": 505,
+    "rows_out": 502,
+    "status": "ok",
+    "file_size_gate": {
+      "file_count": 2,
+      "over_max": [],
+      "under_target": [
+        {
+          "path": "/tmp/rtdp-amendment/curated/table=payments/date=2026-12-01/part-00000-d40d0667-004a-49e4-bb9f-01b970dcc8f6.c000.zstd.parquet",
+          "bytes": 4892
+        },
+        {
+          "path": "/tmp/rtdp-amendment/curated/table=payments/date=2026-12-02/part-00000-d40d0667-004a-49e4-bb9f-01b970dcc8f6.c000.zstd.parquet",
+          "bytes": 3382
+        }
+      ],
+      "pass": true
+    }
+  },
+  "additive_exit": 0,
+  "additive_result": "RESULT {\"run_id\": \"compact-evidence-add\", \"rows_in\": 506, \"rows_out\": 503, \"partitions\": [{\"table\": \"payments\", \"date\": \"2026-12-01\", \"files\": [\"table=payments/date=2026-12-01/part-00000-8d96c481-f687-42d3-84ee-3f1ca2b8d977.c000.zstd.parquet\"], \"bytes\": 5124}, {\"table\": \"payments\", \"date\": \"2026-12-02\", \"files\": [\"table=payments/date=2026-12-02/part-00000-8d96c481-f687-42d3-84ee-3f1ca2b8d977.c000.zstd.parquet\"], \"bytes\": 3605}, {\"table\": \"payments\", \"date\": \"2026-12-03\", \"files\": [\"table=payments/date=2026-12-03/part-00000-8d96c481-f687-42d3-84ee-3f1ca2b8d977.c000.zstd.parquet\"], \"bytes\": 3638}], \"file_size_gate\": {\"file_count\": 3, \"over_max\": [], \"under_target\": [{\"path\": \"/tmp/rtdp-amendment/curated/table=payments/date=2026-12-01/part-00000-8d96c481-f687-42d3-84ee-3f1ca2b8d977.c000.zstd.parquet\", \"bytes\": 5124}, {\"path\": \"/tmp/rtdp-amendment/curated/table=payments/date=2026-12-02/part-00000-8d96c481-f687-42d3-84ee-3f1ca2b8d977.c000.zstd.parquet\", \"bytes\": 3605}, {\"path\": \"/tmp/rtdp-amendment/curated/table=payments/date=2026-12-03/part-00000-8d96c481-f687-42d3-84ee-3f1ca2b8d977.c000.zstd.parquet\", \"bytes\": 3638}], \"pass\": true}, \"seconds\": 8.25, \"status\": \"ok\"}",
+  "drop_exit": 2,
+  "drop_stderr_tail": "enp0s3)\n26/12/08 03:00:43 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address\nUsing Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties\nSetting default log level to \"WARN\".\nTo adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).\n26/12/08 03:00:43 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable\nrefusing in-place drop or rename of: status, note\n",
+  "manifests_before_drop": [
+    "compact-evidence-1.json",
+    "compact-evidence-add.json"
+  ],
+  "manifests_after_drop": [
+    "compact-evidence-1.json",
+    "compact-evidence-add.json"
+  ],
+  "prune": {
+    "rows": {
+      "partitioned": 100,
+      "flat": 100
+    },
+    "partitioned_counts": {
+      "scanning_files": 2,
+      "scanning_files_total": 8,
+      "total_files_read": 2
+    },
+    "flat_counts": {
+      "total_files_read": 8
+    }
+  },
+  "erasure_verified": true,
+  "erasure_verification": [
+    {
+      "store": "source",
+      "check": "shop.customers rows of subject",
+      "remaining": 0
+    },
+    {
+      "store": "source",
+      "check": "shop.orders rows of subject",
+      "remaining": 0
+    },
+    {
+      "store": "source",
+      "check": "shop.payments rows of subject",
+      "remaining": 0
+    },
+    {
+      "store": "lake",
+      "check": "filesystem parquet customer_id = subject",
+      "remaining": 0
+    },
+    {
+      "store": "lake",
+      "check": "filesystem parquet subject's order_id",
+      "remaining": 0
+    },
+    {
+      "store": "warehouse",
+      "check": "marts.mart_customer_risk WHERE customer_id = subject",
+      "remaining": 0
+    }
+  ],
+  "survivor": {
+    "source_customer_2": 1,
+    "lake_customer_2": 5,
+    "lake_order_200": 1,
+    "warehouse_customer_2": 1
+  },
+  "marquez": {
+    "posted": false,
+    "reason": "OPENLINEAGE_URL is not set"
+  }
+}
