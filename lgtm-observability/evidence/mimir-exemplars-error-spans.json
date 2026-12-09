@@ -1,0 +1,913 @@
+{
+ "status": "success",
+ "data": [
+  {
+   "seriesLabels": {
+    "__metrics_gen_instance": "tempo-0",
+    "__name__": "traces_spanmetrics_latency_bucket",
+    "le": "0.002",
+    "service": "control-plane",
+    "span_kind": "SPAN_KIND_SERVER",
+    "span_name": "GET /v1/platform/tenants",
+    "status_code": "STATUS_CODE_ERROR"
+   },
+   "exemplars": [
+    {
+     "labels": {
+      "traceID": "159cdb58d3ec21d71602ee8c037265e6"
+     },
+     "value": "0.0009757",
+     "timestamp": 1796781992.115
+    },
+    {
+     "labels": {
+      "traceID": "4ee19193137cb7bb527513a456c5ba7c"
+     },
+     "value": "0.001199845",
+     "timestamp": 1796782007.114
+    },
+    {
+     "labels": {
+      "traceID": "eb243acddee00eeaaaedc8f101552c3b"
+     },
+     "value": "0.000955009",
+     "timestamp": 1796782022.114
+    },
+    {
+     "labels": {
+      "traceID": "1f2945ce7c6115dbcae2962c491c52e3"
+     },
+     "value": "0.000699988",
+     "timestamp": 1796782037.114
+    },
+    {
+     "labels": {
+      "traceID": "b1c91250b1136dbbd69867a25c54c4d0"
+     },
+     "value": "0.000934511",
+     "timestamp": 1796782052.115
+    },
+    {
+     "labels": {
+      "traceID": "5a035fc046a59a0a29a772acd7d921e"
+     },
+     "value": "0.001711442",
+     "timestamp": 1796782067.115
+    },
+    {
+     "labels": {
+      "traceID": "f17ee3cf564127c7cb01428bc593403f"
+     },
+     "value": "0.001055219",
+     "timestamp": 1796782082.115
+    },
+    {
+     "labels": {
+      "traceID": "c10396415fe90f21840d67d2439af6"
+     },
+     "value": "0.000769323",
+     "timestamp": 1796782112.114
+    },
+    {
+     "labels": {
+      "traceID": "b12841f5fa9cfa65849495a6b114df38"
+     },
+     "value": "0.000865145",
+     "timestamp": 1796782127.115
+    },
+    {
+     "labels": {
+      "traceID": "5d099e7cef5d95d10630caedce301997"
+     },
+     "value": "0.000916067",
+     "timestamp": 1796782142.115
+    },
+    {
+     "labels": {
+      "traceID": "1dcb49140d0774ed77a3ebcb5f06242d"
+     },
+     "value": "0.000998554",
+     "timestamp": 1796782157.115
+    },
+    {
+     "labels": {
+      "traceID": "cfbc56b5c06f2a297799fb81ea4a64ec"
+     },
+     "value": "0.000833863",
+     "timestamp": 1796782172.115
+    },
+    {
+     "labels": {
+      "traceID": "7a43e34b3c0c3ca74cd27d49c7d2f68a"
+     },
+     "value": "0.000678",
+     "timestamp": 1796782187.115
+    },
+    {
+     "labels": {
+      "traceID": "b52e428446aeec1168f68eea4e249437"
+     },
+     "value": "0.001534935",
+     "timestamp": 1796782202.115
+    },
+    {
+     "labels": {
+      "traceID": "b9bab615e7bed41b12e2f025a64c84c5"
+     },
+     "value": "0.000851092",
+     "timestamp": 1796782217.119
+    },
+    {
+     "labels": {
+      "traceID": "c98067cda8bd243f6bf334e92ff1fd34"
+     },
+     "value": "0.001117177",
+     "timestamp": 1796782232.115
+    },
+    {
+     "labels": {
+      "traceID": "8826a847be7f1025a971afc712d2531b"
+     },
+     "value": "0.000868676",
+     "timestamp": 1796782247.114
+    },
+    {
+     "labels": {
+      "traceID": "6cd0aa48bf0f2b34c0a1bdfea98bff88"
+     },
+     "value": "0.001595271",
+     "timestamp": 1796782262.115
+    },
+    {
+     "labels": {
+      "traceID": "9faad338f14777b756c1cbe52667f27b"
+     },
+     "value": "0.00108616",
+     "timestamp": 1796782277.115
+    },
+    {
+     "labels": {
+      "traceID": "76dfc7d381d4647354b9bb6775a945c7"
+     },
+     "value": "0.001528994",
+     "timestamp": 1796782292.115
+    },
+    {
+     "labels": {
+      "traceID": "86f71549fd5db337090983185e008a4c"
+     },
+     "value": "0.000758132",
+     "timestamp": 1796782307.115
+    },
+    {
+     "labels": {
+      "traceID": "9b5e3d7d7bcbe4df8100ccc99abf444"
+     },
+     "value": "0.001068622",
+     "timestamp": 1796782322.114
+    },
+    {
+     "labels": {
+      "traceID": "e98d4efafda04f9a41915ba05ee85735"
+     },
+     "value": "0.00080818",
+     "timestamp": 1796782337.115
+    },
+    {
+     "labels": {
+      "traceID": "d617cd3c2b82c840ad738ae096bfc813"
+     },
+     "value": "0.000902778",
+     "timestamp": 1796782352.115
+    },
+    {
+     "labels": {
+      "traceID": "eb5fa27751910a0f4e45dc140d719c1f"
+     },
+     "value": "0.001256081",
+     "timestamp": 1796782367.115
+    },
+    {
+     "labels": {
+      "traceID": "a073450edf503f9f7348f18d8112141d"
+     },
+     "value": "0.001639638",
+     "timestamp": 1796782382.115
+    },
+    {
+     "labels": {
+      "traceID": "7d4d05ab8883ac34b86fb520346ca53d"
+     },
+     "value": "0.001460451",
+     "timestamp": 1796782397.115
+    }
+   ]
+  },
+  {
+   "seriesLabels": {
+    "__metrics_gen_instance": "tempo-0",
+    "__name__": "traces_spanmetrics_latency_bucket",
+    "le": "0.002",
+    "service": "control-plane",
+    "span_kind": "SPAN_KIND_SERVER",
+    "span_name": "POST /v1/platform/tenants",
+    "status_code": "STATUS_CODE_ERROR"
+   },
+   "exemplars": [
+    {
+     "labels": {
+      "traceID": "42ea2520df6c4418c02c55053d86dc29"
+     },
+     "value": "0.001280202",
+     "timestamp": 1796782007.114
+    },
+    {
+     "labels": {
+      "traceID": "3d7c6832f7f24b01a90586e791cf4e71"
+     },
+     "value": "0.001337427",
+     "timestamp": 1796782067.115
+    },
+    {
+     "labels": {
+      "traceID": "673d1b0e15bada8fdc003124ae849fd4"
+     },
+     "value": "0.001099142",
+     "timestamp": 1796782277.115
+    }
+   ]
+  },
+  {
+   "seriesLabels": {
+    "__metrics_gen_instance": "tempo-0",
+    "__name__": "traces_spanmetrics_latency_bucket",
+    "le": "0.008",
+    "service": "control-plane",
+    "span_kind": "SPAN_KIND_SERVER",
+    "span_name": "GET /v1/platform/tenants",
+    "status_code": "STATUS_CODE_ERROR"
+   },
+   "exemplars": [
+    {
+     "labels": {
+      "traceID": "48c57165c36aa00ff070c2b7163c9b12"
+     },
+     "value": "0.004756922",
+     "timestamp": 1796782247.114
+    }
+   ]
+  },
+  {
+   "seriesLabels": {
+    "__metrics_gen_instance": "tempo-0",
+    "__name__": "traces_spanmetrics_latency_bucket",
+    "le": "0.016",
+    "service": "control-plane",
+    "span_kind": "SPAN_KIND_SERVER",
+    "span_name": "GET /v1/platform/tenants",
+    "status_code": "STATUS_CODE_ERROR"
+   },
+   "exemplars": [
+    {
+     "labels": {
+      "traceID": "7be8ee63f6361e933ec9078f490add3c"
+     },
+     "value": "0.008088316",
+     "timestamp": 1796782262.115
+    }
+   ]
+  },
+  {
+   "seriesLabels": {
+    "__metrics_gen_instance": "tempo-0",
+    "__name__": "traces_spanmetrics_latency_bucket",
+    "le": "1.024",
+    "service": "control-plane",
+    "span_kind": "SPAN_KIND_SERVER",
+    "span_name": "GET /v1/platform/tenants",
+    "status_code": "STATUS_CODE_ERROR"
+   },
+   "exemplars": [
+    {
+     "labels": {
+      "traceID": "ba5384055ea0a7ee2b73d355410c8f15"
+     },
+     "value": "1.008688019",
+     "timestamp": 1796781992.115
+    },
+    {
+     "labels": {
+      "traceID": "cf98062d5030adc5793582cda5e69e85"
+     },
+     "value": "1.015439331",
+     "timestamp": 1796782007.114
+    },
+    {
+     "labels": {
+      "traceID": "16ca9432c8734b012d9e8287e544b8e2"
+     },
+     "value": "1.001707832",
+     "timestamp": 1796782022.114
+    },
+    {
+     "labels": {
+      "traceID": "5ee981383998acc65f7f53a26f2a5a3f"
+     },
+     "value": "1.016082362",
+     "timestamp": 1796782037.114
+    },
+    {
+     "labels": {
+      "traceID": "1e8d4f0fa81f3433513594e896a8c10"
+     },
+     "value": "1.00958307",
+     "timestamp": 1796782052.115
+    },
+    {
+     "labels": {
+      "traceID": "b279dc9843ee7930429efe50fb80c199"
+     },
+     "value": "1.012472928",
+     "timestamp": 1796782067.115
+    },
+    {
+     "labels": {
+      "traceID": "fc960d7dac5068cd4acd3a7ad1cccbb4"
+     },
+     "value": "1.00995656",
+     "timestamp": 1796782082.115
+    },
+    {
+     "labels": {
+      "traceID": "3d7eaac4d0cbb137f2006d29db609bba"
+     },
+     "value": "1.009487431",
+     "timestamp": 1796782097.114
+    },
+    {
+     "labels": {
+      "traceID": "f3866ece683ca91788e58462b9764c0c"
+     },
+     "value": "1.008189121",
+     "timestamp": 1796782112.114
+    },
+    {
+     "labels": {
+      "traceID": "10cdd416ca51442cdf2fd49482d71dc3"
+     },
+     "value": "1.009629753",
+     "timestamp": 1796782127.115
+    },
+    {
+     "labels": {
+      "traceID": "b5319fcb5f6a91aeb1f39b7955a4f495"
+     },
+     "value": "1.020119468",
+     "timestamp": 1796782142.115
+    },
+    {
+     "labels": {
+      "traceID": "65ecb2be3d9b2df937d263057aa95253"
+     },
+     "value": "1.010004978",
+     "timestamp": 1796782157.115
+    },
+    {
+     "labels": {
+      "traceID": "38a5467d0888cc535a59e103a36d4e4a"
+     },
+     "value": "1.01075205",
+     "timestamp": 1796782172.115
+    },
+    {
+     "labels": {
+      "traceID": "6b6590216e87c94f5ab65a1e3a71e98b"
+     },
+     "value": "1.009894537",
+     "timestamp": 1796782187.115
+    },
+    {
+     "labels": {
+      "traceID": "1289c5047d449cb96035fb505cdf7687"
+     },
+     "value": "1.009597473",
+     "timestamp": 1796782202.115
+    },
+    {
+     "labels": {
+      "traceID": "549478094a1f0869330c6428d0efc954"
+     },
+     "value": "1.009238516",
+     "timestamp": 1796782217.119
+    },
+    {
+     "labels": {
+      "traceID": "738b474b100c295997eab7fa25bd0eb"
+     },
+     "value": "1.010045932",
+     "timestamp": 1796782232.115
+    },
+    {
+     "labels": {
+      "traceID": "43ac369cf00d03605c2c00f7cd35f2a0"
+     },
+     "value": "1.003980602",
+     "timestamp": 1796782247.114
+    },
+    {
+     "labels": {
+      "traceID": "d3be054c11b90b655040ee6a13c6341d"
+     },
+     "value": "1.01204018",
+     "timestamp": 1796782262.115
+    },
+    {
+     "labels": {
+      "traceID": "4833f3e81ebce26a832a857268d2e425"
+     },
+     "value": "1.019427893",
+     "timestamp": 1796782277.115
+    },
+    {
+     "labels": {
+      "traceID": "be8cbbd2f686ae74fc8c1837b1d3833"
+     },
+     "value": "1.003751433",
+     "timestamp": 1796782292.115
+    },
+    {
+     "labels": {
+      "traceID": "8d072a3c333286d8d0f83c05d8e3ea48"
+     },
+     "value": "1.005485396",
+     "timestamp": 1796782307.115
+    },
+    {
+     "labels": {
+      "traceID": "f0bdf8936e57d8ffa035cdb5e253dba2"
+     },
+     "value": "1.00953672",
+     "timestamp": 1796782322.114
+    },
+    {
+     "labels": {
+      "traceID": "98a7a91ec84dbb37c177a6178b3665f0"
+     },
+     "value": "1.008831441",
+     "timestamp": 1796782337.115
+    },
+    {
+     "labels": {
+      "traceID": "c00faf927964d7df2db33c79cde4f3e7"
+     },
+     "value": "1.009428191",
+     "timestamp": 1796782352.115
+    },
+    {
+     "labels": {
+      "traceID": "97c2cacbf12bc429f9d7ecba0b9b3d0c"
+     },
+     "value": "1.00301373",
+     "timestamp": 1796782367.115
+    },
+    {
+     "labels": {
+      "traceID": "2fd58cdda981654b2325c7fd0e87b51e"
+     },
+     "value": "1.008613739",
+     "timestamp": 1796782382.115
+    }
+   ]
+  },
+  {
+   "seriesLabels": {
+    "__metrics_gen_instance": "tempo-0",
+    "__name__": "traces_spanmetrics_latency_bucket",
+    "le": "1.024",
+    "service": "control-plane",
+    "span_kind": "SPAN_KIND_SERVER",
+    "span_name": "POST /v1/platform/tenants",
+    "status_code": "STATUS_CODE_ERROR"
+   },
+   "exemplars": [
+    {
+     "labels": {
+      "traceID": "196df0eabe05d5f97b963518dd409d9d"
+     },
+     "value": "1.00335091",
+     "timestamp": 1796782007.114
+    },
+    {
+     "labels": {
+      "traceID": "2ef3243d8e88267fd73b581d4709c813"
+     },
+     "value": "1.005399534",
+     "timestamp": 1796782022.114
+    },
+    {
+     "labels": {
+      "traceID": "4ff6e0c89d2cc4f3658a6de2deb4551d"
+     },
+     "value": "1.008635628",
+     "timestamp": 1796782037.114
+    },
+    {
+     "labels": {
+      "traceID": "995c5a6360eb4a207186790e12d6f4e4"
+     },
+     "value": "1.009718648",
+     "timestamp": 1796782052.115
+    },
+    {
+     "labels": {
+      "traceID": "8897f84a6da98fb3de2ffa4719e217ae"
+     },
+     "value": "1.009507484",
+     "timestamp": 1796782067.115
+    },
+    {
+     "labels": {
+      "traceID": "82464a63c9ebc07e6a7526dfd87d147f"
+     },
+     "value": "1.009286892",
+     "timestamp": 1796782082.115
+    },
+    {
+     "labels": {
+      "traceID": "504b8c6add673c534b982f3d5024a09c"
+     },
+     "value": "1.010294591",
+     "timestamp": 1796782097.114
+    },
+    {
+     "labels": {
+      "traceID": "956342e7c9a51c323e7e6336ca74327"
+     },
+     "value": "1.009782443",
+     "timestamp": 1796782127.115
+    },
+    {
+     "labels": {
+      "traceID": "3ca1778beafd57aac526bb2cab9bec04"
+     },
+     "value": "1.009031633",
+     "timestamp": 1796782142.115
+    },
+    {
+     "labels": {
+      "traceID": "e4a9ea3affeec8fcab6e2c0b83428269"
+     },
+     "value": "1.005337299",
+     "timestamp": 1796782172.115
+    },
+    {
+     "labels": {
+      "traceID": "79e0e8de4b74250388ab22297e336f42"
+     },
+     "value": "1.013989059",
+     "timestamp": 1796782187.115
+    },
+    {
+     "labels": {
+      "traceID": "7040551440f9407f115294353f48a6c3"
+     },
+     "value": "1.023786571",
+     "timestamp": 1796782202.115
+    },
+    {
+     "labels": {
+      "traceID": "ef2e2318cad8daf8135db5dd3d058d12"
+     },
+     "value": "1.005509109",
+     "timestamp": 1796782217.119
+    },
+    {
+     "labels": {
+      "traceID": "1dd2d4509e79cab6a138d3a5ecf09d96"
+     },
+     "value": "1.017766474",
+     "timestamp": 1796782247.114
+    },
+    {
+     "labels": {
+      "traceID": "e20ddff7aa3abb64913631fb3cfefa5b"
+     },
+     "value": "1.005055149",
+     "timestamp": 1796782262.115
+    },
+    {
+     "labels": {
+      "traceID": "c9e4624712f7389855e78e1037acb053"
+     },
+     "value": "1.009501873",
+     "timestamp": 1796782277.115
+    },
+    {
+     "labels": {
+      "traceID": "f1ff5f0c351650fcc39f4f435ae7fc31"
+     },
+     "value": "1.009935552",
+     "timestamp": 1796782307.115
+    },
+    {
+     "labels": {
+      "traceID": "614e55a5633d978ffe9348df0cd05cf3"
+     },
+     "value": "1.013198879",
+     "timestamp": 1796782337.115
+    },
+    {
+     "labels": {
+      "traceID": "c33e117d6c5235cfa50550df1de80fa1"
+     },
+     "value": "1.00977992",
+     "timestamp": 1796782352.115
+    },
+    {
+     "labels": {
+      "traceID": "7e45071f000cc4c546a235a0ba69534"
+     },
+     "value": "1.006497935",
+     "timestamp": 1796782382.115
+    }
+   ]
+  },
+  {
+   "seriesLabels": {
+    "__metrics_gen_instance": "tempo-0",
+    "__name__": "traces_spanmetrics_latency_bucket",
+    "le": "2.048",
+    "service": "control-plane",
+    "span_kind": "SPAN_KIND_SERVER",
+    "span_name": "GET /v1/platform/tenants",
+    "status_code": "STATUS_CODE_ERROR"
+   },
+   "exemplars": [
+    {
+     "labels": {
+      "traceID": "3e3104df7379647116426f3b6bf04ece"
+     },
+     "value": "1.036883891",
+     "timestamp": 1796782007.114
+    },
+    {
+     "labels": {
+      "traceID": "6c7bdad5f11c1422f0168c4aa6c21841"
+     },
+     "value": "1.028919528",
+     "timestamp": 1796782022.114
+    },
+    {
+     "labels": {
+      "traceID": "3005dd9ab9d99800b658095bc5e5ba85"
+     },
+     "value": "1.028478429",
+     "timestamp": 1796782037.114
+    },
+    {
+     "labels": {
+      "traceID": "427429c24c57d5ad697f06e082ed1496"
+     },
+     "value": "1.028800403",
+     "timestamp": 1796782052.115
+    },
+    {
+     "labels": {
+      "traceID": "9c63225d1a3f2df49bba6f3f08167a29"
+     },
+     "value": "1.032506673",
+     "timestamp": 1796782067.115
+    },
+    {
+     "labels": {
+      "traceID": "14e0ebf56c47979f655bb1b9fb027c2c"
+     },
+     "value": "1.026269161",
+     "timestamp": 1796782082.115
+    },
+    {
+     "labels": {
+      "traceID": "7bb35af911aa6b66372ed7790da136ab"
+     },
+     "value": "1.029602049",
+     "timestamp": 1796782112.114
+    },
+    {
+     "labels": {
+      "traceID": "266ffb5eeadf95be7866c6aa17970b5e"
+     },
+     "value": "2.034224339",
+     "timestamp": 1796782127.115
+    },
+    {
+     "labels": {
+      "traceID": "a8c3e5b0a6b2d45246d06022d92e74bb"
+     },
+     "value": "2.034195939",
+     "timestamp": 1796782157.115
+    },
+    {
+     "labels": {
+      "traceID": "9c659ffad520dffab5733b93e2ed060f"
+     },
+     "value": "1.027981755",
+     "timestamp": 1796782172.115
+    },
+    {
+     "labels": {
+      "traceID": "d5443c7252553ce874e8ae7fc03089db"
+     },
+     "value": "1.033435587",
+     "timestamp": 1796782187.115
+    },
+    {
+     "labels": {
+      "traceID": "43847d4778a5bb9d4c838422dd5e514a"
+     },
+     "value": "1.027373169",
+     "timestamp": 1796782217.119
+    },
+    {
+     "labels": {
+      "traceID": "978fe602bd457201dcae57d14c25ee8c"
+     },
+     "value": "1.032729267",
+     "timestamp": 1796782232.115
+    },
+    {
+     "labels": {
+      "traceID": "1b0a9796874e9c136d5e3c4eec46b06f"
+     },
+     "value": "1.028203279",
+     "timestamp": 1796782247.114
+    },
+    {
+     "labels": {
+      "traceID": "dd4fa388150864af224d4020ffd38dd2"
+     },
+     "value": "1.03574343",
+     "timestamp": 1796782277.115
+    },
+    {
+     "labels": {
+      "traceID": "1672e2a3ef0c41a08130b83ab8125b56"
+     },
+     "value": "1.035730557",
+     "timestamp": 1796782292.115
+    },
+    {
+     "labels": {
+      "traceID": "d69380333422e0a4fe70cd66f908c4b6"
+     },
+     "value": "1.029743653",
+     "timestamp": 1796782307.115
+    },
+    {
+     "labels": {
+      "traceID": "10338caa4d9869bb77f50734d9785783"
+     },
+     "value": "1.032995813",
+     "timestamp": 1796782322.114
+    },
+    {
+     "labels": {
+      "traceID": "cad2d75d1924c8ee5ccb96ac8d6e0722"
+     },
+     "value": "1.027118437",
+     "timestamp": 1796782337.115
+    },
+    {
+     "labels": {
+      "traceID": "560a46bc372bb2f99e61b81c1b85a520"
+     },
+     "value": "1.027481144",
+     "timestamp": 1796782352.115
+    },
+    {
+     "labels": {
+      "traceID": "895bdb55a25a2ada94fe69768c06b369"
+     },
+     "value": "1.027455516",
+     "timestamp": 1796782367.115
+    },
+    {
+     "labels": {
+      "traceID": "6275255c231f07807ec7141f992a416c"
+     },
+     "value": "1.035455216",
+     "timestamp": 1796782382.115
+    }
+   ]
+  },
+  {
+   "seriesLabels": {
+    "__metrics_gen_instance": "tempo-0",
+    "__name__": "traces_spanmetrics_latency_bucket",
+    "le": "2.048",
+    "service": "control-plane",
+    "span_kind": "SPAN_KIND_SERVER",
+    "span_name": "POST /v1/platform/tenants",
+    "status_code": "STATUS_CODE_ERROR"
+   },
+   "exemplars": [
+    {
+     "labels": {
+      "traceID": "53f1445b844c88a7079193d45bd33c21"
+     },
+     "value": "2.030061914",
+     "timestamp": 1796781992.115
+    },
+    {
+     "labels": {
+      "traceID": "8405b93d74469a987644afb2cb004aaa"
+     },
+     "value": "1.027392199",
+     "timestamp": 1796782112.114
+    },
+    {
+     "labels": {
+      "traceID": "4a839d739e0df7e869639d0cb282c88c"
+     },
+     "value": "1.025238357",
+     "timestamp": 1796782157.115
+    },
+    {
+     "labels": {
+      "traceID": "ef1fe17460dca46a19be6df7cfe666c9"
+     },
+     "value": "1.027982853",
+     "timestamp": 1796782232.115
+    },
+    {
+     "labels": {
+      "traceID": "4d7d9eb1160494afcbcb256b7d84b3ca"
+     },
+     "value": "2.035289979",
+     "timestamp": 1796782247.114
+    },
+    {
+     "labels": {
+      "traceID": "4ab8c35386f381d160efbe39d4dfc53d"
+     },
+     "value": "1.032770728",
+     "timestamp": 1796782292.115
+    },
+    {
+     "labels": {
+      "traceID": "26f205aeed3931ee14e4a6b22773e5ba"
+     },
+     "value": "1.024233508",
+     "timestamp": 1796782322.114
+    },
+    {
+     "labels": {
+      "traceID": "e2cf9c61677633794e850b8796ff5500"
+     },
+     "value": "2.033965663",
+     "timestamp": 1796782367.115
+    },
+    {
+     "labels": {
+      "traceID": "5570e0b3f5f56815a234d8526d86411b"
+     },
+     "value": "1.037302708",
+     "timestamp": 1796782382.115
+    }
+   ]
+  },
+  {
+   "seriesLabels": {
+    "__metrics_gen_instance": "tempo-0",
+    "__name__": "traces_spanmetrics_latency_bucket",
+    "le": "4.096",
+    "service": "control-plane",
+    "span_kind": "SPAN_KIND_SERVER",
+    "span_name": "GET /v1/platform/tenants",
+    "status_code": "STATUS_CODE_ERROR"
+   },
+   "exemplars": [
+    {
+     "labels": {
+      "traceID": "c616a43a7c79b758a89c825440cc6131"
+     },
+     "value": "3.057869144",
+     "timestamp": 1796782067.115
+    },
+    {
+     "labels": {
+      "traceID": "6843a4dd10310bca3f7d4e0ee1038f78"
+     },
+     "value": "2.050701214",
+     "timestamp": 1796782277.115
+    },
+    {
+     "labels": {
+      "traceID": "dc43a8655eb5a35f29926416da9fb1c8"
+     },
+     "value": "2.053853358",
+     "timestamp": 1796782307.115
+    }
+   ]
+  }
+ ]
+}

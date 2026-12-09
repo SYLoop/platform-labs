@@ -1,0 +1,19 @@
+# Target eks-drill (prepared for the WP1b EKS drill, applied only once that
+# cluster is registered): S3 over TLS instead of the plain-HTTP shared MinIO,
+# gp3 volume for Mimir. Command-line flags override the config file.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  - target: {kind: StatefulSet, name: mimir}
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: -common.storage.s3.insecure=false
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: -common.storage.s3.bucket-lookup-type=virtual-hosted
+      - op: add
+        path: /spec/volumeClaimTemplates/0/spec/storageClassName
+        value: gp3

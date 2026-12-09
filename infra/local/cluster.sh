@@ -9,7 +9,8 @@
 #                                    observability, progressive-delivery-platform,
 #                                    agentic-retrieval-platform, real-time-decisioning-platform,
 #                                    real-time-data-platform, applied-ml-platform,
-#                                    service-mesh-governance-platform, agent-control-plane
+#                                    service-mesh-governance-platform, agent-control-plane,
+#                                    lgtm-observability
 #   ./cluster.sh processing          create the rtdp-processing secrets and apply only the
 #                                    Real-Time Data Platform processing layer (Airflow,
 #                                    Flink, Spark); the substrate runs in compose
@@ -154,6 +155,21 @@ apply_root() {
           --from-env-file=<(printf '%s\n' \
             "database-url=postgres://${POSTGRES_USER:-platform}:${POSTGRES_PASSWORD}@postgres:5432/device_registry?sslmode=disable" \
             "api-keys=sim-fleet:$(openssl rand -hex 24)") >/dev/null )
+    fi
+  fi
+  if [ "$1" = lgtm-observability ]; then
+    # Object storage for Loki/Tempo/Mimir/Pyroscope: the shared MinIO, a
+    # dedicated MinIO user (created by the lgtm-storage-init hook with the
+    # root credentials). Generated once per cluster, never printed.
+    kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+    if ! kubectl -n monitoring get secret lgtm-s3 >/dev/null 2>&1; then
+      # shellcheck disable=SC1090
+      ( set -a; . "${SHARED_ENV:-$HOME/.config/platform-labs/shared-services.env}"
+        kubectl -n monitoring create secret generic lgtm-s3 \
+          --from-env-file=<(printf '%s\n' \
+            "S3_ENDPOINT=${CLUSTER_BRIDGE_ADDR:-172.17.0.1}:9000" \
+            "S3_ACCESS_KEY=lgtm-observability" "S3_SECRET_KEY=$(openssl rand -hex 24)" \
+            "MINIO_ROOT_USER=${MINIO_ROOT_USER:-minioadmin}" "MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}") >/dev/null )
     fi
   fi
   kubectl apply -f "$ARGOCD_DIR/${1}-root.yaml"

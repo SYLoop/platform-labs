@@ -1,0 +1,154 @@
+# Alloy DaemonSet: the one agent per node.
+#  - logs:     pod logs on this node -> Kubernetes labels -> Loki
+#  - traces:   OTLP in (4317 gRPC / 4318 HTTP, Service "alloy") -> Tempo
+#  - profiles: Go pprof endpoints of pods annotated
+#              profiles.grafana.com/cpu.scrape="true" (+ cpu.port_name) -> Pyroscope
+# WP3's OTel Collector / Prometheus stay as they are; Alloy adds the log and
+# profile paths and is the OTLP endpoint for services in the cluster.
+controller:
+  type: daemonset
+alloy:
+  enableReporting: false
+  extraEnv:
+    - name: NODE_NAME
+      valueFrom:
+        fieldRef:
+          fieldPath: spec.nodeName
+  extraPorts:
+    - {name: otlp-grpc, port: 4317, targetPort: 4317, protocol: TCP}
+    - {name: otlp-http, port: 4318, targetPort: 4318, protocol: TCP}
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 512Mi}
+  configMap:
+    content: |
+      // ---- shared pod discovery (this node only) -------------------------
+      discovery.kubernetes "pods" {
+        role = "pod"
+        selectors {
+          role  = "pod"
+          field = "spec.nodeName=" + sys.env("NODE_NAME")
+        }
+      }
+
+      // ---- logs ----------------------------------------------------------
+      // Labels kept on purpose: namespace, app, container, pod, node.
+      discovery.relabel "logs" {
+        targets = discovery.kubernetes.pods.targets
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name", "__meta_kubernetes_pod_label_app"]
+          separator     = ";"
+          regex         = "^;*([^;]+)(;.*)?$"
+          target_label  = "app"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_node_name"]
+          target_label  = "node"
+        }
+      }
+
+      loki.source.kubernetes "pods" {
+        targets    = discovery.relabel.logs.output
+        forward_to = [loki.process.pods.receiver]
+      }
+
+      // trace_id becomes structured metadata (queryable, not a label).
+      loki.process "pods" {
+        stage.json {
+          expressions = { trace_id = "trace_id", level = "level" }
+        }
+        stage.structured_metadata {
+          values = { trace_id = "trace_id" }
+        }
+        forward_to = [loki.write.default.receiver]
+      }
+
+      loki.write "default" {
+        endpoint {
+          url = "http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push"
+        }
+      }
+
+      // ---- traces --------------------------------------------------------
+      otelcol.receiver.otlp "default" {
+        grpc { endpoint = "0.0.0.0:4317" }
+        http { endpoint = "0.0.0.0:4318" }
+        output { traces = [otelcol.processor.batch.default.input] }
+      }
+
+      otelcol.processor.batch "default" {
+        output { traces = [otelcol.exporter.otlp.tempo.input] }
+      }
+
+      otelcol.exporter.otlp "tempo" {
+        client {
+          endpoint = "tempo.monitoring.svc.cluster.local:4317"
+          tls { insecure = true }
+        }
+      }
+
+      // ---- profiles ------------------------------------------------------
+      discovery.relabel "profiles" {
+        targets = discovery.kubernetes.pods.targets
+        rule {
+          source_labels = ["__meta_kubernetes_pod_annotation_profiles_grafana_com_cpu_scrape"]
+          regex         = "true"
+          action        = "keep"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_annotation_profiles_grafana_com_cpu_port_name"]
+          regex         = "(.+)"
+          target_label  = "__tmp_port_name"
+        }
+        // one target per pod: the container port named by the annotation
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_port_name"]
+          target_label  = "__tmp_port_name"
+          action        = "keepequal"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name", "__meta_kubernetes_pod_label_app"]
+          separator     = ";"
+          regex         = "^;*([^;]+)(;.*)?$"
+          target_label  = "service_name"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+      }
+
+      pyroscope.scrape "pods" {
+        targets    = discovery.relabel.profiles.output
+        forward_to = [pyroscope.write.default.receiver]
+        profiling_config {
+          profile.process_cpu { enabled = true }
+          profile.memory      { enabled = true }
+          profile.goroutine   { enabled = true }
+          profile.block       { enabled = false }
+          profile.mutex       { enabled = false }
+          profile.fgprof      { enabled = false }
+        }
+      }
+
+      pyroscope.write "default" {
+        endpoint {
+          url = "http://pyroscope.monitoring.svc.cluster.local:4040"
+        }
+      }
