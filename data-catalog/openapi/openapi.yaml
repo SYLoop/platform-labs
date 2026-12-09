@@ -1,0 +1,524 @@
+openapi: 3.1.0
+info:
+  title: Data Catalog API
+  version: 1.0.0
+  description: |
+    Versioned, audited governance catalog for the Real-Time Data Platform: column
+    classifications, retention windows and masking rules. Consumers pin a published
+    catalog version and read it; every write needs a reason and is recorded in the
+    change trail. Published versions are immutable; a bad publish is undone by
+    re-publishing an earlier version.
+
+    Scopes (hierarchical): read < manage < admin. Write endpoints need manage;
+    API-key administration needs admin.
+servers:
+  - url: http://data-catalog
+    description: In-cluster service (namespace data-catalog)
+security:
+  - bearerAuth: []
+paths:
+  /up:
+    get:
+      summary: Liveness and readiness probe
+      security: []
+      responses:
+        "200":
+          description: Application is up
+  /api/v1/catalog_versions:
+    get:
+      summary: List published versions (without documents)
+      tags: [catalog versions]
+      parameters: []
+      responses:
+        "200":
+          description: Versions, oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/CatalogVersionSummary"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+    post:
+      summary: Publish the working catalog as a new immutable version
+      tags: [catalog versions]
+      description: Needs manage scope. A public -> pii change against the previous version requires confirm_breaking.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Reason"}
+      responses:
+        "201":
+          description: Published
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CatalogVersion"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /api/v1/catalog_versions/latest:
+    get:
+      summary: The latest published version, with its document
+      tags: [catalog versions]
+      responses:
+        "200":
+          description: Latest version
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CatalogVersion"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /api/v1/catalog_versions/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      summary: One published version, with its document (consumers pin this id)
+      tags: [catalog versions]
+      responses:
+        "200":
+          description: Version
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CatalogVersion"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /api/v1/catalog_versions/{id}/republish:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    post:
+      summary: Roll back - restore the working catalog to this version and publish it as a new version
+      tags: [catalog versions]
+      description: |
+        Needs manage scope. Each restored row is an audited write with the reason
+        prefixed "rollback to version <id>:", followed by a catalog_version.republish record.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Reason"}
+      responses:
+        "201":
+          description: New version created from this version's document
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CatalogVersion"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /api/v1/classifications:
+    get:
+      summary: Column classifications (working state)
+      tags: [classifications]
+      parameters:
+        - name: dataset
+          in: query
+          required: false
+          schema: {type: string}
+          description: Only this table or model
+      responses:
+        "200":
+          description: Classifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Classification"}
+  /api/v1/classifications/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    patch:
+      summary: Change a column's class or mask
+      tags: [classifications]
+      description: Needs manage scope. public -> pii without confirm_breaking is refused with 422 breaking_change.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/Reason"
+                - type: object
+                  properties:
+                    classification: {type: string, enum: [pii, financial, public]}
+                    mask: {type: [string, "null"], enum: [email, name, phone, last4, null]}
+                    confirm_breaking: {type: boolean}
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Classification"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /api/v1/retention_policies:
+    get:
+      summary: Retention windows per source table
+      tags: [retention policies]
+      responses:
+        "200":
+          description: Policies
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/RetentionPolicy"}
+  /api/v1/retention_policies/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    patch:
+      summary: Change a retention window
+      tags: [retention policies]
+      description: Needs manage scope. erasure_action is the YAML `action` (delete or anonymize).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/Reason"
+                - type: object
+                  properties:
+                    rule: {type: string}
+                    days: {type: integer, minimum: 1}
+                    time_column: {type: string}
+                    erasure_action: {type: string, enum: [delete, anonymize]}
+                    basis: {type: string}
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/RetentionPolicy"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /api/v1/masking_rules:
+    get:
+      summary: The role x class treatment matrix
+      tags: [masking rules]
+      responses:
+        "200":
+          description: Rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/MaskingRule"}
+  /api/v1/masking_rules/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    patch:
+      summary: Change how a role sees a class
+      tags: [masking rules]
+      description: Needs manage scope.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/Reason"
+                - type: object
+                  properties:
+                    treatment: {type: string, enum: [raw, hash, mask, deny]}
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/MaskingRule"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /api/v1/change_records:
+    get:
+      summary: The audit trail, newest first
+      tags: [audit]
+      parameters:
+        - name: target_type
+          in: query
+          schema: {type: string}
+        - name: target_id
+          in: query
+          schema: {type: integer}
+        - name: limit
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 500, default: 100}
+      responses:
+        "200":
+          description: Change records
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/ChangeRecord"}
+  /api/v1/change_records/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      summary: One change record
+      tags: [audit]
+      responses:
+        "200":
+          description: Change record
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ChangeRecord"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /api/v1/api_keys:
+    get:
+      summary: List API keys (admin; tokens are never shown)
+      tags: [api keys]
+      responses:
+        "200":
+          description: Keys
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/ApiKey"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+    post:
+      summary: Issue an API key (admin). The token is returned once.
+      tags: [api keys]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/Reason"
+                - type: object
+                  required: [name, scope]
+                  properties:
+                    name: {type: string}
+                    scope: {type: string, enum: [read, manage, admin]}
+      responses:
+        "201":
+          description: Key issued
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiKey"
+                  - type: object
+                    properties:
+                      token: {type: string, description: "Shown once; store it in the consumer's secret"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /api/v1/api_keys/{id}/revoke:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    post:
+      summary: Revoke an API key (admin). The key stops authenticating at once.
+      tags: [api keys]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Reason"}
+      responses:
+        "200":
+          description: Revoked
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ApiKey"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /api/v1/consumers:
+    get:
+      summary: Consumers with their pin and staleness
+      tags: [consumers]
+      responses:
+        "200":
+          description: Consumers
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Consumer"}
+    post:
+      summary: Register a consumer
+      tags: [consumers]
+      description: Needs manage scope.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/Reason"
+                - type: object
+                  required: [name]
+                  properties:
+                    name: {type: string, pattern: "^[a-z0-9][a-z0-9-]*$"}
+                    webhook_url: {type: string, format: uri}
+                    pinned_version_id: {type: integer}
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Consumer"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /api/v1/consumers/{name}:
+    parameters:
+      - {$ref: "#/components/parameters/Name"}
+    get:
+      summary: One consumer; stale is true while its pin is not the latest version
+      tags: [consumers]
+      responses:
+        "200":
+          description: Consumer
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Consumer"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    patch:
+      summary: Re-pin the consumer (adopt a version) or change its webhook
+      tags: [consumers]
+      description: Needs manage scope.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/Reason"
+                - type: object
+                  properties:
+                    pinned_version_id: {type: integer}
+                    webhook_url: {type: string, format: uri}
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Consumer"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: API key issued with `rails api_keys:issue` or POST /api/v1/api_keys
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: {type: integer}
+    Name:
+      name: name
+      in: path
+      required: true
+      schema: {type: string}
+  responses:
+    BadRequest:
+      description: Missing reason or required parameter
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    Unauthorized:
+      description: Missing or revoked API key
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    Forbidden:
+      description: The key lacks the required scope
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    NotFound:
+      description: Not found
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    Unprocessable:
+      description: |
+        Validation failed (code invalid), a public -> pii change without confirm_breaking
+        (code breaking_change), or a missing reason (code reason_required)
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: {type: string}
+            message: {type: string}
+    Reason:
+      type: object
+      required: [reason]
+      properties:
+        reason: {type: string, minLength: 1, description: "Recorded in the change trail"}
+    CatalogVersionSummary:
+      type: object
+      properties:
+        id: {type: integer, description: "The version id; consumers pin this"}
+        sha256: {type: string}
+        reason: {type: string}
+        actor: {type: string}
+        source_version_id: {type: [integer, "null"]}
+        breaking_changes: {type: array, items: {type: string}}
+        created_at: {type: string, format: date-time}
+    CatalogVersion:
+      allOf:
+        - $ref: "#/components/schemas/CatalogVersionSummary"
+        - type: object
+          properties:
+            document:
+              type: object
+              description: The catalog in the shape of the catalog file (tables, models, roles, classes, subject)
+    Classification:
+      type: object
+      properties:
+        id: {type: integer}
+        dataset: {type: string}
+        column: {type: string}
+        classification: {type: string, enum: [pii, financial, public]}
+        mask: {type: [string, "null"]}
+    RetentionPolicy:
+      type: object
+      properties:
+        id: {type: integer}
+        dataset: {type: string}
+        rule: {type: string}
+        days: {type: integer}
+        time_column: {type: string}
+        erasure_action: {type: string, enum: [delete, anonymize]}
+        basis: {type: string}
+    MaskingRule:
+      type: object
+      properties:
+        id: {type: integer}
+        role: {type: string}
+        classification: {type: string}
+        treatment: {type: string, enum: [raw, hash, mask, deny]}
+    ChangeRecord:
+      type: object
+      properties:
+        id: {type: integer}
+        action: {type: string}
+        target_type: {type: string}
+        target_id: {type: [integer, "null"]}
+        before: {type: [object, "null"]}
+        after: {type: [object, "null"]}
+        reason: {type: string}
+        actor: {type: string, description: "api_key:<name> or a system label"}
+        api_key_id: {type: [integer, "null"]}
+        created_at: {type: string, format: date-time}
+    ApiKey:
+      type: object
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        scope: {type: string, enum: [read, manage, admin]}
+        created_at: {type: string, format: date-time}
+        revoked_at: {type: [string, "null"], format: date-time}
+    Consumer:
+      type: object
+      properties:
+        name: {type: string}
+        webhook_url: {type: [string, "null"]}
+        pinned_version_id: {type: [integer, "null"]}
+        latest_version_id: {type: [integer, "null"]}
+        stale: {type: boolean}

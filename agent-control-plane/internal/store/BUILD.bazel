@@ -1,0 +1,22 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "store",
+    srcs = [
+        "audit.go",
+        "governance.go",
+        "platform.go",
+        "policy.go",
+        "queries.go",
+        "store.go",
+        "telemetry.go",
+    ],
+    importpath = "github.com/SYProds/platform-labs/agent-control-plane/internal/store",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/db",
+        "//internal/metrics",
+        "@com_github_google_uuid//:uuid",
+        "@com_github_jackc_pgx_v5//:pgx",
+    ],
+)

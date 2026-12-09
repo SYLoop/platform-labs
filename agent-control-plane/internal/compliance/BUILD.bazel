@@ -1,0 +1,9 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "compliance",
+    srcs = ["chain.go"],
+    importpath = "github.com/SYProds/platform-labs/agent-control-plane/internal/compliance",
+    visibility = ["//:__subpackages__"],
+    deps = ["//internal/store"],
+)

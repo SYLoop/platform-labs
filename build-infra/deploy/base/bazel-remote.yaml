@@ -1,0 +1,86 @@
+# bazel-remote: the Bazel remote build cache (HTTP :8080, gRPC :9092). Blobs
+# live in the shared MinIO (S3 proxy backend), which is the durable tier. The
+# local disk tier under /data is an emptyDir: it is bounded by
+# BAZEL_REMOTE_MAX_SIZE (LRU eviction) and refills from MinIO after a restart.
+# The emptyDir sizeLimit sits above max_size so the pod is not evicted for disk.
+apiVersion: v1
+kind: Service
+metadata:
+  name: bazel-remote
+spec:
+  selector:
+    app.kubernetes.io/name: bazel-remote
+  ports:
+    - {name: http, port: 8080, targetPort: http}
+    - {name: grpc, port: 9092, targetPort: grpc}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bazel-remote
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate # the ReadWriteOnce disk tier cannot have two pods attached
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bazel-remote
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bazel-remote
+        app.kubernetes.io/part-of: build-infra
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: bazel-remote
+          image: buchgr/bazel-remote-cache@sha256:10285c1183e606679eb450b725c2495c055a45eb532a6c80f6b6f9771f6d2f67 # v2.6.4
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: grpc, containerPort: 9092}
+          envFrom:
+            - configMapRef:
+                name: bazel-remote-config
+          env:
+            - name: BAZEL_REMOTE_S3_ACCESS_KEY_ID
+              valueFrom: {secretKeyRef: {name: bazel-remote-secrets, key: s3-access-key-id}}
+            - name: BAZEL_REMOTE_S3_SECRET_ACCESS_KEY
+              valueFrom: {secretKeyRef: {name: bazel-remote-secrets, key: s3-secret-access-key}}
+          # /status requires a client token, so probes use the TCP socket.
+          readinessProbe:
+            tcpSocket: {port: http}
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket: {port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: htpasswd, mountPath: /etc/bazel-remote, readOnly: true}
+      volumes:
+        - name: data
+          emptyDir:
+            sizeLimit: 20Gi
+        - name: htpasswd
+          secret:
+            secretName: bazel-remote-secrets
+            defaultMode: 0440
+            items:
+              - {key: htpasswd, path: htpasswd}

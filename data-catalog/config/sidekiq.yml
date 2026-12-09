@@ -1,0 +1,4 @@
+# Sidekiq worker for the publish notifications (CatalogPublishedJob). Redis: REDIS_URL.
+:concurrency: 5
+:queues:
+  - default

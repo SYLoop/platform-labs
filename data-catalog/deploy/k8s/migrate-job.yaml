@@ -1,0 +1,56 @@
+# Migrations run as a PreSync hook Job, never from the web process. db:prepare
+# applies pending migrations; catalog:import_seed is a no-op once the catalog has data.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: data-catalog-migrate
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: ghcr.io/syprods/data-catalog
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "./bin/rails db:prepare && ./bin/rails catalog:import_seed"]
+          env:
+            - name: DATABASE_URL
+              valueFrom: {secretKeyRef: {name: data-catalog-secrets, key: database-url}}
+            - name: SECRET_KEY_BASE
+              valueFrom: {secretKeyRef: {name: data-catalog-secrets, key: secret-key-base}}
+            # The seed publish enqueues a Sidekiq job, which needs Redis.
+            - name: REDIS_URL
+              valueFrom: {secretKeyRef: {name: data-catalog-secrets, key: redis-url}}
+            - name: HOME
+              value: /tmp
+            - name: RAILS_LOG_LEVEL
+              value: info
+          securityContext: &sc
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources: &res
+            requests: {cpu: 50m, memory: 192Mi}
+            limits: {cpu: 500m, memory: 384Mi}
+          volumeMounts:
+            - {name: tmp, mountPath: /rails/tmp}
+            - {name: log, mountPath: /rails/log}
+            - {name: home, mountPath: /tmp}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+        - {name: log, emptyDir: {}}
+        - {name: home, emptyDir: {}}

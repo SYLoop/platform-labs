@@ -1,0 +1,27 @@
+# LGTM core (everything that is not an upstream Helm chart): Mimir
+# monolithic, bucket/user init, Mimir ruler rules, Grafana dashboards.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: monitoring
+resources:
+  - storage-job.yaml
+  - mimir.yaml
+configMapGenerator:
+  - name: mimir-config
+    files:
+      - mimir.yaml=mimir.config.yaml
+  - name: mimir-rules-agent-control-plane
+    files:
+      - rules/agent-control-plane/slo.yaml
+  - name: mimir-rules-tempo
+    files:
+      - rules/tempo/spanmetrics.yaml
+  - name: lgtm-dashboards
+    files:
+      - dashboards/lgtm-correlation.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: LGTM

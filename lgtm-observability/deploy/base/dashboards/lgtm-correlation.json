@@ -1,0 +1,202 @@
+{
+ "uid": "lgtm-correlation",
+ "title": "LGTM correlation \u2014 Agent Control Plane",
+ "schemaVersion": 39,
+ "version": 1,
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "refresh": "30s",
+ "tags": [
+  "lgtm",
+  "slo"
+ ],
+ "description": "Alert (Mimir) -> exemplar trace (Tempo) -> span logs (Loki) -> flamegraph (Pyroscope). See lgtm-observability/RUNBOOK.md.",
+ "panels": [
+  {
+   "id": 1,
+   "type": "timeseries",
+   "title": "API error ratio vs 14.4x fast-burn threshold (Mimir ruler, tenant agent-control-plane)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "mimir"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "acp:api_error_ratio:rate5m or vector(0)",
+     "exemplar": false,
+     "datasource": {
+      "type": "prometheus",
+      "uid": "mimir"
+     }
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "type": "timeseries",
+   "title": "Server span error ratio by service (Tempo span metrics in Mimir)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "mimir"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "spanmetrics:server_error_ratio:rate5m",
+     "exemplar": false,
+     "datasource": {
+      "type": "prometheus",
+      "uid": "mimir"
+     }
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "timeseries",
+   "title": "control-plane p95 server latency \u2014 exemplars link to Tempo",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "mimir"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_latency_bucket{service=\"control-plane\",span_kind=\"SPAN_KIND_SERVER\"}[5m])))",
+     "exemplar": true,
+     "datasource": {
+      "type": "prometheus",
+      "uid": "mimir"
+     }
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "timeseries",
+   "title": "Firing alerts (Mimir ruler)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "mimir"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "ALERTS{alertstate=\"firing\"}",
+     "exemplar": false,
+     "datasource": {
+      "type": "prometheus",
+      "uid": "mimir"
+     }
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "logs",
+   "title": "control-plane logs (Loki) \u2014 trace_id links to Tempo",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 24,
+    "h": 9
+   },
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "{namespace=\"agent-control-plane\", app=\"control-plane\"}",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     }
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "type": "flamegraph",
+   "title": "control-plane CPU flamegraph (Pyroscope)",
+   "datasource": {
+    "type": "grafana-pyroscope-datasource",
+    "uid": "pyroscope"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 25,
+    "w": 24,
+    "h": 12
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "queryType": "profile",
+     "profileTypeId": "process_cpu:cpu:nanoseconds:cpu:nanoseconds",
+     "labelSelector": "{service_name=\"control-plane\"}",
+     "datasource": {
+      "type": "grafana-pyroscope-datasource",
+      "uid": "pyroscope"
+     }
+    }
+   ]
+  }
+ ]
+}

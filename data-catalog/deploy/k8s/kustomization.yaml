@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Target-agnostic base; Argo CD syncs deploy/targets/<target>/, which includes this.
+#
+# Out of band (never in git): Secret data-catalog-secrets, created by the bootstrap
+# (infra/local/cluster.sh, Ansible). Keys: database-url, redis-url, secret-key-base.
+#
+# Sync order: migration Job (PreSync hook: db:prepare + catalog:import_seed) runs
+# before anything else; then web + Sidekiq Deployments.
+resources:
+  - migrate-job.yaml
+  - web.yaml
+  - sidekiq.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: data-catalog
+    includeSelectors: false
+
+# Image tag updates are applied here (by the CI pipeline or by hand).
+images:
+  - name: ghcr.io/syprods/data-catalog
+    newTag: local

@@ -24,6 +24,11 @@ configMapGenerator:
     files:
       - pgbouncer.ini=pgbouncer/pgbouncer.ini
       - start.sh=pgbouncer/start.sh
+    # Before the PgBouncer Deployment (wave -1); in wave 0 a fresh cluster
+    # never converges (the Deployment waits for a ConfigMap synced after it).
+    options:
+      annotations:
+        argocd.argoproj.io/sync-wave: "-2"
 
 labels:
   - pairs:
@@ -32,4 +37,4 @@ labels:
 # Image tag updates are applied here (by the CI pipeline or by hand).
 images:
   - name: ghcr.io/syprods/agent-control-plane
-    newTag: 1740d4187d564181b024cd58b1f77f9f7f7f6a09
+    newTag: ad0daff3904dfe9d004d8aebde2c9b5be3b5ff31

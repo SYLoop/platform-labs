@@ -1,0 +1,33 @@
+# Pyroscope, single binary (all components in one process), profiles in the
+# shared MinIO. Profiles are pushed by the Alloy DaemonSet (pyroscope.scrape
+# of Go pprof endpoints on pods annotated profiles.grafana.com/*), so the
+# chart's own bundled Alloy is disabled.
+pyroscope:
+  extraArgs:
+    log.level: info
+    config.expand-env: "true"
+  extraEnvFrom:
+    - secretRef:
+        name: lgtm-s3
+  config: |
+    storage:
+      backend: s3
+      s3:
+        endpoint: ${S3_ENDPOINT}
+        bucket_name: pyroscope
+        access_key_id: ${S3_ACCESS_KEY}
+        secret_access_key: ${S3_SECRET_KEY}
+        insecure: true
+        bucket_lookup_type: path-style
+    self_profiling:
+      disable_push: true
+    analytics:
+      reporting_enabled: false
+  persistence:
+    enabled: true
+    size: 5Gi
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: "1", memory: 1Gi}
+alloy:
+  enabled: false

@@ -48,6 +48,10 @@ spec:
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "9090"
+        # Continuous profiling (LGTM+ add-on): Alloy scrapes the Go pprof
+        # endpoints on the admin port and pushes them to Pyroscope.
+        profiles.grafana.com/cpu.scrape: "true"
+        profiles.grafana.com/cpu.port_name: admin
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -85,6 +89,11 @@ spec:
             - {name: ACP_REDIS_URL, value: "redis://redis:6379/3"}
             - {name: ACP_DRAIN_TIMEOUT, value: 25s}
             - {name: ACP_DRAIN_SPREAD, value: 5s}
+            # Traces -> the node's Alloy (LGTM+ add-on) -> Tempo. Lab scale:
+            # every root request is sampled.
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://alloy.monitoring.svc.cluster.local:4318"}
+            - {name: OTEL_SERVICE_NAME, value: control-plane}
+            - {name: OTEL_TRACES_SAMPLER, value: parentbased_always_on}
           ports:
             - {name: http, containerPort: 8080}
             - {name: admin, containerPort: 9090}

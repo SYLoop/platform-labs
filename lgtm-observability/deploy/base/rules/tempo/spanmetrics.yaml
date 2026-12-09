@@ -1,0 +1,19 @@
+# Same SLO computed from Tempo span metrics (tenant tempo). These series
+# carry exemplars, so the Grafana panel over this rule links to traces.
+groups:
+  - name: control-plane-spanmetrics-slo
+    interval: 30s
+    rules:
+      - record: spanmetrics:server_error_ratio:rate5m
+        expr: |
+          sum by (service) (rate(traces_spanmetrics_calls_total{span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_ERROR"}[5m]))
+          / clamp_min(sum by (service) (rate(traces_spanmetrics_calls_total{span_kind="SPAN_KIND_SERVER"}[5m])), 1e-9)
+      - record: spanmetrics:server_error_ratio:rate1h
+        expr: |
+          sum by (service) (rate(traces_spanmetrics_calls_total{span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_ERROR"}[1h]))
+          / clamp_min(sum by (service) (rate(traces_spanmetrics_calls_total{span_kind="SPAN_KIND_SERVER"}[1h])), 1e-9)
+      - alert: ServiceErrorBudgetFastBurn
+        expr: spanmetrics:server_error_ratio:rate1h > (14.4 * 0.005) and spanmetrics:server_error_ratio:rate5m > (14.4 * 0.005)
+        labels: {severity: page}
+        annotations:
+          summary: "{{ $labels.service }} server spans are burning a 99.5% error budget at >14.4x."

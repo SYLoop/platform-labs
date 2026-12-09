@@ -46,6 +46,10 @@ platform_gitops_roots:
   - applied-ml-platform
   - agent-control-plane
   - fleet-live
+  - data-catalog
+  - build-infra
+  - device-registry
+  - lgtm-observability
 
 # real-time-data-platform-secrets: path (on the control node) of a KEY=value
 # file with the keys listed in real-time-data-platform/README.md. Supply
@@ -69,6 +73,23 @@ agent_control_plane_secrets_file: "{{ lookup('ansible.builtin.env', 'ACP_SECRETS
 # fleet-live-secrets: same format. Keys: database-url (ecto:// URL on the shared
 # PostgreSQL, database fleet_live), secret-key-base (mix phx.gen.secret).
 fleet_live_secrets_file: "{{ lookup('ansible.builtin.env', 'FLEET_LIVE_SECRETS_ENV_FILE') }}"
+
+# data-catalog-secrets: same format. Keys: database-url (postgres://data_catalog:...@10.42.0.1:5432/data_catalog),
+# redis-url, secret-key-base (see data-catalog/RUNBOOK.md).
+data_catalog_secrets_file: "{{ lookup('ansible.builtin.env', 'DATA_CATALOG_SECRETS_ENV_FILE') }}"
+
+# bazel-remote-secrets (build-infra): same format. Keys: s3-access-key-id,
+# s3-secret-access-key (MinIO bucket bazel-remote-cache), htpasswd (the {SHA} line
+# bazel:{SHA}<base64 sha1 of the client token>), client-authorization ("Basic <base64
+# bazel:token>"). Empty = the Secret is not created here.
+build_infra_secrets_file: "{{ lookup('ansible.builtin.env', 'BUILD_INFRA_SECRETS_ENV_FILE') }}"
+
+# device-registry-secrets: same format (keys in device-registry/RUNBOOK.md:
+# database-url, api-keys).
+device_registry_secrets_file: "{{ lookup('ansible.builtin.env', 'DRG_SECRETS_ENV_FILE') }}"
+
+# monitoring/lgtm-s3: same format, keys in lgtm-observability/README.md.
+lgtm_observability_secrets_file: "{{ lookup('ansible.builtin.env', 'LGTM_S3_SECRETS_ENV_FILE') }}"
 
 # Optional fixed Grafana admin password (Vault / environment). Empty =
 # generate one when the grafana-admin Secret is first created.

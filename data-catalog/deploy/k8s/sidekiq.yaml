@@ -1,0 +1,55 @@
+# Sidekiq worker: runs CatalogPublishedJob (publish notifications to consumer webhooks).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: data-catalog-sidekiq
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: data-catalog-sidekiq
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: data-catalog-sidekiq
+        app.kubernetes.io/part-of: data-catalog
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: sidekiq
+          image: ghcr.io/syprods/data-catalog
+          imagePullPolicy: IfNotPresent
+          command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+          env:
+            - name: DATABASE_URL
+              valueFrom: {secretKeyRef: {name: data-catalog-secrets, key: database-url}}
+            - name: REDIS_URL
+              valueFrom: {secretKeyRef: {name: data-catalog-secrets, key: redis-url}}
+            - name: SECRET_KEY_BASE
+              valueFrom: {secretKeyRef: {name: data-catalog-secrets, key: secret-key-base}}
+            - name: HOME
+              value: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 50m, memory: 192Mi}
+            limits: {cpu: 500m, memory: 384Mi}
+          volumeMounts:
+            - {name: tmp, mountPath: /rails/tmp}
+            - {name: log, mountPath: /rails/log}
+            - {name: home, mountPath: /tmp}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+        - {name: log, emptyDir: {}}
+        - {name: home, emptyDir: {}}

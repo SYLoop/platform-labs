@@ -1,0 +1,17 @@
+# Runtime and local files
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/tmp/**/*
+/storage/*
+!/storage/.keep
+/coverage/
+/.bundle
+/.env*
+!/.env*.example
+*.key
+*.pem
+/public/assets
+/node_modules/
+/.rspec_status
