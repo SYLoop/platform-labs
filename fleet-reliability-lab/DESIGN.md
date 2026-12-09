@@ -394,7 +394,7 @@ Required: `envelope_version` (const `"1"`), `source`, `received_at`, `mqtt_topic
 
 ### 7.3 Delivery, backpressure, downlink
 
-At-least-once plus idempotent sinks, keyed `(device_id, seq)` (commands keyed by `command_id`). The bridge requires a JetStream PublishAck **before** MQTT PUBACK. `Nats-Msg-Id: {device_id}:{channel}:{seq}` is a 2-minute optimisation, not the guarantee. `telemetry_hot` uses `INSERT … ON CONFLICT DO NOTHING`; `device_state` applies only if incoming `seq` is newer. Redis `SET fleet:dedup:{channel}:{device_id}:{seq} NX EX 600` is best-effort and never blocks ACK.
+At-least-once plus idempotent sinks, keyed `(device_id, seq)` (commands keyed by `command_id`). The bridge requires a JetStream PublishAck **before** MQTT PUBACK. `Nats-Msg-Id: {device_id}:{channel}:{seq}:{ts_unix_nano}` (ts from the payload, because `seq` restarts with the device) is a 2-minute optimisation, not the guarantee. `telemetry_hot` uses `INSERT … ON CONFLICT DO NOTHING`; `device_state` applies only if incoming `seq` is newer. Redis `SET fleet:dedup:{channel}:{device_id}:{seq} NX EX 600` is best-effort and never blocks ACK.
 
 Backpressure: per-worker queue 4096, PublishAsync cap 2048; when full the bridge stops PUBACKing and EMQX's inflight window (256) absorbs it. After MaxDeliver 5, the original envelope is published to the DLQ with `X-DLQ-Reason` headers and the original is ACKed so the stream does not stall. `tools/dlq-replay` lists/replays/drops.
 

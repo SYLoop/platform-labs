@@ -328,7 +328,8 @@ func AckKey(payload []byte) (string, bool) {
 	return m.CommandID + ":" + m.Status, true
 }
 
-// DedupeKey is (device_id, channel, seq), or (command_id, status) for cmd-ack.
+// DedupeKey is (device_id, channel, seq, ts), or (command_id, status) for cmd-ack.
+// ts is in the key because seq restarts at 1 when a device restarts; a redelivery carries the same ts.
 func DedupeKey(topic Topic, seq uint64, payload []byte) string {
 	if topic.Channel == "cmdack" {
 		if k, ok := AckKey(payload); ok {
@@ -342,6 +343,9 @@ func DedupeKey(topic Topic, seq uint64, payload []byte) string {
 		if json.Unmarshal(payload, &m) == nil && m.CommandID != "" {
 			return topic.DeviceID + ":cmd:" + m.CommandID
 		}
+	}
+	if ts, ok := PayloadTime(payload); ok {
+		return fmt.Sprintf("%s:%s:%d:%d", topic.DeviceID, topic.Channel, seq, ts.UnixNano())
 	}
 	return fmt.Sprintf("%s:%s:%d", topic.DeviceID, topic.Channel, seq)
 }

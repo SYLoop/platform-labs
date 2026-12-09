@@ -102,6 +102,25 @@ func TestBucketLabelIsTwo(t *testing.T) {
 	}
 }
 
+// A restarted device starts seq at 1 again; its telemetry must still reach the sink.
+func TestDeviceRestartReusingSeqIsAccepted(t *testing.T) {
+	mem := &sink.Memory{}
+	b := newBridge(t, mem)
+	topic := "fleet/v1/lab/vdev-017/telemetry"
+	first := []byte(`{"schema_version":1,"device_id":"vdev-017","robot_class":"virtual","seq":1,"ts":"2026-12-06T17:59:58Z","uptime_ms":100,"position":null,"battery":{"pct":90,"voltage":24.1},"motor_temp_c":[],"error_flags":[],"link":{"rssi":-60,"latency_ms_hint":5},"fw_version":"v0.4.1"}`)
+	restarted := []byte(`{"schema_version":1,"device_id":"vdev-017","robot_class":"virtual","seq":1,"ts":"2026-12-06T18:00:00Z","uptime_ms":100,"position":null,"battery":{"pct":90,"voltage":24.1},"motor_temp_c":[],"error_flags":[],"link":{"rssi":-60,"latency_ms_hint":5},"fw_version":"v0.4.1"}`)
+	for i, p := range [][]byte{first, restarted} {
+		out, err := b.Handle(context.Background(), topic, p, nil)
+		if err != nil || out != OutcomeAccepted {
+			t.Fatalf("publish %d: %s %v", i, out, err)
+		}
+	}
+	recs := mem.Snapshot()
+	if len(recs) != 2 || recs[0].MsgID == recs[1].MsgID {
+		t.Fatalf("restarted device must get a new Nats-Msg-Id: %+v", recs)
+	}
+}
+
 func TestPrimaryFailureDoesNotAck(t *testing.T) {
 	b := newBridge(t, failSink{})
 	_, err := b.Handle(context.Background(), "fleet/v1/lab/vdev-017/telemetry", telem(), nil)

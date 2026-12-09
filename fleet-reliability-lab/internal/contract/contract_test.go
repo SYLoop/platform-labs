@@ -130,7 +130,7 @@ func TestEnvelopeRoundTrip(t *testing.T) {
 	if err := v.Validate("envelope-v1", raw); err != nil {
 		t.Fatal(err)
 	}
-	if DedupeKey(topic, env.Seq, payload) != "vdev-017:telemetry:1842" {
+	if DedupeKey(topic, env.Seq, payload) != "vdev-017:telemetry:1842:1796580000123000000" {
 		t.Fatal(DedupeKey(topic, env.Seq, payload))
 	}
 	pt, ok := PayloadTime(payload)
