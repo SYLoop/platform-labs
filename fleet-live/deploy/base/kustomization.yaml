@@ -25,4 +25,4 @@ labels:
 # CI bumps newTag on each push to main ([skip ci]). The initial value is a placeholder.
 images:
   - name: ghcr.io/syprods/fleet-live
-    newTag: bootstrap
+    newTag: ad91c7a27d90cd1f2c584862ce3117f95f55a223
