@@ -45,6 +45,7 @@ platform_gitops_roots:
   - real-time-data-platform
   - applied-ml-platform
   - agent-control-plane
+  - device-registry
 
 # real-time-data-platform-secrets: path (on the control node) of a KEY=value
 # file with the keys listed in real-time-data-platform/README.md. Supply
@@ -64,6 +65,10 @@ applied_ml_platform_secrets_file: "{{ lookup('ansible.builtin.env', 'AML_SECRETS
 # admin-pg-dsn, owner-password, app-password, platform-password,
 # replicator-password, platform-token).
 agent_control_plane_secrets_file: "{{ lookup('ansible.builtin.env', 'ACP_SECRETS_ENV_FILE') }}"
+
+# device-registry-secrets: same format (keys in device-registry/RUNBOOK.md:
+# database-url, api-keys).
+device_registry_secrets_file: "{{ lookup('ansible.builtin.env', 'DRG_SECRETS_ENV_FILE') }}"
 
 # Optional fixed Grafana admin password (Vault / environment). Empty =
 # generate one when the grafana-admin Secret is first created.

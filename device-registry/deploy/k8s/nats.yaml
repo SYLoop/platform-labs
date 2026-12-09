@@ -1,0 +1,57 @@
+# In-namespace NATS for device events (core NATS, no JetStream, so no volume).
+apiVersion: v1
+kind: Service
+metadata:
+  name: nats
+  labels:
+    app.kubernetes.io/name: nats
+spec:
+  selector:
+    app.kubernetes.io/name: nats
+  ports:
+    - {name: client, port: 4222, targetPort: client}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nats
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nats
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nats
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nats
+          image: nats:2.10-alpine
+          args: ["-p", "4222", "-m", "8222"]
+          ports:
+            - {name: client, containerPort: 4222}
+          readinessProbe:
+            tcpSocket: {port: client}
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket: {port: client}
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 500m, memory: 128Mi}

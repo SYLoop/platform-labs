@@ -326,6 +326,37 @@
   changed_when: "'unchanged' not in acp_secret.stdout"
   no_log: true
 
+# --- Device Registry credentials (before its root is applied) -----------
+
+- name: Namespace device-registry exists
+  ansible.builtin.shell: |
+    set -o pipefail
+    kubectl create namespace device-registry --dry-run=client -o yaml | kubectl apply -f -
+  args:
+    executable: /bin/bash
+  register: drg_ns
+  changed_when: "'unchanged' not in drg_ns.stdout"
+
+- name: Secret device-registry-secrets (values from Vault / environment, never git)
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ drg_secret_manifest | to_json }}"
+  vars:
+    drg_secret_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: device-registry-secrets
+        namespace: device-registry
+      type: Opaque
+      stringData: >-
+        {{ dict(lookup('ansible.builtin.file', device_registry_secrets_file).splitlines()
+                | select('match', '^[a-z0-9-]+=') | map('split', '=', 1) | list) }}
+  when: device_registry_secrets_file | length > 0
+  register: drg_secret
+  changed_when: "'unchanged' not in drg_secret.stdout"
+  no_log: true
+
 # --- GitOps roots ----------------------------------------------------------
 # Each root is an app-of-apps; Argo CD reconciles everything below it.
 
