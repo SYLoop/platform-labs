@@ -9,7 +9,8 @@
 #                                    observability, progressive-delivery-platform,
 #                                    agentic-retrieval-platform, real-time-decisioning-platform,
 #                                    real-time-data-platform, applied-ml-platform,
-#                                    service-mesh-governance-platform, agent-control-plane
+#                                    service-mesh-governance-platform, agent-control-plane,
+#                                    fleet-live
 #   ./cluster.sh processing          create the rtdp-processing secrets and apply only the
 #                                    Real-Time Data Platform processing layer (Airflow,
 #                                    Flink, Spark); the substrate runs in compose
@@ -135,6 +136,20 @@ apply_root() {
             "admin-pg-dsn=postgresql://${POSTGRES_USER:-platform}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agentic_retrieval}?sslmode=disable" \
             "owner-password=$(r)" "app-password=$(r)" "platform-password=$(r)" \
             "replicator-password=$(r)" "platform-token=$(r)") >/dev/null )
+    fi
+  fi
+  if [ "$1" = fleet-live ]; then
+    # Database URL on the shared PostgreSQL (its own database fleet_live) and the Phoenix
+    # secret key base: generated once per cluster, never printed.
+    kubectl create namespace fleet-live --dry-run=client -o yaml | kubectl apply -f -
+    if ! kubectl -n fleet-live get secret fleet-live-secrets >/dev/null 2>&1; then
+      # shellcheck disable=SC1090
+      ( set -a; . "${SHARED_ENV:-$HOME/.config/platform-labs/shared-services.env}"
+        r() { openssl rand -hex 48; }
+        kubectl -n fleet-live create secret generic fleet-live-secrets \
+          --from-env-file=<(printf '%s\n' \
+            "database-url=ecto://${POSTGRES_USER}:${POSTGRES_PASSWORD}@172.17.0.1:${POSTGRES_PORT:-5432}/fleet_live" \
+            "secret-key-base=$(r)") >/dev/null )
     fi
   fi
   kubectl apply -f "$ARGOCD_DIR/${1}-root.yaml"

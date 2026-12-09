@@ -1,0 +1,133 @@
+:root {
+  --bg: #f6f7f9;
+  --fg: #1d2330;
+  --muted: #667085;
+  --card: #ffffff;
+  --line: #dde1e8;
+  --warn-bg: #fff4e5;
+  --warn-fg: #7a3e00;
+  --warn-line: #f0b36a;
+  --err: #b42318;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151b;
+    --fg: #e6e9ef;
+    --muted: #98a2b3;
+    --card: #1b2029;
+    --line: #2c333f;
+    --warn-bg: #3a2a14;
+    --warn-fg: #ffd9a8;
+    --warn-line: #7a5520;
+    --err: #ff8a80;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #12151b;
+  --fg: #e6e9ef;
+  --muted: #98a2b3;
+  --card: #1b2029;
+  --line: #2c333f;
+  --warn-bg: #3a2a14;
+  --warn-fg: #ffd9a8;
+  --warn-line: #7a5520;
+  --err: #ff8a80;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+h1 {
+  font-size: 1.35rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.site {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.95rem;
+}
+
+.banner {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  border: 1px solid var(--warn-line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.summary > div {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.value {
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+tr.last-known td {
+  color: var(--muted);
+}
+
+.flag {
+  color: var(--err);
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  main {
+    padding: 16px;
+  }
+}

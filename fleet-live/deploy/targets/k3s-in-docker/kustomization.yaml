@@ -1,0 +1,18 @@
+# Target k3s-in-docker: the Fleet Lab NATS is published on the Docker bridge gateway
+# 172.17.0.1 (the same gateway the shared services use). Pods reach it there.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+patches:
+  - target:
+      kind: Deployment
+      name: fleet-live
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: NATS_URL
+          value: nats://172.17.0.1:4222

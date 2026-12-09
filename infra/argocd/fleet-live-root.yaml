@@ -1,0 +1,24 @@
+# App-of-apps for Fleet Telemetry Live Dashboard. Applied once per cluster by the
+# bootstrap (Ansible on a server, infra/local/cluster.sh locally) after Argo CD itself and
+# the cluster registration (clusters/<target>.yaml). The Secret fleet-live-secrets must
+# exist first (created by the same bootstrap, never in git). Everything below it (the
+# AppProject and the ApplicationSet that renders the workload for the registered target)
+# is reconciled by Argo CD from infra/argocd/fleet-live/.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: fleet-live-root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/SYProds/platform-labs.git
+    targetRevision: main
+    path: infra/argocd/fleet-live
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

@@ -1,0 +1,6 @@
+deps
+_build
+node_modules
+*.log
+.git
+evidence/*.tmp

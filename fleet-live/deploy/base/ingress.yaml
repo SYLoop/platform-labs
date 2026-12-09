@@ -1,0 +1,23 @@
+# Ingress for the Traefik controller. LiveView talks over a WebSocket at /live/websocket
+# (with a long-polling fallback at /live/longpoll). Traefik proxies the HTTP Upgrade
+# handshake (Connection: Upgrade, Upgrade: websocket) on a plain Ingress with no extra
+# middleware, so nothing here needs a websocket annotation. Keep response buffering and
+# timeout middleware off this route: a buffered or time-limited stream breaks the socket
+# or silently falls back to long polling. Check with the websocket test in RUNBOOK.md.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fleet-live
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: fleet-live.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: fleet-live
+                port:
+                  number: 80
