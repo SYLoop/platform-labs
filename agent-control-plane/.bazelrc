@@ -19,14 +19,16 @@ test:integration --test_env=ACP_TEST_ADMIN_DATABASE_URL
 test:integration --test_env=ACP_TEST_REDIS_URL
 
 # Remote build cache (bazel-remote, build-infra/). An accelerator, not a
-# requirement: without it, or with the cache down, builds run locally.
-# The endpoint is the local port-forward or NodePort of the bazel-remote
-# Service; override it in .bazelrc.user, which is not committed. Credentials go
-# there too (--remote_header=Authorization=Basic ...), never in this file.
-build:remote-cache --remote_cache=grpc://127.0.0.1:9092
+# requirement: plain `bazel build` never uses it, and with --config=remote-cache
+# the build falls back to local execution when the cache is unreachable (the
+# outage drill in build-infra/RUNBOOK.md). The HTTP endpoint is the local
+# port-forward of the bazel-remote Service; override it in .bazelrc.user, which
+# is not committed. Credentials go there too (--remote_header=Authorization=...),
+# never in this file.
+build:remote-cache --remote_cache=http://127.0.0.1:8080
 build:remote-cache --remote_upload_local_results=true
 build:remote-cache --remote_timeout=10s
-build:remote-cache --remote_local_fallback
+build:remote-cache --incompatible_remote_local_fallback_for_remote_cache
 
 # Local overrides (cache endpoint, credentials, disk cache path). Optional.
 try-import %workspace%/.bazelrc.user
