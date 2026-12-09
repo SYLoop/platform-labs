@@ -21,4 +21,4 @@ labels:
 # Image tag updates are applied here (by the CI pipeline or by hand).
 images:
   - name: ghcr.io/syprods/data-catalog
-    newTag: local
+    newTag: 1ae2f32ddd1985f4a12db0b2a857e4d9ccc7fc89
