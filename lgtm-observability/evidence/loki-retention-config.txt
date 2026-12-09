@@ -1,0 +1,11 @@
+enforce_retention_period: false
+retention_enabled: true
+delete_request_store: s3
+delete_request_store_key_prefix: index/
+delete_request_store_db_type: boltdb
+backup_delete_request_store_db_type: ""
+retention_period: 1w
+retention_period: 0s
+- retention_period
+block_retention: 168h0m0s
+compacted_block_retention: 1h0m0s
