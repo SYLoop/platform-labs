@@ -1,0 +1,31 @@
+# Scope for the Fleet Device Registry: one source repo, one namespace, and the
+# only cluster-scoped object it may create is that Namespace. State lives in
+# the shared PostgreSQL and Redis; NATS runs in the namespace without storage.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: device-registry
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Fleet Device Registry (Go, Google Wire DI, PostgreSQL + Redis cache, NATS events)
+  sourceRepos:
+    - https://github.com/SYProds/platform-labs.git
+  destinations:
+    - server: "*"
+      namespace: device-registry
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ConfigMap
+    - group: apps
+      kind: Deployment
+    - group: batch
+      kind: Job
+    - group: policy
+      kind: PodDisruptionBudget

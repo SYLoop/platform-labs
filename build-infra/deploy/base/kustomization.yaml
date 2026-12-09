@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Target-agnostic base. Argo CD syncs deploy/targets/<target>/, which adds the
+# MinIO endpoint for that kind of host (BAZEL_REMOTE_S3_ENDPOINT).
+#
+# Out of band (never in git): Secret bazel-remote-secrets, created by the
+# bootstrap (infra/local/cluster.sh, Ansible). Keys: s3-access-key-id,
+# s3-secret-access-key, htpasswd (client token, server side),
+# client-authorization (Authorization header value for Bazel clients).
+# README: build-infra/RUNBOOK.md.
+resources:
+  - bazel-remote.yaml
+
+configMapGenerator:
+  - name: bazel-remote-config
+    literals:
+      - BAZEL_REMOTE_DIR=/data
+      # GiB on the local disk tier; the bucket itself is not evicted (see RUNBOOK).
+      - BAZEL_REMOTE_MAX_SIZE=16
+      - BAZEL_REMOTE_HTPASSWD_FILE=/etc/bazel-remote/htpasswd
+      - BAZEL_REMOTE_S3_AUTH_METHOD=access_key
+      - BAZEL_REMOTE_S3_BUCKET=bazel-remote-cache
+      - BAZEL_REMOTE_S3_PREFIX=cache
+      - BAZEL_REMOTE_S3_BUCKET_LOOKUP_TYPE=path
+      - BAZEL_REMOTE_S3_REGION=us-east-1
+      # MinIO on the cluster bridge is plain HTTP; the bridge is host-internal.
+      - BAZEL_REMOTE_S3_DISABLE_SSL=true
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: build-infra

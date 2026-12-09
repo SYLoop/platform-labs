@@ -1,0 +1,140 @@
+# Fleet Device Registry: wire drift check, vet, unit + integration tests,
+# manifest validation, then (push to main only) image build -> GHCR -> tag
+# bump ([skip ci]) for Argo CD to pick up. Mirrors agent-control-plane.yml.
+name: device-registry
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "device-registry/**"
+      - "!device-registry/deploy/**"
+      - "!device-registry/**/*.md"
+      - ".github/workflows/device-registry.yml"
+  # Pull requests run the test job only. The build job pushes an image and
+  # commits the tag onto main, so it must not run for a PR.
+  pull_request:
+    paths:
+      - "device-registry/**"
+      - ".github/workflows/device-registry.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: device-registry
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: device-registry
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 5s --health-retries 30
+      nats:
+        image: nats:2.10-alpine
+        ports: ["4222:4222"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: device-registry/go.mod
+          cache-dependency-path: device-registry/go.sum
+      - name: Install wire (built with the module's Go toolchain)
+        run: go install github.com/google/wire/cmd/wire@v0.7.0
+      - name: Wire drift check (regenerate and fail on any diff)
+        run: |
+          "$(go env GOPATH)/bin/wire" gen ./cmd/device-registry
+          git diff --exit-code -- .
+          test -z "$(git status --porcelain -- .)" || { git status --porcelain -- .; exit 1; }
+      - name: gofmt + vet
+        run: |
+          test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+          go vet ./...
+          go vet -tags integration ./...
+      - name: Unit tests (fakes only, race detector)
+        run: go test -race -count=1 ./...
+      - name: Integration tests (real PostgreSQL, Redis, NATS)
+        env:
+          TEST_DATABASE_URL: postgres://postgres:ci-only@127.0.0.1:5432/postgres?sslmode=disable
+          TEST_REDIS_URL: redis://127.0.0.1:6379/0
+          TEST_NATS_URL: nats://127.0.0.1:4222
+        run: go test -tags integration -race -count=1 -v ./internal/itest/
+      - name: Manifests render + validate
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz | tar xz -C /tmp
+          for t in k3s-host k3s-in-docker; do
+            kubectl kustomize deploy/targets/$t | /tmp/kubeconform -strict -summary -ignore-missing-schemas -
+          done
+
+  build:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: device-registry
+          pull: true
+          load: true
+          tags: ghcr.io/syprods/device-registry:${{ github.sha }}
+      - name: Smoke test (usage, serve refuses without DATABASE_URL, read-only rootfs)
+        run: |
+          img=ghcr.io/syprods/device-registry:${{ github.sha }}
+          docker run --rm --read-only "$img" bogus 2>&1 | tee /tmp/usage.txt || true
+          grep -q 'serve|migrate' /tmp/usage.txt
+          docker run --rm --read-only "$img" serve 2>&1 | tee /tmp/serve.txt || true
+          grep -q DATABASE_URL /tmp/serve.txt
+      - name: Push
+        uses: docker/build-push-action@v6
+        with:
+          context: device-registry
+          pull: true
+          push: true
+          tags: |
+            ghcr.io/syprods/device-registry:latest
+            ghcr.io/syprods/device-registry:${{ github.sha }}
+      - name: Bump image tag in kustomization
+        # Re-applied on top of the latest main on every attempt: an earlier
+        # run's bump commit can land after this checkout (two queued runs).
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          f=device-registry/deploy/k8s/kustomization.yaml
+          for i in 1 2 3; do
+            git fetch -q origin main && git checkout -q -B main origin/main
+            sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" "$f"
+            if git diff --quiet -- "$f"; then
+              echo "Image tag already at ${GITHUB_SHA}; nothing to bump."
+              exit 0
+            fi
+            git commit -qm "ci: bump device-registry image to ${GITHUB_SHA} [skip ci]" -- "$f"
+            git push origin main && exit 0
+            sleep 5
+          done
+          exit 1

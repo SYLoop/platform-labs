@@ -1,0 +1,9 @@
+# EKS drill: see loki.yaml.
+tempo:
+  storage:
+    trace:
+      s3:
+        insecure: false
+        forcepathstyle: false
+persistence:
+  storageClassName: gp3

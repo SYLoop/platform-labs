@@ -1,0 +1,65 @@
+# The four upstream Helm charts, one Application per component per target
+# cluster (matrix: registered clusters x components). One Application per
+# chart, not one Application with five charts: each component syncs, fails
+# and rolls back on its own, and the Argo CD UI shows which one is broken.
+# Values: lgtm-observability/values/<component>.yaml, then an optional
+# per-target override lgtm-observability/values/<target>/<component>.yaml
+# (e.g. eks-drill), so a new target is a values file, not a new app.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: lgtm-observability-charts
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - matrix:
+        generators:
+          - clusters:
+              selector:
+                matchExpressions:
+                  - key: platform-labs.dev/target
+                    operator: Exists
+          - list:
+              elements:
+                - {component: loki, repoURL: "https://grafana-community.github.io/helm-charts", chart: loki, version: 21.6.6, wave: "0"}
+                - {component: tempo, repoURL: "https://grafana-community.github.io/helm-charts", chart: tempo, version: 3.2.1, wave: "0"}
+                - {component: pyroscope, repoURL: "https://grafana.github.io/helm-charts", chart: pyroscope, version: 2.5.1, wave: "0"}
+                - {component: alloy, repoURL: "https://grafana.github.io/helm-charts", chart: alloy, version: 1.16.0, wave: "1"}
+  template:
+    metadata:
+      name: '{{ if eq .name "in-cluster" }}{{ .component }}{{ else }}{{ .component }}-{{ .name }}{{ end }}'
+      labels:
+        app.kubernetes.io/part-of: lgtm-observability
+        platform-labs.dev/target: '{{ index .metadata.labels "platform-labs.dev/target" }}'
+      annotations:
+        argocd.argoproj.io/sync-wave: '{{ .wave }}'
+    spec:
+      project: default
+      sources:
+        - repoURL: https://github.com/SYProds/platform-labs.git
+          targetRevision: main
+          ref: values
+        - repoURL: '{{ .repoURL }}'
+          chart: '{{ .chart }}'
+          targetRevision: '{{ .version }}'
+          helm:
+            releaseName: '{{ .component }}'
+            ignoreMissingValueFiles: true
+            valueFiles:
+              - '$values/lgtm-observability/values/{{ .component }}.yaml'
+              - '$values/lgtm-observability/values/{{ index .metadata.labels "platform-labs.dev/target" }}/{{ .component }}.yaml'
+      destination:
+        server: '{{ .server }}'
+        namespace: monitoring
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+        retry:
+          limit: 5
+          backoff: {duration: 10s, factor: 2, maxDuration: 3m}

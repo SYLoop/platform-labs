@@ -1,0 +1,4 @@
+# Bazel output symlinks (bazel-bin, bazel-out, bazel-testlogs, bazel-<workspace>)
+/bazel-*
+# Local Bazel overrides: remote cache endpoint and credentials. Never commit.
+.bazelrc.user

@@ -1,0 +1,129 @@
+{
+ "status": "success",
+ "data": {
+  "groups": [
+   {
+    "name": "agent-control-plane-slo",
+    "file": "slo.yaml",
+    "rules": [
+     {
+      "name": "acp:api_error_ratio:rate5m",
+      "query": "sum(rate(acp_http_request_seconds_count{code=~\"5..\"}[5m])) / clamp_min(sum(rate(acp_http_request_seconds_count[5m])), 0.000000001)",
+      "labels": {},
+      "health": "ok",
+      "lastError": "",
+      "type": "recording",
+      "lastEvaluation": "2026-12-09T02:15:48.606651178Z",
+      "evaluationTime": 0.00229652
+     },
+     {
+      "name": "acp:api_error_ratio:rate30m",
+      "query": "sum(rate(acp_http_request_seconds_count{code=~\"5..\"}[30m])) / clamp_min(sum(rate(acp_http_request_seconds_count[30m])), 0.000000001)",
+      "labels": {},
+      "health": "ok",
+      "lastError": "",
+      "type": "recording",
+      "lastEvaluation": "2026-12-09T02:15:48.608960269Z",
+      "evaluationTime": 0.00141896
+     },
+     {
+      "name": "acp:api_error_ratio:rate1h",
+      "query": "sum(rate(acp_http_request_seconds_count{code=~\"5..\"}[1h])) / clamp_min(sum(rate(acp_http_request_seconds_count[1h])), 0.000000001)",
+      "labels": {},
+      "health": "ok",
+      "lastError": "",
+      "type": "recording",
+      "lastEvaluation": "2026-12-09T02:15:48.610404705Z",
+      "evaluationTime": 0.001306794
+     },
+     {
+      "name": "acp:api_error_ratio:rate6h",
+      "query": "sum(rate(acp_http_request_seconds_count{code=~\"5..\"}[6h])) / clamp_min(sum(rate(acp_http_request_seconds_count[6h])), 0.000000001)",
+      "labels": {},
+      "health": "ok",
+      "lastError": "",
+      "type": "recording",
+      "lastEvaluation": "2026-12-09T02:15:48.6117243Z",
+      "evaluationTime": 0.001448035
+     },
+     {
+      "state": "firing",
+      "name": "ACPApiErrorBudgetFastBurn",
+      "query": "acp:api_error_ratio:rate1h > (14.4 * 0.005) and acp:api_error_ratio:rate5m > (14.4 * 0.005)",
+      "duration": 0,
+      "keepFiringFor": 0,
+      "labels": {
+       "severity": "page",
+       "slo": "acp-api-availability"
+      },
+      "annotations": {
+       "runbook": "lgtm-observability/RUNBOOK.md#correlation-flow",
+       "summary": "Agent Control Plane API is burning its 30-day error budget at >14.4x."
+      },
+      "alerts": [
+       {
+        "labels": {
+         "alertname": "ACPApiErrorBudgetFastBurn",
+         "severity": "page",
+         "slo": "acp-api-availability"
+        },
+        "annotations": {
+         "runbook": "lgtm-observability/RUNBOOK.md#correlation-flow",
+         "summary": "Agent Control Plane API is burning its 30-day error budget at >14.4x."
+        },
+        "state": "firing",
+        "activeAt": "2026-12-09T02:11:18.605502997Z",
+        "value": "1.0174949429067018e-01"
+       }
+      ],
+      "health": "ok",
+      "lastError": "",
+      "type": "alerting",
+      "lastEvaluation": "2026-12-09T02:15:48.613181127Z",
+      "evaluationTime": 0.001615136
+     },
+     {
+      "state": "firing",
+      "name": "ACPApiErrorBudgetSlowBurn",
+      "query": "acp:api_error_ratio:rate6h > (6 * 0.005) and acp:api_error_ratio:rate30m > (6 * 0.005)",
+      "duration": 0,
+      "keepFiringFor": 0,
+      "labels": {
+       "severity": "ticket",
+       "slo": "acp-api-availability"
+      },
+      "annotations": {
+       "summary": "Agent Control Plane API is burning its 30-day error budget at >6x."
+      },
+      "alerts": [
+       {
+        "labels": {
+         "alertname": "ACPApiErrorBudgetSlowBurn",
+         "severity": "ticket",
+         "slo": "acp-api-availability"
+        },
+        "annotations": {
+         "summary": "Agent Control Plane API is burning its 30-day error budget at >6x."
+        },
+        "state": "firing",
+        "activeAt": "2026-12-09T02:08:48.605502997Z",
+        "value": "1.0174949429067018e-01"
+       }
+      ],
+      "health": "ok",
+      "lastError": "",
+      "type": "alerting",
+      "lastEvaluation": "2026-12-09T02:15:48.614805275Z",
+      "evaluationTime": 0.00144878
+     }
+    ],
+    "interval": 30,
+    "lastEvaluation": "2026-12-09T02:15:48.606616452Z",
+    "evaluationTime": 0.009642516,
+    "sourceTenants": null
+   }
+  ]
+ },
+ "errorType": "",
+ "error": ""
+}

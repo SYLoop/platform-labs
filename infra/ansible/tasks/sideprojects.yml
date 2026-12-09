@@ -358,6 +358,91 @@
   when: data_catalog_secrets_file | length > 0
   register: dc_secret
   changed_when: "'unchanged' not in dc_secret.stdout"
+
+# --- Build infrastructure credentials (before its root is applied) ----------
+
+- name: Namespace build-infra exists
+  ansible.builtin.shell: |
+    set -o pipefail
+    kubectl create namespace build-infra --dry-run=client -o yaml | kubectl apply -f -
+  args:
+    executable: /bin/bash
+  register: bi_ns
+  changed_when: "'unchanged' not in bi_ns.stdout"
+
+- name: Secret bazel-remote-secrets (values from Vault / environment, never git)
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ bi_secret_manifest | to_json }}"
+  vars:
+    bi_secret_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: bazel-remote-secrets
+        namespace: build-infra
+      type: Opaque
+      stringData: >-
+        {{ dict(lookup('ansible.builtin.file', build_infra_secrets_file).splitlines()
+                | select('match', '^[a-z0-9-]+=') | map('split', '=', 1) | list) }}
+  when: build_infra_secrets_file | length > 0
+  register: bi_secret
+  changed_when: "'unchanged' not in bi_secret.stdout"
+
+# --- Device Registry credentials (before its root is applied) -----------
+
+- name: Namespace device-registry exists
+  ansible.builtin.shell: |
+    set -o pipefail
+    kubectl create namespace device-registry --dry-run=client -o yaml | kubectl apply -f -
+  args:
+    executable: /bin/bash
+  register: drg_ns
+  changed_when: "'unchanged' not in drg_ns.stdout"
+
+- name: Secret device-registry-secrets (values from Vault / environment, never git)
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ drg_secret_manifest | to_json }}"
+  vars:
+    drg_secret_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: device-registry-secrets
+        namespace: device-registry
+      type: Opaque
+      stringData: >-
+        {{ dict(lookup('ansible.builtin.file', device_registry_secrets_file).splitlines()
+                | select('match', '^[a-z0-9-]+=') | map('split', '=', 1) | list) }}
+  when: device_registry_secrets_file | length > 0
+  register: drg_secret
+  changed_when: "'unchanged' not in drg_secret.stdout"
+
+# --- LGTM+ observability object-storage credentials (before its root) ------
+# KEY=value file (keys in lgtm-observability/README.md): S3_ENDPOINT (the
+# shared MinIO on the cluster bridge, e.g. 10.42.0.1:9000), the LGTM MinIO
+# user's S3_ACCESS_KEY/S3_SECRET_KEY, and MINIO_ROOT_USER/MINIO_ROOT_PASSWORD
+# for the bucket/user init hook. Empty = skip (the components wait for it).
+
+- name: Secret monitoring/lgtm-s3 (values from Vault / environment, never git)
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ lgtm_secret_manifest | to_json }}"
+  vars:
+    lgtm_secret_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: lgtm-s3
+        namespace: monitoring
+      type: Opaque
+      stringData: >-
+        {{ dict(lookup('ansible.builtin.file', lgtm_observability_secrets_file).splitlines()
+                | select('match', '^[A-Z0-9_]+=') | map('split', '=', 1) | list) }}
+  when: lgtm_observability_secrets_file | length > 0
+  register: lgtm_secret
+  changed_when: "'unchanged' not in lgtm_secret.stdout"
   no_log: true
 
 # --- GitOps roots ----------------------------------------------------------

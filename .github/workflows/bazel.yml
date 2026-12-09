@@ -1,0 +1,86 @@
+# Bazel build and test for agent-control-plane, plus the Gazelle drift check.
+#
+# Runs beside the Go workflow (agent-control-plane.yml), which is unchanged.
+# CI uses only local disk caches and no remote cache secret, so it never
+# depends on build-infra (bazel-remote) being up. Integration tests
+# (internal/itest) need PostgreSQL and Redis and are tagged "integration", so
+# `bazel test //...` excludes them.
+name: bazel
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "agent-control-plane/**"
+      - "!agent-control-plane/deploy/**"
+      - "!agent-control-plane/docs/**"
+      - "!agent-control-plane/reports/**"
+      - "!agent-control-plane/**/*.md"
+      - ".github/workflows/bazel.yml"
+  pull_request:
+    paths:
+      - "agent-control-plane/**"
+      - "!agent-control-plane/deploy/**"
+      - "!agent-control-plane/docs/**"
+      - "!agent-control-plane/reports/**"
+      - "!agent-control-plane/**/*.md"
+      - ".github/workflows/bazel.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bazel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gazelle-drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: agent-control-plane
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install bazelisk v1.25.0 (checksum-pinned; it reads .bazelversion)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/bazel" https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-linux-amd64
+          echo "fd8fdff418a1758887520fa42da7e6ae39aefc788cf5e7f7bb8db6934d279fc4  $RUNNER_TEMP/bazel" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/bazel"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/bazel-repo
+          key: bazel-repo-${{ runner.os }}-${{ hashFiles('agent-control-plane/MODULE.bazel.lock') }}
+          restore-keys: bazel-repo-${{ runner.os }}-
+      - name: BUILD files match go.mod and the sources
+        run: |
+          bazel run --repository_cache="$HOME/.cache/bazel-repo" //:gazelle -- -mode=diff \
+            || { echo "::error::BUILD files are stale. Run 'bazel run //:gazelle' in agent-control-plane/ and commit the result."; exit 1; }
+
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: agent-control-plane
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install bazelisk v1.25.0 (checksum-pinned; it reads .bazelversion)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/bazel" https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-linux-amd64
+          echo "fd8fdff418a1758887520fa42da7e6ae39aefc788cf5e7f7bb8db6934d279fc4  $RUNNER_TEMP/bazel" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/bazel"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/bazel-repo
+            ~/.cache/bazel-disk
+          key: bazel-${{ runner.os }}-${{ hashFiles('agent-control-plane/MODULE.bazel.lock', 'agent-control-plane/.bazelversion') }}-${{ github.sha }}
+          restore-keys: bazel-${{ runner.os }}-${{ hashFiles('agent-control-plane/MODULE.bazel.lock', 'agent-control-plane/.bazelversion') }}-
+      - name: Build
+        run: bazel build --repository_cache="$HOME/.cache/bazel-repo" --disk_cache="$HOME/.cache/bazel-disk" //...
+      - name: Test (integration tests excluded)
+        run: bazel test --repository_cache="$HOME/.cache/bazel-repo" --disk_cache="$HOME/.cache/bazel-disk" //...

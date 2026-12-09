@@ -1,0 +1,40 @@
+load("@bazel_gazelle//:def.bzl", "gazelle")
+load("@rules_oci//oci:defs.bzl", "oci_image", "oci_load")
+load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
+
+# Regenerate BUILD files from go.mod and the sources:
+#   bazel run //:gazelle                   (write)
+#   bazel run //:gazelle -- -mode=diff     (check; non-zero exit on drift, used in CI)
+gazelle(name = "gazelle")
+
+# The same two binaries and base as the Dockerfile, assembled by rules_oci
+# without a Docker daemon. Base pinned by digest in MODULE.bazel.
+pkg_tar(
+    name = "app_layer",
+    srcs = [
+        "//cmd/agent-sim",
+        "//cmd/control-plane",
+    ],
+    mode = "0755",
+    package_dir = "/usr/local/bin",
+)
+
+oci_image(
+    name = "image",
+    base = "@distroless_static",
+    cmd = ["serve"],
+    entrypoint = ["/usr/local/bin/control-plane"],
+    exposed_ports = [
+        "8080/tcp",
+        "9090/tcp",
+    ],
+    tars = [":app_layer"],
+    user = "65532:65532",
+)
+
+# Image tarball for `docker load` / local testing: bazel build //:image_tarball
+oci_load(
+    name = "image_tarball",
+    image = ":image",
+    repo_tags = ["ghcr.io/syprods/agent-control-plane:bazel"],
+)

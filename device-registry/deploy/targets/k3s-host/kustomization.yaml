@@ -1,0 +1,16 @@
+# Target k3s-host: the shared-services stack publishes PostgreSQL and Redis on
+# 10.42.0.1 (shared-services/docker-compose.cluster-bridge.yml,
+# CLUSTER_BRIDGE_ADDR=10.42.0.1). Not reachable from the public interface.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../k8s
+
+configMapGenerator:
+  - name: shared-services-bridge
+    literals:
+      - SHARED_HOST=10.42.0.1
+    options:
+      annotations:
+        argocd.argoproj.io/sync-wave: "-2"

@@ -1,0 +1,106 @@
+{
+ "acp_error_ratio_5m_max": 1.0,
+ "burn_condition_true_points": 12,
+ "alert_states_seen": [
+  "firing"
+ ],
+ "error_exemplars": 113,
+ "trace_id": "dc43a8655eb5a35f29926416da9fb1c8",
+ "trace_spans": [
+  {
+   "name": "GET /v1/platform/tenants",
+   "status": "STATUS_CODE_ERROR",
+   "kind": "SPAN_KIND_SERVER"
+  },
+  {
+   "name": "pool.acquire",
+   "status": "STATUS_CODE_ERROR",
+   "kind": "SPAN_KIND_CLIENT"
+  },
+  {
+   "name": "connect",
+   "status": "STATUS_CODE_ERROR",
+   "kind": "SPAN_KIND_CLIENT"
+  }
+ ],
+ "log_lines_for_trace": [
+  "{\"time\":\"2026-12-09T02:11:33.073746515Z\",\"level\":\"ERROR\",\"msg\":\"request failed\",\"path\":\"/v1/platform/tenants\",\"request_id\":\"d9d8c77b-4877-4980-aa5a-956800d9b371\",\"err\":\"failed to connect to `user=acp_platform database=agent_control_plane`: 10.43.159.65:6432 (pgbouncer): dial error: dial tcp 10.43.159.65:6432: connect: connection refused\",\"trace_id\":\"dc43a8655eb5a35f29926416da9fb1c8\",\"span_id\":\"2a868d7db7d2aaf1\"}\n"
+ ],
+ "log_stream_labels": [
+  {
+   "app": "control-plane",
+   "container": "control-plane",
+   "detected_level": "error",
+   "instance": "agent-control-plane/control-plane-7c4d4477d9-dzlq2:control-plane",
+   "job": "loki.source.kubernetes.pods",
+   "namespace": "agent-control-plane",
+   "node": "platform-labs-k3s",
+   "pod": "control-plane-7c4d4477d9-dzlq2",
+   "service_name": "control-plane",
+   "trace_id": "dc43a8655eb5a35f29926416da9fb1c8"
+  }
+ ],
+ "cpu_total_ns": 6710000000,
+ "cpu_top_self": [
+  [
+   "internal/runtime/syscall/linux.Syscall6",
+   15.8
+  ],
+  [
+   "runtime.futex",
+   10.1
+  ],
+  [
+   "runtime.step",
+   1.9
+  ],
+  [
+   "runtime.unlock2",
+   1.9
+  ],
+  [
+   "runtime.lock2",
+   1.6
+  ],
+  [
+   "runtime.write1",
+   1.5
+  ],
+  [
+   "runtime.(*unwinder).resolveInternal",
+   1.5
+  ],
+  [
+   "runtime.scanObject",
+   1.3
+  ],
+  [
+   "runtime.(*stkframe).getStackMap",
+   1.0
+  ],
+  [
+   "runtime.memclrNoHeapPointers",
+   1.0
+  ],
+  [
+   "runtime.stealWork",
+   0.9
+  ],
+  [
+   "runtime.findfunc",
+   0.9
+  ],
+  [
+   "runtime.selectgo",
+   0.7
+  ],
+  [
+   "runtime.sellock",
+   0.7
+  ],
+  [
+   "runtime.mallocgcSmallScanNoHeaderSC7",
+   0.6
+  ]
+ ]
+}

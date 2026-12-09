@@ -1,0 +1,92 @@
+# LGTM+ observability add-on: static checks of everything Argo CD deploys.
+#  - render the four Helm charts with the shared values and each target
+#    override (k3s and eks-drill), build every kustomize target
+#  - kubeconform (strict, CRDs skipped) on all of it
+#  - alloy fmt on the rendered Alloy config, promtool on the Mimir rules,
+#    the dashboard JSON parses
+# The live deployment and the correlation drill are lab checks (BUILD-REPORT.md).
+name: lgtm-observability
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lgtm-observability/**"
+      - "infra/argocd/lgtm-observability/**"
+      - "infra/argocd/lgtm-observability-root.yaml"
+      - "infra/argocd/observability/**"
+      - ".github/workflows/lgtm-observability.yml"
+  pull_request:
+    paths:
+      - "lgtm-observability/**"
+      - "infra/argocd/lgtm-observability/**"
+      - "infra/argocd/lgtm-observability-root.yaml"
+      - "infra/argocd/observability/**"
+      - ".github/workflows/lgtm-observability.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lgtm-observability
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.19.0
+      - name: Install kubeconform, promtool
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/bin"
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz | tar -xz -C "$HOME/bin" kubeconform
+          curl -fsSL -o /tmp/prom.tgz https://github.com/prometheus/prometheus/releases/download/v3.13.6/prometheus-3.13.6.linux-amd64.tar.gz
+          tar -xzf /tmp/prom.tgz -C /tmp
+          install -m 755 /tmp/prometheus-3.13.6.linux-amd64/promtool "$HOME/bin/promtool"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Render charts (versions as pinned in the ApplicationSet)
+        run: |
+          set -euo pipefail
+          helm repo add gc https://grafana-community.github.io/helm-charts
+          helm repo add grafana https://grafana.github.io/helm-charts
+          mkdir -p /tmp/out
+          as=../infra/argocd/lgtm-observability/charts.yaml
+          for c in loki tempo pyroscope alloy; do
+            line=$(grep -E "component: $c," "$as")
+            repo=$(sed -E 's/.*repoURL: "([^"]+)".*/\1/' <<<"$line")
+            ver=$(sed -E 's/.*version: ([0-9.]+).*/\1/' <<<"$line")
+            alias=$([ "$repo" = https://grafana.github.io/helm-charts ] && echo grafana || echo gc)
+            for target in k3s-in-docker eks-drill; do
+              extra=(); [ -f "values/$target/$c.yaml" ] && extra=(-f "values/$target/$c.yaml")
+              helm template "$c" "$alias/$c" --version "$ver" -n monitoring -f "values/$c.yaml" "${extra[@]}" > "/tmp/out/$c-$target.yaml"
+            done
+            echo "$c $ver rendered"
+          done
+      - name: Build kustomize targets
+        run: |
+          set -euo pipefail
+          for t in deploy/targets/*/; do
+            kubectl kustomize "$t" > "/tmp/out/core-$(basename "$t").yaml"
+          done
+      - name: kubeconform
+        run: |
+          kubeconform -strict -summary -ignore-missing-schemas -kubernetes-version 1.34.0 /tmp/out/*.yaml
+          kubeconform -strict -summary -ignore-missing-schemas ../infra/argocd/lgtm-observability ../infra/argocd/lgtm-observability-root.yaml
+      - name: Alloy config syntax
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF'
+          import yaml
+          docs = [d for d in yaml.safe_load_all(open('/tmp/out/alloy-k3s-in-docker.yaml')) if d]
+          cm = next(d for d in docs if d['kind'] == 'ConfigMap')
+          open('/tmp/config.alloy', 'w').write(cm['data']['config.alloy'])
+          EOF
+          docker run --rm -v /tmp/config.alloy:/c.alloy:ro grafana/alloy:v1.22.0 fmt /c.alloy > /dev/null
+      - name: Mimir rules and dashboard
+        run: |
+          set -euo pipefail
+          promtool check rules deploy/base/rules/*/*.yaml
+          python3 -m json.tool deploy/base/dashboards/lgtm-correlation.json > /dev/null

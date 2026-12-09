@@ -1,0 +1,86 @@
+# Mimir, monolithic (-target=all, one replica): the long-term metrics store
+# behind the shared Prometheus (remote_write) and Tempo's metrics-generator.
+# Multi-tenant: one tenant per platform (X-Scope-OrgID), federated reads in
+# Grafana. Blocks in the shared MinIO; recording/alerting rules per tenant
+# are mounted from ConfigMaps (ruler storage: local).
+apiVersion: v1
+kind: Service
+metadata:
+  name: mimir
+  labels: {app.kubernetes.io/name: mimir}
+spec:
+  selector: {app.kubernetes.io/name: mimir}
+  ports:
+    - {name: http, port: 8080, targetPort: http}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mimir-headless
+  labels: {app.kubernetes.io/name: mimir}
+spec:
+  clusterIP: None
+  selector: {app.kubernetes.io/name: mimir}
+  ports:
+    - {name: grpc, port: 9095, targetPort: grpc}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mimir
+  labels: {app.kubernetes.io/name: mimir}
+spec:
+  serviceName: mimir-headless
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: mimir}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: mimir}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: mimir
+          image: grafana/mimir:3.2.7
+          args:
+            - -config.file=/etc/mimir/mimir.yaml
+            - -config.expand-env=true
+          envFrom:
+            - secretRef: {name: lgtm-s3}
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: grpc, containerPort: 9095}
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+            initialDelaySeconds: 15
+          volumeMounts:
+            - {name: config, mountPath: /etc/mimir}
+            - {name: rules-agent-control-plane, mountPath: /rules/agent-control-plane}
+            - {name: rules-tempo, mountPath: /rules/tempo}
+            - {name: data, mountPath: /data}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {cpu: "1", memory: 1536Mi}
+      volumes:
+        - name: config
+          configMap: {name: mimir-config}
+        - name: rules-agent-control-plane
+          configMap: {name: mimir-rules-agent-control-plane}
+        - name: rules-tempo
+          configMap: {name: mimir-rules-tempo}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 5Gi}

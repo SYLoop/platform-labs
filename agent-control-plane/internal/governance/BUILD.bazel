@@ -1,0 +1,17 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "governance",
+    srcs = [
+        "policy.go",
+        "redact.go",
+    ],
+    importpath = "github.com/SYProds/platform-labs/agent-control-plane/internal/governance",
+    visibility = ["//:__subpackages__"],
+)
+
+go_test(
+    name = "governance_test",
+    srcs = ["governance_test.go"],
+    embed = [":governance"],
+)

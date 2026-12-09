@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SYProds/platform-labs/raw/main/device-registry/contracts/events/device-event-v1.schema.json",
+  "title": "device-event-v1",
+  "description": "Envelope for device lifecycle events published to NATS subject fleet.v1.<fleet_id>.<device_id>.events. Same shape as fleet-reliability-lab event-v1 (schema_version, device_id, ts, data, traceparent).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "event_type", "fleet_id", "device_id", "ts", "data"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "event_type": { "enum": ["registered", "state-changed", "decommissioned"] },
+    "fleet_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,31}$" },
+    "device_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,31}$" },
+    "ts": { "type": "string", "format": "date-time" },
+    "data": {
+      "description": "Device snapshot after the write (same shape as the GET response).",
+      "type": "object",
+      "required": ["id", "fleet_id", "name", "kind", "state", "created_at", "updated_at"],
+      "properties": {
+        "id": { "type": "string" },
+        "fleet_id": { "type": "string" },
+        "name": { "type": "string" },
+        "kind": { "type": "string" },
+        "state": {
+          "type": "object",
+          "required": ["status", "battery", "position", "error"],
+          "properties": {
+            "status": { "enum": ["active", "faulted", "decommissioned"] },
+            "battery": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "position": {
+              "type": "object",
+              "required": ["x", "y"],
+              "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+            },
+            "error": { "type": "string", "maxLength": 256 }
+          }
+        },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "traceparent": { "type": "string", "pattern": "^[0-9a-f]{2}-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$" }
+  }
+}
