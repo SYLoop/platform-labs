@@ -52,6 +52,70 @@ spec:
                 access: proxy
                 isDefault: true
                 editable: false
+              # LGTM+ add-on (lgtm-observability/): the datasources below are
+              # wired to each other, which is the correlation story:
+              # Mimir exemplar -> Tempo trace -> Loki logs (by trace id) ->
+              # Pyroscope flamegraph. On a cluster without the add-on they error.
+              - name: Mimir
+                uid: mimir
+                type: prometheus
+                url: http://mimir.monitoring.svc.cluster.local:8080/prometheus
+                access: proxy
+                editable: false
+                jsonData:
+                  # tenant federation: one tenant per platform, read together
+                  httpHeaderName1: X-Scope-OrgID
+                  exemplarTraceIdDestinations:
+                    - name: traceID
+                      datasourceUid: tempo
+                secureJsonData:
+                  httpHeaderValue1: agent-control-plane|real-time-decisioning-platform|platform-labs|tempo
+              - name: Loki
+                uid: loki
+                type: loki
+                url: http://loki.monitoring.svc.cluster.local:3100
+                access: proxy
+                editable: false
+                jsonData:
+                  derivedFields:
+                    - name: trace_id
+                      matcherType: label
+                      matcherRegex: trace_id
+                      url: "$${__value.raw}"
+                      datasourceUid: tempo
+              - name: Tempo
+                uid: tempo
+                type: tempo
+                url: http://tempo.monitoring.svc.cluster.local:3200
+                access: proxy
+                editable: false
+                jsonData:
+                  tracesToLogsV2:
+                    datasourceUid: loki
+                    filterByTraceID: true
+                    spanStartTimeShift: -5m
+                    spanEndTimeShift: 5m
+                    tags:
+                      - {key: service.name, value: app}
+                  tracesToMetrics:
+                    datasourceUid: mimir
+                    tags:
+                      - {key: service.name, value: service}
+                  tracesToProfiles:
+                    datasourceUid: pyroscope
+                    profileTypeId: "process_cpu:cpu:nanoseconds:cpu:nanoseconds"
+                    tags:
+                      - {key: service.name, value: service_name}
+                  serviceMap:
+                    datasourceUid: mimir
+                  nodeGraph:
+                    enabled: true
+              - name: Pyroscope
+                uid: pyroscope
+                type: grafana-pyroscope-datasource
+                url: http://pyroscope.monitoring.svc.cluster.local:4040
+                access: proxy
+                editable: false
         sidecar:
           resources:
             requests:

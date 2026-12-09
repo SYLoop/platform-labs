@@ -20,6 +20,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgconn"
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/SYProds/platform-labs/agent-control-plane/internal/auth"
 	"github.com/SYProds/platform-labs/agent-control-plane/internal/metrics"
@@ -134,6 +135,7 @@ func (a *API) wrap(route string, h http.HandlerFunc) http.HandlerFunc {
 		defer cancel()
 		sw := &statusWriter{ResponseWriter: w, code: 200}
 		sw.Header().Set("X-Request-ID", id)
+		trace.SpanFromContext(ctx).SetName(r.Method + " " + route)
 		h(sw, r.WithContext(ctx))
 		metrics.HTTPRequests.WithLabelValues(route, strconv.Itoa(sw.code)).Observe(time.Since(start).Seconds())
 	}
@@ -220,7 +222,7 @@ func (a *API) fail(w http.ResponseWriter, r *http.Request, err error) {
 		// insufficient_privilege, e.g. a row-level security violation
 		writeErr(w, http.StatusForbidden, "forbidden")
 	default:
-		a.Log.Error("request failed", "path", r.URL.Path, "request_id", reqID(r), "err", err)
+		a.Log.ErrorContext(r.Context(), "request failed", "path", r.URL.Path, "request_id", reqID(r), "err", err)
 		writeErr(w, http.StatusInternalServerError, "internal error")
 	}
 }

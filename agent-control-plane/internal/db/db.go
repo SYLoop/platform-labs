@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/exaring/otelpgx"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -47,6 +48,7 @@ func PoolConfig(dsn string, maxConns int32) (*pgxpool.Config, error) {
 	cfg.MinConns = 2
 	cfg.MaxConnIdleTime = 2 * time.Minute
 	cfg.HealthCheckPeriod = 30 * time.Second
+	cfg.ConnConfig.Tracer = otelpgx.NewTracer() // query spans; no-op without a tracer provider
 	return cfg, nil
 }
 

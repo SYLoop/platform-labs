@@ -70,7 +70,7 @@ func envDur(k string, def time.Duration) time.Duration {
 }
 
 func main() {
-	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	log := slog.New(traceLogHandler{slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})})
 	cmd := "serve"
 	if len(os.Args) > 1 {
 		cmd = os.Args[1]
@@ -168,6 +168,12 @@ func serve(log *slog.Logger) error {
 	host, _ := os.Hostname()
 	gwID := env("ACP_GATEWAY_ID", host)
 
+	shutdownTracing, err := setupTracing(ctx)
+	if err != nil {
+		return err
+	}
+	defer shutdownTracing(context.Background())
+
 	startCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	d, err := openDB(startCtx)
 	cancel()
@@ -197,7 +203,7 @@ func serve(log *slog.Logger) error {
 	ready.Store(true)
 	a := &api.API{Svc: svc, Log: log, PlatformToken: os.Getenv("ACP_PLATFORM_TOKEN"), Gateway: gw,
 		Ready: func() bool { return ready.Load() && !gw.Draining() }}
-	srv := &http.Server{Addr: env("ACP_LISTEN", ":8080"), Handler: a.Handler(), ReadHeaderTimeout: 10 * time.Second}
+	srv := &http.Server{Addr: env("ACP_LISTEN", ":8080"), Handler: traced(a.Handler()), ReadHeaderTimeout: 10 * time.Second}
 
 	bg, bgCancel := context.WithCancel(context.Background())
 	defer bgCancel()

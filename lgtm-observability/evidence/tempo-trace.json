@@ -1,0 +1,272 @@
+{
+ "trace": {
+  "resourceSpans": [
+   {
+    "resource": {
+     "attributes": [
+      {
+       "key": "telemetry.sdk.language",
+       "value": {
+        "stringValue": "go"
+       }
+      },
+      {
+       "key": "telemetry.sdk.name",
+       "value": {
+        "stringValue": "opentelemetry"
+       }
+      },
+      {
+       "key": "telemetry.sdk.version",
+       "value": {
+        "stringValue": "1.48.0"
+       }
+      },
+      {
+       "key": "service.name",
+       "value": {
+        "stringValue": "control-plane"
+       }
+      }
+     ]
+    },
+    "scopeSpans": [
+     {
+      "scope": {
+       "name": "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp",
+       "version": "0.73.0"
+      },
+      "spans": [
+       {
+        "traceId": "3EOoZV61o18pkmQW2p+xyA==",
+        "spanId": "KoaNfbfSqvE=",
+        "name": "GET /v1/platform/tenants",
+        "kind": "SPAN_KIND_SERVER",
+        "startTimeUnixNano": "1796782291020074561",
+        "endTimeUnixNano": "1796782293073927919",
+        "attributes": [
+         {
+          "key": "url.scheme",
+          "value": {
+           "stringValue": "http"
+          }
+         },
+         {
+          "key": "network.peer.address",
+          "value": {
+           "stringValue": "127.0.0.1"
+          }
+         },
+         {
+          "key": "network.peer.port",
+          "value": {
+           "intValue": "39356"
+          }
+         },
+         {
+          "key": "user_agent.original",
+          "value": {
+           "stringValue": "curl/8.5.0"
+          }
+         },
+         {
+          "key": "client.address",
+          "value": {
+           "stringValue": "127.0.0.1"
+          }
+         },
+         {
+          "key": "network.protocol.version",
+          "value": {
+           "stringValue": "1.1"
+          }
+         },
+         {
+          "key": "http.response.body.size",
+          "value": {
+           "intValue": "27"
+          }
+         },
+         {
+          "key": "http.request.method",
+          "value": {
+           "stringValue": "GET"
+          }
+         },
+         {
+          "key": "http.response.status_code",
+          "value": {
+           "intValue": "500"
+          }
+         },
+         {
+          "key": "url.path",
+          "value": {
+           "stringValue": "/v1/platform/tenants"
+          }
+         },
+         {
+          "key": "server.address",
+          "value": {
+           "stringValue": "localhost"
+          }
+         },
+         {
+          "key": "server.port",
+          "value": {
+           "intValue": "18080"
+          }
+         }
+        ],
+        "status": {
+         "code": "STATUS_CODE_ERROR"
+        }
+       }
+      ]
+     },
+     {
+      "scope": {
+       "name": "github.com/exaring/otelpgx",
+       "version": "v0.14.0"
+      },
+      "spans": [
+       {
+        "traceId": "3EOoZV61o18pkmQW2p+xyA==",
+        "spanId": "NMGaHfWE6y8=",
+        "parentSpanId": "KoaNfbfSqvE=",
+        "name": "pool.acquire",
+        "kind": "SPAN_KIND_CLIENT",
+        "startTimeUnixNano": "1796782291020148937",
+        "endTimeUnixNano": "1796782293073730423",
+        "attributes": [
+         {
+          "key": "db.system.name",
+          "value": {
+           "stringValue": "postgresql"
+          }
+         },
+         {
+          "key": "user.name",
+          "value": {
+           "stringValue": "acp_platform"
+          }
+         },
+         {
+          "key": "db.namespace",
+          "value": {
+           "stringValue": "agent_control_plane"
+          }
+         },
+         {
+          "key": "server.address",
+          "value": {
+           "stringValue": "pgbouncer"
+          }
+         },
+         {
+          "key": "server.port",
+          "value": {
+           "intValue": "6432"
+          }
+         }
+        ],
+        "events": [
+         {
+          "timeUnixNano": "1796782293073729091",
+          "name": "exception",
+          "attributes": [
+           {
+            "key": "exception.type",
+            "value": {
+             "stringValue": "*pgconn.ConnectError"
+            }
+           },
+           {
+            "key": "exception.message",
+            "value": {
+             "stringValue": "failed to connect to `user=acp_platform database=agent_control_plane`: 10.43.159.65:6432 (pgbouncer): dial error: dial tcp 10.43.159.65:6432: connect: connection refused"
+            }
+           }
+          ]
+         }
+        ],
+        "status": {
+         "message": "failed to connect to `user=acp_platform database=agent_control_plane`: 10.43.159.65:6432 (pgbouncer): dial error: dial tcp 10.43.159.65:6432: connect: connection refused",
+         "code": "STATUS_CODE_ERROR"
+        }
+       },
+       {
+        "traceId": "3EOoZV61o18pkmQW2p+xyA==",
+        "spanId": "rdD4eU1Jbj4=",
+        "parentSpanId": "NMGaHfWE6y8=",
+        "name": "connect",
+        "kind": "SPAN_KIND_CLIENT",
+        "startTimeUnixNano": "1796782291020184095",
+        "endTimeUnixNano": "1796782293073707706",
+        "attributes": [
+         {
+          "key": "db.system.name",
+          "value": {
+           "stringValue": "postgresql"
+          }
+         },
+         {
+          "key": "user.name",
+          "value": {
+           "stringValue": "acp_platform"
+          }
+         },
+         {
+          "key": "db.namespace",
+          "value": {
+           "stringValue": "agent_control_plane"
+          }
+         },
+         {
+          "key": "server.address",
+          "value": {
+           "stringValue": "pgbouncer"
+          }
+         },
+         {
+          "key": "server.port",
+          "value": {
+           "intValue": "6432"
+          }
+         }
+        ],
+        "events": [
+         {
+          "timeUnixNano": "1796782293073703197",
+          "name": "exception",
+          "attributes": [
+           {
+            "key": "exception.type",
+            "value": {
+             "stringValue": "*pgconn.ConnectError"
+            }
+           },
+           {
+            "key": "exception.message",
+            "value": {
+             "stringValue": "failed to connect to `user=acp_platform database=agent_control_plane`: 10.43.159.65:6432 (pgbouncer): dial error: dial tcp 10.43.159.65:6432: connect: connection refused"
+            }
+           }
+          ]
+         }
+        ],
+        "status": {
+         "message": "failed to connect to `user=acp_platform database=agent_control_plane`: 10.43.159.65:6432 (pgbouncer): dial error: dial tcp 10.43.159.65:6432: connect: connection refused",
+         "code": "STATUS_CODE_ERROR"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "metrics": {
+  "inspectedBytes": "178755"
+ }
+}

@@ -355,6 +355,30 @@
   when: build_infra_secrets_file | length > 0
   register: bi_secret
   changed_when: "'unchanged' not in bi_secret.stdout"
+# --- LGTM+ observability object-storage credentials (before its root) ------
+# KEY=value file (keys in lgtm-observability/README.md): S3_ENDPOINT (the
+# shared MinIO on the cluster bridge, e.g. 10.42.0.1:9000), the LGTM MinIO
+# user's S3_ACCESS_KEY/S3_SECRET_KEY, and MINIO_ROOT_USER/MINIO_ROOT_PASSWORD
+# for the bucket/user init hook. Empty = skip (the components wait for it).
+
+- name: Secret monitoring/lgtm-s3 (values from Vault / environment, never git)
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ lgtm_secret_manifest | to_json }}"
+  vars:
+    lgtm_secret_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: lgtm-s3
+        namespace: monitoring
+      type: Opaque
+      stringData: >-
+        {{ dict(lookup('ansible.builtin.file', lgtm_observability_secrets_file).splitlines()
+                | select('match', '^[A-Z0-9_]+=') | map('split', '=', 1) | list) }}
+  when: lgtm_observability_secrets_file | length > 0
+  register: lgtm_secret
+  changed_when: "'unchanged' not in lgtm_secret.stdout"
   no_log: true
 
 # --- GitOps roots ----------------------------------------------------------
