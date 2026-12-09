@@ -1,0 +1,43 @@
+# Applies the SQL migrations before the Deployment (sync-wave 0, after the
+# bridge at -1, before the workload at 1). Recreated on every sync.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: device-registry-migrate
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  backoffLimit: 5
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: device-registry-migrate
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532  # distroless "nonroot" user, numeric for the kubelet
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: ghcr.io/syprods/device-registry
+          args: ["migrate"]
+          env:
+            - name: DATABASE_URL
+              valueFrom: {secretKeyRef: {name: device-registry-secrets, key: database-url}}
+            # Config.Load validates the whole environment, so the migrate command needs API_KEYS too.
+            - name: API_KEYS
+              valueFrom: {secretKeyRef: {name: device-registry-secrets, key: api-keys}}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 500m, memory: 128Mi}

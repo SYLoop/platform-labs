@@ -45,6 +45,7 @@ platform_gitops_roots:
   - real-time-data-platform
   - applied-ml-platform
   - agent-control-plane
+  - device-registry
   - lgtm-observability
 
 # real-time-data-platform-secrets: path (on the control node) of a KEY=value
@@ -65,6 +66,10 @@ applied_ml_platform_secrets_file: "{{ lookup('ansible.builtin.env', 'AML_SECRETS
 # admin-pg-dsn, owner-password, app-password, platform-password,
 # replicator-password, platform-token).
 agent_control_plane_secrets_file: "{{ lookup('ansible.builtin.env', 'ACP_SECRETS_ENV_FILE') }}"
+
+# device-registry-secrets: same format (keys in device-registry/RUNBOOK.md:
+# database-url, api-keys).
+device_registry_secrets_file: "{{ lookup('ansible.builtin.env', 'DRG_SECRETS_ENV_FILE') }}"
 
 # monitoring/lgtm-s3: same format, keys in lgtm-observability/README.md.
 lgtm_observability_secrets_file: "{{ lookup('ansible.builtin.env', 'LGTM_S3_SECRETS_ENV_FILE') }}"
