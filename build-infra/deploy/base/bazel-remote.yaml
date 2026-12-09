@@ -1,17 +1,8 @@
 # bazel-remote: the Bazel remote build cache (HTTP :8080, gRPC :9092). Blobs
-# live in the shared MinIO (S3 proxy backend); the local disk tier under
-# /data is bounded by BAZEL_REMOTE_MAX_SIZE and evicted least-recently-used.
-# One replica: the disk tier is a ReadWriteOnce volume.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: bazel-remote-data
-spec:
-  accessModes: ["ReadWriteOnce"]
-  resources:
-    requests:
-      storage: 20Gi
----
+# live in the shared MinIO (S3 proxy backend), which is the durable tier. The
+# local disk tier under /data is an emptyDir: it is bounded by
+# BAZEL_REMOTE_MAX_SIZE (LRU eviction) and refills from MinIO after a restart.
+# The emptyDir sizeLimit sits above max_size so the pod is not evicted for disk.
 apiVersion: v1
 kind: Service
 metadata:
@@ -85,8 +76,8 @@ spec:
             - {name: htpasswd, mountPath: /etc/bazel-remote, readOnly: true}
       volumes:
         - name: data
-          persistentVolumeClaim:
-            claimName: bazel-remote-data
+          emptyDir:
+            sizeLimit: 20Gi
         - name: htpasswd
           secret:
             secretName: bazel-remote-secrets

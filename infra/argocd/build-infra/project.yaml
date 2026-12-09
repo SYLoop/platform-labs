@@ -1,6 +1,6 @@
 # Scope for the Build Infrastructure workload: one source repo, one namespace,
 # and the only cluster-scoped object it may create is that Namespace. The cache's
-# blobs are in the shared MinIO; the PVC is the local disk tier only.
+# blobs are in the shared MinIO; the pod has no persistent volume.
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
@@ -23,7 +23,5 @@ spec:
       kind: Service
     - group: ""
       kind: ConfigMap
-    - group: ""
-      kind: PersistentVolumeClaim
     - group: apps
       kind: Deployment
