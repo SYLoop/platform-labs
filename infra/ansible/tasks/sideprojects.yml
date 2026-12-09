@@ -326,6 +326,34 @@
   changed_when: "'unchanged' not in acp_secret.stdout"
   no_log: true
 
+- name: Namespace fleet-live exists
+  ansible.builtin.shell: |
+    set -o pipefail
+    kubectl create namespace fleet-live --dry-run=client -o yaml | kubectl apply -f -
+  args:
+    executable: /bin/bash
+  register: fleet_live_ns
+  changed_when: "'unchanged' not in fleet_live_ns.stdout"
+
+- name: Secret fleet-live-secrets (values from Vault / environment, never git)
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ fleet_live_secret_manifest | to_json }}"
+  vars:
+    fleet_live_secret_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: fleet-live-secrets
+        namespace: fleet-live
+      type: Opaque
+      stringData: >-
+        {{ dict(lookup('ansible.builtin.file', fleet_live_secrets_file).splitlines()
+                | select('match', '^[a-z0-9-]+=') | map('split', '=', 1) | list) }}
+  when: fleet_live_secrets_file | length > 0
+  register: fleet_live_secret
+  changed_when: "'unchanged' not in fleet_live_secret.stdout"
+
 # --- Data Catalog credentials (before its root is applied) ------------------
 # The role and database (data_catalog) must exist on the shared PostgreSQL first:
 # infra/local/cluster.sh creates them locally; on a server create them with the

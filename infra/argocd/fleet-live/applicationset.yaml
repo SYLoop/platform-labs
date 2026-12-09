@@ -1,0 +1,49 @@
+# Target-agnostic deployment of the Fleet Telemetry Live Dashboard.
+#
+# The deploy target is a property of the cluster, not of this repo: the bootstrap registers
+# each cluster with an Argo CD cluster Secret labelled platform-labs.dev/target=<target>
+# (infra/argocd/clusters/), and this ApplicationSet renders one Application per such cluster,
+# syncing fleet-live/deploy/targets/<target>/ (shared base + the NATS address for that host).
+# The in-cluster registration keeps the plain name `fleet-live`; any other cluster gets
+# `fleet-live-<cluster name>`.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: fleet-live
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - clusters:
+        selector:
+          matchExpressions:
+            - key: platform-labs.dev/target
+              operator: Exists
+  template:
+    metadata:
+      name: '{{ if eq .name "in-cluster" }}fleet-live{{ else }}fleet-live-{{ .name }}{{ end }}'
+      labels:
+        app.kubernetes.io/part-of: fleet-live
+        platform-labs.dev/target: '{{ index .metadata.labels "platform-labs.dev/target" }}'
+    spec:
+      project: fleet-live
+      source:
+        repoURL: https://github.com/SYProds/platform-labs.git
+        targetRevision: main
+        path: 'fleet-live/deploy/targets/{{ index .metadata.labels "platform-labs.dev/target" }}'
+      destination:
+        server: '{{ .server }}'
+        namespace: fleet-live
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m

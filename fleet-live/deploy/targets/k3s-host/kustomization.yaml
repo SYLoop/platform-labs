@@ -1,0 +1,18 @@
+# Target k3s-host: the Fleet Lab NATS is reached at the host's cluster bridge address
+# 10.42.0.1 (the same address the shared services use on that host).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+patches:
+  - target:
+      kind: Deployment
+      name: fleet-live
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: NATS_URL
+          value: nats://10.42.0.1:4222

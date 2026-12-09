@@ -1,0 +1,7 @@
+HTTP/1.1 101 Switching Protocols
+Cache-Control: max-age=0, private, must-revalidate
+Connection: Upgrade
+Date: Wed, 09 Dec 2026 02:24:00 GMT
+Sec-Websocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
+Upgrade: websocket
+
