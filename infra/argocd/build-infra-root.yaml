@@ -1,0 +1,24 @@
+# App-of-apps for Build Infrastructure (the bazel-remote build cache). Applied
+# once per cluster by the bootstrap (Ansible on a server, infra/local/cluster.sh
+# locally) after Argo CD itself, the cluster registration (clusters/<target>.yaml)
+# and the bazel-remote-secrets Secret. Everything below it, the AppProject and the
+# ApplicationSet that renders the workload for the registered target, is
+# reconciled by Argo CD from infra/argocd/build-infra/.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: build-infra-root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/SYProds/platform-labs.git
+    targetRevision: main
+    path: infra/argocd/build-infra
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

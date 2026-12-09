@@ -326,6 +326,37 @@
   changed_when: "'unchanged' not in acp_secret.stdout"
   no_log: true
 
+# --- Build infrastructure credentials (before its root is applied) ----------
+
+- name: Namespace build-infra exists
+  ansible.builtin.shell: |
+    set -o pipefail
+    kubectl create namespace build-infra --dry-run=client -o yaml | kubectl apply -f -
+  args:
+    executable: /bin/bash
+  register: bi_ns
+  changed_when: "'unchanged' not in bi_ns.stdout"
+
+- name: Secret bazel-remote-secrets (values from Vault / environment, never git)
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ bi_secret_manifest | to_json }}"
+  vars:
+    bi_secret_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: bazel-remote-secrets
+        namespace: build-infra
+      type: Opaque
+      stringData: >-
+        {{ dict(lookup('ansible.builtin.file', build_infra_secrets_file).splitlines()
+                | select('match', '^[a-z0-9-]+=') | map('split', '=', 1) | list) }}
+  when: build_infra_secrets_file | length > 0
+  register: bi_secret
+  changed_when: "'unchanged' not in bi_secret.stdout"
+  no_log: true
+
 # --- GitOps roots ----------------------------------------------------------
 # Each root is an app-of-apps; Argo CD reconciles everything below it.
 

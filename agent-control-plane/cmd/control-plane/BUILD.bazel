@@ -1,0 +1,27 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_binary", "go_library")
+
+go_library(
+    name = "control-plane_lib",
+    srcs = ["main.go"],
+    importpath = "github.com/SYProds/platform-labs/agent-control-plane/cmd/control-plane",
+    visibility = ["//visibility:private"],
+    deps = [
+        "//internal/api",
+        "//internal/cache",
+        "//internal/db",
+        "//internal/gateway",
+        "//internal/ingest",
+        "//internal/metrics",
+        "//internal/service",
+        "//internal/store",
+        "@com_github_jackc_pgx_v5//:pgx",
+        "@com_github_prometheus_client_golang//prometheus/promhttp",
+        "@com_github_redis_go_redis_v9//:go-redis",
+    ],
+)
+
+go_binary(
+    name = "control-plane",
+    embed = [":control-plane_lib"],
+    visibility = ["//visibility:public"],
+)

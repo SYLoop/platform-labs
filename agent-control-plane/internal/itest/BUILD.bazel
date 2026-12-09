@@ -1,0 +1,36 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_test")
+
+go_test(
+    name = "itest_test",
+    srcs = [
+        "audit_datacontrol_test.go",
+        "env_test.go",
+        "gateway_test.go",
+        "helpers_test.go",
+        "isolation_test.go",
+        "rbac_http_test.go",
+    ],
+    # Needs PostgreSQL and Redis (ACP_TEST_* env). Run with --config=integration.
+    tags = ["integration"],
+    deps = [
+        "//internal/api",
+        "//internal/auth",
+        "//internal/cache",
+        "//internal/compliance",
+        "//internal/db",
+        "//internal/gateway",
+        "//internal/governance",
+        "//internal/ingest",
+        "//internal/metrics",
+        "//internal/protocol",
+        "//internal/service",
+        "//internal/sim",
+        "//internal/store",
+        "@com_github_google_uuid//:uuid",
+        "@com_github_jackc_pgx_v5//:pgx",
+        "@com_github_jackc_pgx_v5//pgconn",
+        "@com_github_jackc_pgx_v5//pgxpool",
+        "@com_github_prometheus_client_golang//prometheus/testutil",
+        "@com_github_redis_go_redis_v9//:go-redis",
+    ],
+)

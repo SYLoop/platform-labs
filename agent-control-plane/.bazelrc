@@ -1,0 +1,32 @@
+# Bazel flags for agent-control-plane. The Bazel version is pinned in
+# .bazelversion (run through bazelisk).
+
+common --enable_bzlmod
+common --lockfile_mode=error
+
+# Hermetic and reproducible: no host PATH inside actions, no build stamping
+# (stamping embeds volatile data such as timestamps and VCS state).
+build --incompatible_strict_action_env=true
+build --nostamp
+build --@io_bazel_rules_go//go/config:pure
+
+# Integration tests need PostgreSQL and Redis, so they are excluded from
+# `bazel test //...`. Run them with --config=integration in an environment that
+# provides the services (see the README and the CI workflow).
+test --test_tag_filters=-integration
+test:integration --test_tag_filters=integration
+test:integration --test_env=ACP_TEST_ADMIN_DATABASE_URL
+test:integration --test_env=ACP_TEST_REDIS_URL
+
+# Remote build cache (bazel-remote, build-infra/). An accelerator, not a
+# requirement: without it, or with the cache down, builds run locally.
+# The endpoint is the local port-forward or NodePort of the bazel-remote
+# Service; override it in .bazelrc.user, which is not committed. Credentials go
+# there too (--remote_header=Authorization=Basic ...), never in this file.
+build:remote-cache --remote_cache=grpc://127.0.0.1:9092
+build:remote-cache --remote_upload_local_results=true
+build:remote-cache --remote_timeout=10s
+build:remote-cache --remote_local_fallback
+
+# Local overrides (cache endpoint, credentials, disk cache path). Optional.
+try-import %workspace%/.bazelrc.user

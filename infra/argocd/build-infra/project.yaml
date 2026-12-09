@@ -1,0 +1,29 @@
+# Scope for the Build Infrastructure workload: one source repo, one namespace,
+# and the only cluster-scoped object it may create is that Namespace. The cache's
+# blobs are in the shared MinIO; the PVC is the local disk tier only.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: build-infra
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Build infrastructure (bazel-remote build cache for Bazel builds)
+  sourceRepos:
+    - https://github.com/SYProds/platform-labs.git
+  destinations:
+    - server: "*"
+      namespace: build-infra
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: PersistentVolumeClaim
+    - group: apps
+      kind: Deployment

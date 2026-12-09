@@ -45,6 +45,7 @@ platform_gitops_roots:
   - real-time-data-platform
   - applied-ml-platform
   - agent-control-plane
+  - build-infra
 
 # real-time-data-platform-secrets: path (on the control node) of a KEY=value
 # file with the keys listed in real-time-data-platform/README.md. Supply
@@ -64,6 +65,12 @@ applied_ml_platform_secrets_file: "{{ lookup('ansible.builtin.env', 'AML_SECRETS
 # admin-pg-dsn, owner-password, app-password, platform-password,
 # replicator-password, platform-token).
 agent_control_plane_secrets_file: "{{ lookup('ansible.builtin.env', 'ACP_SECRETS_ENV_FILE') }}"
+
+# bazel-remote-secrets (build-infra): same format. Keys: s3-access-key-id,
+# s3-secret-access-key (MinIO bucket bazel-remote-cache), htpasswd (the {SHA} line
+# bazel:{SHA}<base64 sha1 of the client token>), client-authorization ("Basic <base64
+# bazel:token>"). Empty = the Secret is not created here.
+build_infra_secrets_file: "{{ lookup('ansible.builtin.env', 'BUILD_INFRA_SECRETS_ENV_FILE') }}"
 
 # Optional fixed Grafana admin password (Vault / environment). Empty =
 # generate one when the grafana-admin Secret is first created.
