@@ -1,0 +1,15 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "service",
+    srcs = ["service.go"],
+    importpath = "github.com/SYProds/platform-labs/agent-control-plane/internal/service",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/auth",
+        "//internal/cache",
+        "//internal/protocol",
+        "//internal/store",
+        "@com_github_google_uuid//:uuid",
+    ],
+)

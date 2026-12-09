@@ -1,0 +1,16 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "sim",
+    srcs = [
+        "agent.go",
+        "stats.go",
+    ],
+    importpath = "github.com/SYProds/platform-labs/agent-control-plane/internal/sim",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/protocol",
+        "@com_github_coder_websocket//:websocket",
+        "@com_github_google_uuid//:uuid",
+    ],
+)

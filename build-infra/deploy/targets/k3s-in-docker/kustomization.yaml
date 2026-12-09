@@ -1,0 +1,14 @@
+# Target k3s-in-docker: MinIO is published on the Docker default-bridge gateway
+# (shared-services/docker-compose.cluster-bridge.yml, CLUSTER_BRIDGE_ADDR=172.17.0.1).
+# Not reachable from the public interface.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+configMapGenerator:
+  - name: bazel-remote-config
+    behavior: merge
+    literals:
+      - BAZEL_REMOTE_S3_ENDPOINT=172.17.0.1:9000

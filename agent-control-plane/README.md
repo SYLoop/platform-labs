@@ -152,6 +152,19 @@ PGB_HOST=172.17.0.1 go run ./cmd/acp-loadtest -n 3000 -tenants 10 -ramp 60s -ste
 scripts/promote-demo.sh                   # failover rehearsal on throwaway containers
 ```
 
+### Bazel build
+
+The Go code also builds with Bazel (`bazelisk` reads `.bazelversion`; the Go SDK is pinned and hermetic, so the host Go is not used). The `go build` and `go test` flow above is unchanged.
+
+```bash
+cd agent-control-plane
+bazel build //...                         # binaries, image layout
+bazel test //...                          # unit tests (internal/itest is tagged "integration" and excluded)
+bazel run //:image_tarball                # load the image into local Docker
+bazel run //:gazelle                      # after changing imports or go.mod: regenerate BUILD files
+bazel build --config=remote-cache //...   # optional cache (build-infra/); see build-infra/RUNBOOK.md
+```
+
 ## Deployment (GitOps)
 
 1. GitHub Actions (`.github/workflows/agent-control-plane.yml`) runs vet,

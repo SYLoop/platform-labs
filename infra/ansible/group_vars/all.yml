@@ -45,6 +45,7 @@ platform_gitops_roots:
   - real-time-data-platform
   - applied-ml-platform
   - agent-control-plane
+  - build-infra
   - device-registry
   - lgtm-observability
 
@@ -67,6 +68,11 @@ applied_ml_platform_secrets_file: "{{ lookup('ansible.builtin.env', 'AML_SECRETS
 # replicator-password, platform-token).
 agent_control_plane_secrets_file: "{{ lookup('ansible.builtin.env', 'ACP_SECRETS_ENV_FILE') }}"
 
+# bazel-remote-secrets (build-infra): same format. Keys: s3-access-key-id,
+# s3-secret-access-key (MinIO bucket bazel-remote-cache), htpasswd (the {SHA} line
+# bazel:{SHA}<base64 sha1 of the client token>), client-authorization ("Basic <base64
+# bazel:token>"). Empty = the Secret is not created here.
+build_infra_secrets_file: "{{ lookup('ansible.builtin.env', 'BUILD_INFRA_SECRETS_ENV_FILE') }}"
 # device-registry-secrets: same format (keys in device-registry/RUNBOOK.md:
 # database-url, api-keys).
 device_registry_secrets_file: "{{ lookup('ansible.builtin.env', 'DRG_SECRETS_ENV_FILE') }}"

@@ -10,6 +10,8 @@
 #                                    agentic-retrieval-platform, real-time-decisioning-platform,
 #                                    real-time-data-platform, applied-ml-platform,
 #                                    service-mesh-governance-platform, agent-control-plane,
+#                                    build-infra (bazel-remote build cache; needs the
+#                                    MinIO bucket bazel-remote-cache, see build-infra/RUNBOOK.md)
 #                                    lgtm-observability
 #   ./cluster.sh processing          create the rtdp-processing secrets and apply only the
 #                                    Real-Time Data Platform processing layer (Airflow,
@@ -136,6 +138,23 @@ apply_root() {
             "admin-pg-dsn=postgresql://${POSTGRES_USER:-platform}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agentic_retrieval}?sslmode=disable" \
             "owner-password=$(r)" "app-password=$(r)" "platform-password=$(r)" \
             "replicator-password=$(r)" "platform-token=$(r)") >/dev/null )
+    fi
+  fi
+  if [ "$1" = build-infra ]; then
+    # bazel-remote: the client token (htpasswd entry for the server, the
+    # Authorization header for Bazel clients) and the MinIO credentials of
+    # the cache bucket. Generated once per cluster, never printed.
+    kubectl create namespace build-infra --dry-run=client -o yaml | kubectl apply -f -
+    if ! kubectl -n build-infra get secret bazel-remote-secrets >/dev/null 2>&1; then
+      # The {SHA} htpasswd form needs only openssl. The 192-bit random token
+      # makes the unsalted digest unguessable.
+      ( set -a; . "${SHARED_ENV:-$HOME/.config/platform-labs/shared-services.env}"
+        token=$(openssl rand -hex 24)
+        kubectl -n build-infra create secret generic bazel-remote-secrets \
+          --from-env-file=<(printf '%s\n' \
+            "s3-access-key-id=${MINIO_ROOT_USER:-minioadmin}" "s3-secret-access-key=${MINIO_ROOT_PASSWORD}" \
+            "htpasswd=bazel:{SHA}$(printf '%s' "$token" | openssl dgst -sha1 -binary | base64 | tr -d '\n')" \
+            "client-authorization=Basic $(printf 'bazel:%s' "$token" | base64 | tr -d '\n')") >/dev/null )
     fi
   fi
   if [ "$1" = device-registry ]; then
