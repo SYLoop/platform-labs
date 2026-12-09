@@ -45,11 +45,6 @@ loki:
     retention_enabled: true
     retention_delete_delay: 2h
     delete_request_store: s3
-  rulerConfig:
-    storage:
-      type: local
-      local:
-        directory: /etc/loki/rules
   analytics:
     reporting_enabled: false
 singleBinary:

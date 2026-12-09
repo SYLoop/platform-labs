@@ -19,7 +19,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: mc
-          image: chainguard/minio-client:latest
+          image: chainguard/minio-client:latest-dev   # -dev variant: has /bin/sh
           envFrom:
             - secretRef: {name: lgtm-s3}
           command: ["/bin/sh", "-ec"]
