@@ -201,6 +201,23 @@ func TestPublishFailureDoesNotFailCommittedWrite(t *testing.T) {
 	}
 }
 
+func TestInvalidationFailureKeepsWriteAndCountsError(t *testing.T) {
+	r := newRig(t)
+	register(t, r.svc, "dev-1")
+	r.cache.deleteErr = errors.New("redis timeout")
+
+	d, err := r.svc.UpdateState(context.Background(), "fleet-a", "dev-1", device.State{Status: device.StatusActive, Battery: 7})
+	if err != nil {
+		t.Fatalf("write must succeed when only invalidation fails: %v", err)
+	}
+	if d.State.Battery != 7 {
+		t.Fatalf("returned battery %d, want 7", d.State.Battery)
+	}
+	if got := testutil.ToFloat64(r.metrics.CacheInvalidationFailures); got != 1 {
+		t.Fatalf("invalidation failures = %v, want 1", got)
+	}
+}
+
 func TestDecommissionIsTerminalAndIdempotent(t *testing.T) {
 	r := newRig(t)
 	register(t, r.svc, "dev-1")
