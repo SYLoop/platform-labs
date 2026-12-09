@@ -1,0 +1,13 @@
+# EKS drill cluster (multi-region-gitops-platform/eks-drill, WP1b): prepared,
+# applied only when that cluster is registered in Argo CD with
+# platform-labs.dev/target=eks-drill. Object storage is the drill's S3 bucket
+# set (S3_ENDPOINT=s3.<region>.amazonaws.com in Secret monitoring/lgtm-s3),
+# reached over TLS; volumes on gp3 (EBS CSI driver).
+loki:
+  storage:
+    s3:
+      insecure: false
+      region: us-east-1
+singleBinary:
+  persistence:
+    storageClass: gp3

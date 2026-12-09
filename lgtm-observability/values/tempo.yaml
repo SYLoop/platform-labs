@@ -1,0 +1,55 @@
+# Tempo, monolithic (single binary), traces in the shared MinIO. Tempo is
+# the trace backend for the estate (settles WP3's "Tempo or Jaeger": Tempo,
+# the LGTM-native backend). OTLP in from Alloy (and from any OTel Collector).
+# The metrics-generator writes span metrics + service graphs (with
+# exemplars) to Mimir, which is what lets a burn-rate panel jump to a trace.
+tempo:
+  reportingEnabled: false
+  retention: 168h
+  extraArgs:
+    config.expand-env: "true"
+  extraEnvFrom:
+    - secretRef:
+        name: lgtm-s3
+  storage:
+    trace:
+      backend: s3
+      s3:
+        bucket: tempo
+        endpoint: ${S3_ENDPOINT}
+        access_key: ${S3_ACCESS_KEY}
+        secret_key: ${S3_SECRET_KEY}
+        insecure: true
+        forcepathstyle: true
+      wal:
+        path: /var/tempo/wal
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317
+        http:
+          endpoint: 0.0.0.0:4318
+  metricsGenerator:
+    enabled: true
+    storage:
+      path: /var/tempo/generator
+      remote_write:
+        - url: http://mimir.monitoring.svc.cluster.local:8080/api/v1/push
+          send_exemplars: true
+          headers:
+            X-Scope-OrgID: tempo
+    processor:
+      service_graphs: {}
+      span_metrics: {}
+  overrides:
+    defaults:
+      metrics_generator:
+        processors: [service-graphs, span-metrics]
+        generate_native_histograms: classic
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: "1", memory: 1Gi}
+persistence:
+  enabled: true
+  size: 5Gi
