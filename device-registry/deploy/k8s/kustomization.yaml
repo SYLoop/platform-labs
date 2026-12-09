@@ -23,4 +23,4 @@ labels:
 # Image tag: CI bumps this to the commit SHA on every push to main.
 images:
   - name: ghcr.io/syprods/device-registry
-    newTag: local
+    newTag: 9650f05fcc5a02b64b355f7b779b6bdb4951d549
