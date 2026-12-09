@@ -38,7 +38,8 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_PASSWORD: ci-only
+          # Throwaway service container bound to localhost; trust auth avoids a literal password in git.
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
@@ -50,7 +51,6 @@ jobs:
     env:
       PGHOST: 127.0.0.1
       PGUSER: postgres
-      PGPASSWORD: ci-only
       REDIS_URL: redis://127.0.0.1:6379/0
     steps:
       - uses: actions/checkout@v4
@@ -101,7 +101,7 @@ jobs:
       - name: Smoke test (non-root uid 1000, production boot, seed file present)
         run: |
           img=ghcr.io/syprods/data-catalog:${{ github.sha }}
-          docker run --rm -e SECRET_KEY_BASE=ci-only "$img" \
+          docker run --rm -e SECRET_KEY_BASE="$(openssl rand -hex 32)" "$img" \
             sh -c 'test "$(id -u)" = 1000 && test -f db/seed/classification.yaml && ./bin/rails runner "print Rails.env"' \
             | tee /tmp/smoke.txt
           grep -q production /tmp/smoke.txt
