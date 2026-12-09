@@ -20,6 +20,7 @@ spec:
       enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
+        runAsUser: 65532  # distroless "nonroot" user, numeric for the kubelet
         seccompProfile:
           type: RuntimeDefault
       containers:
