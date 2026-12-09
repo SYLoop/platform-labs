@@ -50,7 +50,7 @@ LiveView 1.2, Gnat 1.20, Postgres 16 (shared services).
 | Secrets via cluster.sh and Ansible pattern | MET | `infra/local/cluster.sh`, `infra/ansible/tasks/sideprojects.yml`; no values in git |
 | Workflow: format, warnings-as-errors, test with Postgres, GHCR push and tag bump | MET in file, PARTIAL in run | see PR checks; GHCR image push was not run from here |
 | Playwright screenshots live and after stopping the source | MET | `evidence/live-1.png`, `live-2.png`, `stale.png` |
-| Websocket upgrade through Traefik | NOT MET | Cluster Traefik is disabled on local k3s, so the cluster Ingress is not served. A standalone Traefik demo was not completed. The websocket upgrade was checked only against the app directly. |
+| Websocket upgrade through Traefik | MET | Traefik v3.8.0 (chart 43.1.0, installed by helm in the local k3s because k3s-in-docker runs with its bundled Traefik disabled) serving the committed `deploy/base/ingress.yaml` unchanged. A raw upgrade to `/live/websocket` returns `101 Switching Protocols` (`evidence/traefik-ws-101.txt`). Chromium through Traefik opens `ws://fleet-live.localhost/live/websocket` and reaches `.phx-connected` with no long-poll fallback (`evidence/traefik-ws.png`). |
 | RUNBOOK.md and BUILD-REPORT.md | MET | this directory |
 
 ## Known limits and follow-ups
