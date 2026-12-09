@@ -1,0 +1,6 @@
+# Target k3s-in-docker: the shared MinIO address comes from Secret monitoring/lgtm-s3
+# (S3_ENDPOINT), written by the bootstrap for this host.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base

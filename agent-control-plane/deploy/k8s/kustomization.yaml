@@ -24,6 +24,11 @@ configMapGenerator:
     files:
       - pgbouncer.ini=pgbouncer/pgbouncer.ini
       - start.sh=pgbouncer/start.sh
+    # Before the PgBouncer Deployment (wave -1); in wave 0 a fresh cluster
+    # never converges (the Deployment waits for a ConfigMap synced after it).
+    options:
+      annotations:
+        argocd.argoproj.io/sync-wave: "-2"
 
 labels:
   - pairs:
