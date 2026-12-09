@@ -1,0 +1,26 @@
+# Shared-services PostgreSQL (shared-services/), one database per environment.
+# Credentials come from the environment, never from this file:
+#   development/test: PGHOST / PGPORT / PGUSER / PGPASSWORD (defaults: 127.0.0.1, platform)
+#   production: DATABASE_URL, from the data-catalog-secrets Secret
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  host: <%= ENV.fetch("PGHOST", "127.0.0.1") %>
+  port: <%= ENV.fetch("PGPORT", "5432") %>
+  username: <%= ENV.fetch("PGUSER", "platform") %>
+  password: <%= ENV["PGPASSWORD"] %>
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *default
+  database: data_catalog_development
+
+# Warning: the test database is erased by `rails db:test:prepare`.
+test:
+  <<: *default
+  database: data_catalog_test
+
+production:
+  <<: *default
+  database: data_catalog_production
+  url: <%= ENV["DATABASE_URL"] %>

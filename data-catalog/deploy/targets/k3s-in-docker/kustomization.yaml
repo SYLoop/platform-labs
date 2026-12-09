@@ -1,0 +1,8 @@
+# Target k3s-in-docker: pods reach the shared PostgreSQL and Redis at 172.17.0.1
+# (shared-services/docker-compose.cluster-bridge.yml). The connection strings live in the
+# bootstrap-created Secret data-catalog-secrets (infra/local/cluster.sh), not here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../k8s

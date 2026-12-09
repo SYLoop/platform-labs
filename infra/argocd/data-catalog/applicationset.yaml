@@ -1,0 +1,46 @@
+# Target-agnostic deployment of the Data Catalog API. The deploy target is a property
+# of the cluster: the bootstrap registers each cluster with an Argo CD cluster Secret
+# labelled platform-labs.dev/target=<target> (infra/argocd/clusters/), and this
+# ApplicationSet renders one Application per such cluster, syncing
+# data-catalog/deploy/targets/<target>/.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: data-catalog
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - clusters:
+        selector:
+          matchExpressions:
+            - key: platform-labs.dev/target
+              operator: Exists
+  template:
+    metadata:
+      name: '{{ if eq .name "in-cluster" }}data-catalog{{ else }}data-catalog-{{ .name }}{{ end }}'
+      labels:
+        app.kubernetes.io/part-of: data-catalog
+        platform-labs.dev/target: '{{ index .metadata.labels "platform-labs.dev/target" }}'
+    spec:
+      project: data-catalog
+      source:
+        repoURL: https://github.com/SYProds/platform-labs.git
+        targetRevision: main
+        path: 'data-catalog/deploy/targets/{{ index .metadata.labels "platform-labs.dev/target" }}'
+      destination:
+        server: '{{ .server }}'
+        namespace: data-catalog
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m

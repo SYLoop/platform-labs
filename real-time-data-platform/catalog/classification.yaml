@@ -1,3 +1,8 @@
+# FROZEN (2026-12-09): the source of truth moved to the data-catalog service
+# (data-catalog/, Rails API). Edit the catalog through its API, not this file.
+# This file is kept as the seed and as the fallback when CATALOG_SOURCE=file.
+# Migration log: data-catalog/MIGRATION.md.
+#
 # Data classification catalog: the SINGLE source of truth for governance.
 # Everything enforced is generated from this file:
 #   - DuckDB governed views per role (dataplatform.governance.enforce)

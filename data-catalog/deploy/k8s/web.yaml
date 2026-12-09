@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: data-catalog-web
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: data-catalog-web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: data-catalog-web
+        app.kubernetes.io/part-of: data-catalog
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: ghcr.io/syprods/data-catalog
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: http, containerPort: 3000}
+          env:
+            - name: DATABASE_URL
+              valueFrom: {secretKeyRef: {name: data-catalog-secrets, key: database-url}}
+            - name: REDIS_URL
+              valueFrom: {secretKeyRef: {name: data-catalog-secrets, key: redis-url}}
+            - name: SECRET_KEY_BASE
+              valueFrom: {secretKeyRef: {name: data-catalog-secrets, key: secret-key-base}}
+            - name: RAILS_MAX_THREADS
+              value: "5"
+          readinessProbe:
+            httpGet: {path: /up, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /up, port: http}
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          volumeMounts:
+            - {name: tmp, mountPath: /rails/tmp}
+            - {name: log, mountPath: /rails/log}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+        - {name: log, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: data-catalog
+spec:
+  selector:
+    app.kubernetes.io/name: data-catalog-web
+  ports:
+    - {name: http, port: 80, targetPort: http}

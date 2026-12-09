@@ -326,6 +326,40 @@
   changed_when: "'unchanged' not in acp_secret.stdout"
   no_log: true
 
+# --- Data Catalog credentials (before its root is applied) ------------------
+# The role and database (data_catalog) must exist on the shared PostgreSQL first:
+# infra/local/cluster.sh creates them locally; on a server create them with the
+# admin login before the first sync.
+
+- name: Namespace data-catalog exists
+  ansible.builtin.shell: |
+    set -o pipefail
+    kubectl create namespace data-catalog --dry-run=client -o yaml | kubectl apply -f -
+  args:
+    executable: /bin/bash
+  register: dc_ns
+  changed_when: "'unchanged' not in dc_ns.stdout"
+
+- name: Secret data-catalog-secrets (values from Vault / environment, never git)
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ dc_secret_manifest | to_json }}"
+  vars:
+    dc_secret_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: data-catalog-secrets
+        namespace: data-catalog
+      type: Opaque
+      stringData: >-
+        {{ dict(lookup('ansible.builtin.file', data_catalog_secrets_file).splitlines()
+                | select('match', '^[a-z0-9-]+=') | map('split', '=', 1) | list) }}
+  when: data_catalog_secrets_file | length > 0
+  register: dc_secret
+  changed_when: "'unchanged' not in dc_secret.stdout"
+  no_log: true
+
 # --- GitOps roots ----------------------------------------------------------
 # Each root is an app-of-apps; Argo CD reconciles everything below it.
 

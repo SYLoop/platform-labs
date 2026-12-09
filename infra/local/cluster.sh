@@ -137,6 +137,29 @@ apply_root() {
             "replicator-password=$(r)" "platform-token=$(r)") >/dev/null )
     fi
   fi
+  if [ "$1" = data-catalog ]; then
+    # Project role and database on the shared PostgreSQL, plus the Rails secrets:
+    # generated once per cluster, never printed. The admin login comes from the env file;
+    # the password reaches psql on stdin, not in an argument list.
+    kubectl create namespace data-catalog --dry-run=client -o yaml | kubectl apply -f -
+    if ! kubectl -n data-catalog get secret data-catalog-secrets >/dev/null 2>&1; then
+      # shellcheck disable=SC1090
+      ( set -a; . "${SHARED_ENV:-$HOME/.config/platform-labs/shared-services.env}"; set +a
+        r() { openssl rand -hex 24; }
+        dcpw=$(r)
+        { printf "\\set pw '%s'\n" "$dcpw"; cat <<'SQL'; } | PGPASSWORD="$POSTGRES_PASSWORD" psql -h 127.0.0.1 -p "${POSTGRES_PORT:-5432}" \
+            -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -q >/dev/null
+SELECT format('CREATE ROLE data_catalog LOGIN PASSWORD %L', :'pw') WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'data_catalog') \gexec
+SELECT format('ALTER ROLE data_catalog LOGIN PASSWORD %L', :'pw') \gexec
+SELECT 'CREATE DATABASE data_catalog OWNER data_catalog' WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'data_catalog') \gexec
+SQL
+        kubectl -n data-catalog create secret generic data-catalog-secrets \
+          --from-env-file=<(printf '%s\n' \
+            "database-url=postgres://data_catalog:${dcpw}@${SHARED_HOST:-172.17.0.1}:5432/data_catalog?sslmode=disable" \
+            "redis-url=redis://${SHARED_HOST:-172.17.0.1}:6379/0" \
+            "secret-key-base=$(r)$(r)") >/dev/null )
+    fi
+  fi
   kubectl apply -f "$ARGOCD_DIR/${1}-root.yaml"
 }
 
