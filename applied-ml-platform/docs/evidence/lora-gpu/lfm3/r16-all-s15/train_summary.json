@@ -1,0 +1,40 @@
+{
+ "base_model": "LiquidAI/LFM3-1.7B",
+ "base_revision": "f382538cba9c99c6706a608e91c567c7b530b751",
+ "config": {
+  "rank": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "lr": 0.0002,
+  "epochs": 2,
+  "batch": 8,
+  "micro_batch": 4,
+  "grad_accum": 2,
+  "n_per_intent": 40,
+  "targets": "q_proj,k_proj,v_proj,o_proj,in_proj,out_proj,w1,w2,w3",
+  "seed": 15,
+  "schedule": "linear warmup 6% then linear decay",
+  "optimizer": "AdamW",
+  "dtype": "base bfloat16, adapter float32"
+ },
+ "train_examples": 480,
+ "steps": 120,
+ "train_tokens": 119926,
+ "trainable_params": 16105472,
+ "total_params": 1744907008,
+ "train_seconds": 61.7,
+ "tokens_per_second": 1944.5,
+ "first_loss": 1.03175,
+ "final_loss_mean_last10": 0.02543,
+ "hardware": {
+  "device": "cuda",
+  "dtype": "bfloat16",
+  "torch_threads": 6,
+  "cpu": "x86_64",
+  "torch": "2.15.0+cu132",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "cuda": "13.2",
+  "peak_vram_mb": 7362
+ },
+ "peak_rss_mb": 4603.0
+}

@@ -58,7 +58,7 @@ jobs:
         run: python -m pytest -q tests
 
       - name: Shell scripts parse
-        run: for f in scripts/*.sh finetune/run_all.sh mlplatform/mlflow_server.sh; do bash -n "$f"; done
+        run: for f in scripts/*.sh finetune/run_all.sh finetune/run_gpu.sh mlplatform/mlflow_server.sh; do bash -n "$f"; done
 
       - name: Render + schema-check every deploy target
         run: |
@@ -124,7 +124,7 @@ jobs:
             python -c "import mlplatform.serving.main, mlplatform.retrain, mlplatform.bootstrap, xgboost, sklearn" &&
             mlflow --version >/dev/null && echo smoke-ok'
           docker run --rm --network none --entrypoint python "$FINETUNE_IMAGE:$GITHUB_SHA" \
-            -c "import torch, peft, transformers, finetune.evaluate, finetune.train_lora; assert not torch.cuda.is_available(); print('finetune-ok')"
+            -c "import torch, peft, transformers, finetune.evaluate, finetune.train_lora, finetune.report_gpu; assert not torch.cuda.is_available(); print('finetune-ok')"
 
       - name: Push
         run: |

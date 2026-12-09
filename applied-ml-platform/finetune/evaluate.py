@@ -28,9 +28,9 @@ def generate(tok, model, message_lists: list[list[dict]], max_new: int, bs: int)
     tok.padding_side = "left"
     outs = []
     for i in range(0, len(message_lists), bs):
-        texts = [tok.apply_chat_template(m, add_generation_prompt=True, tokenize=False)
+        texts = [common.chat(tok, m, add_generation_prompt=True)
                  for m in message_lists[i:i + bs]]
-        enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False)
+        enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False).to(common.DEVICE)
         with torch.no_grad():
             gen = model.generate(**enc, max_new_tokens=max_new, do_sample=False, pad_token_id=tok.pad_token_id)
         outs += tok.batch_decode(gen[:, enc["input_ids"].shape[1]:], skip_special_tokens=True)
@@ -94,6 +94,7 @@ def main(argv=None) -> int:
         "probe_accuracy_by_kind": {k: round(sum(ok for ok, p in zip(probe_ok, probes) if p["kind"] == k)
                                             / sum(p["kind"] == k for p in probes), 4) for k in kinds},
         "task_seconds": round(task_s, 1), "probe_seconds": round(probe_s, 1), "torch_threads": threads,
+        "hardware": common.hardware(threads),
         "decoding": "greedy, max_new_tokens 16 (task) / 12 (probe)",
     }
     with (out / "predictions.jsonl").open("w") as f:

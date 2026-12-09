@@ -60,12 +60,22 @@ training step was OOM-killed there, so the 0.5B model is used and the
 hardware is stated with every number. `finetune/run_all.sh` reruns the
 whole track (base eval, main fine-tune, two ablations, report).
 
+**GPU follow-up (2026-12-09)**: the 1-3B-on-a-GPU run the design doc asked
+for, on one RTX 3090 (24 GB). Same task, prompts, test set and probe;
+LiquidAI `LFM3-1.7B` (bf16) and `google/gemma-4-E4B-it` (4-bit NF4 base,
+QLoRA) with 3 seeds each, plus the CPU config rerun on the GPU as a
+reproduction check. `finetune/run_gpu.sh` reruns it (~25 min); the CPU
+path is unchanged (`FINETUNE_DEVICE`, `FINETUNE_DTYPE`,
+`FINETUNE_LOAD_4BIT` select the GPU variants). Results and the honest
+reading: [`docs/README.md`](docs/README.md#track-2-gpu-follow-up-lfm3-17b-and-gemma-4-e4b-rtx-3090).
+
 ## Layout
 
 ```
 mlplatform/            config, data (ingest/slices), features (+ feature_sets/), train, retrain,
                        evaluate, report, bootstrap, inspect_registry, serving/main.py, mlflow_server.sh
-finetune/              data, prompts, train_lora, evaluate, report, run_all.sh
+finetune/              data, prompts, train_lora, evaluate, report, run_all.sh (CPU);
+                       run_gpu.sh, report_gpu (GPU, multi-model, multi-seed)
 deploy/k8s/            bridge to shared services, sync-hook Jobs (bootstrap, ingest, initial training),
                        MLflow, API, retrain CronJob
 deploy/targets/        k3s-host, k3s-in-docker (retrain every 4 min there for verification)

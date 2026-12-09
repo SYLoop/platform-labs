@@ -1,0 +1,19 @@
+[timing] Qwen/Qwen2.5-0.5B-Instruct python -m finetune.evaluate --out finetune/runs/gpu/qwen05/base/eval : 33 s
+[timing] Qwen/Qwen2.5-0.5B-Instruct python -m finetune.train_lora --out finetune/runs/gpu/qwen05/r16-qkvo-s13 --seed 13 --targets q_proj,k_proj,v_proj,o_proj : 59 s
+[timing] Qwen/Qwen2.5-0.5B-Instruct python -m finetune.evaluate --adapter finetune/runs/gpu/qwen05/r16-qkvo-s13/adapter --out finetune/runs/gpu/qwen05/r16-qkvo-s13/eval : 22 s
+[timing] LiquidAI/LFM3-1.7B python -m finetune.evaluate --out finetune/runs/gpu/lfm3/base/eval : 37 s
+[timing] LiquidAI/LFM3-1.7B python -m finetune.train_lora --out finetune/runs/gpu/lfm3/r16-all-s13 --seed 13 --targets q_proj,k_proj,v_proj,o_proj,in_proj,out_proj,w1,w2,w3 : 78 s
+[timing] LiquidAI/LFM3-1.7B python -m finetune.evaluate --adapter finetune/runs/gpu/lfm3/r16-all-s13/adapter --out finetune/runs/gpu/lfm3/r16-all-s13/eval : 35 s
+[timing] LiquidAI/LFM3-1.7B python -m finetune.train_lora --out finetune/runs/gpu/lfm3/r16-all-s14 --seed 14 --targets q_proj,k_proj,v_proj,o_proj,in_proj,out_proj,w1,w2,w3 : 76 s
+[timing] LiquidAI/LFM3-1.7B python -m finetune.evaluate --adapter finetune/runs/gpu/lfm3/r16-all-s14/adapter --out finetune/runs/gpu/lfm3/r16-all-s14/eval : 38 s
+[timing] LiquidAI/LFM3-1.7B python -m finetune.train_lora --out finetune/runs/gpu/lfm3/r16-all-s15 --seed 15 --targets q_proj,k_proj,v_proj,o_proj,in_proj,out_proj,w1,w2,w3 : 78 s
+[timing] LiquidAI/LFM3-1.7B python -m finetune.evaluate --adapter finetune/runs/gpu/lfm3/r16-all-s15/adapter --out finetune/runs/gpu/lfm3/r16-all-s15/eval : 33 s
+[timing] LiquidAI/LFM3-1.7B python -m finetune.train_lora --out finetune/runs/gpu/lfm3/r16-qkvo-s13 --seed 13 --targets q_proj,k_proj,v_proj,o_proj : 58 s
+[timing] LiquidAI/LFM3-1.7B python -m finetune.evaluate --adapter finetune/runs/gpu/lfm3/r16-qkvo-s13/adapter --out finetune/runs/gpu/lfm3/r16-qkvo-s13/eval : 30 s
+[timing] google/gemma-4-E4B-it python -m finetune.evaluate --out finetune/runs/gpu/gemma4/base/eval : 59 s
+[timing] google/gemma-4-E4B-it python -m finetune.train_lora --out finetune/runs/gpu/gemma4/r16-all-s13 --seed 13 --targets re:model\.language_model\.layers\.\d+\.(self_attn\.[qkvo]_proj|mlp\.(gate|up|down)_proj) : 188 s
+[timing] google/gemma-4-E4B-it python -m finetune.evaluate --adapter finetune/runs/gpu/gemma4/r16-all-s13/adapter --out finetune/runs/gpu/gemma4/r16-all-s13/eval : 79 s
+[timing] google/gemma-4-E4B-it python -m finetune.train_lora --out finetune/runs/gpu/gemma4/r16-all-s14 --seed 14 --targets re:model\.language_model\.layers\.\d+\.(self_attn\.[qkvo]_proj|mlp\.(gate|up|down)_proj) : 184 s
+[timing] google/gemma-4-E4B-it python -m finetune.evaluate --adapter finetune/runs/gpu/gemma4/r16-all-s14/adapter --out finetune/runs/gpu/gemma4/r16-all-s14/eval : 77 s
+[timing] google/gemma-4-E4B-it python -m finetune.train_lora --out finetune/runs/gpu/gemma4/r16-all-s15 --seed 15 --targets re:model\.language_model\.layers\.\d+\.(self_attn\.[qkvo]_proj|mlp\.(gate|up|down)_proj) : 192 s
+[timing] google/gemma-4-E4B-it python -m finetune.evaluate --adapter finetune/runs/gpu/gemma4/r16-all-s15/adapter --out finetune/runs/gpu/gemma4/r16-all-s15/eval : 81 s
