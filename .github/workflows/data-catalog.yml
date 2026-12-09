@@ -1,0 +1,136 @@
+# Data Catalog API (Rails): RSpec, manifest render, then image build -> GHCR -> tag
+# bump ([skip ci]) -> Argo CD pulls. Pull requests run the test job only.
+# No server credentials in GitHub: the GHCR push uses GITHUB_TOKEN, Argo CD pulls.
+name: data-catalog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data-catalog/**"
+      - "!data-catalog/deploy/**"
+      - "!data-catalog/**/*.md"
+      - "real-time-data-platform/catalog/classification.yaml"
+      - "infra/argocd/data-catalog/**"
+      - "infra/argocd/data-catalog-root.yaml"
+      - ".github/workflows/data-catalog.yml"
+  # The build job pushes an image and commits the tag onto main, so it must not run for a PR.
+  pull_request:
+    paths:
+      - "data-catalog/**"
+      - "real-time-data-platform/catalog/classification.yaml"
+      - "infra/argocd/data-catalog/**"
+      - ".github/workflows/data-catalog.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: data-catalog
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # Throwaway service container bound to localhost; trust auth avoids a literal password in git.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      REDIS_URL: redis://127.0.0.1:6379/0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.6"
+          bundler-cache: true
+          working-directory: data-catalog
+      - name: Create the test database
+        working-directory: data-catalog
+        env:
+          RAILS_ENV: test
+        run: bin/rails db:prepare
+      - name: "RSpec: model invariants, every endpoint, OpenAPI coverage, seed and rollback"
+        working-directory: data-catalog
+        env:
+          RAILS_ENV: test
+        run: bundle exec rspec
+      - name: Manifests render (both deploy targets)
+        run: |
+          for t in k3s-host k3s-in-docker; do
+            kubectl kustomize data-catalog/deploy/targets/$t > /dev/null
+          done
+
+  build:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build
+        # Context is the repository root: the image carries the catalog seed file.
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: data-catalog/Dockerfile
+          pull: true
+          load: true
+          tags: ghcr.io/syprods/data-catalog:${{ github.sha }}
+      - name: Smoke test (non-root uid 1000, production boot, seed file present)
+        run: |
+          img=ghcr.io/syprods/data-catalog:${{ github.sha }}
+          docker run --rm -e SECRET_KEY_BASE="$(openssl rand -hex 32)" "$img" \
+            sh -c 'test "$(id -u)" = 1000 && test -f db/seed/classification.yaml && ./bin/rails runner "print Rails.env"' \
+            | tee /tmp/smoke.txt
+          grep -q production /tmp/smoke.txt
+      - name: Push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: data-catalog/Dockerfile
+          pull: true
+          push: true
+          tags: |
+            ghcr.io/syprods/data-catalog:latest
+            ghcr.io/syprods/data-catalog:${{ github.sha }}
+      - name: Bump image tag in kustomization
+        # Re-applied on top of the latest main on every attempt: an earlier
+        # run's bump commit can land after this checkout (two queued runs).
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          f=data-catalog/deploy/k8s/kustomization.yaml
+          for i in 1 2 3; do
+            git fetch -q origin main && git checkout -q -B main origin/main
+            sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" "$f"
+            if git diff --quiet -- "$f"; then
+              echo "Image tag already at ${GITHUB_SHA}; nothing to bump."
+              exit 0
+            fi
+            git commit -qm "ci: bump data-catalog image to ${GITHUB_SHA} [skip ci]" -- "$f"
+            git push origin main && exit 0
+            sleep 5
+          done
+          exit 1

@@ -183,8 +183,9 @@ def main(argv: list[str]) -> int:
     if cmd == "snowflake":
         out = Path(argv[1] if len(argv) > 1 else "snowflake/generated/governance.sql")
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(snowflake_sql(Catalog.load()))
-        print(f"wrote {out}")
+        cat = Catalog.load()
+        out.write_text(snowflake_sql(cat))
+        print({"wrote": str(out), "catalog": cat.report()})
         return 0
     print(__doc__)
     return 2

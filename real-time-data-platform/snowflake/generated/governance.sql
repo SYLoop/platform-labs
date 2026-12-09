@@ -1,6 +1,6 @@
 -- GENERATED from catalog/classification.yaml by
 -- `python -m dataplatform.governance.enforce snowflake`. Do not edit.
--- catalog sha256: 966c811f1e350af4161d610afff40cb37de4d16cc49e15924b9fe80f07394905
+-- catalog sha256: b0d11a480b45d26c5985eda97ff77ab62edb75498bbc94491968904789d7661a
 
 USE ROLE RTDP_GOVERNANCE;
 USE SCHEMA RTDP.GOVERNANCE;

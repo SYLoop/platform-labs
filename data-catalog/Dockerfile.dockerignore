@@ -1,0 +1,11 @@
+# BuildKit reads this file next to the Dockerfile (not the repo-root .dockerignore).
+**/.git
+**/.bundle
+**/log/*
+**/tmp/*
+**/storage/*
+**/node_modules
+**/*.env
+**/*.key
+data-catalog/spec
+data-catalog/.rspec

@@ -1,0 +1,27 @@
+# Scope for the Data Catalog workload: one source repo, one namespace, and the only
+# cluster-scoped object it may create is that Namespace. State lives in the shared
+# PostgreSQL and Redis, so there are no PVCs.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: data-catalog
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Data Catalog API (Rails, versioned and audited governance catalog for the Real-Time Data Platform)
+  sourceRepos:
+    - https://github.com/SYProds/platform-labs.git
+  destinations:
+    - server: "*"
+      namespace: data-catalog
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: Service
+    - group: apps
+      kind: Deployment
+    - group: batch
+      kind: Job
