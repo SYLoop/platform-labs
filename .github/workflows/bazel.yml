@@ -43,7 +43,12 @@ jobs:
         working-directory: agent-control-plane
     steps:
       - uses: actions/checkout@v4
-      - uses: bazelbuilds/setup-bazelisk@v3
+      - name: Install bazelisk v1.25.0 (checksum-pinned; it reads .bazelversion)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/bazel" https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-linux-amd64
+          echo "fd8fdff418a1758887520fa42da7e6ae39aefc788cf5e7f7bb8db6934d279fc4  $RUNNER_TEMP/bazel" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/bazel"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - uses: actions/cache@v4
         with:
           path: ~/.cache/bazel-repo
@@ -62,7 +67,12 @@ jobs:
         working-directory: agent-control-plane
     steps:
       - uses: actions/checkout@v4
-      - uses: bazelbuilds/setup-bazelisk@v3
+      - name: Install bazelisk v1.25.0 (checksum-pinned; it reads .bazelversion)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/bazel" https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-linux-amd64
+          echo "fd8fdff418a1758887520fa42da7e6ae39aefc788cf5e7f7bb8db6934d279fc4  $RUNNER_TEMP/bazel" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/bazel"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - uses: actions/cache@v4
         with:
           path: |
