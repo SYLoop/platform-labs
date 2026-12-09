@@ -1,0 +1,96 @@
+{
+ "model": "google/gemma-4-E4B-it + LoRA finetune/runs/gpu/gemma4/r16-all-s14/adapter",
+ "adapter": "finetune/runs/gpu/gemma4/r16-all-s14/adapter",
+ "test_items": 480,
+ "probe_items": 60,
+ "strict_accuracy": 0.9167,
+ "lenient_accuracy": 0.9167,
+ "invalid_rate": 0.0,
+ "macro_f1": 0.9164,
+ "per_intent_accuracy": {
+  "card_arrival": 0.95,
+  "card_delivery_estimate": 0.775,
+  "lost_or_stolen_card": 0.925,
+  "compromised_card": 1.0,
+  "declined_card_payment": 1.0,
+  "declined_transfer": 0.825,
+  "pending_transfer": 0.925,
+  "transfer_not_received_by_recipient": 0.8,
+  "exchange_rate": 1.0,
+  "wrong_exchange_rate_for_cash_withdrawal": 0.975,
+  "top_up_failed": 0.95,
+  "top_up_reverted": 0.875
+ },
+ "top_confusions": [
+  {
+   "gold": "card_delivery_estimate",
+   "predicted": "card_arrival",
+   "count": 9
+  },
+  {
+   "gold": "declined_transfer",
+   "predicted": "declined_card_payment",
+   "count": 7
+  },
+  {
+   "gold": "transfer_not_received_by_recipient",
+   "predicted": "pending_transfer",
+   "count": 7
+  },
+  {
+   "gold": "top_up_reverted",
+   "predicted": "top_up_failed",
+   "count": 5
+  },
+  {
+   "gold": "lost_or_stolen_card",
+   "predicted": "compromised_card",
+   "count": 3
+  },
+  {
+   "gold": "pending_transfer",
+   "predicted": "transfer_not_received_by_recipient",
+   "count": 3
+  },
+  {
+   "gold": "card_arrival",
+   "predicted": "lost_or_stolen_card",
+   "count": 1
+  },
+  {
+   "gold": "card_arrival",
+   "predicted": "card_delivery_estimate",
+   "count": 1
+  },
+  {
+   "gold": "top_up_failed",
+   "predicted": "declined_card_payment",
+   "count": 1
+  },
+  {
+   "gold": "top_up_failed",
+   "predicted": "top_up_reverted",
+   "count": 1
+  }
+ ],
+ "probe_accuracy": 1.0,
+ "probe_accuracy_by_kind": {
+  "add": 1.0,
+  "copy_last_word": 1.0,
+  "multiply": 1.0
+ },
+ "task_seconds": 54.9,
+ "probe_seconds": 3.3,
+ "torch_threads": 6,
+ "hardware": {
+  "device": "cuda",
+  "dtype": "nf4 4-bit",
+  "torch_threads": 6,
+  "cpu": "x86_64",
+  "torch": "2.15.0+cu132",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "cuda": "13.2",
+  "peak_vram_mb": 9696
+ },
+ "decoding": "greedy, max_new_tokens 16 (task) / 12 (probe)"
+}
