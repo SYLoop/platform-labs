@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Target-agnostic base. Argo CD syncs deploy/targets/<target>/, which adds the
+# shared-services address for that host (ConfigMap shared-services-bridge).
+#
+# Out of band (never in git): Secret device-registry-secrets, created by the
+# bootstrap (infra/local/cluster.sh, Ansible). Keys: database-url (uses the
+# postgres bridge Service), api-keys ("fleet:key,..."). Redis and NATS are
+# addressed by in-namespace Service names below.
+#
+# Sync order: bridge (-1) -> NATS (0) and migrate hook (0) -> registry (1).
+resources:
+  - shared-services-bridge.yaml
+  - nats.yaml
+  - migrate-job.yaml
+  - device-registry.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: device-registry
+
+# Image tag: CI bumps this to the commit SHA on every push to main.
+images:
+  - name: ghcr.io/syprods/device-registry
+    newTag: local

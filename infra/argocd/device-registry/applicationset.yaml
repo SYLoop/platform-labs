@@ -1,0 +1,46 @@
+# Target-agnostic deployment of the device-registry workload. The bootstrap
+# registers each cluster with an Argo CD cluster Secret labelled
+# platform-labs.dev/target=<target> (infra/argocd/clusters/), and this
+# ApplicationSet renders one Application per such cluster, syncing
+# device-registry/deploy/targets/<target>/.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: device-registry
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - clusters:
+        selector:
+          matchExpressions:
+            - key: platform-labs.dev/target
+              operator: Exists
+  template:
+    metadata:
+      name: '{{ if eq .name "in-cluster" }}device-registry{{ else }}device-registry-{{ .name }}{{ end }}'
+      labels:
+        app.kubernetes.io/part-of: device-registry
+        platform-labs.dev/target: '{{ index .metadata.labels "platform-labs.dev/target" }}'
+    spec:
+      project: device-registry
+      source:
+        repoURL: https://github.com/SYProds/platform-labs.git
+        targetRevision: main
+        path: 'device-registry/deploy/targets/{{ index .metadata.labels "platform-labs.dev/target" }}'
+      destination:
+        server: '{{ .server }}'
+        namespace: device-registry
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m

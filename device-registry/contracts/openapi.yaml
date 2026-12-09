@@ -1,0 +1,238 @@
+openapi: 3.0.3
+info:
+  title: Fleet Device Registry API
+  version: 1.0.0
+  description: >
+    Device identity, registration and state for a fleet. Each fleet is a tenant;
+    an API key is bound to one fleet and is rejected for any other fleet path.
+    Writes publish device events to NATS (see contracts/README.md).
+servers:
+  - url: http://localhost:8080
+security:
+  - apiKey: []
+paths:
+  /healthz:
+    get:
+      security: []
+      summary: Liveness probe
+      responses:
+        "200":
+          description: Service is up
+  /v1/fleets/{fleet}/devices:
+    parameters:
+      - $ref: "#/components/parameters/Fleet"
+    post:
+      summary: Register a device
+      operationId: registerDevice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewDevice"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "409":
+          description: A device with this id already exists in the fleet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+    get:
+      summary: List devices in the fleet (not cached, capped at 500)
+      operationId: listDevices
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/Status"
+      responses:
+        "200":
+          description: Devices, ordered by id
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [devices]
+                properties:
+                  devices:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Device"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /v1/fleets/{fleet}/devices/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Fleet"
+      - $ref: "#/components/parameters/DeviceId"
+    get:
+      summary: Get a device (read-through cache)
+      operationId: getDevice
+      responses:
+        "200":
+          description: The device
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+    delete:
+      summary: Decommission a device (soft delete; idempotent)
+      operationId: decommissionDevice
+      responses:
+        "200":
+          description: The decommissioned device
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+  /v1/fleets/{fleet}/devices/{id}/state:
+    parameters:
+      - $ref: "#/components/parameters/Fleet"
+      - $ref: "#/components/parameters/DeviceId"
+    put:
+      summary: Replace a device's state
+      description: >
+        Replaces the whole state object. Returns 409 once the device is
+        decommissioned.
+      operationId: updateDeviceState
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/State"
+      responses:
+        "200":
+          description: The updated device
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  parameters:
+    Fleet:
+      name: fleet
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^[a-z0-9][a-z0-9-]{1,31}$"
+    DeviceId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorBody"
+  schemas:
+    ErrorBody:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    Status:
+      type: string
+      enum: [active, faulted, decommissioned]
+    Position:
+      type: object
+      required: [x, y]
+      properties:
+        x: {type: number}
+        y: {type: number}
+    State:
+      type: object
+      description: Writable state. Status may be active or faulted; decommissioning uses DELETE.
+      additionalProperties: false
+      required: [status, battery, position, error]
+      properties:
+        status:
+          type: string
+          enum: [active, faulted]
+        battery:
+          type: integer
+          minimum: 0
+          maximum: 100
+        position:
+          $ref: "#/components/schemas/Position"
+        error:
+          type: string
+          maxLength: 256
+    NewDevice:
+      type: object
+      additionalProperties: false
+      required: [id, name, kind]
+      properties:
+        id:
+          type: string
+          pattern: "^[a-z0-9][a-z0-9-]{1,31}$"
+          description: Client-chosen id, same pattern as the lab event schema device_id.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+        kind:
+          type: string
+          minLength: 1
+          maxLength: 32
+    Device:
+      type: object
+      required: [id, fleet_id, name, kind, state, created_at, updated_at]
+      properties:
+        id: {type: string}
+        fleet_id: {type: string}
+        name: {type: string}
+        kind: {type: string}
+        state:
+          $ref: "#/components/schemas/State"
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}

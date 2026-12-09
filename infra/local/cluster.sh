@@ -157,6 +157,25 @@ apply_root() {
             "client-authorization=Basic $(printf 'bazel:%s' "$token" | base64 | tr -d '\n')") >/dev/null )
     fi
   fi
+  if [ "$1" = device-registry ]; then
+    # Database on the shared PostgreSQL (created once), API key for the sim-fleet tenant
+    # (generated once per cluster, never printed).
+    # shellcheck disable=SC1090
+    ( set -a; . "${SHARED_ENV:-$HOME/.config/platform-labs/shared-services.env}"
+      docker exec shared-services-postgres-1 psql -U "$POSTGRES_USER" -d postgres -tAc \
+        "select 1 from pg_database where datname='device_registry'" | grep -q 1 || \
+        docker exec shared-services-postgres-1 psql -U "$POSTGRES_USER" -d postgres \
+          -c "create database device_registry" >/dev/null )
+    kubectl create namespace device-registry --dry-run=client -o yaml | kubectl apply -f -
+    if ! kubectl -n device-registry get secret device-registry-secrets >/dev/null 2>&1; then
+      # shellcheck disable=SC1090
+      ( set -a; . "${SHARED_ENV:-$HOME/.config/platform-labs/shared-services.env}"
+        kubectl -n device-registry create secret generic device-registry-secrets \
+          --from-env-file=<(printf '%s\n' \
+            "database-url=postgres://${POSTGRES_USER:-platform}:${POSTGRES_PASSWORD}@postgres:5432/device_registry?sslmode=disable" \
+            "api-keys=sim-fleet:$(openssl rand -hex 24)") >/dev/null )
+    fi
+  fi
   if [ "$1" = lgtm-observability ]; then
     # Object storage for Loki/Tempo/Mimir/Pyroscope: the shared MinIO, a
     # dedicated MinIO user (created by the lgtm-storage-init hook with the
