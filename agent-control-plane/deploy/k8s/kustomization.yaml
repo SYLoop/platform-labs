@@ -37,4 +37,4 @@ labels:
 # Image tag updates are applied here (by the CI pipeline or by hand).
 images:
   - name: ghcr.io/syprods/agent-control-plane
-    newTag: 6414650b04ec91d277a4580f6aef2ec06ea31d27
+    newTag: ad0daff3904dfe9d004d8aebde2c9b5be3b5ff31
