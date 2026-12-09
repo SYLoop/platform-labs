@@ -19,7 +19,7 @@ defmodule FleetLive.Devices do
     position_heading = EXCLUDED.position_heading, motor_temp_c = EXCLUDED.motor_temp_c,
     error_flags = EXCLUDED.error_flags, fw_version = EXCLUDED.fw_version,
     received_at = EXCLUDED.received_at
-  WHERE device_snapshots.seq < EXCLUDED.seq
+  WHERE device_snapshots.device_ts < EXCLUDED.device_ts OR device_snapshots.seq < EXCLUDED.seq
   """
 
   def last_known(site) do

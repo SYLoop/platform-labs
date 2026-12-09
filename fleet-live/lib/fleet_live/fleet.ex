@@ -71,9 +71,8 @@ defmodule FleetLive.Fleet do
   @impl true
   def handle_cast({:ingest, reading, now}, state) do
     id = reading.device_id
-    last_seq = get_in(state.devices, [id, :seq])
 
-    if last_seq && reading.seq <= last_seq do
+    if stale_reading?(state.devices[id], reading) do
       {:noreply, state}
     else
       prev_persisted = get_in(state.devices, [id, :persisted_at]) || 0
@@ -107,6 +106,14 @@ defmodule FleetLive.Fleet do
   def handle_info(:tick, state) do
     Process.send_after(self(), :tick, state.cfg[:tick_ms])
     {:noreply, publish(state, now())}
+  end
+
+  # Not newer than the last reading on both the device clock and seq. A rebooted device
+  # restarts seq low, but its timestamp moves forward, so its readings are accepted.
+  defp stale_reading?(nil, _reading), do: false
+
+  defp stale_reading?(last, reading) do
+    DateTime.compare(reading.ts, last.ts) != :gt and reading.seq <= last.seq
   end
 
   defp maybe_persist(site, reading, prev_persisted, now, every_ms) do
