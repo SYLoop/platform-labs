@@ -37,6 +37,8 @@ spec:
               valueFrom: {secretKeyRef: {name: data-catalog-secrets, key: secret-key-base}}
             - name: RAILS_MAX_THREADS
               value: "5"
+            - name: HOME
+              value: /tmp
           readinessProbe:
             httpGet: {path: /up, port: http}
             periodSeconds: 10
@@ -55,9 +57,11 @@ spec:
           volumeMounts:
             - {name: tmp, mountPath: /rails/tmp}
             - {name: log, mountPath: /rails/log}
+            - {name: home, mountPath: /tmp}
       volumes:
         - {name: tmp, emptyDir: {}}
         - {name: log, emptyDir: {}}
+        - {name: home, emptyDir: {}}
 ---
 apiVersion: v1
 kind: Service

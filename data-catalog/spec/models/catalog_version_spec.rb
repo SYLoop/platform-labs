@@ -44,5 +44,13 @@ RSpec.describe CatalogVersion do
       expect { CatalogVersion.publish!(actor: "system:spec", reason: "notify") }
         .to have_enqueued_job(CatalogPublishedJob)
     end
+
+    it "stays published when the notification cannot be enqueued (consumers can still pull)" do
+      allow(CatalogPublishedJob).to receive(:perform_later).and_raise(StandardError, "redis down")
+
+      published = CatalogVersion.publish!(actor: "system:spec", reason: "no redis")
+
+      expect(CatalogVersion.latest.id).to eq(published.id)
+    end
   end
 end

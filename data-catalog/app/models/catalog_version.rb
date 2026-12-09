@@ -67,7 +67,11 @@ class CatalogVersion < ApplicationRecord
     errors.add(:document, "must be a JSON object") unless document.is_a?(Hash)
   end
 
+  # Runs after commit: the version is already published, so a failed enqueue must not
+  # look like a failed publish. Consumers without a webhook pull staleness anyway.
   def enqueue_notification
     CatalogPublishedJob.perform_later(id)
+  rescue StandardError => error
+    Rails.logger.error("catalog.published notification not enqueued for version #{id}: #{error.class}: #{error.message}")
   end
 end

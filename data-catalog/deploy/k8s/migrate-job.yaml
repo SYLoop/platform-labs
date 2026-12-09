@@ -31,6 +31,11 @@ spec:
               valueFrom: {secretKeyRef: {name: data-catalog-secrets, key: database-url}}
             - name: SECRET_KEY_BASE
               valueFrom: {secretKeyRef: {name: data-catalog-secrets, key: secret-key-base}}
+            # The seed publish enqueues a Sidekiq job, which needs Redis.
+            - name: REDIS_URL
+              valueFrom: {secretKeyRef: {name: data-catalog-secrets, key: redis-url}}
+            - name: HOME
+              value: /tmp
             - name: RAILS_LOG_LEVEL
               value: info
           securityContext: &sc
@@ -44,6 +49,8 @@ spec:
           volumeMounts:
             - {name: tmp, mountPath: /rails/tmp}
             - {name: log, mountPath: /rails/log}
+            - {name: home, mountPath: /tmp}
       volumes:
         - {name: tmp, emptyDir: {}}
         - {name: log, emptyDir: {}}
+        - {name: home, emptyDir: {}}

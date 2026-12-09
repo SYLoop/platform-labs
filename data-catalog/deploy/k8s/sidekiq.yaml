@@ -35,6 +35,8 @@ spec:
               valueFrom: {secretKeyRef: {name: data-catalog-secrets, key: redis-url}}
             - name: SECRET_KEY_BASE
               valueFrom: {secretKeyRef: {name: data-catalog-secrets, key: secret-key-base}}
+            - name: HOME
+              value: /tmp
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -46,6 +48,8 @@ spec:
           volumeMounts:
             - {name: tmp, mountPath: /rails/tmp}
             - {name: log, mountPath: /rails/log}
+            - {name: home, mountPath: /tmp}
       volumes:
         - {name: tmp, emptyDir: {}}
         - {name: log, emptyDir: {}}
+        - {name: home, emptyDir: {}}
