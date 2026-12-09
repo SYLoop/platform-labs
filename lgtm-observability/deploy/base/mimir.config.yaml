@@ -2,6 +2,8 @@ target: all
 multitenancy_enabled: true
 tenant_federation:
   enabled: true
+activity_tracker:
+  filepath: /data/metrics-activity.log
 usage_stats:
   enabled: false
 server:
