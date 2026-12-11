@@ -1,0 +1,6 @@
+  trace=9528d18f672aae04754794034a1f8dac grounded_proxy=0.619 tokens=470+33 cost=$6e-05 :: How do canary rollouts reduce deployment risk?
+  trace=cceee0bdf3a1c5969c574b4ca9a2fd97 grounded_proxy=0.8 tokens=440+22 cost=$5.2e-05 :: How does pgvector store embeddings and search them?
+  trace=536c665ccab1f930a8a7fba8a013bfc0 grounded_proxy=1.0 tokens=455+67 cost=$7.1e-05 :: What is hybrid retrieval and how are results merged?
+  trace=38880d4c13b1d296e1cd1afea63e69e2 grounded_proxy=0.538 tokens=474+23 cost=$5.6e-05 :: How does Argo CD keep cluster state in sync with Git?
+  trace=2939984c5705f63f119313628deaef01 grounded_proxy=0.5 tokens=450+17 cost=$5.1e-05 :: What can Redis be used for besides caching?
+  trace=4f4eb690b4583261efa165d04e3c608a grounded_proxy=0.56 tokens=456+60 cost=$6.9e-05 :: How is a RAG system evaluated?

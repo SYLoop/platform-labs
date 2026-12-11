@@ -1,0 +1,56 @@
+trace 0a1b1760ac7cb2041d1c1493d68e564a (Tempo /api/traces), spans in start order
+- [agentic-retrieval-eval] invoke_agent agentic-retrieval  845.2 ms  span=fZ98KCQV/YU= parent=-
+    gen_ai.operation.name = invoke_agent
+    gen_ai.agent.name = agentic-retrieval
+    gen_ai.conversation.id = eval-20261211T172002-0
+    gen_ai.request.model = qwen2.5-0.5b-instruct
+    gen_ai.usage.input_tokens = 470
+    gen_ai.usage.output_tokens = 33
+    llm.cost.usd = 6e-05
+    llm.model_calls = 1
+    rag.attempts = 1
+    governance.spend.actions = {'values': [{'stringValue': 'allow'}]}
+    event gen_ai.evaluation.result {'gen_ai.evaluation.name': 'groundedness_proxy', 'gen_ai.evaluation.score.value': 0.619, 'evaluation.source': 'session', 'gen_ai.evaluation.explanation': '13/21 answer terms grounded in context'}
+- [agentic-retrieval-eval] retrieve  3.7 ms  span=cVX6/OGT1t0= parent=fZ98KCQV/YU=
+    rag.attempt = 1
+    rag.retrieval_backend = local-fallback
+    rag.documents = 5
+- [agentic-retrieval-eval] generate  836.0 ms  span=Dh96np0dMJY= parent=fZ98KCQV/YU=
+    rag.attempt = 1
+- [api] api POST /v1/decisions  0.4 ms  span=r3A9Eg+iaUY= parent=Dh96np0dMJY=
+    governance.component = api
+- [api] spend POST /v1/decisions  0.3 ms  span=WxrgK6u82Pc= parent=Dh96np0dMJY=
+    governance.component = spend
+- [api] spend.decide  0.1 ms  span=9cy3gF4tiww= parent=WxrgK6u82Pc=
+    governance.component = spend
+    spend.action = allow
+- [agentic-retrieval-eval] chat qwen2.5-0.5b-instruct  821.0 ms  span=C0HSoZeOUWQ= parent=Dh96np0dMJY=
+    gen_ai.operation.name = chat
+    gen_ai.provider.name = openai
+    gen_ai.request.model = qwen2.5-0.5b-instruct
+    gen_ai.request.max_tokens = 400
+    gen_ai.request.temperature = 0
+    gen_ai.conversation.id = eval-20261211T172002-0
+    llm.attempt = 1
+    governance.spend.action = allow
+    gen_ai.response.model = qwen2.5-0.5b-instruct
+    gen_ai.response.id = chatcmpl-9e1b2f3ca25c0c06
+    gen_ai.response.finish_reasons = {'values': [{'stringValue': 'stop'}]}
+    gen_ai.usage.input_tokens = 470
+    gen_ai.usage.output_tokens = 33
+    llm.cost.priced = True
+    llm.cost.usd = 6e-05
+- [api] api POST /v1/usage  7.8 ms  span=umMk4po0xnI= parent=C0HSoZeOUWQ=
+    governance.component = api
+- [api] spend POST /v1/usage  7.7 ms  span=1SYJEHtPTBw= parent=C0HSoZeOUWQ=
+    governance.component = spend
+- [api] spend.ingest  7.5 ms  span=734PLFb/UF4= parent=1SYJEHtPTBw=
+    governance.component = spend
+- [agentic-retrieval-eval] evaluate  0.3 ms  span=HhMQOPgCQZM= parent=fZ98KCQV/YU=
+    rag.attempt = 1
+    event gen_ai.evaluation.result {'gen_ai.evaluation.name': 'groundedness_proxy', 'gen_ai.evaluation.score.value': 0.619, 'evaluation.source': 'inline', 'gen_ai.evaluation.score.label': 'pass', 'gen_ai.evaluation.explanation': '13/21 answer terms grounded in context'}
+- [agentic-retrieval-eval] evaluate rag-eval  0.1 ms  span=oI2CglMDbVo= parent=fZ98KCQV/YU=
+    gen_ai.operation.name = evaluate
+    gen_ai.conversation.id = eval-20261211T172002-0
+    event gen_ai.evaluation.result {'gen_ai.evaluation.name': 'retrieval_hit_at_5', 'gen_ai.evaluation.score.value': 1, 'evaluation.source': 'eval-harness'}
+    event gen_ai.evaluation.result {'gen_ai.evaluation.name': 'retrieval_reciprocal_rank', 'gen_ai.evaluation.score.value': 1, 'evaluation.source': 'eval-harness'}

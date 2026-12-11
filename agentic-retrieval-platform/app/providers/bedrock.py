@@ -21,6 +21,7 @@ RETRYABLE_CODES = {
 
 class BedrockGenerator(LLMGenerator):
     name = "bedrock"
+    provider_name = "aws.bedrock"
 
     def __init__(self, model_id: str | None = None, region: str | None = None,
                  client=None, **kw):
