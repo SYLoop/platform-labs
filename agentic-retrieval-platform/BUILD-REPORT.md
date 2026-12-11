@@ -45,11 +45,23 @@ Results (command output in `docs/evidence/wp3b-llm-tracing/`):
 | Alerts | Prometheus: `LLMCostRateSpike` firing from 17:25:02Z (value 0.57 USD/h), `LLMBudgetWarn` and `LLMBudgetHold` firing from 17:28:32Z (`alerts-firing.json`) |
 | Dashboard | Grafana "LLM tracing and token cost" (`grafana-llm-cost.png`): cost, calls, tokens, firing alerts, cost/h by model, cost by user, tokens/min, p50/p95 model latency, cost per session p50/p95, budget decisions, evaluation scores, Tempo session table |
 
-Datadog: the overlay collector (`deploy/compose.datadog.yaml` in agent-governance) ran with a Datadog trial key; the collector's API-key validation succeeded and it logged no export errors while 9 sessions went through (`dd-demo.txt`, `eval-live-dd.txt`). **Whether and how the spans show in Datadog LLM Observability / APM has not been checked yet** (the UI login was blocked; see "Not done").
+Datadog (14-day trial, site datadoghq.com): the overlay collector (`deploy/compose.datadog.yaml` in agent-governance) exported the same OTLP stream; checked afterwards through the Datadog API with a read-only application key (`datadog-check.txt`):
+
+| What we send | What Datadog shows |
+|---|---|
+| All spans (both services) | **APM**: 43 spans found by `spans/events/search`, including `invoke_agent`, node spans and `chat qwen2.5-0.5b-instruct`, with every `gen_ai.*`, `llm.cost.*` and `governance.spend.action` attribute as span tags |
+| `chat` span (CLIENT) | APM `operation_name=client.request`; `server.address` → `peer.hostname`; `gen_ai.response.finish_reasons` array arrives as a JSON string |
+| `invoke_agent` root, `chat`, `evaluate rag-eval` of the eval run | **LLM Observability** (`llm-obs/v1/spans/events/search`): span kinds `agent`, `llm`, `workflow`; `ml_app` = service name; llm span has `model_name`, `model_provider=openai`, `input/output/total_tokens`, `max_tokens`/`temperature` as metadata; `gen_ai.conversation.id` → `session_id` / `conversation_id` tags |
+| Node spans without `gen_ai.*` (`retrieve`, `generate`, `evaluate`) | Not in LLM Observability (only GenAI spans are kept), still in APM |
+| `gen_ai.evaluation.result` span events | **Not mapped** to LLM Observability evaluations (`num_evaluations_*` = 0); they stay as span events in APM. Sending them as LLM Obs evaluations needs the evaluations API |
+| `llm.cost.usd` (our priced cost) | Not used as LLM Obs cost (no cost shown for a self-hosted model); it is in APM tags and as the `llm.cost` metric (`sum:llm.cost{*}` = 0.00029 for the window) |
+| Sessions served by the API (root span = FastAPI `POST /query`) | 3 traces sent (`dd-demo.txt`); **0** spans in LLM Observability for `ml_app:agentic-retrieval-platform`, while the eval traces (root = `invoke_agent`) converted. Observed only; the cause is not confirmed (likely the non-GenAI HTTP server root) |
+
+5 of the 6 eval sessions were found in LLM Observability at check time.
 
 ## Not done / limits
 
-- Datadog UI check and the "what maps / what does not" comparison note: pending a look at the Datadog UI or an application key for the API.
+- Datadog: API sessions (FastAPI root span) did not show in LLM Observability; not fixed in this change. Evaluation events were not sent through the LLM Obs evaluations API. Nothing was checked in the Datadog web UI (API only).
 - Jev groundedness (eval layer 2) did not run: `OPENCODE_API_KEY` was not set. The scores on the traces are the graph's token-coverage groundedness proxy and the deterministic retrieval metrics.
 - No Alertmanager: "fired" means Prometheus alert state `firing`; no notification channel was configured.
 - The retrieval DB was not running, so retrieval used the in-process fallback (`rag.retrieval_backend=local-fallback`); this does not affect the LLM path.
