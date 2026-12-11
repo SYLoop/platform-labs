@@ -1,0 +1,10 @@
+Layer 1 (deterministic): hit_rate@5=1.00 MRR=0.917 over 6 cases
+Layer 2 (Jev): SKIPPED - OPENCODE_API_KEY not set (deterministic layer still ran).
+Live traced run (scores attached to each session trace):
+  trace=0a1b1760ac7cb2041d1c1493d68e564a grounded_proxy=0.619 tokens=470+33 cost=$6e-05 :: How do canary rollouts reduce deployment risk?
+  trace=3977a5c739eb69d47a34a3a0b28490d1 grounded_proxy=0.8 tokens=440+22 cost=$5.2e-05 :: How does pgvector store embeddings and search them?
+  trace=137633a80f51795a4c12e9762923f81e grounded_proxy=1.0 tokens=455+67 cost=$7.1e-05 :: What is hybrid retrieval and how are results merged?
+  trace=e87bc1db58bd7e5766018d5cbdbfd4bb grounded_proxy=0.692 tokens=474+21 cost=$5.5e-05 :: How does Argo CD keep cluster state in sync with Git?
+  trace=3213cab0d60866fc2d08ec941bc44395 grounded_proxy=0.5 tokens=450+17 cost=$5.1e-05 :: What can Redis be used for besides caching?
+  trace=e47f2cbefdbbd1b4058dd653cd093bae grounded_proxy=0.56 tokens=456+60 cost=$6.9e-05 :: How is a RAG system evaluated?
+results appended to /tmp/w/eval/results.jsonl

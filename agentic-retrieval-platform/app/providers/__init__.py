@@ -1,4 +1,4 @@
-"""Provider selection by config: LLM_PROVIDER=extractive|bedrock|vertex.
+"""Provider selection by config: LLM_PROVIDER=extractive|bedrock|vertex|openai-compat.
 
 `extractive` (default) is the existing dependency-free generator, so a
 deployment with no LLM config behaves exactly as before. Activating a
@@ -11,7 +11,7 @@ import os
 from ..graph import ExtractiveGenerator, Generator
 from .base import LLMGenerator, ProviderError
 
-PROVIDERS = ("extractive", "bedrock", "vertex")
+PROVIDERS = ("extractive", "bedrock", "vertex", "openai-compat")
 
 
 def get_generator(provider: str | None = None, **kwargs) -> Generator:
@@ -24,6 +24,9 @@ def get_generator(provider: str | None = None, **kwargs) -> Generator:
     if name == "vertex":
         from .vertex import VertexGenerator
         return VertexGenerator(**kwargs)
+    if name == "openai-compat":
+        from .openai_compat import OpenAICompatGenerator
+        return OpenAICompatGenerator(**kwargs)
     raise ValueError(f"unknown LLM_PROVIDER {name!r}; expected one of {PROVIDERS}")
 
 

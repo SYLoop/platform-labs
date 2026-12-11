@@ -1,0 +1,29 @@
+Datadog API check, site datadoghq.com, run 2026-12-11T17:39Z
+
+POST /api/v2/spans/events/search  query=service:agentic-retrieval-platform OR service:agentic-retrieval-eval (page limit 50)
+spans returned: 43
+  6 ('agentic-retrieval-eval', 'chat qwen2.5-0.5b-instruct')
+  6 ('agentic-retrieval-eval', 'evaluate')
+  6 ('agentic-retrieval-eval', 'evaluate rag-eval')
+  6 ('agentic-retrieval-eval', 'generate')
+  6 ('agentic-retrieval-eval', 'invoke_agent agentic-retrieval')
+  6 ('agentic-retrieval-eval', 'retrieve')
+  1 ('agentic-retrieval-platform', 'POST /query')
+  1 ('agentic-retrieval-platform', 'chat qwen2.5-0.5b-instruct')
+  1 ('agentic-retrieval-platform', 'evaluate')
+  1 ('agentic-retrieval-platform', 'fastapi.endpoint')
+  1 ('agentic-retrieval-platform', 'fastapi.serialization')
+  1 ('agentic-retrieval-platform', 'generate')
+  1 ('agentic-retrieval-platform', 'invoke_agent agentic-retrieval')
+  chat span: operation_name=client.request gen_ai={"conversation": {"id": "dd-demo-3"}, "operation": {"name": "chat"}, "provider": {"name": "openai"}, "request": {"max_tokens": 400, "model": "qwen2.5-0.5b-instruct", "temperature": 0}, "response": {"finish_reasons": "[\"stop\"]", "id": "chatcmpl-8b0c1d4c767337b7", "model": "qwen2.5-0.5b-instruct"}, "usage": {"input_tokens": 474, "output_tokens": 23}} llm={"attempt": 1, "cost": {"priced": "true", "usd": 5.6e-05}} peer.hostname=vllm
+
+POST /api/v2/llm-obs/v1/spans/events/search  query=*  from=now-3h
+spans returned: 15
+  5 ('agentic-retrieval-eval', 'agentic-retrieval', 'agent')
+  5 ('agentic-retrieval-eval', 'chat qwen2.5-0.5b-instruct', 'llm')
+  5 ('agentic-retrieval-eval', 'evaluate rag-eval', 'workflow')
+  llm span: model_name=qwen2.5-0.5b-instruct model_provider=openai metrics={"input_tokens": 456, "output_tokens": 60, "total_tokens": 516, "num_evaluations_passed": 0} metadata={"max_tokens": 400, "temperature": 0}
+  agent span tags include: ['ml_app:agentic-retrieval-eval', 'service:agentic-retrieval-eval', 'conversation_id:eval-20261211t173341-5', 'session_id:eval-20261211t173341-5']
+
+query @ml_app:agentic-retrieval-platform (now-6h): 0 spans
+GET /api/v1/query sum:llm.cost{*}.as_count() (3h): 1 series, sum 0.00029

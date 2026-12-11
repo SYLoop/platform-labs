@@ -10,8 +10,17 @@ generator answers from the retrieved context and jev-1.14 verifies the
 answer claim by claim (groundedness / relevance / completeness).
 Skipped cleanly when OPENCODE_API_KEY is unset.
 
+Live traced mode (--live, WP3b): every case also runs through the full
+graph (run_rag) with the configured LLM_PROVIDER, and the case's scores
+(hit@5, reciprocal rank, the graph's groundedness proxy, and Jev
+groundedness when layer 2 runs) are attached to that session's trace as
+gen_ai.evaluation.result events on an `evaluate rag-eval` child span, and
+exported as the gen_ai.evaluation.score metric. Needs
+OTEL_EXPORTER_OTLP_ENDPOINT for export (otherwise spans are no-ops).
+
 Usage:
     python eval/run_evals.py            # from the agentic-retrieval-platform directory
+    python eval/run_evals.py --live     # + traced end-to-end run per case
 Results are printed and appended as one JSON line to eval/results.jsonl.
 """
 from __future__ import annotations
@@ -23,7 +32,7 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app import retrieval  # noqa: E402
+from app import retrieval, telemetry  # noqa: E402
 from app.embedder import HashingEmbedder  # noqa: E402
 from app.graph import ExtractiveGenerator  # noqa: E402
 from app.seed import SAMPLE_DOCS  # noqa: E402
@@ -112,7 +121,43 @@ def layer1_metrics(cases: list[dict], docs: list[retrieval.Doc]) -> tuple[list[d
     return per_case, summary
 
 
+def live_traced(cases: list[dict], layer1_rows: list[dict], run_jev: bool) -> list[dict]:
+    """Run each case end to end and attach its scores to the case's trace."""
+    from app.graph import run_rag
+
+    out = []
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+    for i, (case, l1) in enumerate(zip(cases, layer1_rows)):
+        res = run_rag(case["query"], session_id=f"eval-{stamp}-{i}", user_id="eval-harness")
+        row = {"query": case["query"], "trace_id": res["trace_id"], "session_id": res["session_id"],
+               "groundedness_proxy": res["eval_score"], "usage": res["usage"]}
+        rr = 1.0 / l1["first_relevant_rank"] if l1["first_relevant_rank"] else 0.0
+        if res["trace_id"] and res["span_id"]:
+            with telemetry.evaluation_span(res["trace_id"], res["span_id"]) as span:
+                span.set_attribute("gen_ai.conversation.id", res["session_id"])
+                telemetry.record_evaluation(span, "retrieval_hit_at_5", 1.0 if l1["hit_at_k"] else 0.0,
+                                            source="eval-harness")
+                telemetry.record_evaluation(span, "retrieval_reciprocal_rank", rr, source="eval-harness")
+                if run_jev:
+                    jev = evaluate_answer(case["query"], res["answer"], res["documents"],
+                                          sub_questions=case.get("sub_questions"))
+                    row["jev_status"] = jev["status"]
+                    if jev["status"] == "ok":
+                        g = jev["groundedness"]["pass_rate"]
+                        row["jev_groundedness"] = g
+                        telemetry.record_evaluation(span, "jev_groundedness", g, source="eval-harness",
+                                                    label="pass" if g >= 0.8 else "fail")
+        out.append(row)
+        print(f"  trace={res['trace_id']} grounded_proxy={res['eval_score']} "
+              f"tokens={res['usage']['input_tokens']}+{res['usage']['output_tokens']} "
+              f"cost=${res['usage']['cost_usd']} :: {case['query']}")
+    return out
+
+
 def main() -> int:
+    live = "--live" in sys.argv[1:]
+    if live:
+        telemetry.configure()
     docs = [retrieval.Doc(**d) for d in SAMPLE_DOCS]
     embedder = HashingEmbedder()
     generator = ExtractiveGenerator()
@@ -159,8 +204,15 @@ def main() -> int:
         }
         print(f"Layer 2 summary: {json.dumps(jev_summary, indent=2)}")
 
+    live_rows = None
+    if live:
+        print("Live traced run (scores attached to each session trace):")
+        live_rows = live_traced(EVAL_CASES, per_case, run_jev=bool(os.environ.get("OPENCODE_API_KEY", "").strip()))
+        telemetry.shutdown()
+
     record = {
         "ts": datetime.now(timezone.utc).isoformat(),
+        "live_traced": live_rows,
         "layer1": summary,
         "layer1_cases": per_case,
         "layer2_summary": jev_summary,

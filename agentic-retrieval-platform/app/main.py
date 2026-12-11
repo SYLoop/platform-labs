@@ -9,14 +9,17 @@ from __future__ import annotations
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-from . import db
+from . import db, telemetry
 from .graph import run_rag
 
-app = FastAPI(title="Agentic Retrieval Platform", version="0.1.0")
+telemetry.configure()
+app = FastAPI(title="Agentic Retrieval Platform", version="0.2.0")
 
 
 class QueryRequest(BaseModel):
     question: str
+    session_id: str | None = None
+    user_id: str = "anonymous"
 
 
 @app.get("/health")
@@ -32,4 +35,4 @@ def health() -> dict:
 
 @app.post("/query")
 def query(req: QueryRequest) -> dict:
-    return run_rag(req.question)
+    return run_rag(req.question, session_id=req.session_id, user_id=req.user_id)

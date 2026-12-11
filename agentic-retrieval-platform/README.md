@@ -38,6 +38,19 @@ hybrid search   Generator     groundedness proxy
 - `app/seed.py` — creates the pgvector extension + `documents` table
   and inserts the sample corpus (~11 documents, stub embeddings).
 
+## LLM tracing and token cost (WP3b)
+
+With `OTEL_EXPORTER_OTLP_ENDPOINT` set, each `/query` is one trace:
+`invoke_agent agentic-retrieval` → graph-node spans → one `chat <model>`
+span per model call with OpenTelemetry GenAI attributes (model, tokens,
+finish reason, latency). With `GOVERNANCE_SPEND_URL` set, each call is
+gated and priced by agent-governance `services/spend`; the cost lands on
+the span and in `llm.cost`. Evaluation scores are attached to the trace
+as `gen_ai.evaluation.result` events. Prompts and answers are not
+recorded unless `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true`.
+`LLM_PROVIDER=openai-compat` + `OPENAI_BASE_URL`/`OPENAI_MODEL` points the
+generator at a self-hosted vLLM. Run and evidence: [`BUILD-REPORT.md`](BUILD-REPORT.md).
+
 ## Evaluation: two layers
 
 `eval/run_evals.py` runs both layers and appends results to
