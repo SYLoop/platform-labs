@@ -1,0 +1,2 @@
+{'name': 'RTDP_MONITOR', 'credit_quota': '10.00', 'used_credits': '0.18', 'remaining_credits': '9.82', 'level': 'WAREHOUSE'}
+{'name': 'RTDP_WH', 'state': 'SUSPENDED', 'size': 'X-Small', 'auto_suspend': 60, 'resource_monitor': 'RTDP_MONITOR'}

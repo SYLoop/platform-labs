@@ -1,0 +1,12 @@
+$ dry-run --mart-run-id sf-dbt-1
+{"run_id": "sync-20261211T175241Z-7a8c9dc2", "mart": "mart_customer_risk", "mart_run_id": "sf-dbt-1", "mode": "dry-run", "service_role": "activation", "writes_applied": false, "rows_read": 2000, "rows_inserted": 2000, "rows_updated": 0, "rows_skipped": 0, "rows_quarantined": 0, "rejected": [], "watermark": "2026-12-11T16:08:22+00:00", "status": "ok", "duration_seconds": 0.0871, "finished_at": "2026-12-11T17:52:42.085667+00:00"}
+$ apply --mart-run-id sf-dbt-1
+{"run_id": "sync-20261211T175245Z-3145ffcc", "mart": "mart_customer_risk", "mart_run_id": "sf-dbt-1", "mode": "apply", "service_role": "activation", "writes_applied": true, "rows_read": 2000, "rows_inserted": 2000, "rows_updated": 0, "rows_skipped": 0, "rows_quarantined": 0, "rejected": [], "watermark": "2026-12-11T16:08:22+00:00", "status": "ok", "duration_seconds": 1.6053, "finished_at": "2026-12-11T17:52:46.703374+00:00"}
+$ apply --mart-run-id sf-dbt-1
+{"run_id": "sync-20261211T175248Z-88e2184d", "mart": "mart_customer_risk", "mart_run_id": "sf-dbt-1", "mode": "apply", "service_role": "activation", "writes_applied": true, "rows_read": 1, "rows_inserted": 0, "rows_updated": 0, "rows_skipped": 1, "rows_quarantined": 0, "rejected": [], "watermark": "2026-12-11T16:08:22+00:00", "status": "ok", "duration_seconds": 0.0117, "finished_at": "2026-12-11T17:52:48.386620+00:00"}
+$ REVERSE_ETL_ROLE=reader apply
+dataplatform.reverse_etl.sync.SyncRefused: reverse ETL refuses the reader role
+product.account_risk rows: 2000
+risk_flag counts: [('high', 109), ('none', 842), ('watch', 1049)]
+columns: ['customer_id', 'segment', 'risk_flag', 'max_risk_score', 'lifetime_orders', 'lifetime_captured', 'failed_payments', 'updated_at', 'content_hash', 'synced_at', 'mart_run_id']
+sync runs: [('dry-run', 'ok', 2000, 2000, 0, 0), ('apply', 'ok', 2000, 2000, 0, 0), ('apply', 'ok', 1, 0, 0, 1)]
