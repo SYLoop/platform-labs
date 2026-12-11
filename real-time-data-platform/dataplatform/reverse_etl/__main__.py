@@ -1,4 +1,7 @@
-"""python -m dataplatform.reverse_etl dry-run|apply|serve --mart-run-id ID"""
+"""python -m dataplatform.reverse_etl dry-run|apply|serve --mart-run-id ID
+
+MART_SOURCE=snowflake reads the mart from Snowflake (role RTDP_ACTIVATION)
+instead of the DuckDB warehouse file."""
 from __future__ import annotations
 
 import argparse
@@ -12,7 +15,21 @@ from dataplatform.config import settings
 from dataplatform.reverse_etl import lineage, postgres as pg
 
 
+def _sync_snowflake(mode: str, mart_run_id: str) -> dict:
+    from dataplatform.reverse_etl.snowflake_source import SnowflakeMart
+    from dataplatform.reverse_etl.sync import load_spec, service_role
+
+    mart = SnowflakeMart(service_role(load_spec()))
+    try:
+        # OpenLineage emit is DuckDB-namespaced today; not emitted for this source.
+        return pg.sync_database(dsn=settings().source_dsn, mart_db=mart, mode=mode, mart_run_id=mart_run_id)
+    finally:
+        mart.close()
+
+
 def _sync(mode: str, mart_run_id: str) -> dict:
+    if os.environ.get("MART_SOURCE", "duckdb") == "snowflake":
+        return _sync_snowflake(mode, mart_run_id)
     path = os.environ.get("MART_DUCKDB") or settings().warehouse_path
     con = duckdb.connect(path, read_only=True)
     try:

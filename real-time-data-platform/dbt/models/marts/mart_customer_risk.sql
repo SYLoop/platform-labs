@@ -6,7 +6,7 @@ with pay as (
         o.customer_id,
         count(*)                                                        as lifetime_orders,
         coalesce(sum(case when p.status = 'captured' then p.amount end), 0) as lifetime_captured,
-        count(*) filter (where p.status = 'failed')                     as failed_payments,
+        count(case when p.status = 'failed' then 1 end)               as failed_payments,
         coalesce(max(p.risk_score), 0)                                  as max_risk_score
     from {{ ref('stg_orders') }} o
     left join {{ ref('stg_payments') }} p on p.order_id = o.order_id

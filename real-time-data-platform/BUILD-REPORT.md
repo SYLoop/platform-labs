@@ -52,5 +52,5 @@ No Scala job was written. The compaction job and the existing `mart_daily_revenu
 - **CDC wait inside erasure.** `python -m dataplatform.governance.erasure` without `--lake-root` waits for Debezium and rewrites MinIO. Kafka, Debezium, and MinIO were not running. The verified erasure is `run_local` on the filesystem lake. `ops.rewrite_lake` now scans `raw/`, `landing/`, both `curated/` prefixes, and `marts/` when MinIO is the lake; that MinIO path was not executed here.
 - **128–256 MB compacted files.** Not produced. Largest curated file in the additive run was 5124 bytes.
 - **Tens of millions of rows.** Not produced. Compaction input was 505 landing rows. The amendment's scale sentence is not claimed.
-- **Snowflake phase 2.** Still gated on an account. This amendment does not change that.
+- **Snowflake phase 2.** Still gated on an account. This amendment does not change that. (Update 2026-12-11: run on a Snowflake trial account — Tofu apply, change-log load, masking and tags, dbt build 33/33, reverse ETL from the Snowflake mart; see `snowflake/README.md` and `snowflake/evidence/`.)
 - **Iceberg.** Not adopted. `lake/ICEBERG-NOTE.md` records the decision. No Iceberg dependency was added.
