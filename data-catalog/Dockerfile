@@ -3,7 +3,7 @@
 # has no compilers and runs as a non-root user.
 #
 # Build from the repository root (the seed file comes from real-time-data-platform/):
-#   docker build -f data-catalog/Dockerfile -t ghcr.io/syprods/data-catalog:<tag> .
+#   docker build -f data-catalog/Dockerfile -t ghcr.io/syloop/data-catalog:<tag> .
 ARG RUBY_VERSION=3.3.6
 
 FROM ruby:${RUBY_VERSION}-slim AS base

@@ -6,7 +6,7 @@ go_library(
         "policy.go",
         "redact.go",
     ],
-    importpath = "github.com/SYProds/platform-labs/agent-control-plane/internal/governance",
+    importpath = "github.com/SYLoop/platform-labs/agent-control-plane/internal/governance",
     visibility = ["//:__subpackages__"],
 )
 

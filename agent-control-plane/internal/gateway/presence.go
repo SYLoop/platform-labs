@@ -9,7 +9,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/store"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/store"
 )
 
 // presence buffers liveness/ack state and flushes it in one statement

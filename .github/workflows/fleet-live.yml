@@ -92,7 +92,7 @@ jobs:
         with:
           context: fleet-live
           push: ${{ github.ref == 'refs/heads/main' }}
-          tags: ghcr.io/syprods/fleet-live:${{ github.sha }}
+          tags: ghcr.io/syloop/fleet-live:${{ github.sha }}
       - name: Bump the image tag in the GitOps base ([skip ci])
         working-directory: .
         if: github.ref == 'refs/heads/main'

@@ -11,7 +11,7 @@ metadata:
 spec:
   description: Fleet Device Registry (Go, Google Wire DI, PostgreSQL + Redis cache, NATS events)
   sourceRepos:
-    - https://github.com/SYProds/platform-labs.git
+    - https://github.com/SYLoop/platform-labs.git
   destinations:
     - server: "*"
       namespace: device-registry

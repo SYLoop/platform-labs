@@ -37,5 +37,5 @@ configMapGenerator:
 # Image tag updates are applied here (by the CI pipeline or by hand).
 # CI's sed targets this file, so it stays at this path.
 images:
-  - name: ghcr.io/syprods/real-time-decisioning-platform
+  - name: ghcr.io/syloop/real-time-decisioning-platform
     newTag: 1740d4187d564181b024cd58b1f77f9f7f7f6a09

@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/SYProds/platform-labs/real-time-decisioning-platform/internal/event"
-	"github.com/SYProds/platform-labs/real-time-decisioning-platform/internal/rules"
+	"github.com/SYLoop/platform-labs/real-time-decisioning-platform/internal/event"
+	"github.com/SYLoop/platform-labs/real-time-decisioning-platform/internal/rules"
 )
 
 type memDedup struct {

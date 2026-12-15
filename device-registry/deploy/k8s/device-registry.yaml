@@ -70,7 +70,7 @@ spec:
                     app.kubernetes.io/name: device-registry
       containers:
         - name: device-registry
-          image: ghcr.io/syprods/device-registry
+          image: ghcr.io/syloop/device-registry
           args: ["serve"]
           env:
             - name: DATABASE_URL

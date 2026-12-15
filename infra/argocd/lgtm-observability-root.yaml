@@ -11,7 +11,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/SYProds/platform-labs.git
+    repoURL: https://github.com/SYLoop/platform-labs.git
     targetRevision: main
     path: infra/argocd/lgtm-observability
   destination:

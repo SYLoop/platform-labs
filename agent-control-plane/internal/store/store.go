@@ -13,8 +13,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/db"
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/metrics"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/db"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/metrics"
 )
 
 var (

@@ -37,7 +37,7 @@ deployed by Argo CD from the branch), or GitHub Actions. Nothing is estimated.
 
 ## Notes and deviations
 
-- **Image tag.** The committed tag is `newTag: local`. CI replaces it with the commit SHA on push to main, after the image is pushed. Until the merge, the cluster runs a locally imported `ghcr.io/syprods/device-registry:local`.
+- **Image tag.** The committed tag is `newTag: local`. CI replaces it with the commit SHA on push to main, after the image is pushed. Until the merge, the cluster runs a locally imported `ghcr.io/syloop/device-registry:local`.
 - **Argo CD in-cluster patch (not committed).** To run the unmerged branch, the root Application's `targetRevision` was set to `claude/device-registry-wire`, and the root's `automated` sync was removed so Argo CD would not revert the ApplicationSet. The ApplicationSet template's `targetRevision` was also set to the branch. After merge, re-apply `infra/local/cluster.sh apply device-registry` to restore the main-based root.
 - **Migration Job.** The first Sync-hook Job failed on the named distroless user (`runAsNonRoot` could not verify `nonroot`). Fixed with `runAsUser: 65532`. Argo CD's hook finalizer deadlocked the replacement while the hook was stuck, so the finalizer was removed by hand. This is a cluster workaround, not a manifest change.
 - **Wire toolchain.** The `wire` CLI must be built with the module's Go toolchain (1.27.3). Built with Go 1.24 it fails on `package requires newer Go version`. CI builds it with `setup-go` at the module's version.

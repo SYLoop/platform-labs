@@ -8,8 +8,8 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus/testutil"
 
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/contract"
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/sink"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/contract"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/sink"
 )
 
 func telem() []byte {

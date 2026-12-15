@@ -7,10 +7,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/fleet-api"
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/contract"
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/fleetstore"
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/sink"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/fleet-api"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/contract"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/fleetstore"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/sink"
 )
 
 func main() {

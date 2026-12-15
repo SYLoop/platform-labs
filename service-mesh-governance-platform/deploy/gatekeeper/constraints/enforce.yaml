@@ -157,5 +157,5 @@ spec:
         platform-labs.dev/governance: enforce
   parameters:
     repos:
-    - ghcr.io/syprods/
+    - ghcr.io/syloop/
     - docker.io/istio/

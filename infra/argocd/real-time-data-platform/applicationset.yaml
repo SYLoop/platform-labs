@@ -30,7 +30,7 @@ spec:
     spec:
       project: real-time-data-platform
       source:
-        repoURL: https://github.com/SYProds/platform-labs.git
+        repoURL: https://github.com/SYLoop/platform-labs.git
         targetRevision: main
         path: 'real-time-data-platform/deploy/targets/{{ index .metadata.labels "platform-labs.dev/target" }}'
       destination:

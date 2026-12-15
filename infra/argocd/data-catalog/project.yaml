@@ -11,7 +11,7 @@ metadata:
 spec:
   description: Data Catalog API (Rails, versioned and audited governance catalog for the Real-Time Data Platform)
   sourceRepos:
-    - https://github.com/SYProds/platform-labs.git
+    - https://github.com/SYLoop/platform-labs.git
   destinations:
     - server: "*"
       namespace: data-catalog

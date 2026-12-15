@@ -29,14 +29,14 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/api"
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/cache"
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/db"
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/gateway"
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/ingest"
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/metrics"
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/service"
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/store"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/api"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/cache"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/db"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/gateway"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/ingest"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/metrics"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/service"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/store"
 )
 
 func env(k, def string) string {
