@@ -5,13 +5,13 @@
 package main
 
 import (
-	"github.com/SYProds/platform-labs/device-registry/internal/cache/rediscache"
-	"github.com/SYProds/platform-labs/device-registry/internal/config"
-	"github.com/SYProds/platform-labs/device-registry/internal/events/natsbus"
-	"github.com/SYProds/platform-labs/device-registry/internal/httpapi"
-	"github.com/SYProds/platform-labs/device-registry/internal/registry"
-	"github.com/SYProds/platform-labs/device-registry/internal/store/postgres"
-	"github.com/SYProds/platform-labs/device-registry/internal/telemetry"
+	"github.com/SYLoop/platform-labs/device-registry/internal/cache/rediscache"
+	"github.com/SYLoop/platform-labs/device-registry/internal/config"
+	"github.com/SYLoop/platform-labs/device-registry/internal/events/natsbus"
+	"github.com/SYLoop/platform-labs/device-registry/internal/httpapi"
+	"github.com/SYLoop/platform-labs/device-registry/internal/registry"
+	"github.com/SYLoop/platform-labs/device-registry/internal/store/postgres"
+	"github.com/SYLoop/platform-labs/device-registry/internal/telemetry"
 	"github.com/google/wire"
 )
 

@@ -6,7 +6,7 @@ host. All numbers are from the command output named under "Evidence".
 ## Scope
 
 - Design target was `agent-governance`. This session can reach only
-  `SYProds/platform-labs`, so the design was applied to the Go code in
+  `SYLoop/platform-labs`, so the design was applied to the Go code in
   `agent-control-plane/` (its own `go.mod`). Go only. TypeScript and Rust are out
   of scope, as in the design.
 - The Bazel workspace is `agent-control-plane/` (`MODULE.bazel`, `.bazelversion`,
@@ -88,7 +88,7 @@ image manifest sha256:8715048ea2763523b0725ee2f3cd3157986b191f1af07b06fa1b705401
 Full record: `build-infra/REPRODUCIBILITY.md`.
 
 **E6. Image.** `bazel run //:image_tarball` loads
-`ghcr.io/syprods/agent-control-plane:bazel` (`Loaded image: ...`). Config: user
+`ghcr.io/syloop/agent-control-plane:bazel` (`Loaded image: ...`). Config: user
 `65532:65532`, entrypoint `/usr/local/bin/control-plane`, cmd `serve`, base
 `gcr.io/distroless/static-debian12` by digest. Smoke checks, as in the Dockerfile
 CI job: `migrate` without a DSN prints `ACP_OWNER_DATABASE_URL` (1 match),

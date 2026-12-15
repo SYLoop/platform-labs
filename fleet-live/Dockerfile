@@ -1,5 +1,5 @@
 # fleet-live release image. Build context: fleet-live/.
-#   docker build -t ghcr.io/syprods/fleet-live:<sha> fleet-live
+#   docker build -t ghcr.io/syloop/fleet-live:<sha> fleet-live
 ARG ELIXIR_IMAGE=hexpm/elixir:1.18.6-erlang-27.3.4.20-debian-bookworm-20261123
 ARG RUNNER_IMAGE=debian:bookworm-slim
 

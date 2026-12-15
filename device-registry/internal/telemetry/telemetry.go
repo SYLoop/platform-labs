@@ -11,7 +11,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/SYProds/platform-labs/device-registry/internal/config"
+	"github.com/SYLoop/platform-labs/device-registry/internal/config"
 	"github.com/google/wire"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/collectors"

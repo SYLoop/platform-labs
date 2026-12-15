@@ -21,5 +21,5 @@ configMapGenerator:
 # applied here (by the CI pipeline or by hand) so the Rollout's
 # placeholder tag is replaced at sync time.
 images:
-  - name: ghcr.io/syprods/progressive-delivery-platform
+  - name: ghcr.io/syloop/progressive-delivery-platform
     newTag: 1740d4187d564181b024cd58b1f77f9f7f7f6a09

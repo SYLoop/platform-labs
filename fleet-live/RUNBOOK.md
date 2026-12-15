@@ -56,7 +56,7 @@ service container. `start_nats` is false in test, so the subscriber is not start
 docker build --network host \
   --secret id=proxy_ca,src=/root/.ccr/ca-bundle.crt \
   --build-arg HTTPS_PROXY="$HTTPS_PROXY" \
-  -t ghcr.io/syprods/fleet-live:dev fleet-live
+  -t ghcr.io/syloop/fleet-live:dev fleet-live
 ```
 
 The image runs `bin/fleet_live start` as uid 10001. The migration runs through

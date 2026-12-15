@@ -1,4 +1,4 @@
-module github.com/SYProds/platform-labs/agent-control-plane
+module github.com/SYLoop/platform-labs/agent-control-plane
 
 go 1.27.3
 

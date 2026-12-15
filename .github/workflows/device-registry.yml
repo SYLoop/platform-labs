@@ -102,10 +102,10 @@ jobs:
           context: device-registry
           pull: true
           load: true
-          tags: ghcr.io/syprods/device-registry:${{ github.sha }}
+          tags: ghcr.io/syloop/device-registry:${{ github.sha }}
       - name: Smoke test (usage, serve refuses without DATABASE_URL, read-only rootfs)
         run: |
-          img=ghcr.io/syprods/device-registry:${{ github.sha }}
+          img=ghcr.io/syloop/device-registry:${{ github.sha }}
           docker run --rm --read-only "$img" bogus 2>&1 | tee /tmp/usage.txt || true
           grep -q 'serve|migrate' /tmp/usage.txt
           docker run --rm --read-only "$img" serve 2>&1 | tee /tmp/serve.txt || true
@@ -117,8 +117,8 @@ jobs:
           pull: true
           push: true
           tags: |
-            ghcr.io/syprods/device-registry:latest
-            ghcr.io/syprods/device-registry:${{ github.sha }}
+            ghcr.io/syloop/device-registry:latest
+            ghcr.io/syloop/device-registry:${{ github.sha }}
       - name: Bump image tag in kustomization
         # Re-applied on top of the latest main on every attempt: an earlier
         # run's bump commit can land after this checkout (two queued runs).

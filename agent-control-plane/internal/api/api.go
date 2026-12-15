@@ -22,10 +22,10 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/auth"
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/metrics"
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/service"
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/store"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/auth"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/metrics"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/service"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/store"
 )
 
 type API struct {

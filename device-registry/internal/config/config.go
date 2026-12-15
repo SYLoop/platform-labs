@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/SYProds/platform-labs/device-registry/internal/device"
+	"github.com/SYLoop/platform-labs/device-registry/internal/device"
 	"github.com/google/wire"
 )
 

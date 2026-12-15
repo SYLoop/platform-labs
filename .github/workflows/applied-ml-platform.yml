@@ -30,8 +30,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APP_IMAGE: ghcr.io/syprods/applied-ml-platform
-  FINETUNE_IMAGE: ghcr.io/syprods/applied-ml-platform-finetune
+  APP_IMAGE: ghcr.io/syloop/applied-ml-platform
+  FINETUNE_IMAGE: ghcr.io/syloop/applied-ml-platform-finetune
 
 jobs:
   verify:

@@ -24,5 +24,5 @@ labels:
 
 # Image tag updates are applied here (by the CI pipeline or by hand).
 images:
-  - name: ghcr.io/syprods/applied-ml-platform
+  - name: ghcr.io/syloop/applied-ml-platform
     newTag: 08d6a2a201b058ece373989e0fc386a19a8e8d6b

@@ -8,8 +8,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/SYProds/platform-labs/device-registry/internal/device"
-	"github.com/SYProds/platform-labs/device-registry/internal/telemetry"
+	"github.com/SYLoop/platform-labs/device-registry/internal/device"
+	"github.com/SYLoop/platform-labs/device-registry/internal/telemetry"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 	"go.opentelemetry.io/otel/trace/noop"
 )

@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/contract"
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/fleetstore"
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/sink"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/contract"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/fleetstore"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/sink"
 )
 
 func TestCommandRoundTrip(t *testing.T) {

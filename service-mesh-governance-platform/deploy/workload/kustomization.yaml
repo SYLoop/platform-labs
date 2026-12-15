@@ -8,5 +8,5 @@ resources:
   - intruder.yaml
   - legacy-client.yaml
 images:
-  - name: ghcr.io/syprods/service-mesh-governance-platform
+  - name: ghcr.io/syloop/service-mesh-governance-platform
     newTag: 1740d4187d564181b024cd58b1f77f9f7f7f6a09

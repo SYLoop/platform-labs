@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/pd-sink"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/pd-sink"
 )
 
 func main() {

@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/contract"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/contract"
 )
 
 func TestSeqGuardAndFreshnessBurn(t *testing.T) {

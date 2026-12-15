@@ -152,5 +152,5 @@ spec:
     - gatekeeper-system
   parameters:
     repos:
-    - ghcr.io/syprods/
+    - ghcr.io/syloop/
     - docker.io/istio/

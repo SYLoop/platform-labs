@@ -19,13 +19,13 @@ import (
 
 	"github.com/nats-io/nats.go"
 
-	fleetapi "github.com/SYProds/platform-labs/fleet-reliability-lab/fleet-api"
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/contract"
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/fleetstore"
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/labpass"
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/mqttx"
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/sink"
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/state-writer"
+	fleetapi "github.com/SYLoop/platform-labs/fleet-reliability-lab/fleet-api"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/contract"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/fleetstore"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/labpass"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/mqttx"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/sink"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/state-writer"
 )
 
 func main() {

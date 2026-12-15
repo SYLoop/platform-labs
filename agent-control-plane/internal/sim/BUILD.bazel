@@ -6,7 +6,7 @@ go_library(
         "agent.go",
         "stats.go",
     ],
-    importpath = "github.com/SYProds/platform-labs/agent-control-plane/internal/sim",
+    importpath = "github.com/SYLoop/platform-labs/agent-control-plane/internal/sim",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/protocol",

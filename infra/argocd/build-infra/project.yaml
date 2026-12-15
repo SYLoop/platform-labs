@@ -11,7 +11,7 @@ metadata:
 spec:
   description: Build infrastructure (bazel-remote build cache for Bazel builds)
   sourceRepos:
-    - https://github.com/SYProds/platform-labs.git
+    - https://github.com/SYLoop/platform-labs.git
   destinations:
     - server: "*"
       namespace: build-infra
