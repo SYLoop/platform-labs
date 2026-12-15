@@ -23,4 +23,4 @@ labels:
 # Image tag: CI bumps this to the commit SHA on every push to main.
 images:
   - name: ghcr.io/syloop/device-registry
-    newTag: 9650f05fcc5a02b64b355f7b779b6bdb4951d549
+    newTag: 2d199313018164b48acda4e4e5bdcc923bdf7f8d
