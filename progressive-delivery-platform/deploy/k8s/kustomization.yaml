@@ -22,4 +22,4 @@ configMapGenerator:
 # placeholder tag is replaced at sync time.
 images:
   - name: ghcr.io/syloop/progressive-delivery-platform
-    newTag: 1740d4187d564181b024cd58b1f77f9f7f7f6a09
+    newTag: 2d199313018164b48acda4e4e5bdcc923bdf7f8d
