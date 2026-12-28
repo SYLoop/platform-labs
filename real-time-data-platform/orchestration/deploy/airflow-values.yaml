@@ -61,7 +61,7 @@ env:
   # Image the DAG tasks run (KubernetesPodOperator); CI bumps the tag
   # together with deploy/k8s/kustomization.yaml.
   - name: RTDP_APP_IMAGE
-    value: ghcr.io/syloop/real-time-data-platform:2d199313018164b48acda4e4e5bdcc923bdf7f8d
+    value: ghcr.io/syloop/real-time-data-platform:fc4d998bccc9eeb09cff1f75c393cb5bf86bf615
   - name: RTDP_SPARK_IMAGE
     value: ghcr.io/syloop/real-time-data-platform-spark-job:latest
 # Connection URI for remote logging (rtdp-pipeline credential on the shared MinIO).
