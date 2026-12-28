@@ -1,4 +1,4 @@
-module github.com/SYProds/platform-labs/device-registry
+module github.com/SYLoop/platform-labs/device-registry
 
 go 1.27.3
 

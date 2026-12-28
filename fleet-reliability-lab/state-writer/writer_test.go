@@ -6,8 +6,8 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus/testutil"
 
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/contract"
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/fleetstore"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/contract"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/fleetstore"
 )
 
 func TestSampleRecordsStaleRatio(t *testing.T) {

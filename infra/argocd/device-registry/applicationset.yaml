@@ -26,7 +26,7 @@ spec:
     spec:
       project: device-registry
       source:
-        repoURL: https://github.com/SYProds/platform-labs.git
+        repoURL: https://github.com/SYLoop/platform-labs.git
         targetRevision: main
         path: 'device-registry/deploy/targets/{{ index .metadata.labels "platform-labs.dev/target" }}'
       destination:

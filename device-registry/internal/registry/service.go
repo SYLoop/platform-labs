@@ -10,8 +10,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/SYProds/platform-labs/device-registry/internal/device"
-	"github.com/SYProds/platform-labs/device-registry/internal/telemetry"
+	"github.com/SYLoop/platform-labs/device-registry/internal/device"
+	"github.com/SYLoop/platform-labs/device-registry/internal/telemetry"
 	"github.com/google/wire"
 	"go.opentelemetry.io/otel/trace"
 )

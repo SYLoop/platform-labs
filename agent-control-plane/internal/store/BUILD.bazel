@@ -11,7 +11,7 @@ go_library(
         "store.go",
         "telemetry.go",
     ],
-    importpath = "github.com/SYProds/platform-labs/agent-control-plane/internal/store",
+    importpath = "github.com/SYLoop/platform-labs/agent-control-plane/internal/store",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/db",

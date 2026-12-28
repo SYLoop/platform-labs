@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/SYProds/platform-labs/raw/main/device-registry/contracts/events/device-event-v1.schema.json",
+  "$id": "https://github.com/SYLoop/platform-labs/raw/main/device-registry/contracts/events/device-event-v1.schema.json",
   "title": "device-event-v1",
   "description": "Envelope for device lifecycle events published to NATS subject fleet.v1.<fleet_id>.<device_id>.events. Same shape as fleet-reliability-lab event-v1 (schema_version, device_id, ts, data, traceparent).",
   "type": "object",

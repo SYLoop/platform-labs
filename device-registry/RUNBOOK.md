@@ -3,7 +3,7 @@
 ## Deploy
 
 Path: push to `main` (`device-registry/**`) → `.github/workflows/device-registry.yml`
-runs the test job, builds `ghcr.io/syprods/device-registry:<sha>`, pushes it,
+runs the test job, builds `ghcr.io/syloop/device-registry:<sha>`, pushes it,
 and commits `newTag: <sha>` to `device-registry/deploy/k8s/kustomization.yaml`
 with `[skip ci]` → Argo CD (`infra/argocd/device-registry/`) syncs
 `device-registry/deploy/targets/<target>/`.

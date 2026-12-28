@@ -20,7 +20,7 @@ spec:
       # Migrations run once per rollout before the new pod serves. One replica, so no lock needed.
       initContainers:
         - name: migrate
-          image: ghcr.io/syprods/fleet-live
+          image: ghcr.io/syloop/fleet-live
           command: ["bin/fleet_live", "eval", "FleetLive.Release.migrate()"]
           env:
             - name: DATABASE_URL
@@ -39,7 +39,7 @@ spec:
               drop: ["ALL"]
       containers:
         - name: fleet-live
-          image: ghcr.io/syprods/fleet-live
+          image: ghcr.io/syloop/fleet-live
           ports:
             - name: http
               containerPort: 4000

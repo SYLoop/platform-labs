@@ -36,5 +36,5 @@ oci_image(
 oci_load(
     name = "image_tarball",
     image = ":image",
-    repo_tags = ["ghcr.io/syprods/agent-control-plane:bazel"],
+    repo_tags = ["ghcr.io/syloop/agent-control-plane:bazel"],
 )

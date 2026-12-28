@@ -12,9 +12,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/SYProds/platform-labs/device-registry/internal/config"
-	"github.com/SYProds/platform-labs/device-registry/internal/device"
-	"github.com/SYProds/platform-labs/device-registry/internal/telemetry"
+	"github.com/SYLoop/platform-labs/device-registry/internal/config"
+	"github.com/SYLoop/platform-labs/device-registry/internal/device"
+	"github.com/SYLoop/platform-labs/device-registry/internal/telemetry"
 	"github.com/go-chi/chi/v5"
 	"github.com/google/wire"
 	"go.opentelemetry.io/otel/attribute"
