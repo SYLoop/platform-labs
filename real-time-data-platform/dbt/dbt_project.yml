@@ -9,6 +9,11 @@ macro-paths: ["macros"]
 
 models:
   real_time_data_platform:
+    # Snowflake: build with the target role only. Accounts default users to
+    # DEFAULT_SECONDARY_ROLES = ('ALL'); a secondary admin role would make
+    # IS_ROLE_IN_SESSION() true in the masking policies and materialize
+    # unmasked PII into the marts.
+    +pre-hook: "{{ 'use secondary roles none' if target.type == 'snowflake' else 'select 1' }}"
     staging:
       +schema: staging
       +materialized: view

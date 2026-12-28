@@ -16,10 +16,24 @@ variable "admin_user" {
 variable "admin_private_key" {
   type        = string
   sensitive   = true
-  description = "PEM private key for key-pair auth (TF_VAR_admin_private_key; never in git)."
+  default     = ""
+  description = "PEM private key for key-pair auth (TF_VAR_admin_private_key; never in git). Empty = password auth."
+}
+
+variable "admin_password" {
+  type        = string
+  sensitive   = true
+  default     = ""
+  description = "Password for the bootstrap user when no key pair is set (TF_VAR_admin_password; never in git)."
+}
+
+variable "credit_quota" {
+  type        = number
+  default     = 10
+  description = "Monthly credit cap for RTDP_WH (resource monitor suspends the warehouse at 100%)."
 }
 
 variable "roles" {
   type    = list(string)
-  default = ["RTDP_ADMIN", "RTDP_ANALYST", "RTDP_READER", "RTDP_LOADER", "RTDP_TRANSFORMER", "RTDP_GOVERNANCE"]
+  default = ["RTDP_ADMIN", "RTDP_ANALYST", "RTDP_READER", "RTDP_LOADER", "RTDP_TRANSFORMER", "RTDP_GOVERNANCE", "RTDP_ACTIVATION"]
 }

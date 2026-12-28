@@ -1,0 +1,21 @@
+== staging.stg_customers (masking policies on RAW.CUSTOMERS, applied at query time by the caller's role)
+RTDP_ADMIN [(1, 'morgan.nguyen1@example.com', 'Morgan Nguyen', '+1-604-555-0101'), (2, 'morgan.park2@example.com', 'Morgan Park', '+1-604-555-0102')]
+RTDP_ANALYST [(1, 'h_d4022305ab3853f8', 'h_da24430d160a0cf7', 'h_a1ba2545d0a527b5'), (2, 'h_65a046a2a5435ff9', 'h_5658c6f738ef1793', 'h_ffe5c7d8fdb51bbb')]
+RTDP_READER [(1, 'm***@example.com', 'M*** N***', '***-***-0101'), (2, 'm***@example.com', 'M*** P***', '***-***-0102')]
+
+== card_last4 via stg_payments (card payments)
+RTDP_ADMIN [(2, '0068'), (3, '6304')]
+RTDP_ANALYST [(2, 'h_f0c9ef3b1fc78503'), (3, 'h_328de8c25c7c7d67')]
+RTDP_READER [(1, '****'), (2, '****')]
+
+== access policy: roles without a grant are refused
+RTDP_READER on RAW.CUSTOMERS: REFUSED: ProgrammingError: 002003 (02000): SQL compilation error:
+RTDP_ACTIVATION on STAGING.STG_CUSTOMERS: REFUSED: ProgrammingError: 002003 (02000): SQL compilation error:
+RTDP_ACTIVATION on MARTS.MART_CUSTOMER_RISK: [(2000,)]
+
+== what the transformer materialized into the mart (dbt runs as RTDP_TRANSFORMER)
+RTDP_ADMIN: [(1, 'm***@example.com', 'M*** N***', '***-***-0101'), (2, 'm***@example.com', 'M*** P***', '***-***-0102')]
+
+== tags and policies on RAW columns (ACCOUNTADMIN view of the governance)
+[('CUSTOMERS', 'EMAIL', 'PII_EMAIL'), ('CUSTOMERS', 'FULL_NAME', 'PII_NAME'), ('CUSTOMERS', 'PHONE', 'PII_PHONE')]
+[('AMOUNT', 'financial'), ('CARD_LAST4', 'pii'), ('CREATED_AT', 'public'), ('METHOD', 'public'), ('ORDER_ID', 'public'), ('PAYMENT_ID', 'public'), ('RISK_SCORE', 'public'), ('STATUS', 'public'), ('UPDATED_AT', 'public')]

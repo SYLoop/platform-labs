@@ -32,3 +32,15 @@ real_time_data_platform:
       database: RTDP
       schema: main
       threads: 4
+    # Same as `snowflake`, password auth for a trial account bootstrapped by
+    # a person (SNOWFLAKE_PASSWORD from the environment; never in git).
+    snowflake_password:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', '') }}"
+      user: "{{ env_var('SNOWFLAKE_USER', '') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD', '') }}"
+      role: RTDP_TRANSFORMER
+      warehouse: RTDP_WH
+      database: RTDP
+      schema: main
+      threads: 4
