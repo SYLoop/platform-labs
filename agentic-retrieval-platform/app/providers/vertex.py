@@ -40,6 +40,7 @@ def _urllib_transport(url: str, headers: dict, body: bytes, timeout: float = 60.
 
 class VertexGenerator(LLMGenerator):
     name = "vertex"
+    provider_name = "gcp.vertex_ai"
 
     def __init__(self, project: str | None = None, location: str | None = None,
                  model: str | None = None, transport=None, token_provider=None, **kw):

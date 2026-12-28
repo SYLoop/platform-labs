@@ -10,13 +10,16 @@ generator can be dropped in behind the same method.
 """
 from __future__ import annotations
 
+import functools
 import logging
 import re
+import uuid
 from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
+from opentelemetry import trace
 
-from . import db, retrieval
+from . import db, retrieval, telemetry
 from .embedder import HashingEmbedder, tokenize
 from .seed import SAMPLE_DOCS
 
@@ -131,6 +134,11 @@ def evaluate_node(state: RagState) -> RagState:
     covered = len(answer_terms & context_terms)
     score = covered / len(answer_terms)
     notes = f"{covered}/{len(answer_terms)} answer terms grounded in context"
+    # Link the score to the trace: event on the evaluate span (and on the
+    # session root via run_rag), so a low score leads back to the model call.
+    telemetry.record_evaluation(
+        trace.get_current_span(), "groundedness_proxy", round(score, 3),
+        label="pass" if score >= GROUNDING_THRESHOLD else "fail", explanation=notes)
     return {"eval_score": round(score, 3), "eval_notes": notes}
 
 
@@ -140,11 +148,27 @@ def _route_after_evaluate(state: RagState) -> str:
     return END
 
 
+def _traced(name: str, fn):
+    """Run a graph node inside its own span (child of the session span),
+    so one trace reads as the agent's steps including retries."""
+    @functools.wraps(fn)
+    def wrapper(state: RagState) -> RagState:
+        attempt = state.get("attempts", 0) + (1 if name == "retrieve" else 0)
+        with telemetry.tracer().start_as_current_span(
+                name, attributes={"langgraph.node": name, "rag.attempt": attempt}) as span:
+            out = fn(state)
+            if name == "retrieve":
+                span.set_attribute("rag.retrieval_backend", out.get("retrieval_backend", ""))
+                span.set_attribute("rag.documents", len(out.get("documents", [])))
+            return out
+    return wrapper
+
+
 def build_graph():
     builder = StateGraph(RagState)
-    builder.add_node("retrieve", retrieve_node)
-    builder.add_node("generate", generate_node)
-    builder.add_node("evaluate", evaluate_node)
+    builder.add_node("retrieve", _traced("retrieve", retrieve_node))
+    builder.add_node("generate", _traced("generate", generate_node))
+    builder.add_node("evaluate", _traced("evaluate", evaluate_node))
     builder.add_edge(START, "retrieve")
     builder.add_edge("retrieve", "generate")
     builder.add_edge("generate", "evaluate")
@@ -155,8 +179,41 @@ def build_graph():
 GRAPH = build_graph()
 
 
-def run_rag(question: str) -> dict[str, Any]:
-    final = GRAPH.invoke({"question": question, "attempts": 0})
+def run_rag(question: str, session_id: str | None = None,
+            user_id: str = "anonymous") -> dict[str, Any]:
+    session = telemetry.Session(session_id=session_id or str(uuid.uuid4()), user_id=user_id)
+    gen = get_generator()
+    model = getattr(gen, "request_model", "extractive")
+    attrs = {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": telemetry.AGENT_NAME,
+        "gen_ai.conversation.id": session.session_id,
+        "gen_ai.request.model": model,
+        "enduser.id": user_id,
+    }
+    token = telemetry.bind_session(session)
+    try:
+        with telemetry.tracer().start_as_current_span(
+                f"invoke_agent {telemetry.AGENT_NAME}", attributes=attrs) as root:
+            final = GRAPH.invoke({"question": question, "attempts": 0})
+            ctx = root.get_span_context()
+            root.set_attribute("gen_ai.usage.input_tokens", session.input_tokens)
+            root.set_attribute("gen_ai.usage.output_tokens", session.output_tokens)
+            root.set_attribute("llm.cost.usd", session.cost_usd)
+            root.set_attribute("llm.model_calls", session.model_calls)
+            root.set_attribute("rag.attempts", final.get("attempts", 0))
+            if session.budget_actions:
+                root.set_attribute("governance.spend.actions", session.budget_actions)
+            if final.get("eval_score") is not None:
+                telemetry.record_evaluation(root, "groundedness_proxy", final["eval_score"],
+                                            explanation=final.get("eval_notes"), source="session")
+            if session.model_calls and session.priced:
+                telemetry.instruments().session_cost.record(
+                    session.cost_usd, {"gen_ai.request.model": model})
+    finally:
+        telemetry.unbind_session(token)
+    trace_id = format(ctx.trace_id, "032x") if ctx.is_valid else None
+    span_id = format(ctx.span_id, "016x") if ctx.is_valid else None
     return {
         "question": question,
         "answer": final.get("answer", ""),
@@ -167,4 +224,10 @@ def run_rag(question: str) -> dict[str, Any]:
         # "postgres" = hybrid search ran in the shared pgvector DB;
         # "local-fallback" = DB unreachable, in-process scoring used.
         "retrieval_backend": final.get("retrieval_backend", ""),
+        "session_id": session.session_id,
+        "trace_id": trace_id,
+        "span_id": span_id,
+        "usage": {"model": model, "model_calls": session.model_calls,
+                  "input_tokens": session.input_tokens, "output_tokens": session.output_tokens,
+                  "cost_usd": round(session.cost_usd, 8), "budget_actions": session.budget_actions},
     }

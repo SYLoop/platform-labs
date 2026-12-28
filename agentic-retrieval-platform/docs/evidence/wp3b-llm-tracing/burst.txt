@@ -1,0 +1,2 @@
+requests 130 actions {'allow': 38, 'warn': 41, 'hold': 51} cost_sum 0.00473
+first trace per action {'allow': '494e435df75272a7379179a2d02148b8', 'warn': 'e42e8e66d47502bd70a0f46e1a913b36', 'hold': 'e8d7a6f1aa1486ef5fb1c065372bbe2a'}
