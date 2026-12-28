@@ -318,3 +318,16 @@ infra/local/agentic-retrieval-platform.sh up      # shared services + k3s + Argo
 infra/local/agentic-retrieval-platform.sh down    # remove the cluster
 infra/local/shared-services.sh down   # remove the shared stack + volumes
 ```
+
+## License
+
+Platform Labs is licensed under the [GNU Affero General Public License v3.0](LICENSE)
+(AGPL-3.0-only). If the AGPL does not fit your use — for example, offering it as
+a hosted service without publishing your modifications, or incorporating it into
+proprietary software — a commercial license is available from SYLoop; see
+[LICENSING.md](LICENSING.md) for details.
+
+The Platform Labs name and logo are trademarks of Seongbin Yoon and are not
+licensed under the AGPL. Forks must use a different name.
+
+Contributions are accepted under the [Contributor License Agreement](CLA.md).
