@@ -13,8 +13,8 @@ import (
 	"hash/fnv"
 	"time"
 
-	"github.com/SYProds/platform-labs/real-time-decisioning-platform/internal/event"
-	"github.com/SYProds/platform-labs/real-time-decisioning-platform/internal/rules"
+	"github.com/SYLoop/platform-labs/real-time-decisioning-platform/internal/event"
+	"github.com/SYLoop/platform-labs/real-time-decisioning-platform/internal/rules"
 )
 
 // Deduper remembers processed event IDs. Claim returns false when the

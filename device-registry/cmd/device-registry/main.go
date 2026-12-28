@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/SYProds/platform-labs/device-registry/internal/config"
+	"github.com/SYLoop/platform-labs/device-registry/internal/config"
 	"github.com/go-chi/chi/v5"
 )
 

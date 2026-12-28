@@ -3,7 +3,7 @@ load("@io_bazel_rules_go//go:def.bzl", "go_binary", "go_library")
 go_library(
     name = "agent-sim_lib",
     srcs = ["main.go"],
-    importpath = "github.com/SYProds/platform-labs/agent-control-plane/cmd/agent-sim",
+    importpath = "github.com/SYLoop/platform-labs/agent-control-plane/cmd/agent-sim",
     visibility = ["//visibility:private"],
     deps = ["//internal/sim"],
 )

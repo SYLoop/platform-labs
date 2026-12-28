@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/store"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/store"
 )
 
 // EntryHash recomputes one row's hash from its predecessor's.

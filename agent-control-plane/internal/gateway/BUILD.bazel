@@ -7,7 +7,7 @@ go_library(
         "presence.go",
         "registry.go",
     ],
-    importpath = "github.com/SYProds/platform-labs/agent-control-plane/internal/gateway",
+    importpath = "github.com/SYLoop/platform-labs/agent-control-plane/internal/gateway",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/auth",

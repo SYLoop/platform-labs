@@ -21,8 +21,8 @@
     PrivateData          = @{
         PSData = @{
             Tags       = @('Windows', 'Operations', 'Services', 'EventLog', 'Disk')
-            LicenseUri = 'https://github.com/SYProds/platform-labs/blob/main/LICENSE'
-            ProjectUri = 'https://github.com/SYProds/platform-labs/tree/main/golden-image-factory'
+            LicenseUri = 'https://github.com/SYLoop/platform-labs/blob/main/LICENSE'
+            ProjectUri = 'https://github.com/SYLoop/platform-labs/tree/main/golden-image-factory'
         }
     }
 }

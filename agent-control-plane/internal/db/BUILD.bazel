@@ -12,7 +12,7 @@ go_library(
         "migrations/0003_audit.sql",
         "migrations/0004_tuning.sql",
     ],
-    importpath = "github.com/SYProds/platform-labs/agent-control-plane/internal/db",
+    importpath = "github.com/SYLoop/platform-labs/agent-control-plane/internal/db",
     visibility = ["//:__subpackages__"],
     deps = [
         "@com_github_exaring_otelpgx//:otelpgx",

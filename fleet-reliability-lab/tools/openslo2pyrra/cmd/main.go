@@ -8,7 +8,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/tools/openslo2pyrra"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/tools/openslo2pyrra"
 )
 
 func main() {

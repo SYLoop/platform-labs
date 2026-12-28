@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/SYProds/platform-labs/device-registry/internal/config"
-	"github.com/SYProds/platform-labs/device-registry/internal/device"
+	"github.com/SYLoop/platform-labs/device-registry/internal/config"
+	"github.com/SYLoop/platform-labs/device-registry/internal/device"
 	"github.com/google/wire"
 	"github.com/redis/go-redis/v9"
 )

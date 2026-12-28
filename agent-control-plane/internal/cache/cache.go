@@ -22,7 +22,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/metrics"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/metrics"
 )
 
 const (

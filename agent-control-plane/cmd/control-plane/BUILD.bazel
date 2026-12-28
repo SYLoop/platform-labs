@@ -6,7 +6,7 @@ go_library(
         "main.go",
         "tracing.go",
     ],
-    importpath = "github.com/SYProds/platform-labs/agent-control-plane/cmd/control-plane",
+    importpath = "github.com/SYLoop/platform-labs/agent-control-plane/cmd/control-plane",
     visibility = ["//visibility:private"],
     deps = [
         "//internal/api",

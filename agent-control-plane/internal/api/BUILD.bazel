@@ -6,7 +6,7 @@ go_library(
         "api.go",
         "handlers.go",
     ],
-    importpath = "github.com/SYProds/platform-labs/agent-control-plane/internal/api",
+    importpath = "github.com/SYLoop/platform-labs/agent-control-plane/internal/api",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/auth",

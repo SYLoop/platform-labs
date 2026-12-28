@@ -10,9 +10,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/auth"
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/db"
-	"github.com/SYProds/platform-labs/agent-control-plane/internal/store"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/auth"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/db"
+	"github.com/SYLoop/platform-labs/agent-control-plane/internal/store"
 )
 
 // twoTenants: A and B, each with one enrolled agent and telemetry.

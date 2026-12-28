@@ -7,8 +7,8 @@ import (
 	"log"
 	"os"
 
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/internal/sink"
-	"github.com/SYProds/platform-labs/fleet-reliability-lab/tools/dlqreplay"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/internal/sink"
+	"github.com/SYLoop/platform-labs/fleet-reliability-lab/tools/dlqreplay"
 )
 
 func main() {

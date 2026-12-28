@@ -1,4 +1,4 @@
-module github.com/SYProds/platform-labs/fleet-reliability-lab
+module github.com/SYLoop/platform-labs/fleet-reliability-lab
 
 go 1.22.2
 

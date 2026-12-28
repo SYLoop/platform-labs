@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: migrate
-          image: ghcr.io/syprods/data-catalog
+          image: ghcr.io/syloop/data-catalog
           imagePullPolicy: IfNotPresent
           command: ["sh", "-c", "./bin/rails db:prepare && ./bin/rails catalog:import_seed"]
           env:

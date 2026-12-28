@@ -38,7 +38,7 @@ spec:
     spec:
       project: default
       sources:
-        - repoURL: https://github.com/SYProds/platform-labs.git
+        - repoURL: https://github.com/SYLoop/platform-labs.git
           targetRevision: main
           ref: values
         - repoURL: '{{ .repoURL }}'
