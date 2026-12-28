@@ -319,6 +319,10 @@ infra/local/agentic-retrieval-platform.sh down    # remove the cluster
 infra/local/shared-services.sh down   # remove the shared stack + volumes
 ```
 
+## Status
+
+See [docs/STATUS.md](docs/STATUS.md) for the verified status of all subprojects, open PRs, and cleanup notes (verified 2026-12-27).
+
 ## License
 
 Platform Labs is licensed under the [GNU Affero General Public License v3.0](LICENSE)
