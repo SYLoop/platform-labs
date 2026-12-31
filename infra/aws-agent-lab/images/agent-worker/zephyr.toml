@@ -12,12 +12,11 @@
 # Layer push scripts: ~/apps/tmp/aw/push01{1,2,3,4}.py.
 rpi = "/usr/local/bin/rpi"
 home = "/zephyr"
-model = "opencode-go/glm-5.3"
+model = "opencode-go/deepseek-v4.1-flash"
 state = "/var/lib/zephyr"
 timezone = "America/Edmonton"
 
-# Heavy work (tasks/subagents that name no model) runs on the stronger
-# reasoning model; the interactive/default child stays on GLM 5.3
-# (user decision 2026-11-30).
+# Heavy work (tasks/subagents that name no model) also stays on DeepSeek
+# V4.1 Flash per the 2026-12-31 allowlist cleanup (latest DeepSeek Flash + Jev only).
 [tasks]
-model = "opencode-go/kimi-k3.1-pro"
+model = "opencode-go/deepseek-v4.1-flash"
